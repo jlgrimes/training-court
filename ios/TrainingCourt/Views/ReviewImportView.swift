@@ -21,9 +21,10 @@ struct ReviewImportView: View {
     @State private var isSaving = false
 
     private var names: [String] { draft.log.players.map(\.name) }
-    private var metadata: ImportMetadata? { ImportMetadata(log: draft.log, screenName: selectedPlayer) }
-    private var summary: GameSummary? { GameSummary(log: draft.log, me: selectedPlayer) }
-    private var isDuplicate: Bool { existing.contains { $0.rawLog == draft.log.sourceText } }
+    // Computed once per player choice, not on every render.
+    @State private var metadata: ImportMetadata?
+    @State private var summary: GameSummary?
+    @State private var isDuplicate = false
 
     var body: some View {
         NavigationStack {
@@ -59,7 +60,7 @@ struct ReviewImportView: View {
             .sensoryFeedback(.selection, trigger: selectedPlayer)
             .sensoryFeedback(.success, trigger: savedCount)
             .onAppear(perform: setUp)
-            .onChange(of: selectedPlayer) { _, _ in resetDecks() }
+            .onChange(of: selectedPlayer) { _, _ in refresh() }
         }
     }
 
@@ -134,11 +135,14 @@ struct ReviewImportView: View {
     private func setUp() {
         format = LogFormat.all.contains(lastFormat) ? lastFormat : LogFormat.defaultFormat
         selectedPlayer = names.first { PTCGLUsername.same($0, screenName) } ?? ""
-        resetDecks()
+        isDuplicate = existing.contains { $0.rawLog == draft.log.sourceText }
+        refresh()
     }
 
     /// Same as the web dialog: choosing a player refills both decks from detection.
-    private func resetDecks() {
+    private func refresh() {
+        metadata = ImportMetadata(log: draft.log, screenName: selectedPlayer)
+        summary = GameSummary(log: draft.log, me: selectedPlayer)
         archetype = metadata?.archetype ?? ""
         oppArchetype = metadata?.oppArchetype ?? ""
     }

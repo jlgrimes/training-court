@@ -187,13 +187,17 @@ public enum BattleLogParser {
         let userArch = userEnteredArchetype.flatMap { $0.isEmpty ? nil : $0 }
         let oppArch = oppArchetype.flatMap { $0.isEmpty ? nil : $0 }
 
+        // determineArchetype is pure, so compute it once per player instead of four times.
+        var detected: [String: String?] = [:]
+        for name in names {
+            detected[name] = ArchetypeDetector.determine(log: cleaned, playerName: name, language: language)
+        }
+
         let players: [BattleLogPlayer] = names.enumerated().map { index, name in
             let isCurrentUser = currentUserScreenName.map { PTCGLUsername.same(name, $0) } ?? false
             let opponent = names[index == 0 ? 1 : 0]
-            let deck = (isCurrentUser ? userArch : nil)
-                ?? ArchetypeDetector.determine(log: cleaned, playerName: name, language: language)
-            let oppDeck = (isCurrentUser ? oppArch : userArch)
-                ?? ArchetypeDetector.determine(log: cleaned, playerName: opponent, language: language)
+            let deck = (isCurrentUser ? userArch : nil) ?? detected[name] ?? nil
+            let oppDeck = (isCurrentUser ? oppArch : userArch) ?? detected[opponent] ?? nil
             return BattleLogPlayer(
                 name: name,
                 deck: deck,

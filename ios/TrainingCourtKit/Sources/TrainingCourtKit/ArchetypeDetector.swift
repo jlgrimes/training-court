@@ -66,6 +66,14 @@ public enum ArchetypeDetector {
 
     /// `getPokemonToFind` — ordered; the first entry that matches wins.
     public static func pokemonToFind(_ language: BattleLogLanguage) -> [PokemonToFindEntry] {
+        cachedLists[language]!
+    }
+
+    private static let cachedLists: [BattleLogLanguage: [PokemonToFindEntry]] = Dictionary(
+        uniqueKeysWithValues: BattleLogLanguage.allCases.map { ($0, buildPokemonToFind($0)) }
+    )
+
+    private static func buildPokemonToFind(_ language: BattleLogLanguage) -> [PokemonToFindEntry] {
         let s = strings(language)
         let names: [Any] = [
             // niche unplayed decks that have priority over the others for some reason
@@ -158,9 +166,8 @@ public enum ArchetypeDetector {
 
     /// `determineArchetype`
     public static func determine(log: [String], playerName: String, language: BattleLogLanguage) -> String? {
-        let drawnCardsLines = log
-            .filter { language.lineCouldContainArchetype($0, playerName: playerName) }
-            .map { $0.lowercased() }
+        let matcher = language.archetypeLineMatcher(playerName: playerName)
+        let drawnCardsLines = log.filter(matcher).map { $0.lowercased() }
 
         func logHas(_ needle: String) -> Bool {
             let n = needle.lowercased()

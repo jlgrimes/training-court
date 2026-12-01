@@ -8,11 +8,15 @@ struct GameDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var app
     @State private var confirmDelete = false
+    @State private var summary: GameSummary?
+    @State private var loaded = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if let summary = game.parsed()?.1 {
+                if !loaded {
+                    ProgressView().frame(maxWidth: .infinity).padding(.top, 60)
+                } else if let summary {
                     header
                     MatchupCard(summary: summary, myArchetype: game.archetype, opponentArchetype: game.oppArchetype)
                     syncCard
@@ -26,6 +30,11 @@ struct GameDetailView: View {
             .padding()
         }
         .background { Theme.background }
+        .task {
+            guard !loaded else { return }
+            summary = game.parsed()?.1
+            loaded = true
+        }
         .navigationTitle(game.isWin ? "Win" : "Loss")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -6,7 +6,14 @@ enum JS {
     /// `String.prototype.includes`, compared on raw code points (no Unicode canonical equivalence).
     static func includes(_ haystack: String, _ needle: String) -> Bool {
         if needle.isEmpty { return true }
-        return haystack.utf8.firstRange(of: needle.utf8) != nil
+        var h = haystack
+        var n = needle
+        return h.withUTF8 { hb in
+            n.withUTF8 { nb in
+                guard hb.count >= nb.count else { return false }
+                return memmem(hb.baseAddress!, hb.count, nb.baseAddress!, nb.count) != nil
+            }
+        }
     }
 
     /// `String.prototype.split('\n')`, splitting on the scalar so CRLF lines keep their `\r` like JS.

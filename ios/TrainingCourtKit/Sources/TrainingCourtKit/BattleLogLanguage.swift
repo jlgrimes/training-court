@@ -164,29 +164,43 @@ public enum BattleLogLanguage: String, Codable, CaseIterable, Sendable {
     }
 
     /// `getIfLineCouldContainArchetype`
-    func lineCouldContainArchetype(_ line: String, playerName p: String) -> Bool {
-        let has = { (s: String) in JS.includes(line, s) }
+    func lineCouldContainArchetype(_ line: String, playerName: String) -> Bool {
+        archetypeLineMatcher(playerName: playerName)(line)
+    }
+
+    /// Same checks as `getIfLineCouldContainArchetype`, with the player's strings built once.
+    func archetypeLineMatcher(playerName p: String) -> (String) -> Bool {
+        let benched = self.benched
         switch self {
         case .en:
-            return has("\(p) attached")
-                || has("\(p) played ")
-                || (has("\(p) drew ") && has(benched))
-                || has("\(p) evolved ")
-                || (has("\(p)'s ") && (has("was Knocked Out") || (has(" used") && !has("damage"))))
+            let attached = "\(p) attached", played = "\(p) played ", drew = "\(p) drew ", evolved = "\(p) evolved ", owns = "\(p)'s "
+            return { line in
+                let has = { (s: String) in JS.includes(line, s) }
+                return has(attached) || has(played) || (has(drew) && has(benched)) || has(evolved)
+                    || (has(owns) && (has("was Knocked Out") || (has(" used") && !has("damage"))))
+            }
         case .es:
-            return has("\(p) puso en juego a") && has(benched)
+            let put = "\(p) puso en juego a"
+            return { JS.includes($0, put) && JS.includes($0, benched) }
         case .de:
-            return (has(p) && has(" auf der Bank zu ") && has("entwickelt"))
-                || (has("\(p) hat") && has(benched))
+            let hat = "\(p) hat"
+            return { line in
+                let has = { (s: String) in JS.includes(line, s) }
+                return (has(p) && has(" auf der Bank zu ") && has("entwickelt")) || (has(hat) && has(benched))
+            }
         case .fr:
-            return (has("\(p) a joué") && has(benched)) || has(" de \(p) a utilisé ")
+            let played = "\(p) a joué", used = " de \(p) a utilisé "
+            return { (JS.includes($0, played) && JS.includes($0, benched)) || JS.includes($0, used) }
         case .it:
-            return has("\(p) ha pescato e giocato") && has(benched)
+            let drew = "\(p) ha pescato e giocato"
+            return { JS.includes($0, drew) && JS.includes($0, benched) }
         case .ptBR:
-            return (has("\(p) jogou") && has(benched))
-                || has("\(p) evoluiu")
-                || (has("\(p) usou") && !has("dano"))
-                || (has("\(p) de ") && has("foi Nocauteado"))
+            let played = "\(p) jogou", evolved = "\(p) evoluiu", used = "\(p) usou", of = "\(p) de "
+            return { line in
+                let has = { (s: String) in JS.includes(line, s) }
+                return (has(played) && has(benched)) || has(evolved) || (has(used) && !has("dano"))
+                    || (has(of) && has("foi Nocauteado"))
+            }
         }
     }
 }
