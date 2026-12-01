@@ -1,0 +1,158 @@
+{
+  "language": "de",
+  "winner": "player2",
+  "players": [
+    {
+      "name": "player1",
+      "deck": "terapagos",
+      "oppDeck": "ogerpon",
+      "result": "L"
+    },
+    {
+      "name": "player2",
+      "deck": "ogerpon",
+      "oppDeck": "terapagos",
+      "result": "W"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Vorbereitung",
+      "player": "",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 6
+      },
+      "actionCount": 9,
+      "detailCount": 3
+    },
+    {
+      "turnTitle": "Turn # 1 - Zug von player1",
+      "player": "player1",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 6
+      },
+      "actionCount": 11,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Turn # 1 - Zug von player2",
+      "player": "player2",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 6
+      },
+      "actionCount": 20,
+      "detailCount": 35
+    },
+    {
+      "turnTitle": "Turn # 2 - Zug von player1",
+      "player": "player1",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 6
+      },
+      "actionCount": 8,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Turn # 2 - Zug von player2",
+      "player": "player2",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 4
+      },
+      "actionCount": 24,
+      "detailCount": 31
+    },
+    {
+      "turnTitle": "Turn # 3 - Zug von player1",
+      "player": "player1",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 4
+      },
+      "actionCount": 6,
+      "detailCount": 5
+    },
+    {
+      "turnTitle": "Turn # 3 - Zug von player2",
+      "player": "player2",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 4
+      },
+      "actionCount": 9,
+      "detailCount": 3
+    },
+    {
+      "turnTitle": "Turn # 4 - Zug von player1",
+      "player": "player1",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 4
+      },
+      "actionCount": 8,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Turn # 4 - Zug von player2",
+      "player": "player2",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 2
+      },
+      "actionCount": 13,
+      "detailCount": 13
+    },
+    {
+      "turnTitle": "Turn # 5 - Zug von player1",
+      "player": "player1",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 2
+      },
+      "actionCount": 10,
+      "detailCount": 14
+    },
+    {
+      "turnTitle": "Turn # 5 - Zug von player2",
+      "player": "player2",
+      "prizesAfterTurn": {
+        "player1": 6,
+        "player2": 2
+      },
+      "actionCount": 11,
+      "detailCount": 9
+    }
+  ],
+  "metadata": {
+    "player1": {
+      "archetype": "terapagos",
+      "opp_archetype": "ogerpon",
+      "turn_order": "1",
+      "result": "L"
+    },
+    "player2": {
+      "archetype": "ogerpon",
+      "opp_archetype": "terapagos",
+      "turn_order": "2",
+      "result": "W"
+    }
+  },
+  "reversed": [
+    {
+      "name": "player2",
+      "deck": "ogerpon",
+      "oppDeck": "terapagos",
+      "result": "W"
+    },
+    {
+      "name": "player1",
+      "deck": "terapagos",
+      "oppDeck": "ogerpon",
+      "result": "L"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+// Shared build settings. Supabase values come from Secrets.xcconfig (gitignored).
+// Without it the app runs local-only and the Account screen says sync is off.
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+#include? "Secrets.xcconfig"
