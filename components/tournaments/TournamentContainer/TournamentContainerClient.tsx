@@ -63,15 +63,17 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
   }, []);
 
   const updateClientRoundsOnAdd = useCallback((newRound: Database['public']['Tables']['tournament rounds']['Row']) => {
-    setRounds([...rounds, newRound]);
-  }, [setRounds, rounds]);
+    setRounds(current => [
+      ...current.filter(round => round.id !== newRound.id && round.round_num !== newRound.round_num),
+      newRound,
+    ].sort((first, second) => first.round_num - second.round_num));
+  }, []);
 
-  const updateClientRoundsOnEdit = useCallback((newRound: Database['public']['Tables']['tournament rounds']['Row'], pos: number) => {
-    let newRounds = [...rounds];
-    newRounds[pos] = newRound;
-    
-    setRounds(newRounds);
-  }, [setRounds, rounds]);
+  const updateClientRoundsOnEdit = useCallback((newRound: Database['public']['Tables']['tournament rounds']['Row']) => {
+    setRounds(current => current.map(round => round.id === newRound.id ? newRound : round));
+  }, []);
+
+  const nextRoundNumber = rounds.reduce((largest, round) => Math.max(largest, round.round_num), 0) + 1;
 
   const updateClientTournamentDataOnEdit = useCallback((newName: string, newDate: DateRange, newCategory: TournamentCategory | null, newPlacement: TournamentPlacement | null, newFormat: string | null, newDecklistId: string | null) => {
     setTournamentDate(newDate);
@@ -185,8 +187,9 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                 <AddTournamentRound
                   tournamentId={props.tournament.id}
                   userId={props.user.id}
-                  editedRoundNumber={rounds.length + 1}
+                  editedRoundNumber={nextRoundNumber}
                   updateClientRounds={updateClientRoundsOnAdd}
+                  replaceClientRounds={setRounds}
                   roundsTableName={config.roundsTable}
                 />
               )}

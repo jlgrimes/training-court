@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../ui/button";
 import { Card, CardHeader, CardTitle } from "../../ui/card";
 import { createClient } from "@/utils/supabase/client";
@@ -12,6 +12,9 @@ import { Database } from "@/database.types";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ImmediateMatchEndScenarios, MATCH_END_REASONS } from "../TournamentConstants/constants";
 import { Label } from "@/components/ui/label";
+import { useGT } from "gt-react";
+
+type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
 
 export interface TournamentRoundEditProps {
   editing: boolean;
@@ -20,13 +23,15 @@ export interface TournamentRoundEditProps {
   tournamentId: string;
   userId: string;
   editedRoundNumber: number;
-  existingRound?: Database['public']['Tables']['tournament rounds']['Row'];
-  updateClientRounds: (newRound: Database['public']['Tables']['tournament rounds']['Row']) => void
+  existingRound?: RoundRow;
+  updateClientRounds: (newRound: RoundRow) => void;
+  replaceClientRounds?: (rounds: RoundRow[]) => void;
   roundsTableName?: string;
 }
 
 export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const { toast } = useToast();
+  const gt = useGT();
   const roundsTable = props.roundsTableName ?? 'tournament rounds';
 
   const [deck, setDeck] = useState<string | undefined>(undefined);
@@ -34,9 +39,11 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const [turnOrders, setTurnOrders] = useState<string[]>([]);
   const [immediateMatchEnd, setImmediateMatchEnd] = useState<ImmediateMatchEndScenarios | null>(null);
   const [loading, setLoading] = useState(false);
+  const saving = useRef(false);
+  const newRoundId = useRef<string>();
 
   const ifChangesWereMade: boolean = useMemo(() => {
-    return (props.existingRound?.deck !== deck) || (props.existingRound?.result.join() !== result.join()) || (props.existingRound.match_end_reason !== immediateMatchEnd) ||((props.existingRound?.turn_orders?.join() ?? '') !== turnOrders.join());
+    return !props.existingRound || (props.existingRound.deck !== deck) || (props.existingRound.result.join() !== result.join()) || (props.existingRound.match_end_reason !== immediateMatchEnd) || ((props.existingRound.turn_orders?.join() ?? '') !== turnOrders.join());
   }, [props.existingRound, deck, result, immediateMatchEnd, turnOrders]);
 
   useEffect(() => {
@@ -69,49 +76,55 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
     }
   }, [props.existingRound?.turn_orders, props.existingRound?.result]);
 
-  const handleRoundEdit = useCallback(async () => {
+  const handleRoundEdit = async () => {
+    if (saving.current) return;
+    saving.current = true;
     setLoading(true);
-    const supabase = createClient();
-    
-    const payload = {
-      tournament: props.tournamentId,
-      round_num: props.editedRoundNumber,
-      result,
-      deck,
-      user: props.userId,
-      match_end_reason: immediateMatchEnd ?? null,
-      turn_orders: turnOrders,
-    };
-  
+
     try {
-      let response;
-      
-      if (props.existingRound) {
-        response = await supabase
+      const supabase = createClient();
+      const table = supabase.from(roundsTable);
+      const details = { result, deck, match_end_reason: immediateMatchEnd, turn_orders: turnOrders };
+      const request = props.existingRound
+        ? table.update(details).eq('id', props.existingRound.id).eq('tournament', props.tournamentId)
+        : table.insert({
+          ...details,
+          id: newRoundId.current ??= crypto.randomUUID(),
+          tournament: props.tournamentId,
+          round_num: props.editedRoundNumber,
+          user: props.userId,
+        });
+      const { data, error } = await request.select().returns<RoundRow[]>().single();
+
+      if (!props.existingRound && error?.code === '23505') {
+        const { data: currentRounds, error: refreshError } = await supabase
           .from(roundsTable)
-          .update(payload)
+          .select('*')
           .eq('tournament', props.tournamentId)
-          .eq('round_num', props.editedRoundNumber)
-          .select()
-          .returns<Database['public']['Tables']['tournament rounds']['Row'][]>();
-      } else {
-        response = await supabase
-          .from(roundsTable)
-          .insert(payload)
-          .select()
-          .returns<Database['public']['Tables']['tournament rounds']['Row'][]>();
+          .order('round_num', { ascending: true })
+          .returns<RoundRow[]>();
+
+        if (refreshError) throw new Error(refreshError.message);
+        props.replaceClientRounds?.(currentRounds);
+
+        // A retry can arrive after the first request saved but lost its response.
+        if (currentRounds.some(round => round.id === newRoundId.current)) {
+          props.setEditing(false);
+        } else {
+          toast({
+            title: gt('Round already saved', { $id: 'tournaments.rounds.conflictTitle' }),
+            description: gt('The round list has been refreshed. Review the round number before saving your draft.', { $id: 'tournaments.rounds.conflictDescription' }),
+          });
+        }
+        return;
       }
-  
-      if (response.error) {
-        throw new Error(response.error.message);
-      }
-  
-      if (response.data?.length > 0) {
-        props.updateClientRounds(response.data[0]);
-        setResult([]);
-        setImmediateMatchEnd(null);
-        props.setEditing(false);
-      }
+
+      if (error) throw new Error(error.message);
+
+      props.updateClientRounds(data);
+      setResult([]);
+      setImmediateMatchEnd(null);
+      props.setEditing(false);
     } catch (error) {
       toast({
         variant: "destructive",
@@ -119,9 +132,10 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
         description: error instanceof Error ? error.message : "An unexpected error occurred.",
       });
     } finally {
+      saving.current = false;
       setLoading(false);
     }
-  }, [props.tournamentId, deck, result, immediateMatchEnd, props.setEditing, turnOrders, roundsTable]);
+  };
   
 
   if (props.editing) return (
@@ -161,7 +175,9 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
           <div className="grid grid-cols-3 gap-2">
             <Button className='col-span-2' onClick={handleRoundEdit} type="submit" disabled={loading || (!ifChangesWereMade || ((immediateMatchEnd === null) && (!deck || (result.length === 0))))}>
               {loading ? (<><Loader2 className="animate-spin mr-2 h-4 w-4 text-white" /> Saving...</>) : props.existingRound ? 'Update round' : 'Add round'}</Button>
-            <Button variant='secondary' onClick={() => props.setEditing(false)}>Cancel</Button>
+            <Button variant='secondary' type="button" disabled={loading} onClick={() => {
+              if (!saving.current) props.setEditing(false);
+            }}>Cancel</Button>
           </div>
       </div>
       </CardHeader>

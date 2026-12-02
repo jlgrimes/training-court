@@ -1,4 +1,6 @@
 {
+  "tournaments.rounds.conflictTitle": "บันทึกรอบนี้แล้ว",
+  "tournaments.rounds.conflictDescription": "อัปเดตรายการรอบแล้ว ตรวจสอบหมายเลขรอบก่อนบันทึกฉบับร่าง",
   "battleLogs.replay.evidence.reason.attachmentSource": "ไม่สามารถระบุแหล่งที่มาของการ์ดที่ติดอยู่ (บนมือ สำรับ หรือกองทิ้ง) จากบันทึกและกฎที่รองรับได้",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "บันทึกไม่ได้ระบุว่าการ์ดที่สับกลับมาจากบนมือหรือสนาม",
   "battleLogs.replay.evidence.reason.ability": "บันทึกไม่ได้ระบุว่าโปเกมอนตัวใดใช้ความสามารถ",

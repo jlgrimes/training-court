@@ -10,8 +10,7 @@ interface TournamentRoundListProps {
   userId: string | undefined;
   rounds: Database['public']['Tables']['tournament rounds']['Row'][];
   updateClientRoundsOnEdit: (
-    newRound: Database['public']['Tables']['tournament rounds']['Row'],
-    pos: number
+    newRound: Database['public']['Tables']['tournament rounds']['Row']
   ) => void;
   roundsTableName?: string;
   hatType?: string | null;
@@ -32,9 +31,9 @@ export const computeRoundListLayout = (availableHeight: number, contentHeight: n
 };
 
 export default function TournamentRoundList(props: TournamentRoundListProps) {
-  const [editingRoundIdx, setEditingRoundIdx] = useState<number | null>(null);
-  const handleEditingRoundToggle = useCallback((roundIdx: number) => {
-    setEditingRoundIdx(prev => (roundIdx === prev ? null : roundIdx));
+  const [editingRoundId, setEditingRoundId] = useState<string | null>(null);
+  const handleEditingRoundToggle = useCallback((roundId: string) => {
+    setEditingRoundId(prev => (roundId === prev ? null : roundId));
   }, []);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -122,15 +121,15 @@ export default function TournamentRoundList(props: TournamentRoundListProps) {
             <span className="col-span-1 text-right"><T id="tournaments.rounds.result">Result</T></span>
           </div>
 
-          {rounds.map((round, idx) => (
+          {rounds.map(round => (
             <TournamentRound
               key={round.id}
               tournament={props.tournament}
               userId={props.userId}
               round={round}
               updateClientRoundsOnEdit={props.updateClientRoundsOnEdit}
-              isEditing={editingRoundIdx === idx}
-              handleEditingRoundToggle={() => handleEditingRoundToggle(idx)}
+              isEditing={editingRoundId === round.id}
+              handleEditingRoundToggle={() => handleEditingRoundToggle(round.id)}
               roundsTableName={props.roundsTableName}
               hatType={props.hatType}
             />

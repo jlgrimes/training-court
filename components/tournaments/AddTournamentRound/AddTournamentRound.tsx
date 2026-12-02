@@ -11,6 +11,7 @@ export interface AddTournamentRoundProps {
   userId: string;
   editedRoundNumber: number;
   updateClientRounds: (newRound: Database['public']['Tables']['tournament rounds']['Row']) => void
+  replaceClientRounds: (rounds: Database['public']['Tables']['tournament rounds']['Row'][]) => void;
   roundsTableName?: string;
 }
 
@@ -25,6 +26,7 @@ export default function AddTournamentRound(props: AddTournamentRoundProps) {
       userId={props.userId}
       editedRoundNumber={props.editedRoundNumber}
       updateClientRounds={props.updateClientRounds}
+      replaceClientRounds={props.replaceClientRounds}
       roundsTableName={props.roundsTableName}
     />
   )
