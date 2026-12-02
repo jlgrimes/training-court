@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { T } from 'gt-react';
+import { T, useGT } from 'gt-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { HatType, hatOverlays } from '@/components/archetype/sprites/hats/hats.config';
@@ -29,6 +29,7 @@ const options: HatOptionValue[] = ['none', ...Object.keys(hatOverlays) as HatTyp
 
 export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditDialogProps) {
   const { toast } = useToast();
+  const gt = useGT();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const requestPending = useRef(false);
@@ -40,7 +41,7 @@ export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditD
 
     try {
       await onChange(option === 'none' ? null : option);
-      toast({ title: <T id="tournaments.hats.saved">Hat selection saved</T> });
+      toast({ title: gt("Hat selection saved", { $id: "tournaments.hats.saved" }) });
       setOpen(false);
     } catch (error: unknown) {
       const message = error && typeof error === 'object' && 'message' in error
