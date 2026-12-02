@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { T } from 'gt-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { HatType, hatOverlays } from '@/components/archetype/sprites/hats/hats.config';
@@ -16,126 +17,79 @@ interface HatEditDialogProps {
   onChange: (nextHat: string | null) => Promise<void> | void;
 }
 
-interface HatOption {
-  value: HatOptionValue;
-  label: string;
-  description?: string;
-  disabled?: boolean;
-  purchaseType?: string;
-}
-
-const formatHatLabel = (hat: HatOptionValue) => {
-  if (hat === 'none') return 'No hat';
-  return `${hat.charAt(0).toUpperCase()}${hat.slice(1)} hat`;
+const labels = {
+  none: <T id="tournaments.hats.none">No hat</T>,
+  santa: <T id="tournaments.hats.santa">Santa hat</T>,
+  elf: <T id="tournaments.hats.elf">Elf hat</T>,
+  frost: <T id="tournaments.hats.frost">Frost hat</T>,
+  midnight: <T id="tournaments.hats.midnight">Midnight hat</T>,
 };
 
-const getDisabledDescription = (purchaseType?: string) => {
-  if (purchaseType === 'purchasable') return 'Requires purchase.';
-  if (purchaseType === 'not-for-sale') return 'Not for sale.';
-  return 'Unavailable right now.';
-};
+const options: HatOptionValue[] = ['none', ...Object.keys(hatOverlays) as HatType[]];
 
 export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditDialogProps) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const [savingValue, setSavingValue] = useState<HatOptionValue | null>(null);
+  const [saving, setSaving] = useState(false);
+  const requestPending = useRef(false);
 
-  const currentHatOverlay = currentHat ? hatOverlays[currentHat as HatType] : undefined;
-  const currentHatDisabled = currentHat === 'santa' || !!currentHatOverlay?.disabled;
-
-  const hatOptions: HatOption[] = [
-    { value: 'none', label: 'No hat', description: 'Keep sprites unadorned.' },
-    ...Object.entries(hatOverlays).map(([key, hat]) => {
-      const isDisabled = key === 'santa' || !!hat.disabled;
-      return {
-        value: key as HatType,
-        label: formatHatLabel(key as HatType),
-        description: isDisabled ? getDisabledDescription(hat.purchaseType) : 'Add a festive overlay to your decks.',
-        disabled: isDisabled,
-        purchaseType: hat.purchaseType,
-      };
-    }),
-  ];
-
-  const isOptionDisabled = (option: HatOption) => {
-    if (savingValue) return true;
-    if (currentHatDisabled) return true;
-    if (option.value === 'none') return false;
-    if (option.value === 'santa') return true;
-    return !!option.disabled;
-  };
-
-  const handleSelect = async (option: HatOption) => {
-    if (isOptionDisabled(option)) return;
-    const nextHat = option.value === 'none' ? null : option.value;
-    setSavingValue(option.value);
+  const handleSelect = async (option: HatOptionValue) => {
+    if (requestPending.current) return;
+    requestPending.current = true;
+    setSaving(true);
 
     try {
-      await onChange(nextHat);
-      toast({
-        title: nextHat ? `${formatHatLabel(option.value)} applied` : 'Hat removed',
-      });
+      await onChange(option === 'none' ? null : option);
+      toast({ title: <T id="tournaments.hats.saved">Hat selection saved</T> });
       setOpen(false);
-    } catch (e: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Could not update hat',
-        description: e?.message ?? 'Please try again.',
-      });
+    } catch (error: unknown) {
+      const message = error && typeof error === 'object' && 'message' in error
+        ? String(error.message)
+        : 'Please try again.';
+      toast({ variant: 'destructive', title: 'Could not update hat', description: message });
     } finally {
-      setSavingValue(null);
+      requestPending.current = false;
+      setSaving(false);
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="w-8 h-8"><Sparkles className="h-4 w-4" color="gray" /></Button>
+        <Button variant="ghost" size="icon" className="w-8 h-8">
+          <Sparkles aria-hidden="true" className="h-4 w-4" color="gray" />
+          <span className="sr-only"><T id="tournaments.hats.choose">Choose a hat</T></span>
+        </Button>
       </DialogTrigger>
-      <DialogContent className="w-[min(92vw,640px)] sm:rounded-2xl">
+      <DialogContent className="w-[min(92vw,640px)] max-h-[90vh] overflow-y-auto sm:rounded-2xl">
         <DialogHeader>
           <DialogTitle>Choose a hat for {tournamentName}</DialogTitle>
           <p className="text-sm text-muted-foreground">Applies to this tournament only.</p>
-          {currentHatDisabled && (
-            <p className="text-xs text-muted-foreground">This hat is locked and cannot be changed yet.</p>
-          )}
         </DialogHeader>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-          {hatOptions.map((option) => {
-            const isActive = (currentHat ?? 'none') === option.value;
-            const isDisabled = option.disabled
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2" aria-busy={saving}>
+          {options.map((option) => {
+            const isActive = (currentHat ?? 'none') === option;
             return (
               <button
-                key={option.value}
+                key={option}
                 type="button"
                 onClick={() => handleSelect(option)}
+                aria-pressed={isActive}
+                disabled={saving}
                 className={cn(
                   'flex items-center gap-3 rounded-lg border p-3 text-left transition',
-                  !isDisabled && 'hover:border-primary/60 hover:bg-muted',
-                  isActive && 'border-primary bg-primary/5',
-                  isDisabled && 'cursor-not-allowed opacity-60'
+                  'enabled:hover:border-primary/60 enabled:hover:bg-muted disabled:opacity-60',
+                  isActive && 'border-primary bg-primary/5'
                 )}
-                disabled={isDisabled}
               >
                 <div className="relative flex h-12 w-12 items-center justify-center rounded-md border bg-background">
-                  {option.value !== 'none' ? (
-                    <img
-                      src={hatOverlays[option.value as HatType].src}
-                      alt={option.label}
-                      className="h-10 w-10 object-contain"
-                    />
-                  ) : (
-                    <span className="text-xs text-muted-foreground">None</span>
+                  {option !== 'none' && (
+                    <img src={hatOverlays[option].src} alt="" className="h-10 w-10 object-contain" />
                   )}
-                  {isActive && <Check className="absolute -right-1 -top-1 h-4 w-4 text-primary" />}
+                  {isActive && <Check aria-hidden="true" className="absolute -right-1 -top-1 h-4 w-4 text-primary" />}
                 </div>
-                <div className="flex-1">
-                  <div className="font-medium leading-tight">{option.label}</div>
-                  {option.description && (
-                    <p className="text-xs text-muted-foreground">{option.description}</p>
-                  )}
-                </div>
+                <span className="font-medium leading-tight">{labels[option]}</span>
               </button>
             );
           })}

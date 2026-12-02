@@ -32,12 +32,14 @@ export const Sprite = (props: SpriteProps) => {
         <CircleHelpIcon/>
       ) : (
         nameSplit.map((name, index) => {
-          const hatBase = props.hatType ? hatOverlays[props.hatType as HatType] : undefined;
-          const normalized = name?.toLowerCase() ?? '';
+          const hatBase = props.hatType && Object.prototype.hasOwnProperty.call(hatOverlays, props.hatType)
+            ? hatOverlays[props.hatType as HatType]
+            : undefined;
+          const normalized = name?.toLowerCase().replace(/\s+/g, '-') ?? '';
           const hatOverride = hatBase?.perPokemon?.[normalized];
           const hat = hatBase
             ? {
-                src: hatOverride?.src ?? hatBase.src,
+                src: hatBase.src,
                 offsetX: hatOverride?.offsetX ?? hatBase.offsetX,
                 offsetY: hatOverride?.offsetY ?? hatBase.offsetY,
                 scale: hatOverride?.scale ?? hatBase.scale,

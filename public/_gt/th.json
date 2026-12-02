@@ -308,5 +308,12 @@
   "battleLogs.input.selectPlayer": "คุณเป็นผู้เล่นคนไหน?",
   "battleLogs.input.playerPreference": "ชื่อที่เลือกจะถูกบันทึกในการตั้งค่าเมื่อคุณนำเข้าบันทึกนี้",
   "battleLogs.input.selectPlayerPlaceholder": "เลือกชื่อของคุณ",
-  "battleLogs.input.usernameUpdateFailed": "บันทึกของคุณถูกบันทึกแล้ว แต่ไม่สามารถอัปเดตชื่อผู้ใช้ได้ โปรดอัปเดตในการตั้งค่า"
+  "battleLogs.input.usernameUpdateFailed": "บันทึกของคุณถูกบันทึกแล้ว แต่ไม่สามารถอัปเดตชื่อผู้ใช้ได้ โปรดอัปเดตในการตั้งค่า",
+  "tournaments.hats.none": "ไม่ใส่หมวก",
+  "tournaments.hats.santa": "หมวกซานต้า",
+  "tournaments.hats.elf": "หมวกเอลฟ์",
+  "tournaments.hats.frost": "หมวกน้ำแข็ง",
+  "tournaments.hats.midnight": "หมวกเที่ยงคืน",
+  "tournaments.hats.saved": "บันทึกหมวกที่เลือกแล้ว",
+  "tournaments.hats.choose": "เลือกหมวก"
 }

@@ -83,17 +83,14 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
   }, []);
 
   const handleHatChange = useCallback(async (nextHat: string | null) => {
-    setHatType(nextHat);
     const supabase = (await import("@/utils/supabase/client")).createClient();
     const { error } = await supabase
       .from(config.tournamentsTable as any)
       .update({ hat_type: nextHat })
       .eq('id', props.tournament.id);
-    if (error) {
-      setHatType(props.tournament.hat_type ?? null);
-      throw error;
-    }
-  }, [config.tournamentsTable, props.tournament.hat_type, props.tournament.id]);
+    if (error) throw error;
+    setHatType(nextHat);
+  }, [config.tournamentsTable, props.tournament.id]);
 
   return (
     <div className="w-full flex justify-center px-4 sm:px-8">

@@ -308,5 +308,12 @@
   "battleLogs.input.selectPlayer": "¿Qué jugador eres?",
   "battleLogs.input.playerPreference": "El nombre seleccionado se guardará en Preferencias cuando importes este registro.",
   "battleLogs.input.selectPlayerPlaceholder": "Selecciona tu nombre",
-  "battleLogs.input.usernameUpdateFailed": "Tu registro se ha guardado, pero no se ha podido actualizar tu nombre de usuario. Actualízalo en Preferencias."
+  "battleLogs.input.usernameUpdateFailed": "Tu registro se ha guardado, pero no se ha podido actualizar tu nombre de usuario. Actualízalo en Preferencias.",
+  "tournaments.hats.none": "Sin gorro",
+  "tournaments.hats.santa": "Gorro de Papá Noel",
+  "tournaments.hats.elf": "Gorro de elfo",
+  "tournaments.hats.frost": "Gorro de escarcha",
+  "tournaments.hats.midnight": "Gorro de medianoche",
+  "tournaments.hats.saved": "Selección de gorro guardada",
+  "tournaments.hats.choose": "Elegir un gorro"
 }

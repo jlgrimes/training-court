@@ -308,5 +308,12 @@
   "battleLogs.input.selectPlayer": "Welcher Spieler bist du?",
   "battleLogs.input.playerPreference": "Dein ausgewählter Benutzername wird beim Import dieses Spielprotokolls in den Einstellungen gespeichert.",
   "battleLogs.input.selectPlayerPlaceholder": "Wähle deinen Benutzernamen",
-  "battleLogs.input.usernameUpdateFailed": "Dein Spielprotokoll wurde gespeichert, aber dein Benutzername konnte nicht aktualisiert werden. Bitte ändere ihn in den Einstellungen."
+  "battleLogs.input.usernameUpdateFailed": "Dein Spielprotokoll wurde gespeichert, aber dein Benutzername konnte nicht aktualisiert werden. Bitte ändere ihn in den Einstellungen.",
+  "tournaments.hats.none": "Keine Mütze",
+  "tournaments.hats.santa": "Weihnachtsmütze",
+  "tournaments.hats.elf": "Elfenmütze",
+  "tournaments.hats.frost": "Frostmütze",
+  "tournaments.hats.midnight": "Mitternachtsmütze",
+  "tournaments.hats.saved": "Mützenauswahl gespeichert",
+  "tournaments.hats.choose": "Mütze auswählen"
 }
