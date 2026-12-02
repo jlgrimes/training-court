@@ -311,9 +311,9 @@
   "battleLogs.input.usernameUpdateFailed": "日志已保存，但无法更新您的用户名。请在偏好设置中进行更新。",
   "tournaments.hats.none": "不戴帽子",
   "tournaments.hats.santa": "圣诞帽",
-  "tournaments.hats.elf": "精灵帽",
-  "tournaments.hats.frost": "冰霜帽",
-  "tournaments.hats.midnight": "午夜帽",
+  "tournaments.hats.baseball": "棒球帽",
+  "tournaments.hats.top": "高顶礼帽",
+  "tournaments.hats.cowboy": "牛仔帽",
   "tournaments.hats.saved": "已保存帽子选择",
   "tournaments.hats.choose": "选择帽子"
 }

@@ -311,9 +311,9 @@
   "battleLogs.input.usernameUpdateFailed": "Votre journal a été enregistré, mais votre nom d’utilisateur n’a pas pu être mis à jour. Veuillez le modifier dans les préférences.",
   "tournaments.hats.none": "Sans bonnet",
   "tournaments.hats.santa": "Bonnet du père Noël",
-  "tournaments.hats.elf": "Bonnet de lutin",
-  "tournaments.hats.frost": "Bonnet givré",
-  "tournaments.hats.midnight": "Bonnet de minuit",
+  "tournaments.hats.baseball": "Casquette de baseball",
+  "tournaments.hats.top": "Haut-de-forme",
+  "tournaments.hats.cowboy": "Chapeau de cow-boy",
   "tournaments.hats.saved": "Choix du bonnet enregistré",
   "tournaments.hats.choose": "Choisir un bonnet"
 }

@@ -311,9 +311,9 @@
   "battleLogs.input.usernameUpdateFailed": "บันทึกของคุณถูกบันทึกแล้ว แต่ไม่สามารถอัปเดตชื่อผู้ใช้ได้ โปรดอัปเดตในการตั้งค่า",
   "tournaments.hats.none": "ไม่ใส่หมวก",
   "tournaments.hats.santa": "หมวกซานต้า",
-  "tournaments.hats.elf": "หมวกเอลฟ์",
-  "tournaments.hats.frost": "หมวกน้ำแข็ง",
-  "tournaments.hats.midnight": "หมวกเที่ยงคืน",
+  "tournaments.hats.baseball": "หมวกเบสบอล",
+  "tournaments.hats.top": "หมวกทรงสูง",
+  "tournaments.hats.cowboy": "หมวกคาวบอย",
   "tournaments.hats.saved": "บันทึกหมวกที่เลือกแล้ว",
   "tournaments.hats.choose": "เลือกหมวก"
 }

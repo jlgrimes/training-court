@@ -311,9 +311,9 @@
   "battleLogs.input.usernameUpdateFailed": "로그는 저장되었지만 사용자 이름을 업데이트하지 못했습니다. 설정에서 변경해 주세요.",
   "tournaments.hats.none": "모자 없음",
   "tournaments.hats.santa": "산타 모자",
-  "tournaments.hats.elf": "엘프 모자",
-  "tournaments.hats.frost": "서리 모자",
-  "tournaments.hats.midnight": "한밤중 모자",
+  "tournaments.hats.baseball": "야구 모자",
+  "tournaments.hats.top": "실크햇",
+  "tournaments.hats.cowboy": "카우보이 모자",
   "tournaments.hats.saved": "모자 선택을 저장했습니다",
   "tournaments.hats.choose": "모자 선택"
 }

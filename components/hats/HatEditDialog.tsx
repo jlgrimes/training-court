@@ -20,9 +20,9 @@ interface HatEditDialogProps {
 const labels = {
   none: <T id="tournaments.hats.none">No hat</T>,
   santa: <T id="tournaments.hats.santa">Santa hat</T>,
-  elf: <T id="tournaments.hats.elf">Elf hat</T>,
-  frost: <T id="tournaments.hats.frost">Frost hat</T>,
-  midnight: <T id="tournaments.hats.midnight">Midnight hat</T>,
+  baseball: <T id="tournaments.hats.baseball">Baseball cap</T>,
+  top: <T id="tournaments.hats.top">Top hat</T>,
+  cowboy: <T id="tournaments.hats.cowboy">Cowboy hat</T>,
 };
 
 const options: HatOptionValue[] = ['none', ...Object.keys(hatOverlays) as HatType[]];

@@ -311,9 +311,9 @@
   "battleLogs.input.usernameUpdateFailed": "Il registro è stato salvato, ma non è stato possibile aggiornare il tuo nome utente. Aggiornalo nelle Preferenze.",
   "tournaments.hats.none": "Nessun cappello",
   "tournaments.hats.santa": "Cappello di Babbo Natale",
-  "tournaments.hats.elf": "Cappello da elfo",
-  "tournaments.hats.frost": "Cappello di ghiaccio",
-  "tournaments.hats.midnight": "Cappello di mezzanotte",
+  "tournaments.hats.baseball": "Cappellino da baseball",
+  "tournaments.hats.top": "Cilindro",
+  "tournaments.hats.cowboy": "Cappello da cowboy",
   "tournaments.hats.saved": "Scelta del cappello salvata",
   "tournaments.hats.choose": "Scegli un cappello"
 }

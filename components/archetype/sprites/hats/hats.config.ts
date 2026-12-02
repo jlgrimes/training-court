@@ -1,4 +1,4 @@
-export type HatType = 'santa' | 'elf' | 'frost' | 'midnight';
+export type HatType = 'santa' | 'baseball' | 'top' | 'cowboy';
 
 interface HatPlacement {
   /** Pixel offsets from the top-left of the sprite. */
@@ -18,7 +18,8 @@ const sharedPlacement = {
   offsetY: -12,
   scale: 0.85,
   perPokemon: {
-    // tweak positions for specific sprites
+    // These offsets and scales apply to every hat for this sprite.
+    slowking: { offsetX: 7, offsetY: -4, scale: 0.72 },
     gardevoir: { offsetX: 5, offsetY: -12, scale: 0.9 },
     charizard: { offsetX: -4, offsetY: -7, scale: 0.85 },
     pidgeot: { offsetX: -2, offsetY: -8, scale: 0.75 },
@@ -43,7 +44,7 @@ const sharedPlacement = {
 
 export const hatOverlays: Record<HatType, HatOverlay> = {
   santa: { ...sharedPlacement, src: '/hats/santa.png' },
-  elf: { ...sharedPlacement, src: '/hats/elf-hat.png' },
-  frost: { ...sharedPlacement, src: '/hats/frost-hat.png' },
-  midnight: { ...sharedPlacement, src: '/hats/midnight-hat.png' },
+  baseball: { ...sharedPlacement, src: '/hats/baseball-hat.png' },
+  top: { ...sharedPlacement, src: '/hats/top-hat.png' },
+  cowboy: { ...sharedPlacement, src: '/hats/cowboy-hat.png' },
 };
