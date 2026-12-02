@@ -1,4 +1,6 @@
 {
+  "tournaments.rounds.conflictTitle": "ラウンドは保存済みです",
+  "tournaments.rounds.conflictDescription": "ラウンド一覧を更新しました。下書きを保存する前にラウンド番号を確認してください。",
   "battleLogs.replay.evidence.reason.attachmentSource": "ログと対応ルールからは、つけたカードの移動元（手札・山札・トラッシュ）を特定できません。",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "ログでは、山札に戻したカードが手札と場のどちらにあったかを区別できません。",
   "battleLogs.replay.evidence.reason.ability": "ログでは、同じポケモンのどの個体が特性を使ったかを区別できません。",

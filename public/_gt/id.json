@@ -1,4 +1,6 @@
 {
+  "tournaments.rounds.conflictTitle": "Ronde sudah disimpan",
+  "tournaments.rounds.conflictDescription": "Daftar ronde telah diperbarui. Periksa nomor ronde sebelum menyimpan draf Anda.",
   "battleLogs.replay.evidence.reason.attachmentSource": "Asal kartu yang dipasang (tangan, dek, atau tumpukan buangan) tidak dapat ditentukan dari log dan aturan yang didukung.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "Log tidak menjelaskan apakah kartu yang dikocok berasal dari tangan atau arena.",
   "battleLogs.replay.evidence.reason.ability": "Log tidak menjelaskan salinan Pokémon mana yang menggunakan Ability.",

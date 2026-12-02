@@ -1,4 +1,6 @@
 {
+  "tournaments.rounds.conflictTitle": "Ronda ya guardada",
+  "tournaments.rounds.conflictDescription": "Se ha actualizado la lista de rondas. Revisa el número de ronda antes de guardar tu borrador.",
   "battleLogs.replay.evidence.reason.attachmentSource": "No se puede determinar el origen de la carta unida (mano, baraja o pila de descartes) a partir del registro y las reglas compatibles.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "El registro no distingue si la carta barajada procedía de la mano o del tablero.",
   "battleLogs.replay.evidence.reason.ability": "El registro no distingue qué copia del Pokémon usó la habilidad.",

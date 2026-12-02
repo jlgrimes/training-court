@@ -1,4 +1,6 @@
 {
+  "tournaments.rounds.conflictTitle": "Manche déjà enregistrée",
+  "tournaments.rounds.conflictDescription": "La liste des manches a été actualisée. Vérifiez le numéro de la manche avant d’enregistrer votre brouillon.",
   "battleLogs.replay.evidence.reason.attachmentSource": "L’origine de la carte attachée (main, deck ou défausse) ne peut pas être déterminée à partir du journal et des règles prises en charge.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "Le journal ne précise pas si la carte mélangée venait de la main ou du plateau.",
   "battleLogs.replay.evidence.reason.ability": "Le journal ne précise pas quel exemplaire du Pokémon a utilisé le talent.",
