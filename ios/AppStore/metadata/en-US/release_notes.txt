@@ -1,1 +1,0 @@
-The first version of Training Court for iPhone: import a Pokémon TCG Live battle log and save it as a game.

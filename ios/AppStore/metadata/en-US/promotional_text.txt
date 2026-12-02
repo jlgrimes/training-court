@@ -1,1 +1,0 @@
-Turn a copied Pokémon TCG Live battle log into a saved game: both decks, the winner, prizes, who went first and every turn.

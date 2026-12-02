@@ -10,3 +10,4 @@ xcuserdata/
 
 # Supabase URL and anon key live here; never commit it.
 Config/Secrets.xcconfig
+.asc/
