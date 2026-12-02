@@ -1,4 +1,4 @@
-export type HatType = 'santa' | 'baseball' | 'top' | 'cowboy';
+export type HatType = 'santa' | 'baseball' | 'top' | 'beanie';
 
 interface HatPlacement {
   /** Pixel offsets from the top-left of the sprite. */
@@ -59,5 +59,5 @@ export const hatOverlays: Record<HatType, HatOverlay> = {
   santa: { ...sharedPlacement, src: '/hats/santa.png' },
   baseball: { ...sharedPlacement, src: '/hats/baseball-hat.png' },
   top: { ...sharedPlacement, src: '/hats/top-hat.png' },
-  cowboy: { ...sharedPlacement, src: '/hats/cowboy-hat.png' },
+  beanie: { ...sharedPlacement, src: '/hats/beanie-hat.png' },
 };

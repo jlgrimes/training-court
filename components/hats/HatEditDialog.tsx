@@ -22,7 +22,7 @@ const labels = {
   santa: <T id="tournaments.hats.santa">Santa hat</T>,
   baseball: <T id="tournaments.hats.baseball">Baseball cap</T>,
   top: <T id="tournaments.hats.top">Top hat</T>,
-  cowboy: <T id="tournaments.hats.cowboy">Cowboy hat</T>,
+  beanie: <T id="tournaments.hats.beanie">Green beanie</T>,
 };
 
 const options: HatOptionValue[] = ['none', ...Object.keys(hatOverlays) as HatType[]];
@@ -33,6 +33,7 @@ export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditD
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const requestPending = useRef(false);
+  const activeHat = options.find((option) => option === currentHat) ?? 'none';
 
   const handleSelect = async (option: HatOptionValue) => {
     if (requestPending.current) return;
@@ -70,7 +71,7 @@ export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditD
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2" aria-busy={saving}>
           {options.map((option) => {
-            const isActive = (currentHat ?? 'none') === option;
+            const isActive = activeHat === option;
             return (
               <button
                 key={option}
