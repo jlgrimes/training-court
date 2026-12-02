@@ -46,6 +46,10 @@ xcodegen
 
 Without it the app is fully usable and local-only.
 
+## App Store
+
+The listing text, privacy answers, screenshot list and the by-hand steps to ship a build are in [`AppStore/README.md`](AppStore/README.md). The privacy policy and support pages it points to are `app/privacy` and `app/support` on the website.
+
 ## Known differences / notes
 
 - Saved fields (`archetype`, `opp_archetype`, `turn_order`, `result`) are computed exactly like the web. The web's turn attribution matches player names by substring, so when one name contains the other (e.g. `test` / `testOpp`) the web saves the wrong `turn_order`. The app keeps that for parity in saved data but uses exact names for the on-screen timeline, first/second and prize counts.

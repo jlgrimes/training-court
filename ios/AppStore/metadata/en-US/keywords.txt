@@ -1,0 +1,1 @@
+battle log,tcg,tracker,deck,matchup,tournament,win rate,record,import,archetype,history,live,log

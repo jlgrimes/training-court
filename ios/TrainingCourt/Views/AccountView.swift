@@ -33,7 +33,7 @@ struct AccountView: View {
                             .font(.subheadline)
                     }
                 } else if let user = app.user {
-                    Section("Training Court account") {
+                    Section {
                         LabeledContent("Signed in", value: user.email ?? "Account")
                         Button {
                             Task { await app.uploadUnsynced(unsynced, context: context) }
@@ -45,6 +45,10 @@ struct AccountView: View {
                         }
                         .disabled(unsynced.isEmpty || app.isWorking)
                         Button("Sign out", role: .destructive) { Task { await app.signOut() } }
+                    } header: {
+                        Text("Training Court account")
+                    } footer: {
+                        Text("To delete your account and everything saved to it, sign in on trainingcourt.app and choose Delete account in Preferences.")
                     }
                 } else {
                     Section {
@@ -80,6 +84,12 @@ struct AccountView: View {
                 Section {
                     Link(destination: URL(string: "https://trainingcourt.app")!) {
                         Label("Open trainingcourt.app", systemImage: "safari")
+                    }
+                    Link(destination: URL(string: "https://trainingcourt.app/privacy")!) {
+                        Label("Privacy", systemImage: "hand.raised")
+                    }
+                    Link(destination: URL(string: "https://trainingcourt.app/support")!) {
+                        Label("Support", systemImage: "questionmark.circle")
                     }
                 } footer: {
                     Text("Sprites from Limitless TCG.")
