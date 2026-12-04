@@ -141,6 +141,7 @@ describe('fetchStatlerTournaments', () => {
   it.each([
     ['network error', () => Promise.reject(new Error('offline'))],
     ['500', () => Promise.resolve(jsonResponse(500, {}))],
+    ['503 unavailable', () => Promise.resolve(jsonResponse(503, { error: 'unavailable' }))],
     ['404', () => Promise.resolve(jsonResponse(404, { error: 'not_found', message: 'x' }))],
     ['invalid json', () => Promise.resolve({ ok: true, status: 200, json: async () => { throw new Error('bad'); } } as unknown as Response)],
     ['no tournaments array', () => Promise.resolve(jsonResponse(200, { tournaments: 'nope' }))],
@@ -157,6 +158,31 @@ describe('fetchStatlerTournaments', () => {
     await expect(fetchStatlerTournaments('nope', '2026-12-07', fetchImpl as unknown as typeof fetch)).resolves.toEqual([]);
     await expect(fetchStatlerTournaments('2026-12-07', '2026-12-01', fetchImpl as unknown as typeof fetch)).resolves.toEqual([]);
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe('fetchStatlerTournaments with the live response shape', () => {
+  it('parses the live Las Vegas event (extra fields, accented name)', async () => {
+    const live = {
+      id: 10000587,
+      name: '2027 Las Vegas Pokémon Regional Championships',
+      date_from: '2026-12-04',
+      date_to: '2026-12-06',
+      city: 'Las Vegas',
+      country: 'US',
+      category: 'regional',
+      game: 'tcg',
+      rk9_url: 'https://www.rk9.gg/event/pokemon-las-vegas-2027',
+      limitless_url: 'https://limitlesstcg.com/tournaments/587',
+      status: 'ongoing',
+      statler_url: null,
+    };
+    const fetchImpl = jest.fn().mockResolvedValue(jsonResponse(200, { tournaments: [live] }));
+    const window = getStatlerSuggestionWindow(new Date(2026, 11, 4));
+    const result = await fetchStatlerTournaments(window.from, window.to, fetchImpl as unknown as typeof fetch);
+    expect(result).toEqual([
+      expect.objectContaining({ id: 10000587, status: 'ongoing', category: 'regional', dateFrom: '2026-12-04', dateTo: '2026-12-06' }),
+    ]);
   });
 });
 
