@@ -1,4 +1,13 @@
 {
+  "tournaments.deck.statler.empty": "请输入 Statler 卡组代码或链接",
+  "tournaments.deck.statler.loaded": "已从 Statler 加载：",
+  "tournaments.deck.statler.networkError": "无法连接到 Statler，请重试。",
+  "tournaments.deck.statler.notFound": "未找到卡组列表，请检查代码",
+  "tournaments.deck.statler.label": "Statler 卡组代码或链接",
+  "tournaments.deck.statler.placeholder": "Statler 代码或链接（例如 pult-5vq）",
+  "tournaments.deck.statler.checking": "检查中...",
+  "tournaments.deck.statler.submit": "提交",
+  "tournaments.deck.statler.linked": "已关联 Statler 列表",
   "tournaments.rounds.conflictTitle": "该轮已保存",
   "tournaments.rounds.conflictDescription": "轮次列表已刷新。保存草稿前，请确认轮次编号。",
   "battleLogs.replay.evidence.reason.attachmentSource": "无法根据日志和已支持的规则确定附加卡牌的来源（手牌、牌库或弃牌区）。",

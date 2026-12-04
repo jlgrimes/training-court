@@ -1,4 +1,13 @@
 {
+  "tournaments.deck.statler.empty": "Saisis un code ou un lien de deck Statler",
+  "tournaments.deck.statler.loaded": "Chargé depuis Statler :",
+  "tournaments.deck.statler.networkError": "Impossible de joindre Statler. Réessaie.",
+  "tournaments.deck.statler.notFound": "Liste de deck introuvable, vérifie le code",
+  "tournaments.deck.statler.label": "Code ou lien de deck Statler",
+  "tournaments.deck.statler.placeholder": "Code ou lien Statler (ex. pult-5vq)",
+  "tournaments.deck.statler.checking": "Vérification...",
+  "tournaments.deck.statler.submit": "Valider",
+  "tournaments.deck.statler.linked": "Lié à la liste Statler",
   "tournaments.rounds.conflictTitle": "Manche déjà enregistrée",
   "tournaments.rounds.conflictDescription": "La liste des manches a été actualisée. Vérifiez le numéro de la manche avant d’enregistrer votre brouillon.",
   "battleLogs.replay.evidence.reason.attachmentSource": "L’origine de la carte attachée (main, deck ou défausse) ne peut pas être déterminée à partir du journal et des règles prises en charge.",

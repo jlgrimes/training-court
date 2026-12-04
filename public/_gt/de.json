@@ -1,4 +1,13 @@
 {
+  "tournaments.deck.statler.empty": "Gib einen Statler-Deckcode oder Link ein",
+  "tournaments.deck.statler.loaded": "Von Statler geladen:",
+  "tournaments.deck.statler.networkError": "Statler ist nicht erreichbar. Bitte versuche es erneut.",
+  "tournaments.deck.statler.notFound": "Deckliste nicht gefunden, prüfe den Code",
+  "tournaments.deck.statler.label": "Statler-Deckcode oder Link",
+  "tournaments.deck.statler.placeholder": "Statler-Code oder Link (z. B. pult-5vq)",
+  "tournaments.deck.statler.checking": "Wird geprüft...",
+  "tournaments.deck.statler.submit": "Absenden",
+  "tournaments.deck.statler.linked": "Mit Statler-Liste verknüpft",
   "tournaments.rounds.conflictTitle": "Runde bereits gespeichert",
   "tournaments.rounds.conflictDescription": "Die Rundenliste wurde aktualisiert. Prüfe die Rundennummer, bevor du deinen Entwurf speicherst.",
   "battleLogs.replay.evidence.reason.attachmentSource": "Die Quelle der angelegten Karte (Hand, Deck oder Ablagestapel) lässt sich anhand des Protokolls und der unterstützten Regeln nicht bestimmen.",

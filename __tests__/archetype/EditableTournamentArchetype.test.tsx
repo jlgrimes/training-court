@@ -8,6 +8,8 @@ jest.mock('typescript-cookie', () => ({
   removeCookie: jest.fn(),
 }), { virtual: true });
 
+jest.mock('gt-react', () => ({ T: ({ children }: { children: React.ReactNode }) => <>{children}</>, useGT: () => (text: string) => text }));
+
 jest.mock('date-fns', () => ({
   isAfter: jest.fn(() => false),
 }));

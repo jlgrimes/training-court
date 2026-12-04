@@ -1,4 +1,13 @@
 {
+  "tournaments.deck.statler.empty": "Inserisci un codice o un link di mazzo Statler",
+  "tournaments.deck.statler.loaded": "Caricato da Statler:",
+  "tournaments.deck.statler.networkError": "Impossibile raggiungere Statler. Riprova.",
+  "tournaments.deck.statler.notFound": "Lista del mazzo non trovata, controlla il codice",
+  "tournaments.deck.statler.label": "Codice o link di mazzo Statler",
+  "tournaments.deck.statler.placeholder": "Codice o link Statler (es. pult-5vq)",
+  "tournaments.deck.statler.checking": "Controllo...",
+  "tournaments.deck.statler.submit": "Invia",
+  "tournaments.deck.statler.linked": "Collegato alla lista Statler",
   "tournaments.rounds.conflictTitle": "Turno già salvato",
   "tournaments.rounds.conflictDescription": "L’elenco dei turni è stato aggiornato. Controlla il numero del turno prima di salvare la bozza.",
   "battleLogs.replay.evidence.reason.attachmentSource": "Non è possibile determinare l'origine della carta assegnata (mano, mazzo o pila degli scarti) dal registro e dalle regole supportate.",
