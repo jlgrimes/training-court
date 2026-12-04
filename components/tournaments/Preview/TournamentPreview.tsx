@@ -2,7 +2,7 @@
 
 import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { Card, CardDescription, CardTitle, SmallCardHeader } from "../../ui/card";
-import { displayTournamentDate, getRecord } from "../utils/tournaments.utils";
+import { displayTournamentDate, getRecord, getRevealedTournamentDeck } from "../utils/tournaments.utils";
 import { Database } from "@/database.types";
 import { renderTournamentPlacement, TournamentPlacement } from "../Placement/tournament-placement.types";
 import { Sprite } from "@/components/archetype/sprites/Sprite";
@@ -22,7 +22,7 @@ export default function TournamentPreview(props: TournamentPreviewProps) {
       <Card clickable>
         <SmallCardHeader>
           <div className="grid grid-cols-two-sprite+3 items-center">
-            <Sprite name={props.tournament.deck} hatType={props.hatType ?? props.tournament.hat_type ?? undefined} />
+            <Sprite name={getRevealedTournamentDeck(props.tournament)} hatType={props.hatType ?? props.tournament.hat_type ?? undefined} />
             <div className="text-left col-span-2">
               <CardTitle className="dark:text-white">{props.tournament.name}</CardTitle>
               <CardDescription>

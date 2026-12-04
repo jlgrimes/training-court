@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { EditableTournamentArchetype } from '@/components/archetype/AddArchetype/AddTournamentArchetype';
-import { getCookie } from 'typescript-cookie';
+import { getCookie, removeCookie, setCookie } from 'typescript-cookie';
 
 jest.mock('typescript-cookie', () => ({
   getCookie: jest.fn(),
@@ -10,51 +10,129 @@ jest.mock('typescript-cookie', () => ({
 
 jest.mock('gt-react', () => ({ T: ({ children }: { children: React.ReactNode }) => <>{children}</>, useGT: () => (text: string) => text }));
 
-jest.mock('date-fns', () => ({
-  isAfter: jest.fn(() => false),
+jest.mock('../../components/archetype/sprites/Sprite', () => ({
+  Sprite: ({ name }: { name: string | null }) => <div data-testid="sprite">{name ?? 'question-mark'}</div>,
 }));
 
-jest.mock('@/components/archetype/sprites/Sprite', () => ({
-  Sprite: ({ name }: { name: string }) => <div>sprite:{name}</div>,
-}), { virtual: true });
+jest.mock('../../components/archetype/AddArchetype/AddArchetype', () => ({
+  AddArchetype: ({ archetype }: { archetype: string }) => <div data-testid="picks">{archetype}</div>,
+}));
+
+const updateMock = jest.fn();
+const eqMock = jest.fn();
+jest.mock('../../utils/supabase/client', () => ({
+  createClient: () => ({ from: () => ({ update: (...args: unknown[]) => updateMock(...args) }) }),
+}));
+
+const ACTIVE = '2099-01-01T12:00:00.000Z';
+const OVER = '2020-01-01T12:00:00.000Z';
+
+const tournament = (overrides: Record<string, unknown> = {}) =>
+  ({ id: 't1', name: 'League Cup', deck: null, statler_code: null, date_to: ACTIVE, ...overrides }) as any;
 
 describe('EditableTournamentArchetype', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (getCookie as jest.Mock).mockReturnValue(undefined);
+    eqMock.mockResolvedValue({ error: null });
+    updateMock.mockReturnValue({ eq: eqMock });
   });
 
   it('renders add-deck button in empty state without extra label text', () => {
-    render(
-      <EditableTournamentArchetype
-        tournament={{
-          id: 'test-tournament-id',
-          name: 'League Cup',
-          deck: null,
-          date_to: '2099-01-01',
-        } as any}
-      />
-    );
+    render(<EditableTournamentArchetype tournament={tournament()} />);
 
     expect(screen.getByRole('button', { name: 'Add deck' })).toBeTruthy();
     expect(screen.queryByText('Your deck:')).toBeNull();
   });
 
-  it('keeps deck editable when local deck cookie exists for active tournaments', () => {
-    (getCookie as jest.Mock).mockReturnValue('Gardevoir ex');
-
-    render(
-      <EditableTournamentArchetype
-        tournament={{
-          id: 'test-tournament-id',
-          name: 'League Cup',
-          deck: null,
-          date_to: '2099-01-01',
-        } as any}
-      />
-    );
+  it('hides the saved deck behind a question mark for the owner until the tournament is over', () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
 
     expect(screen.getByRole('button', { name: 'Edit deck' })).toBeTruthy();
-    expect(document.querySelector('img[alt*="gardevoir-ex"]')).toBeTruthy();
+    expect(screen.getByTestId('sprite').textContent).toBe('question-mark');
+  });
+
+  it('shows the real deck in the edit dialog while it is hidden', () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+
+    expect(screen.getByTestId('picks').textContent).toBe('gardevoir');
+  });
+
+  it('hides the deck for viewers who cannot edit until the tournament is over', () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} editDisabled />);
+
+    expect(screen.getByTestId('sprite').textContent).toBe('question-mark');
+  });
+
+  it('reveals the deck for owners and viewers once the tournament is over', () => {
+    const { unmount } = render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', date_to: OVER })} />);
+    expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
+    unmount();
+
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', date_to: OVER })} editDisabled />);
+    expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
+  });
+
+  it('shows viewers a question mark during the tournament even if no deck comes back (hidden by the database)', () => {
+    render(<EditableTournamentArchetype tournament={tournament()} editDisabled />);
+    expect(screen.getByTestId('sprite').textContent).toBe('question-mark');
+  });
+
+  it('renders nothing for viewers when no deck was saved for a finished tournament', () => {
+    const { container } = render(<EditableTournamentArchetype tournament={tournament({ date_to: OVER })} editDisabled />);
+    expect(container.innerHTML).toBe('');
+  });
+
+  describe('legacy cookie flush', () => {
+    const cookies = (values: Record<string, string>) =>
+      (getCookie as jest.Mock).mockImplementation((key: string) => values[key]);
+
+    it('uploads a leftover cookie deck when the saved deck is empty, then deletes the cookies', async () => {
+      cookies({
+        'buddy-poffin__local-deck-for-t1': 'dragapult',
+        'buddy-poffin__local-statler-code-for-t1': 'pult-5vq',
+      });
+      render(<EditableTournamentArchetype tournament={tournament()} />);
+
+      await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult', statler_code: 'pult-5vq' }));
+      await waitFor(() => expect(removeCookie).toHaveBeenCalledWith('buddy-poffin__local-deck-for-t1'));
+      expect(removeCookie).toHaveBeenCalledWith('buddy-poffin__local-statler-code-for-t1');
+      expect(setCookie).not.toHaveBeenCalled();
+    });
+
+    it('keeps the saved deck and just clears the cookie when the database already has a deck', async () => {
+      cookies({ 'buddy-poffin__local-deck-for-t1': 'dragapult' });
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
+
+      await waitFor(() => expect(removeCookie).toHaveBeenCalledWith('buddy-poffin__local-deck-for-t1'));
+      expect(updateMock).not.toHaveBeenCalled();
+    });
+
+    it('keeps the cookie if the upload fails so it can retry later', async () => {
+      cookies({ 'buddy-poffin__local-deck-for-t1': 'dragapult' });
+      eqMock.mockResolvedValue({ error: new Error('nope') });
+      render(<EditableTournamentArchetype tournament={tournament()} />);
+
+      await waitFor(() => expect(updateMock).toHaveBeenCalled());
+      expect(removeCookie).not.toHaveBeenCalled();
+    });
+
+    it('does not flush for viewers who are not the owner', () => {
+      cookies({ 'buddy-poffin__local-deck-for-t1': 'dragapult' });
+      render(<EditableTournamentArchetype tournament={tournament()} editDisabled />);
+
+      expect(updateMock).not.toHaveBeenCalled();
+      expect(removeCookie).not.toHaveBeenCalled();
+    });
+  });
+
+  it('saves straight to the database with no cookie before the tournament ends', async () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'gardevoir' }));
+    expect(setCookie).not.toHaveBeenCalled();
   });
 });

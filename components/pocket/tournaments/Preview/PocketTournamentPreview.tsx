@@ -2,7 +2,7 @@
 
 import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { Card, CardDescription, CardTitle, SmallCardHeader } from "@/components/ui/card";
-import { displayTournamentDate, getRecord } from "@/components/tournaments/utils/tournaments.utils";
+import { displayTournamentDate, getRecord, getRevealedTournamentDeck } from "@/components/tournaments/utils/tournaments.utils";
 import { renderTournamentPlacement, TournamentPlacement } from "@/components/tournaments/Placement/tournament-placement.types";
 import { Sprite } from "@/components/archetype/sprites/Sprite";
 import { PocketTournament, PocketTournamentRound } from "../pocket-tournaments.types";
@@ -19,7 +19,7 @@ export default function PocketTournamentPreview({ tournament, rounds, hatType }:
       <Card clickable>
         <SmallCardHeader>
           <div className="grid grid-cols-two-sprite+3 items-center">
-            <Sprite name={tournament.deck} hatType={hatType ?? tournament.hat_type ?? undefined} />
+            <Sprite name={getRevealedTournamentDeck(tournament)} hatType={hatType ?? tournament.hat_type ?? undefined} />
             <div className="text-left col-span-2">
               <CardTitle className="dark:text-white">{tournament.name}</CardTitle>
               <CardDescription>

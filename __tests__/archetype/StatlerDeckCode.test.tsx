@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { EditableTournamentArchetype } from '@/components/archetype/AddArchetype/AddTournamentArchetype';
 import { getCookie, setCookie } from 'typescript-cookie';
-import { isAfter } from 'date-fns';
 import { fetchStatlerList, StatlerError } from '@/lib/statler';
 
 jest.mock('typescript-cookie', () => ({
@@ -9,8 +8,6 @@ jest.mock('typescript-cookie', () => ({
   setCookie: jest.fn(),
   removeCookie: jest.fn(),
 }), { virtual: true });
-
-jest.mock('date-fns', () => ({ isAfter: jest.fn(() => true) }));
 
 jest.mock('gt-react', () => ({ T: ({ children }: { children: React.ReactNode }) => <>{children}</>, useGT: () => (text: string) => text }));
 
@@ -47,7 +44,6 @@ const openDialog = () => {
 describe('Statler deck code in the tournament deck dialog', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (isAfter as jest.Mock).mockReturnValue(true);
     (getCookie as jest.Mock).mockReturnValue(undefined);
     eqMock.mockResolvedValue({ error: null });
     updateMock.mockReturnValue({ eq: eqMock });
@@ -138,8 +134,7 @@ describe('Statler deck code in the tournament deck dialog', () => {
     await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult' }));
   });
 
-  it('stores the code locally (not in the cloud) while the tournament is still running', async () => {
-    (isAfter as jest.Mock).mockReturnValue(false);
+  it('saves straight to the database, with no cookie, while the tournament is still running', async () => {
     (fetchStatlerList as jest.Mock).mockResolvedValue({ code: 'pult-5vq', archetypeName: 'Dragapult ex', deck: 'dragapult' });
     render(<EditableTournamentArchetype tournament={tournament({ date_to: '2099-01-01' })} />);
     openDialog();
@@ -149,9 +144,8 @@ describe('Statler deck code in the tournament deck dialog', () => {
     await waitFor(() => expect(screen.getByTestId('picks').textContent).toBe('dragapult'));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(setCookie).toHaveBeenCalledWith('buddy-poffin__local-statler-code-for-t1', 'pult-5vq', { expires: 70 }));
-    expect(setCookie).toHaveBeenCalledWith('buddy-poffin__local-deck-for-t1', 'dragapult', { expires: 70 });
-    expect(fromMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult', statler_code: 'pult-5vq' }));
+    expect(setCookie).not.toHaveBeenCalled();
   });
 
   it('does not offer Statler codes for Pocket tournaments', () => {
