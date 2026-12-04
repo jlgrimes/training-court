@@ -79,8 +79,10 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
   const shownDeck = isOver ? serverDeck : null;
 
   if (editDisabled) {
+    // Viewers can't tell whether a deck is set yet: the database doesn't return it to them until the event is over.
+    if (!isOver) return <Sprite name={null} hatType={hatType ?? undefined} />;
     if (serverDeck) {
-      return <Sprite name={shownDeck} hatType={hatType ?? undefined} />
+      return <Sprite name={serverDeck} hatType={hatType ?? undefined} />
     }
     return null;
   }
