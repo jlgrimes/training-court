@@ -1,0 +1,278 @@
+{
+  "language": "it",
+  "winner": "italianPlayer1",
+  "players": [
+    {
+      "name": "italianPlayer2",
+      "deck": null,
+      "oppDeck": null,
+      "result": "L"
+    },
+    {
+      "name": "italianPlayer1",
+      "deck": null,
+      "oppDeck": null,
+      "result": "W"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Allestimento",
+      "player": "",
+      "prizesAfterTurn": {
+        "italianPlayer2": 6,
+        "italianPlayer1": 6
+      },
+      "actionCount": 8,
+      "detailCount": 3
+    },
+    {
+      "turnTitle": "Turn # 1 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 6,
+        "italianPlayer1": 6
+      },
+      "actionCount": 7,
+      "detailCount": 5
+    },
+    {
+      "turnTitle": "Turn # 2 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 6,
+        "italianPlayer1": 6
+      },
+      "actionCount": 8,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Turn # 3 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 6,
+        "italianPlayer1": 6
+      },
+      "actionCount": 10,
+      "detailCount": 14
+    },
+    {
+      "turnTitle": "Turn # 4 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 6,
+        "italianPlayer1": 6
+      },
+      "actionCount": 15,
+      "detailCount": 11
+    },
+    {
+      "turnTitle": "Turn # 5 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 6
+      },
+      "actionCount": 18,
+      "detailCount": 17
+    },
+    {
+      "turnTitle": "Turn # 6 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 17,
+      "detailCount": 33
+    },
+    {
+      "turnTitle": "Turn # 7 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 11,
+      "detailCount": 5
+    },
+    {
+      "turnTitle": "Turn # 8 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 12,
+      "detailCount": 5
+    },
+    {
+      "turnTitle": "Turn # 9 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 6,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Turn # 10 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 11,
+      "detailCount": 13
+    },
+    {
+      "turnTitle": "Turn # 11 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 5,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Turn # 12 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 3,
+      "detailCount": 1
+    },
+    {
+      "turnTitle": "Turn # 13 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 9,
+      "detailCount": 15
+    },
+    {
+      "turnTitle": "Turn # 14 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 4,
+        "italianPlayer1": 4
+      },
+      "actionCount": 5,
+      "detailCount": 2
+    },
+    {
+      "turnTitle": "Turn # 15 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 10,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Turn # 16 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 7,
+      "detailCount": 13
+    },
+    {
+      "turnTitle": "Turn # 17 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 6,
+      "detailCount": 3
+    },
+    {
+      "turnTitle": "Turn # 18 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 9,
+      "detailCount": 11
+    },
+    {
+      "turnTitle": "Turn # 19 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 3,
+      "detailCount": 0
+    },
+    {
+      "turnTitle": "Turn # 20 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 3,
+      "detailCount": 0
+    },
+    {
+      "turnTitle": "Turn # 21 - Turno di italianPlayer2",
+      "player": "italianPlayer2",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 4,
+      "detailCount": 3
+    },
+    {
+      "turnTitle": "Turn # 22 - Turno di italianPlayer1",
+      "player": "italianPlayer1",
+      "prizesAfterTurn": {
+        "italianPlayer2": 2,
+        "italianPlayer1": 4
+      },
+      "actionCount": 2,
+      "detailCount": 0
+    }
+  ],
+  "metadata": {
+    "italianPlayer2": {
+      "archetype": null,
+      "opp_archetype": null,
+      "turn_order": "1",
+      "result": "L"
+    },
+    "italianPlayer1": {
+      "archetype": null,
+      "opp_archetype": null,
+      "turn_order": "2",
+      "result": "W"
+    }
+  },
+  "reversed": [
+    {
+      "name": "italianPlayer1",
+      "deck": null,
+      "oppDeck": null,
+      "result": "W"
+    },
+    {
+      "name": "italianPlayer2",
+      "deck": null,
+      "oppDeck": null,
+      "result": "L"
+    }
+  ]
+}

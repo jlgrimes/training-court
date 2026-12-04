@@ -1,0 +1,118 @@
+{
+  "language": "en",
+  "winner": "test",
+  "players": [
+    {
+      "name": "test",
+      "deck": "terapagos",
+      "oppDeck": "roaring-moon",
+      "result": "W"
+    },
+    {
+      "name": "testOpp",
+      "deck": "roaring-moon",
+      "oppDeck": "terapagos",
+      "result": "L"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "test": 6,
+        "testOpp": 6
+      },
+      "actionCount": 4,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "Turn # 1 - testOpp's Turn",
+      "player": "test",
+      "prizesAfterTurn": {
+        "test": 6,
+        "testOpp": 6
+      },
+      "actionCount": 6,
+      "detailCount": 4
+    },
+    {
+      "turnTitle": "Turn # 1 - test's Turn",
+      "player": "test",
+      "prizesAfterTurn": {
+        "test": 6,
+        "testOpp": 6
+      },
+      "actionCount": 9,
+      "detailCount": 11
+    },
+    {
+      "turnTitle": "Turn # 2 - testOpp's Turn",
+      "player": "test",
+      "prizesAfterTurn": {
+        "test": 5,
+        "testOpp": 6
+      },
+      "actionCount": 12,
+      "detailCount": 14
+    },
+    {
+      "turnTitle": "Turn # 2 - test's Turn",
+      "player": "test",
+      "prizesAfterTurn": {
+        "test": 4,
+        "testOpp": 6
+      },
+      "actionCount": 18,
+      "detailCount": 19
+    },
+    {
+      "turnTitle": "Turn # 3 - testOpp's Turn",
+      "player": "test",
+      "prizesAfterTurn": {
+        "test": 2,
+        "testOpp": 6
+      },
+      "actionCount": 21,
+      "detailCount": 28
+    },
+    {
+      "turnTitle": "Turn # 3 - test's Turn",
+      "player": "test",
+      "prizesAfterTurn": {
+        "test": -4,
+        "testOpp": 6
+      },
+      "actionCount": 27,
+      "detailCount": 25
+    }
+  ],
+  "metadata": {
+    "test": {
+      "archetype": "terapagos",
+      "opp_archetype": "roaring-moon",
+      "turn_order": "1",
+      "result": "W"
+    },
+    "testOpp": {
+      "archetype": "roaring-moon",
+      "opp_archetype": "terapagos",
+      "turn_order": "2",
+      "result": "L"
+    }
+  },
+  "reversed": [
+    {
+      "name": "testOpp",
+      "deck": "roaring-moon",
+      "oppDeck": "terapagos",
+      "result": "L"
+    },
+    {
+      "name": "test",
+      "deck": "terapagos",
+      "oppDeck": "roaring-moon",
+      "result": "W"
+    }
+  ]
+}
