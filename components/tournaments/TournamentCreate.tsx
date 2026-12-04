@@ -97,8 +97,8 @@ export default function TournamentCreateDialog({
             }
           : {}),
       })
-      .select()
-      .returns<Database['public']['Tables']['tournaments']['Row'][]>();
+      .select('id')
+      .returns<Pick<Database['public']['Tables']['tournaments']['Row'], 'id'>[]>();
 
     setIsCreating(false);
 

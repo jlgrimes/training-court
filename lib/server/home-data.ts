@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server';
 import { Database } from '@/database.types';
 import { normalizePreferredGames } from '@/lib/game-preferences';
 import { startOfDay, endOfDay } from 'date-fns';
+import { attachPocketTournamentDecks, attachTournamentDecks, POCKET_TOURNAMENT_COLUMNS, TOURNAMENT_COLUMNS } from '@/lib/tournament-decks';
 
 export type UserData = Database['public']['Tables']['user data']['Row'] & {
   preferred_games: string[];
@@ -24,7 +25,7 @@ export type PocketTournament = {
   deck: string | null;
   placement: string | null;
   notes: string | null;
-  hat_type: string | null;
+  hat_type?: string | null;
 };
 
 export type PocketTournamentRound = {
@@ -126,16 +127,17 @@ export async function fetchTournamentsServer(userId: string): Promise<Tournament
   const supabase = createClient();
   const { data, error } = await supabase
     .from('tournaments')
-    .select()
+    .select(TOURNAMENT_COLUMNS)
     .eq('user', userId)
-    .order('date_from', { ascending: false });
+    .order('date_from', { ascending: false })
+    .returns<Omit<Tournament, 'deck' | 'statler_code'>[]>();
 
   if (error) {
     console.error('Error fetching tournaments:', error);
     return [];
   }
 
-  return data || [];
+  return attachTournamentDecks(supabase, data || []);
 }
 
 /**
@@ -182,16 +184,17 @@ export async function fetchPocketTournamentsServer(userId: string): Promise<Pock
   const supabase = createClient();
   const { data, error } = await supabase
     .from('pocket_tournaments')
-    .select('*')
+    .select(POCKET_TOURNAMENT_COLUMNS)
     .eq('user', userId)
-    .order('date_from', { ascending: false });
+    .order('date_from', { ascending: false })
+    .returns<Omit<PocketTournament, 'deck'>[]>();
 
   if (error) {
     console.error('Error fetching pocket tournaments:', error);
     return [];
   }
 
-  return data || [];
+  return attachPocketTournamentDecks(supabase, data || []);
 }
 
 /**
