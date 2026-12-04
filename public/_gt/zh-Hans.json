@@ -310,5 +310,11 @@
   "battleLogs.input.selectPlayer": "您是哪位玩家？",
   "battleLogs.input.playerPreference": "导入此日志时，所选昵称将保存到偏好设置中。",
   "battleLogs.input.selectPlayerPlaceholder": "选择您的昵称",
-  "battleLogs.input.usernameUpdateFailed": "日志已保存，但无法更新您的用户名。请在偏好设置中进行更新。"
+  "battleLogs.input.usernameUpdateFailed": "日志已保存，但无法更新您的用户名。请在偏好设置中进行更新。",
+  "tournaments.hats.none": "不戴帽子",
+  "tournaments.hats.santa": "圣诞帽",
+  "tournaments.hats.top": "高顶礼帽",
+  "tournaments.hats.beanie": "绿色针织帽",
+  "tournaments.hats.saved": "已保存帽子选择",
+  "tournaments.hats.choose": "选择帽子"
 }

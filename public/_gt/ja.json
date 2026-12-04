@@ -310,5 +310,11 @@
   "battleLogs.input.selectPlayer": "あなたはどちらのプレイヤーですか？",
   "battleLogs.input.playerPreference": "このログをインポートすると、選択したユーザー名が設定に保存されます。",
   "battleLogs.input.selectPlayerPlaceholder": "ユーザー名を選択",
-  "battleLogs.input.usernameUpdateFailed": "ログは保存されましたが、ユーザー名を更新できませんでした。設定で更新してください。"
+  "battleLogs.input.usernameUpdateFailed": "ログは保存されましたが、ユーザー名を更新できませんでした。設定で更新してください。",
+  "tournaments.hats.none": "帽子なし",
+  "tournaments.hats.santa": "サンタ帽",
+  "tournaments.hats.top": "シルクハット",
+  "tournaments.hats.beanie": "緑のニット帽",
+  "tournaments.hats.saved": "帽子の選択を保存しました",
+  "tournaments.hats.choose": "帽子を選ぶ"
 }

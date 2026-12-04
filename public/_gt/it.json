@@ -310,5 +310,11 @@
   "battleLogs.input.selectPlayer": "Quale giocatore sei?",
   "battleLogs.input.playerPreference": "Il nome selezionato verrà salvato nelle Preferenze quando importi questo registro.",
   "battleLogs.input.selectPlayerPlaceholder": "Seleziona il tuo nome",
-  "battleLogs.input.usernameUpdateFailed": "Il registro è stato salvato, ma non è stato possibile aggiornare il tuo nome utente. Aggiornalo nelle Preferenze."
+  "battleLogs.input.usernameUpdateFailed": "Il registro è stato salvato, ma non è stato possibile aggiornare il tuo nome utente. Aggiornalo nelle Preferenze.",
+  "tournaments.hats.none": "Nessun cappello",
+  "tournaments.hats.santa": "Cappello di Babbo Natale",
+  "tournaments.hats.top": "Cilindro",
+  "tournaments.hats.beanie": "Berretto verde",
+  "tournaments.hats.saved": "Scelta del cappello salvata",
+  "tournaments.hats.choose": "Scegli un cappello"
 }
