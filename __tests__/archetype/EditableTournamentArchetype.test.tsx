@@ -74,8 +74,13 @@ describe('EditableTournamentArchetype', () => {
     expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
   });
 
-  it('renders nothing for viewers when no deck is saved', () => {
-    const { container } = render(<EditableTournamentArchetype tournament={tournament()} editDisabled />);
+  it('shows viewers a question mark during the tournament even if no deck comes back (hidden by the database)', () => {
+    render(<EditableTournamentArchetype tournament={tournament()} editDisabled />);
+    expect(screen.getByTestId('sprite').textContent).toBe('question-mark');
+  });
+
+  it('renders nothing for viewers when no deck was saved for a finished tournament', () => {
+    const { container } = render(<EditableTournamentArchetype tournament={tournament({ date_to: OVER })} editDisabled />);
     expect(container.innerHTML).toBe('');
   });
 
