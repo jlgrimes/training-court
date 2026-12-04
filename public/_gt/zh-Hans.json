@@ -1,4 +1,8 @@
 {
+  "tournaments.statler.status.upcoming": "即将开始",
+  "tournaments.statler.status.ongoing": "进行中",
+  "tournaments.statler.status.completed": "已结束",
+  "tournaments.statler.add": "添加",
   "tournaments.deck.statler.empty": "请输入 Statler 卡组代码或链接",
   "tournaments.deck.statler.loaded": "已从 Statler 加载：",
   "tournaments.deck.statler.networkError": "无法连接到 Statler，请重试。",

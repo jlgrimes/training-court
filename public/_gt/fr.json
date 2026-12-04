@@ -1,4 +1,8 @@
 {
+  "tournaments.statler.status.upcoming": "À venir",
+  "tournaments.statler.status.ongoing": "En cours",
+  "tournaments.statler.status.completed": "Terminé",
+  "tournaments.statler.add": "Ajouter",
   "tournaments.deck.statler.empty": "Saisis un code ou un lien de deck Statler",
   "tournaments.deck.statler.loaded": "Chargé depuis Statler :",
   "tournaments.deck.statler.networkError": "Impossible de joindre Statler. Réessaie.",

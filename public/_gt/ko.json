@@ -1,4 +1,8 @@
 {
+  "tournaments.statler.status.upcoming": "예정",
+  "tournaments.statler.status.ongoing": "진행 중",
+  "tournaments.statler.status.completed": "종료",
+  "tournaments.statler.add": "추가",
   "tournaments.deck.statler.empty": "Statler 덱 코드 또는 링크를 입력하세요",
   "tournaments.deck.statler.loaded": "Statler에서 불러옴:",
   "tournaments.deck.statler.networkError": "Statler에 연결할 수 없습니다. 다시 시도해 주세요.",

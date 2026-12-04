@@ -1,4 +1,8 @@
 {
+  "tournaments.statler.status.upcoming": "Akan datang",
+  "tournaments.statler.status.ongoing": "Sedang berlangsung",
+  "tournaments.statler.status.completed": "Selesai",
+  "tournaments.statler.add": "Tambah",
   "tournaments.deck.statler.empty": "Masukkan kode atau tautan deck Statler",
   "tournaments.deck.statler.loaded": "Dimuat dari Statler:",
   "tournaments.deck.statler.networkError": "Tidak dapat terhubung ke Statler. Silakan coba lagi.",
