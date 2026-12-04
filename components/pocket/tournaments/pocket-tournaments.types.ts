@@ -10,7 +10,7 @@ export type PocketTournament = {
   deck: string | null;
   placement: string | null;
   notes: string | null;
-  hat_type: string | null;
+  hat_type?: string | null; // not a pocket_tournaments column
 };
 
 export type PocketTournamentRound = {

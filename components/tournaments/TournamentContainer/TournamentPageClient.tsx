@@ -13,6 +13,12 @@ import {
   PTCG_TOURNAMENT_CONFIG,
 } from '@/components/tournaments/utils/tournament-game-config';
 import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
+import {
+  attachPocketTournamentDecks,
+  attachTournamentDecks,
+  POCKET_TOURNAMENT_COLUMNS,
+  TOURNAMENT_COLUMNS,
+} from '@/lib/tournament-decks';
 
 type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
@@ -51,12 +57,18 @@ export function TournamentPageClient({
     [tables.tournaments, tournamentId],
     async () => {
       const supabase = createClient();
+      // Decks can't be selected directly; they're attached via an RPC that hides them until the event is over.
       const { data } = await supabase
         .from(tables.tournaments)
-        .select('*')
+        .select(game === 'pocket' ? POCKET_TOURNAMENT_COLUMNS : TOURNAMENT_COLUMNS)
         .eq('id', tournamentId)
         .maybeSingle();
-      return (data as TournamentRow | null) ?? null;
+      if (!data) return null;
+      const row = data as unknown as { id: string };
+      const [withDeck] = game === 'pocket'
+        ? await attachPocketTournamentDecks(supabase, [row])
+        : await attachTournamentDecks(supabase, [row]);
+      return withDeck as unknown as TournamentRow;
     },
     initialTournament !== undefined
       ? { ...HISTORICAL_SWR_OPTIONS, fallbackData: initialTournament, revalidateOnMount: false }
