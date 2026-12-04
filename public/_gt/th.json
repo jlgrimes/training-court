@@ -1,4 +1,8 @@
 {
+  "tournaments.statler.status.upcoming": "กำลังจะมาถึง",
+  "tournaments.statler.status.ongoing": "กำลังดำเนินอยู่",
+  "tournaments.statler.status.completed": "สิ้นสุดแล้ว",
+  "tournaments.statler.add": "เพิ่ม",
   "tournaments.deck.statler.empty": "ใส่รหัสหรือลิงก์เด็คของ Statler",
   "tournaments.deck.statler.loaded": "โหลดจาก Statler แล้ว:",
   "tournaments.deck.statler.networkError": "ไม่สามารถเชื่อมต่อ Statler ได้ โปรดลองอีกครั้ง",

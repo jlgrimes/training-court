@@ -1,4 +1,8 @@
 {
+  "tournaments.statler.status.upcoming": "開催予定",
+  "tournaments.statler.status.ongoing": "開催中",
+  "tournaments.statler.status.completed": "終了",
+  "tournaments.statler.add": "追加",
   "tournaments.deck.statler.empty": "Statlerのデッキコードまたはリンクを入力してください",
   "tournaments.deck.statler.loaded": "Statlerから読み込みました:",
   "tournaments.deck.statler.networkError": "Statlerに接続できませんでした。もう一度お試しください。",

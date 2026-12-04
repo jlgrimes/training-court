@@ -1,4 +1,8 @@
 {
+  "tournaments.statler.status.upcoming": "Bevorstehend",
+  "tournaments.statler.status.ongoing": "Läuft gerade",
+  "tournaments.statler.status.completed": "Beendet",
+  "tournaments.statler.add": "Hinzufügen",
   "tournaments.deck.statler.empty": "Gib einen Statler-Deckcode oder Link ein",
   "tournaments.deck.statler.loaded": "Von Statler geladen:",
   "tournaments.deck.statler.networkError": "Statler ist nicht erreichbar. Bitte versuche es erneut.",
