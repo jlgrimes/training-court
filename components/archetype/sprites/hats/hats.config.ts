@@ -1,4 +1,4 @@
-export type HatType = 'santa' | 'baseball' | 'top' | 'beanie';
+export type HatType = 'santa' | 'top' | 'beanie';
 
 interface HatPlacement {
   /** Pixel offsets from the top-left of the sprite. */
@@ -9,6 +9,7 @@ interface HatPlacement {
 
 export interface HatOverlay extends HatPlacement {
   src: string;
+  disabled?: boolean;
   perPokemon: Record<string, Partial<HatPlacement>>;
 }
 
@@ -57,7 +58,6 @@ const sharedPlacement = {
 
 export const hatOverlays: Record<HatType, HatOverlay> = {
   santa: { ...sharedPlacement, src: '/hats/santa.png' },
-  baseball: { ...sharedPlacement, src: '/hats/baseball-hat.png' },
-  top: { ...sharedPlacement, src: '/hats/top-hat.png' },
-  beanie: { ...sharedPlacement, src: '/hats/beanie-hat.png' },
+  top: { ...sharedPlacement, src: '/hats/top-hat.png', disabled: true },
+  beanie: { ...sharedPlacement, src: '/hats/beanie-hat.png', disabled: true },
 };

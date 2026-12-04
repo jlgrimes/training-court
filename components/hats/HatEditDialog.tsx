@@ -20,12 +20,14 @@ interface HatEditDialogProps {
 const labels = {
   none: <T id="tournaments.hats.none">No hat</T>,
   santa: <T id="tournaments.hats.santa">Santa hat</T>,
-  baseball: <T id="tournaments.hats.baseball">Baseball cap</T>,
   top: <T id="tournaments.hats.top">Top hat</T>,
   beanie: <T id="tournaments.hats.beanie">Green beanie</T>,
 };
 
 const options: HatOptionValue[] = ['none', ...Object.keys(hatOverlays) as HatType[]];
+
+const isOptionEnabled = (option: HatOptionValue) =>
+  option === 'none' || !hatOverlays[option].disabled;
 
 export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditDialogProps) {
   const { toast } = useToast();
@@ -33,10 +35,10 @@ export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditD
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const requestPending = useRef(false);
-  const activeHat = options.find((option) => option === currentHat) ?? 'none';
+  const activeHat = options.find((option) => option === currentHat && isOptionEnabled(option)) ?? 'none';
 
   const handleSelect = async (option: HatOptionValue) => {
-    if (requestPending.current) return;
+    if (requestPending.current || !isOptionEnabled(option)) return;
     requestPending.current = true;
     setSaving(true);
 
@@ -78,7 +80,7 @@ export function HatEditDialog({ tournamentName, currentHat, onChange }: HatEditD
                 type="button"
                 onClick={() => handleSelect(option)}
                 aria-pressed={isActive}
-                disabled={saving}
+                disabled={saving || !isOptionEnabled(option)}
                 className={cn(
                   'flex items-center gap-3 rounded-lg border p-3 text-left transition',
                   'enabled:hover:border-primary/60 enabled:hover:bg-muted disabled:opacity-60',

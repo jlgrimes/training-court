@@ -37,7 +37,7 @@ export const Sprite = (props: SpriteProps) => {
             : undefined;
           const normalized = name?.toLowerCase().replace(/\s+/g, '-') ?? '';
           const hatOverride = hatBase?.perPokemon?.[normalized];
-          const hat = hatBase
+          const hat = hatBase && !hatBase.disabled
             ? {
                 src: hatBase.src,
                 offsetX: hatOverride?.offsetX ?? hatBase.offsetX,
