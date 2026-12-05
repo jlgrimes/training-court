@@ -13,10 +13,11 @@ jest.mock('gt-react', () => ({ T: ({ children }: { children: React.ReactNode }) 
 
 // Stand-in for the two pokemon comboboxes.
 jest.mock('../../components/archetype/AddArchetype/AddArchetype', () => ({
-  AddArchetype: ({ archetype, setArchetype }: { archetype: string; setArchetype: (d: string) => void }) => (
+  AddArchetype: ({ archetype, setArchetype, isDisabled }: { archetype: string; setArchetype: (d: string) => void; isDisabled?: boolean }) => (
     <div>
       <div data-testid="picks">{archetype}</div>
-      <button onClick={() => setArchetype('gardevoir')}>pick-manually</button>
+      <button role="combobox" aria-expanded="false" disabled={isDisabled}>first-select</button>
+      <button disabled={isDisabled} onClick={() => setArchetype('gardevoir')}>pick-manually</button>
     </div>
   ),
 }));
@@ -157,29 +158,32 @@ describe('Statler deck code in the tournament deck dialog', () => {
   });
 
   describe('imported card', () => {
-    it('shows the card instead of the inputs when the tournament already has a saved code', async () => {
+    it('shows the card with the code (no label) and disabled, prefilled pickers when the tournament has a saved code', async () => {
       render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult,dusknoir', statler_code: 'pult-5vq' })} />);
       openDialog();
 
       const card = screen.getByTestId('statler-imported-card');
-      expect(card.textContent).toContain('Imported from Statler');
+      expect(card.textContent).not.toContain('Imported from Statler');
+      expect(screen.getByTestId('statler-code').textContent).toBe('pult-5vq');
       expect(card.querySelectorAll('img').length).toBe(2);
       expect(screen.queryByLabelText('Statler deck code or link')).toBeNull();
-      expect(screen.queryByTestId('picks')).toBeNull();
+      expect(screen.getByTestId('picks').textContent).toBe('dragapult,dusknoir');
+      expect((screen.getByRole('combobox') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByRole('button', { name: 'pick-manually' }) as HTMLButtonElement).disabled).toBe(true);
 
       // name is refetched for a saved code; the code is shown until it arrives
       expect(await screen.findByText('Dragapult ex')).toBeTruthy();
       expect(fetchStatlerList).toHaveBeenCalledWith('pult-5vq');
     });
 
-    it('falls back to the code as the name if the refetch fails', async () => {
+    it('still shows the code (and no name) if the name refetch fails', async () => {
       (fetchStatlerList as jest.Mock).mockRejectedValue(new StatlerError('network'));
       render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
       openDialog();
 
-      expect(screen.getByText('pult-5vq')).toBeTruthy();
       await waitFor(() => expect(fetchStatlerList).toHaveBeenCalled());
-      expect(screen.getByTestId('statler-imported-card')).toBeTruthy();
+      expect(screen.getByTestId('statler-code').textContent).toBe('pult-5vq');
+      expect(screen.getByTestId('statler-imported-card').textContent).not.toContain('Dragapult');
     });
 
     it('links to the list on statler.gg in a new tab', async () => {
@@ -203,7 +207,7 @@ describe('Statler deck code in the tournament deck dialog', () => {
       expect(fetchStatlerList).toHaveBeenCalledTimes(1);
     });
 
-    it('"Use a different deck" brings the inputs back and saving nulls statler_code', async () => {
+    it('the X button brings the code input back, re-enables the pickers and saving nulls statler_code', async () => {
       render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
       openDialog();
       await screen.findByText('Dragapult ex');
@@ -213,6 +217,7 @@ describe('Statler deck code in the tournament deck dialog', () => {
       expect(screen.queryByTestId('statler-imported-card')).toBeNull();
       expect(screen.getByLabelText('Statler deck code or link')).toBeTruthy();
       expect(screen.getByTestId('picks').textContent).toBe('dragapult');
+      expect((screen.getByRole('combobox') as HTMLButtonElement).disabled).toBe(false);
 
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
       await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult', statler_code: null }));
@@ -240,7 +245,39 @@ describe('Statler deck code in the tournament deck dialog', () => {
     });
   });
 
+  it('the X button is an icon button labelled and titled for screen readers', async () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
+    openDialog();
+    await screen.findByText('Dragapult ex');
+    const x = screen.getByRole('button', { name: 'Use a different deck' });
+    expect(x.getAttribute('title')).toBe('Use a different deck');
+    expect(x.textContent).toBe('');
+    expect(x.querySelector('svg')).toBeTruthy();
+  });
+
+  it('leaves the pickers enabled when no Statler deck is set', async () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'honchkrow' })} />);
+    openDialog();
+    expect((screen.getByRole('combobox') as HTMLButtonElement).disabled).toBe(false);
+  });
+
   describe('focus', () => {
+    it('with a Statler deck set, initial focus avoids the disabled select and the code input', async () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
+      openDialog();
+      await screen.findByText('Dragapult ex');
+
+      expect(document.activeElement).not.toBe(screen.getByRole('combobox'));
+      expect(document.activeElement?.getAttribute('role')).toBe('dialog');
+    });
+
+    it('without a Statler deck, initial focus lands on the first enabled select', async () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'honchkrow' })} />);
+      openDialog();
+
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('combobox')));
+    });
+
     it('does not focus the Statler input when the dialog opens', async () => {
       render(<EditableTournamentArchetype tournament={tournament({ deck: 'honchkrow' })} />);
       openDialog();

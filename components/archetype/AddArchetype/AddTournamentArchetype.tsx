@@ -128,47 +128,48 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
         ref={contentRef}
         onOpenAutoFocus={(event) => {
           // Don't let the (optional) Statler field grab focus: keep the pre-Statler behavior of
-          // starting on the first pokemon select, or on the dialog itself when there are no inputs.
+          // starting on the first pokemon select, or on the dialog itself when there is no enabled
+          // select (e.g. the selects are disabled while a Statler deck is set).
           event.preventDefault();
-          const first = contentRef.current?.querySelector<HTMLElement>('[role="combobox"]');
+          const first = contentRef.current?.querySelector<HTMLElement>('[role="combobox"]:not(:disabled)');
           (first ?? contentRef.current)?.focus();
         }}
       >
         <DialogHeader>
           <DialogTitle>{hasDeck ? `Edit your deck for ${tournament.name}` : `Add your deck for ${tournament.name}`}</DialogTitle>
         </DialogHeader>
-        {supportsStatler && statlerCode ? (
-          <StatlerImportedCard
-            code={statlerCode}
-            deck={deck}
-            name={statlerName?.code === statlerCode ? statlerName.name : null}
-            onRemove={() => {
-              setStatlerCode(null);
-              setResolvedStatlerDeck(null);
-            }}
-          />
-        ) : (
-          <>
-            {supportsStatler && (
-              <StatlerCodeField
-                onResolved={(result) => {
-                  setDeck(result.deck);
-                  setStatlerCode(result.code);
-                  setStatlerName({ code: result.code, name: result.archetypeName });
-                  setResolvedStatlerDeck(result.deck);
-                }}
-              />
-            )}
-            <AddArchetype
-              archetype={deck}
-              setArchetype={(newDeck) => {
-                setDeck(newDeck);
-                // Manually changing the picks away from the Statler list's archetype unlinks the code.
-                if (newDeck !== resolvedStatlerDeck) setStatlerCode(null);
+        {supportsStatler && (
+          statlerCode ? (
+            <StatlerImportedCard
+              code={statlerCode}
+              deck={deck}
+              name={statlerName?.code === statlerCode ? statlerName.name : null}
+              onRemove={() => {
+                // Unlink from Statler: the code field comes back and the pickers re-enable with the current picks kept.
+                setStatlerCode(null);
+                setResolvedStatlerDeck(null);
               }}
             />
-          </>
+          ) : (
+            <StatlerCodeField
+              onResolved={(result) => {
+                setDeck(result.deck);
+                setStatlerCode(result.code);
+                setStatlerName({ code: result.code, name: result.archetypeName });
+                setResolvedStatlerDeck(result.deck);
+              }}
+            />
+          )
         )}
+        <AddArchetype
+          archetype={deck}
+          isDisabled={supportsStatler && !!statlerCode}
+          setArchetype={(newDeck) => {
+            setDeck(newDeck);
+            // Manually changing the picks away from the Statler list's archetype unlinks the code.
+            if (newDeck !== resolvedStatlerDeck) setStatlerCode(null);
+          }}
+        />
         {!isOver && (
           <p className="my-0 text-sm">
             Your deck is saved right away but stays hidden (shown as a question mark) for everyone, including you, until the tournament is over.
