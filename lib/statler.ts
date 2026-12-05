@@ -2,6 +2,9 @@ import { imgSrcToPkmnName } from '@/components/archetype/sprites/sprites.utils';
 
 export const STATLER_API_BASE = 'https://statler.gg/api/v1/lists';
 
+/** Public statler.gg page for a list code. */
+export const statlerListUrl = (code: string) => `https://statler.gg/lists/${encodeURIComponent(code)}`;
+
 export type StatlerErrorKind = 'invalid_input' | 'not_found' | 'network' | 'invalid_response';
 
 export class StatlerError extends Error {

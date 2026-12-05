@@ -1,9 +1,11 @@
 'use client';
 
 import { createClient } from "@/utils/supabase/client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AddArchetype } from "./AddArchetype";
 import { StatlerCodeField } from "./StatlerCodeField";
+import { StatlerImportedCard } from "./StatlerImportedCard";
+import { fetchStatlerList } from "@/lib/statler";
 import { Sprite } from "../sprites/Sprite";
 import { Button } from "../../ui/button";
 import {
@@ -28,6 +30,10 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
   const serverStatlerFromRow = tournament.statler_code ?? null;
   const [statlerCode, setStatlerCode] = useState<string | null>(null);
   const [resolvedStatlerDeck, setResolvedStatlerDeck] = useState<string | null>(null);
+  // Archetype name for the imported card: known right after a submit, fetched once for an already-saved code.
+  const [statlerName, setStatlerName] = useState<{ code: string; name: string } | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [serverStatlerCode, setServerStatlerCode] = useState<string | null>(serverStatlerFromRow);
   const supportsStatler = tableName === STATLER_TABLE;
 
@@ -75,6 +81,16 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
     }
   }, [serverDeck, serverStatlerCode]);
 
+  // For a saved code we don't have the name yet: refetch it once, when the dialog is opened (fail-soft, the card falls back to the code).
+  useEffect(() => {
+    if (!dialogOpen || !supportsStatler || !statlerCode || statlerName?.code === statlerCode) return;
+    let cancelled = false;
+    fetchStatlerList(statlerCode)
+      .then((result) => { if (!cancelled) setStatlerName({ code: statlerCode, name: result.archetypeName }); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [dialogOpen, supportsStatler, statlerCode, statlerName?.code]);
+
   // Until the tournament is over everyone (the owner included) sees a question mark.
   const shownDeck = isOver ? serverDeck : null;
 
@@ -90,7 +106,15 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
   const hasDeck = !!serverDeck;
 
   return (
-    <Dialog>
+    <Dialog open={dialogOpen} onOpenChange={(open) => {
+      // Opening always starts from what is saved, so an abandoned edit (e.g. removing the Statler import and cancelling) doesn't linger.
+      if (open) {
+        setDeck(serverDeck ?? '');
+        setStatlerCode(serverStatlerCode);
+        setResolvedStatlerDeck(serverStatlerCode ? serverDeck ?? null : null);
+      }
+      setDialogOpen(open);
+    }}>
       <DialogTrigger asChild>
         {hasDeck ? (
           <Button variant="ghost" size="sm" className="h-auto p-0 hover:bg-transparent" aria-label="Edit deck">
@@ -100,28 +124,51 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
           <Button variant="secondary" size="sm">Add deck</Button>
         )}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        ref={contentRef}
+        onOpenAutoFocus={(event) => {
+          // Don't let the (optional) Statler field grab focus: keep the pre-Statler behavior of
+          // starting on the first pokemon select, or on the dialog itself when there are no inputs.
+          event.preventDefault();
+          const first = contentRef.current?.querySelector<HTMLElement>('[role="combobox"]');
+          (first ?? contentRef.current)?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{hasDeck ? `Edit your deck for ${tournament.name}` : `Add your deck for ${tournament.name}`}</DialogTitle>
         </DialogHeader>
-        {supportsStatler && (
-          <StatlerCodeField
-            linkedCode={statlerCode}
-            onResolved={(result) => {
-              setDeck(result.deck);
-              setStatlerCode(result.code);
-              setResolvedStatlerDeck(result.deck);
+        {supportsStatler && statlerCode ? (
+          <StatlerImportedCard
+            code={statlerCode}
+            deck={deck}
+            name={statlerName?.code === statlerCode ? statlerName.name : null}
+            onRemove={() => {
+              setStatlerCode(null);
+              setResolvedStatlerDeck(null);
             }}
           />
+        ) : (
+          <>
+            {supportsStatler && (
+              <StatlerCodeField
+                onResolved={(result) => {
+                  setDeck(result.deck);
+                  setStatlerCode(result.code);
+                  setStatlerName({ code: result.code, name: result.archetypeName });
+                  setResolvedStatlerDeck(result.deck);
+                }}
+              />
+            )}
+            <AddArchetype
+              archetype={deck}
+              setArchetype={(newDeck) => {
+                setDeck(newDeck);
+                // Manually changing the picks away from the Statler list's archetype unlinks the code.
+                if (newDeck !== resolvedStatlerDeck) setStatlerCode(null);
+              }}
+            />
+          </>
         )}
-        <AddArchetype
-          archetype={deck}
-          setArchetype={(newDeck) => {
-            setDeck(newDeck);
-            // Manually changing the picks away from the Statler list's archetype unlinks the code.
-            if (newDeck !== resolvedStatlerDeck) setStatlerCode(null);
-          }}
-        />
         {!isOver && (
           <p className="my-0 text-sm">
             Your deck is saved right away but stays hidden (shown as a question mark) for everyone, including you, until the tournament is over.
