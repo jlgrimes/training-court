@@ -87,6 +87,26 @@ Feedback keeps the email used at submission time even if the account email later
 changes. The admin page reads it with the feedback query; it no longer uses the
 Supabase Auth admin API or requires a service role key to look up submitters.
 
+### Statler deck code migration
+
+Before deploying the Statler deck code feature, run
+[`supabase/migrations/20261203000000_tournaments_statler_code.sql`](supabase/migrations/20261203000000_tournaments_statler_code.sql)
+in the Supabase SQL editor (or through your migration process). It adds a nullable
+`statler_code` column to `tournaments`. The app only saves a code after
+`https://statler.gg/api/v1/lists/{code}` confirmed it, and clears it when the deck picks are changed by hand.
+Ordinary deck saves do not touch the column, so they keep working if the migration is late.
+
+### Statler tournament suggestions migration
+
+Before deploying the Statler tournament suggestions (the outlined "Add" cards above
+New Tournament), run
+[`supabase/migrations/20261204000000_tournaments_statler_tournament_id.sql`](supabase/migrations/20261204000000_tournaments_statler_tournament_id.sql)
+in the Supabase SQL editor (or through your migration process). It adds a nullable
+`statler_tournament_id bigint` column to `tournaments` plus a partial unique index on
+`(user, statler_tournament_id)` (null ids are exempt, and different users can share an id).
+The suggestions come from `https://statler.gg/api/v1/tournaments`; if that API or the
+column is unavailable, the cards simply don't render and the New Tournament flow is unaffected.
+
 ## Project Structure
 
 ```

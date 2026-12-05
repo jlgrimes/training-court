@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/client";
+import { attachPocketTournamentDecks, POCKET_TOURNAMENT_COLUMNS } from "@/lib/tournament-decks";
 
 export type PocketTournamentRow = {
   id: string;
@@ -12,7 +13,8 @@ export type PocketTournamentRow = {
   deck: string | null;
   placement: string | null;
   notes: string | null;
-  hat_type: string | null;
+  // pocket_tournaments has no hat_type column; kept optional for the shared preview props.
+  hat_type?: string | null;
 };
 
 export async function fetchPocketTournaments(userId: string | undefined, limit?: number) {
@@ -21,15 +23,15 @@ export async function fetchPocketTournaments(userId: string | undefined, limit?:
   const supabase = createClient();
   let query = supabase
     .from('pocket_tournaments')
-    .select('id,created_at,user,name,date_from,date_to,category,format,deck,placement,notes,hat_type')
+    .select(POCKET_TOURNAMENT_COLUMNS)
     .eq('user', userId)
     .order('date_from', { ascending: false });
 
   if (limit) query = query.limit(limit);
 
-  const { data, error } = await query.returns<PocketTournamentRow[]>();
+  const { data, error } = await query.returns<Omit<PocketTournamentRow, 'deck'>[]>();
 
   if (error) throw error;
 
-  return data;
+  return attachPocketTournamentDecks(supabase, data ?? []);
 }

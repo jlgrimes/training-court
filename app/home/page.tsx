@@ -1,6 +1,8 @@
 'use client';
 
 import { BattleLogsHomePreview } from '@/components/battle-logs/BattleLogsHome/BattleLogsHomePreview';
+import { StatlerEventSuggestions } from '@/components/tournaments/StatlerEventSuggestions';
+import { PTCG_TOURNAMENT_CONFIG } from '@/components/tournaments/utils/tournament-game-config';
 import { TournamentsHomePreview } from '@/components/tournaments/TournamentsHome/TournamentsHomePreview';
 import { TrainingCourtWelcome } from '@/components/TrainingCourtWelcome';
 import { GamePreferences } from '@/components/preferences/GamePreferences';
@@ -32,6 +34,10 @@ export default function Home() {
             initialPreferredGames={preferredGames}
           />
         </div>
+      )}
+
+      {hasPreferredGames && showPokemonTcg && (
+        <StatlerEventSuggestions userId={user.id} config={PTCG_TOURNAMENT_CONFIG} />
       )}
 
       {hasPreferredGames && showPokemonTcg && (

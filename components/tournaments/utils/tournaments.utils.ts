@@ -76,3 +76,27 @@ export function toUtcNoon(date: Date | null | undefined): Date | null {
   const d = date.getDate();
   return new Date(Date.UTC(y, m, d, 12, 0, 0, 0));
 }
+/**
+ * A tournament is "over" once the local calendar day of its end date is finished.
+ *
+ * `date_to` is stored as noon UTC of the last day (e.g. `2026-12-06T12:00:00.000Z`) or as a plain
+ * `YYYY-MM-DD`. Only the date part is meaningful, so we ignore the time/zone and treat the tournament as
+ * over from the next local midnight. An unparseable date counts as over so a deck is never hidden forever.
+ */
+export const isTournamentOver = (dateTo: string | null | undefined, now: number | Date = Date.now()): boolean => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateTo ?? '');
+  if (!match) return true;
+
+  const [, year, month, day] = match;
+  const endOfLastDay = new Date(Number(year), Number(month) - 1, Number(day) + 1);
+  return new Date(now).getTime() >= endOfLastDay.getTime();
+};
+
+/**
+ * The deck to show publicly: hidden (null, rendered as a question mark) until the tournament is over.
+ * The owner reads the real deck in the edit dialog instead.
+ */
+export const getRevealedTournamentDeck = (
+  tournament: { deck: string | null; date_to: string },
+  now: number | Date = Date.now()
+): string | null => (isTournamentOver(tournament.date_to, now) ? tournament.deck : null);

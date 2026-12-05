@@ -322,6 +322,8 @@ export type Database = {
           placement: string | null
           user: string,
           notes: string | null
+          statler_code?: string | null
+          statler_tournament_id?: number | null
         }
         Insert: {
           category?: string | null
@@ -337,6 +339,8 @@ export type Database = {
           placement?: string | null
           user: string,
           notes: string | null
+          statler_code?: string | null
+          statler_tournament_id?: number | null
         }
         Update: {
           category?: string | null
@@ -352,6 +356,8 @@ export type Database = {
           placement?: string | null
           user?: string,
           notes: string | null
+          statler_code?: string | null
+          statler_tournament_id?: number | null
         }
         Relationships: [
           {
