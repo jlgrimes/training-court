@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { HelpCircle } from "lucide-react";
+import { isCustomSpriteUrl } from "./sprites.utils";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../ui/hover-card";
 
 interface SpriteProps {
@@ -31,7 +32,7 @@ export const SpriteFromUrl = (props: SpriteProps) => {
         sizeClass,
         'object-contain'
       )} />
-      {props.hatSrc && (
+      {props.hatSrc && !isCustomSpriteUrl(props.url) && (
         <img
           src={props.hatSrc}
           alt="hat"

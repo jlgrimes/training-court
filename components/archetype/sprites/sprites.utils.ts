@@ -4,6 +4,8 @@ const customSpritePaths: Record<string, string> = {
 
 const customSpriteUrls = Object.values(customSpritePaths);
 
+export const isCustomSpriteUrl = (url: string) => customSpriteUrls.includes(url);
+
 export const fetchLimitlessSprites = async (): Promise<string[]> => {
   try {
     const res = await fetch('/api/pokedex');
