@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "Tidak dapat terhubung ke Statler. Silakan coba lagi.",
   "tournaments.deck.statler.notFound": "Daftar deck tidak ditemukan, periksa kodenya",
   "tournaments.deck.statler.label": "Kode atau tautan deck Statler",
-  "tournaments.deck.statler.placeholder": "Kode atau tautan Statler (mis. pult-5vq)",
+  "tournaments.deck.statler.placeholder": "Kode atau tautan Statler (mis. pult-3k)",
   "tournaments.deck.statler.checking": "Memeriksa...",
   "tournaments.deck.statler.submit": "Kirim",
   "tournaments.rounds.conflictTitle": "Ronde sudah disimpan",

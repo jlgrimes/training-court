@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "无法连接到 Statler，请重试。",
   "tournaments.deck.statler.notFound": "未找到卡组列表，请检查代码",
   "tournaments.deck.statler.label": "Statler 卡组代码或链接",
-  "tournaments.deck.statler.placeholder": "Statler 代码或链接（例如 pult-5vq）",
+  "tournaments.deck.statler.placeholder": "Statler 代码或链接（例如 pult-3k）",
   "tournaments.deck.statler.checking": "检查中...",
   "tournaments.deck.statler.submit": "提交",
   "tournaments.rounds.conflictTitle": "该轮已保存",
