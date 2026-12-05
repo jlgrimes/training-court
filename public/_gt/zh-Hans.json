@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Statler 代码或链接（例如 pult-3k）",
   "tournaments.deck.statler.checking": "检查中...",
   "tournaments.deck.statler.submit": "提交",
+  "tournaments.deck.visibilityHint": "卡组会保存到您的账号中。比赛进行期间只有您能看到，其他人将在比赛结束后看到。",
   "tournaments.rounds.conflictTitle": "该轮已保存",
   "tournaments.rounds.conflictDescription": "轮次列表已刷新。保存草稿前，请确认轮次编号。",
   "battleLogs.replay.evidence.reason.attachmentSource": "无法根据日志和已支持的规则确定附加卡牌的来源（手牌、牌库或弃牌区）。",

@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Kode atau tautan Statler (mis. pult-3k)",
   "tournaments.deck.statler.checking": "Memeriksa...",
   "tournaments.deck.statler.submit": "Kirim",
+  "tournaments.deck.visibilityHint": "Dek Anda disimpan di akun Anda. Hanya Anda yang dapat melihatnya selama event berlangsung; orang lain akan melihatnya setelah turnamen selesai.",
   "tournaments.rounds.conflictTitle": "Ronde sudah disimpan",
   "tournaments.rounds.conflictDescription": "Daftar ronde telah diperbarui. Periksa nomor ronde sebelum menyimpan draf Anda.",
   "battleLogs.replay.evidence.reason.attachmentSource": "Asal kartu yang dipasang (tangan, dek, atau tumpukan buangan) tidak dapat ditentukan dari log dan aturan yang didukung.",

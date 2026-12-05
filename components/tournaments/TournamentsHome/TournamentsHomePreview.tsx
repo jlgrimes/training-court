@@ -50,6 +50,7 @@ export function TournamentsHomePreview() {
           <div className="flex flex-col gap-2">
             {tournaments.map((tournament) => (
               <TournamentPreview
+                isOwner
                 tournament={tournament}
                 key={tournament.id}
                 rounds={getTournamentRoundsFromUserRounds(rounds ?? [], tournament)}

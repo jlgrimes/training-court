@@ -45,18 +45,26 @@ describe('EditableTournamentArchetype', () => {
     expect(screen.queryByText('Your deck:')).toBeNull();
   });
 
-  it('hides the saved deck behind a question mark for the owner until the tournament is over', () => {
+  it('shows the saved deck to the owner while the tournament is still running', () => {
     render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
 
     expect(screen.getByRole('button', { name: 'Edit deck' })).toBeTruthy();
-    expect(screen.getByTestId('sprite').textContent).toBe('question-mark');
+    expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
   });
 
-  it('shows the real deck in the edit dialog while it is hidden', () => {
+  it('shows the real deck in the edit dialog during the tournament', () => {
     render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
 
     expect(screen.getByTestId('picks').textContent).toBe('gardevoir');
+    expect(screen.getByText('Your deck is saved to your account. Only you can see it during the event; others will see it after the tournament ends.')).toBeTruthy();
+  });
+
+  it('does not show the visibility hint after the tournament is over', () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', date_to: OVER })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+
+    expect(screen.queryByText('Your deck is saved to your account. Only you can see it during the event; others will see it after the tournament ends.')).toBeNull();
   });
 
   it('hides the deck for viewers who cannot edit until the tournament is over', () => {
