@@ -45,12 +45,13 @@ describe('Statler deck code in the tournament deck dialog', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (getCookie as jest.Mock).mockReturnValue(undefined);
+    (fetchStatlerList as jest.Mock).mockResolvedValue({ code: 'pult-5vq', archetypeName: 'Dragapult ex', deck: 'dragapult' });
     eqMock.mockResolvedValue({ error: null });
     updateMock.mockReturnValue({ eq: eqMock });
     fromMock.mockReturnValue({ update: updateMock });
   });
 
-  it('prefills the picks and saves the validated code with the deck', async () => {
+  it('swaps the inputs for an imported card and saves the validated code with the deck', async () => {
     (fetchStatlerList as jest.Mock).mockResolvedValue({ code: 'pult-5vq', archetypeName: 'Dragapult ex', deck: 'dragapult,dusknoir' });
     render(<EditableTournamentArchetype tournament={tournament()} />);
     openDialog();
@@ -59,9 +60,8 @@ describe('Statler deck code in the tournament deck dialog', () => {
     fireEvent.change(input, { target: { value: ' https://statler.gg/lists/pult-5vq ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
-    await waitFor(() => expect(screen.getByTestId('picks').textContent).toBe('dragapult,dusknoir'));
+    expect(await screen.findByTestId('statler-imported-card')).toBeTruthy();
     expect(fetchStatlerList).toHaveBeenCalledWith(' https://statler.gg/lists/pult-5vq ');
-    expect(screen.getByText(/Loaded from Statler:/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult,dusknoir', statler_code: 'pult-5vq' }));
@@ -77,7 +77,7 @@ describe('Statler deck code in the tournament deck dialog', () => {
     fireEvent.change(input, { target: { value: 'pult-5vq' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    await waitFor(() => expect(screen.getByTestId('picks').textContent).toBe('dragapult'));
+    expect(await screen.findByTestId('statler-imported-card')).toBeTruthy();
   });
 
   it('shows an error and leaves the picks and code alone when the list is not found', async () => {
@@ -115,10 +115,11 @@ describe('Statler deck code in the tournament deck dialog', () => {
     expect(fetchStatlerList).not.toHaveBeenCalled();
   });
 
-  it('clears the saved code when the picks are changed manually', async () => {
+  it('clears the saved code when the picks are changed manually after removing the import', async () => {
     render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
     openDialog();
-    expect(screen.getByText('pult-5vq')).toBeTruthy();
+    await screen.findByText('Dragapult ex');
+    fireEvent.click(screen.getByRole('button', { name: 'Use a different deck' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'pick-manually' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -129,6 +130,7 @@ describe('Statler deck code in the tournament deck dialog', () => {
   it('keeps the code when saving an unchanged linked deck without rewriting the column', async () => {
     render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
     openDialog();
+    await screen.findByText('Dragapult ex');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult' }));
@@ -141,7 +143,7 @@ describe('Statler deck code in the tournament deck dialog', () => {
 
     fireEvent.change(screen.getByLabelText('Statler deck code or link'), { target: { value: 'pult-5vq' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
-    await waitFor(() => expect(screen.getByTestId('picks').textContent).toBe('dragapult'));
+    await screen.findByTestId('statler-imported-card');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult', statler_code: 'pult-5vq' }));
@@ -152,5 +154,100 @@ describe('Statler deck code in the tournament deck dialog', () => {
     render(<EditableTournamentArchetype tournament={tournament()} tableName="pocket_tournaments" />);
     openDialog();
     expect(screen.queryByLabelText('Statler deck code or link')).toBeNull();
+  });
+
+  describe('imported card', () => {
+    it('shows the card instead of the inputs when the tournament already has a saved code', async () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult,dusknoir', statler_code: 'pult-5vq' })} />);
+      openDialog();
+
+      const card = screen.getByTestId('statler-imported-card');
+      expect(card.textContent).toContain('Imported from Statler');
+      expect(card.querySelectorAll('img').length).toBe(2);
+      expect(screen.queryByLabelText('Statler deck code or link')).toBeNull();
+      expect(screen.queryByTestId('picks')).toBeNull();
+
+      // name is refetched for a saved code; the code is shown until it arrives
+      expect(await screen.findByText('Dragapult ex')).toBeTruthy();
+      expect(fetchStatlerList).toHaveBeenCalledWith('pult-5vq');
+    });
+
+    it('falls back to the code as the name if the refetch fails', async () => {
+      (fetchStatlerList as jest.Mock).mockRejectedValue(new StatlerError('network'));
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
+      openDialog();
+
+      expect(screen.getByText('pult-5vq')).toBeTruthy();
+      await waitFor(() => expect(fetchStatlerList).toHaveBeenCalled());
+      expect(screen.getByTestId('statler-imported-card')).toBeTruthy();
+    });
+
+    it('links to the list on statler.gg in a new tab', async () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
+      openDialog();
+
+      await screen.findByText('Dragapult ex');
+      const link = screen.getByRole('link', { name: /View on Statler/ });
+      expect(link.getAttribute('href')).toBe('https://statler.gg/lists/pult-5vq');
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    });
+
+    it('uses the name from the submit response without refetching', async () => {
+      render(<EditableTournamentArchetype tournament={tournament()} />);
+      openDialog();
+      fireEvent.change(screen.getByLabelText('Statler deck code or link'), { target: { value: 'pult-5vq' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+      expect(await screen.findByText('Dragapult ex')).toBeTruthy();
+      expect(fetchStatlerList).toHaveBeenCalledTimes(1);
+    });
+
+    it('"Use a different deck" brings the inputs back and saving nulls statler_code', async () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
+      openDialog();
+      await screen.findByText('Dragapult ex');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Use a different deck' }));
+
+      expect(screen.queryByTestId('statler-imported-card')).toBeNull();
+      expect(screen.getByLabelText('Statler deck code or link')).toBeTruthy();
+      expect(screen.getByTestId('picks').textContent).toBe('dragapult');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deck: 'dragapult', statler_code: null }));
+    });
+
+    it('discards an abandoned removal: reopening the dialog shows the saved import again', async () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} />);
+      openDialog();
+      await screen.findByText('Dragapult ex');
+      fireEvent.click(screen.getByRole('button', { name: 'Use a different deck' }));
+      expect(screen.queryByTestId('statler-imported-card')).toBeNull();
+
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+      await waitFor(() => expect(screen.queryByLabelText('Statler deck code or link')).toBeNull());
+      openDialog();
+
+      expect(screen.getByTestId('statler-imported-card')).toBeTruthy();
+    });
+
+    it('never shows the card for Pocket tournaments, even with a stray code', () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'dragapult', statler_code: 'pult-5vq' })} tableName="pocket_tournaments" />);
+      openDialog();
+      expect(screen.queryByTestId('statler-imported-card')).toBeNull();
+      expect(screen.getByTestId('picks')).toBeTruthy();
+    });
+  });
+
+  describe('focus', () => {
+    it('does not focus the Statler input when the dialog opens', async () => {
+      render(<EditableTournamentArchetype tournament={tournament({ deck: 'honchkrow' })} />);
+      openDialog();
+
+      const input = screen.getByLabelText('Statler deck code or link');
+      await waitFor(() => expect(document.activeElement).not.toBe(input));
+      expect(document.activeElement?.tagName).not.toBe('INPUT');
+    });
   });
 });
