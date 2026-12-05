@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Statler 코드 또는 링크 (예: pult-3k)",
   "tournaments.deck.statler.checking": "확인 중...",
   "tournaments.deck.statler.submit": "제출",
+  "tournaments.deck.visibilityHint": "덱은 계정에 저장됩니다. 대회가 진행되는 동안에는 본인만 볼 수 있으며, 다른 사람에게는 대회가 끝난 뒤에 표시됩니다.",
   "tournaments.rounds.conflictTitle": "이미 저장된 라운드입니다",
   "tournaments.rounds.conflictDescription": "라운드 목록을 새로 고쳤습니다. 초안을 저장하기 전에 라운드 번호를 확인하세요.",
   "battleLogs.replay.evidence.reason.attachmentSource": "로그와 지원되는 규칙만으로는 붙인 카드가 어디에서 왔는지(패, 덱 또는 트래쉬) 확인할 수 없습니다.",

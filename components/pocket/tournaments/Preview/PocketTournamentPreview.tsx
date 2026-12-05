@@ -11,15 +11,17 @@ interface PocketTournamentPreviewProps {
   tournament: PocketTournament;
   rounds: PocketTournamentRound[];
   hatType?: string | null;
+  /** When true, show the saved deck even if the tournament is still running. */
+  isOwner?: boolean;
 }
 
-export default function PocketTournamentPreview({ tournament, rounds, hatType }: PocketTournamentPreviewProps) {
+export default function PocketTournamentPreview({ tournament, rounds, hatType, isOwner }: PocketTournamentPreviewProps) {
   return (
     <HoverPrefetchLink href={`/pocket/tournaments/${tournament.id}`}>
       <Card clickable>
         <SmallCardHeader>
           <div className="grid grid-cols-two-sprite+3 items-center">
-            <Sprite name={getRevealedTournamentDeck(tournament)} hatType={hatType ?? tournament.hat_type ?? undefined} />
+            <Sprite name={getRevealedTournamentDeck(tournament, Date.now(), isOwner)} hatType={hatType ?? tournament.hat_type ?? undefined} />
             <div className="text-left col-span-2">
               <CardTitle className="dark:text-white">{tournament.name}</CardTitle>
               <CardDescription>

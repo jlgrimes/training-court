@@ -47,9 +47,13 @@ describe('isTournamentOver', () => {
 });
 
 describe('getRevealedTournamentDeck', () => {
-  it('hides the deck until the tournament is over', () => {
+  it('hides the deck from non-owners until the tournament is over', () => {
     expect(getRevealedTournamentDeck({ deck: 'gardevoir', date_to: '2099-01-01T12:00:00.000Z' })).toBeNull();
     expect(getRevealedTournamentDeck({ deck: 'gardevoir', date_to: '2020-01-01T12:00:00.000Z' })).toBe('gardevoir');
+  });
+
+  it('shows the deck to the owner while the tournament is still running', () => {
+    expect(getRevealedTournamentDeck({ deck: 'gardevoir', date_to: '2099-01-01T12:00:00.000Z' }, Date.now(), true)).toBe('gardevoir');
   });
 });
 
@@ -66,6 +70,11 @@ describe('tournament preview cards', () => {
     expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
   });
 
+  it('shows the owner their deck on the PTCG preview while the tournament is running', () => {
+    render(<TournamentPreview tournament={{ ...base, deck: 'gardevoir', date_to: '2099-01-01T12:00:00.000Z' } as any} rounds={[]} isOwner />);
+    expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
+  });
+
   it('does the same on the Pocket preview', () => {
     const rounds: any[] = [];
     const { unmount } = render(<PocketTournamentPreview tournament={{ ...base, deck: 'gardevoir', date_to: '2099-01-01T12:00:00.000Z' } as any} rounds={rounds} />);
@@ -73,6 +82,11 @@ describe('tournament preview cards', () => {
     unmount();
 
     render(<PocketTournamentPreview tournament={{ ...base, deck: 'gardevoir', date_to: '2020-01-01T12:00:00.000Z' } as any} rounds={rounds} />);
+    expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
+  });
+
+  it('shows the owner their deck on the Pocket preview while the tournament is running', () => {
+    render(<PocketTournamentPreview tournament={{ ...base, deck: 'gardevoir', date_to: '2099-01-01T12:00:00.000Z' } as any} rounds={[]} isOwner />);
     expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
   });
 });

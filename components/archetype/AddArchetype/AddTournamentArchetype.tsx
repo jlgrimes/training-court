@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog"
 import { Database } from "@/database.types";
 import { isTournamentOver } from "@/components/tournaments/utils/tournaments.utils";
+import { T } from "gt-react";
 import { flushLegacyDeckCookies } from "./legacyDeckCookies";
 
 // Statler deck codes are only supported for PTCG tournaments (the pocket table has no statler_code column).
@@ -37,7 +38,7 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
   const [serverStatlerCode, setServerStatlerCode] = useState<string | null>(serverStatlerFromRow);
   const supportsStatler = tableName === STATLER_TABLE;
 
-  // The deck is always saved, but only revealed (here and everywhere else) once the tournament is over.
+  // The deck is always saved. The owner sees it right away; everyone else sees a question mark until the event is over.
   const isOver = isTournamentOver(tournament.date_to);
 
   useEffect(() => {
@@ -91,8 +92,9 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
     return () => { cancelled = true; };
   }, [dialogOpen, supportsStatler, statlerCode, statlerName?.code]);
 
-  // Until the tournament is over everyone (the owner included) sees a question mark.
-  const shownDeck = isOver ? serverDeck : null;
+  // The owner always sees their own deck. Viewers only see it once the tournament is over
+  // (and the database only returns it to them then anyway).
+  const shownDeck = editDisabled && !isOver ? null : serverDeck;
 
   if (editDisabled) {
     // Viewers can't tell whether a deck is set yet: the database doesn't return it to them until the event is over.
@@ -172,8 +174,7 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
         />
         {!isOver && (
           <p className="my-0 text-sm">
-            Your deck is saved right away but stays hidden (shown as a question mark) for everyone, including you, until the tournament is over.
-            You can always open this dialog to see or change it.
+            <T id="tournaments.deck.visibilityHint">Your deck is saved to your account. Only you can see it during the event; others will see it after the tournament ends.</T>
           </p>
         )}
         <DialogClose asChild>

@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "รหัสหรือลิงก์ Statler (เช่น pult-3k)",
   "tournaments.deck.statler.checking": "กำลังตรวจสอบ...",
   "tournaments.deck.statler.submit": "ส่ง",
+  "tournaments.deck.visibilityHint": "เด็คของคุณจะถูกบันทึกไว้ในบัญชี มีเพียงคุณเท่านั้นที่เห็นได้ระหว่างการแข่งขัน คนอื่นจะเห็นหลังจากจบทัวร์นาเมนต์",
   "tournaments.rounds.conflictTitle": "บันทึกรอบนี้แล้ว",
   "tournaments.rounds.conflictDescription": "อัปเดตรายการรอบแล้ว ตรวจสอบหมายเลขรอบก่อนบันทึกฉบับร่าง",
   "battleLogs.replay.evidence.reason.attachmentSource": "ไม่สามารถระบุแหล่งที่มาของการ์ดที่ติดอยู่ (บนมือ สำรับ หรือกองทิ้ง) จากบันทึกและกฎที่รองรับได้",
