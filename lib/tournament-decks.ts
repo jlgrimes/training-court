@@ -47,6 +47,24 @@ export async function attachTournamentDecks<T extends WithId>(
   }));
 }
 
+export async function attachTournamentPageDeck<T extends WithId>(supabase: AnyClient, row: T) {
+  const { data, error } = await supabase.rpc('get_tournament_page_deck', { tournament_id: row.id });
+  if (!error) {
+    const details = data?.[0];
+    return {
+      ...row,
+      deck: details?.deck ?? null,
+      statler_code: details?.statler_code ?? null,
+      sprites_public: details?.sprites_public ?? false,
+    };
+  }
+
+  // Older databases can still load tournament decks while the reveal migration rolls out.
+  if (error.code !== 'PGRST202') console.error('Error fetching tournament page deck:', error);
+  const [withDeck] = await attachTournamentDecks(supabase, [row]);
+  return withDeck;
+}
+
 export async function attachPocketTournamentDecks<T extends WithId>(
   supabase: AnyClient,
   rows: T[]

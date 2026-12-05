@@ -10,7 +10,6 @@ import { Sprite } from "../sprites/Sprite";
 import { Button } from "../../ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -34,11 +33,17 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
   const [statlerName, setStatlerName] = useState<{ code: string; name: string } | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const savePending = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [revealedTournamentId, setRevealedTournamentId] = useState<string | null>(null);
   const [serverStatlerCode, setServerStatlerCode] = useState<string | null>(serverStatlerFromRow);
   const supportsStatler = tableName === STATLER_TABLE;
 
-  // The deck is always saved, but only revealed (here and everywhere else) once the tournament is over.
   const isOver = isTournamentOver(tournament.date_to);
+  const spritesPublic = tournament.sprites_public === true || revealedTournamentId === tournament.id;
+  const spritesVisible = isOver || spritesPublic;
+  const canRevealSprites = supportsStatler && tournament.sprites_public !== undefined && !spritesVisible;
 
   useEffect(() => {
     setServerStatlerCode(serverStatlerFromRow);
@@ -48,16 +53,19 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
     setServerDeck(tournament.deck);
   }, [tournament.deck]);
 
-  const saveDeck = useCallback(async (deck: string, code: string | null = null) => {
+  const saveDeck = useCallback(async (deck: string, code: string | null = null, revealSprites = false) => {
     const statlerCodeToSave = supportsStatler ? code : null;
     const supabase = createClient();
 
     // Only touch statler_code when it changes, so ordinary deck saves keep working
     // even before the statler_code migration has been applied.
     const statlerChanged = supportsStatler && statlerCodeToSave !== serverStatlerCode;
-    const update: Record<string, string | null> = statlerChanged ? { deck, statler_code: statlerCodeToSave } : { deck };
+    const update: Record<string, string | boolean | null> = { deck };
+    if (statlerChanged) update.statler_code = statlerCodeToSave;
+    if (revealSprites) update.sprites_public = true;
 
-    const { error } = await supabase.from(tableName).update(update).eq('id', tournament.id);
+    const write = supabase.from(tableName).update(update).eq('id', tournament.id);
+    const { error } = revealSprites ? await write.select('id').single() : await write;
 
     if (error) throw error;
 
@@ -91,12 +99,27 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
     return () => { cancelled = true; };
   }, [dialogOpen, supportsStatler, statlerCode, statlerName?.code]);
 
-  // Until the tournament is over everyone (the owner included) sees a question mark.
-  const shownDeck = isOver ? serverDeck : null;
+  const handleSave = async (revealSprites = false) => {
+    if (savePending.current || editDisabled || !deck.trim() || (revealSprites && !canRevealSprites)) return;
+    savePending.current = true;
+    setSaving(true);
+    setSaveError(false);
+    try {
+      await saveDeck(deck, statlerCode, revealSprites);
+      if (revealSprites) setRevealedTournamentId(tournament.id);
+      setDialogOpen(false);
+    } catch {
+      setSaveError(true);
+    } finally {
+      savePending.current = false;
+      setSaving(false);
+    }
+  };
+
+  const shownDeck = spritesVisible ? serverDeck : null;
 
   if (editDisabled) {
-    // Viewers can't tell whether a deck is set yet: the database doesn't return it to them until the event is over.
-    if (!isOver) return <Sprite name={null} hatType={hatType ?? undefined} />;
+    if (!spritesVisible) return <Sprite name={null} hatType={hatType ?? undefined} />;
     if (serverDeck) {
       return <Sprite name={serverDeck} hatType={hatType ?? undefined} />
     }
@@ -108,7 +131,9 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
   return (
     <Dialog open={dialogOpen} onOpenChange={(open) => {
       // Opening always starts from what is saved, so an abandoned edit (e.g. removing the Statler import and cancelling) doesn't linger.
+      if (savePending.current) return;
       if (open) {
+        setSaveError(false);
         setDeck(serverDeck ?? '');
         setStatlerCode(serverStatlerCode);
         setResolvedStatlerDeck(serverStatlerCode ? serverDeck ?? null : null);
@@ -170,15 +195,22 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
             if (newDeck !== resolvedStatlerDeck) setStatlerCode(null);
           }}
         />
-        {!isOver && (
+        {!spritesVisible && (
           <p className="my-0 text-sm">
-            Your deck is saved right away but stays hidden (shown as a question mark) for everyone, including you, until the tournament is over.
-            You can always open this dialog to see or change it.
+            Your sprites stay hidden until the tournament is over.
+            {canRevealSprites && ' You can share them early with anyone who can view this tournament.'}
           </p>
         )}
-        <DialogClose asChild>
-          <Button disabled={deck.length === 0} onClick={() => saveDeck(deck, statlerCode)}>Save</Button>
-        </DialogClose>
+        {spritesPublic && !isOver && <p className="my-0 text-sm">Your sprites are visible on the shared tournament page.</p>}
+        {saveError && <p role="alert" className="my-0 text-sm text-destructive">Could not save your deck. Try again.</p>}
+        <div className={canRevealSprites ? "grid gap-2 sm:grid-cols-2" : "grid"}>
+          <Button disabled={saving || !deck.trim()} onClick={() => handleSave()}>Save</Button>
+          {canRevealSprites && (
+            <Button variant="outline" disabled={saving || !deck.trim()} onClick={() => handleSave(true)}>
+              Show my sprites now
+            </Button>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

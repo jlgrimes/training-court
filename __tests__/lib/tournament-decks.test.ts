@@ -1,4 +1,4 @@
-import { attachPocketTournamentDecks, attachTournamentDecks, POCKET_TOURNAMENT_COLUMNS, TOURNAMENT_COLUMNS } from '@/lib/tournament-decks';
+import { attachPocketTournamentDecks, attachTournamentDecks, attachTournamentPageDeck, POCKET_TOURNAMENT_COLUMNS, TOURNAMENT_COLUMNS } from '@/lib/tournament-decks';
 
 const client = (result: { data?: unknown; error?: unknown }) => ({ rpc: jest.fn().mockResolvedValue({ data: result.data ?? null, error: result.error ?? null }) });
 
@@ -52,5 +52,26 @@ describe('attachPocketTournamentDecks', () => {
     const supabase = client({ data: [{ id: 'p', deck: 'pikachu' }] });
     expect(await attachPocketTournamentDecks(supabase as any, [{ id: 'p' }])).toEqual([{ id: 'p', deck: 'pikachu' }]);
     expect(supabase.rpc).toHaveBeenCalledWith('get_pocket_tournament_decks', { ids: ['p'] });
+  });
+});
+
+describe('attachTournamentPageDeck', () => {
+  it('uses the page RPC and accepts early-revealed sprites with a hidden Statler code', async () => {
+    const supabase = client({ data: [{ deck: 'gardevoir', statler_code: null, sprites_public: true }] });
+
+    expect(await attachTournamentPageDeck(supabase as any, { id: 'a' })).toEqual({
+      id: 'a', deck: 'gardevoir', statler_code: null, sprites_public: true,
+    });
+    expect(supabase.rpc).toHaveBeenCalledWith('get_tournament_page_deck', { tournament_id: 'a' });
+  });
+
+  it('falls back to the old visibility function before the migration', async () => {
+    const supabase = client({ data: [{ id: 'a', deck: 'gardevoir', statler_code: null }] });
+    supabase.rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202' } });
+
+    expect(await attachTournamentPageDeck(supabase as any, { id: 'a' })).toEqual({
+      id: 'a', deck: 'gardevoir', statler_code: null,
+    });
+    expect(supabase.rpc).toHaveBeenLastCalledWith('get_tournament_decks', { ids: ['a'] });
   });
 });
