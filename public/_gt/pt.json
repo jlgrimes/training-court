@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "Não foi possível acessar o Statler. Tente novamente.",
   "tournaments.deck.statler.notFound": "Lista de deck não encontrada, confira o código",
   "tournaments.deck.statler.label": "Código ou link de deck do Statler",
-  "tournaments.deck.statler.placeholder": "Código ou link do Statler (ex.: pult-5vq)",
+  "tournaments.deck.statler.placeholder": "Código ou link do Statler (ex.: pult-3k)",
   "tournaments.deck.statler.checking": "Verificando...",
   "tournaments.deck.statler.submit": "Enviar",
   "tournaments.rounds.conflictTitle": "Rodada já salva",

@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "Statlerに接続できませんでした。もう一度お試しください。",
   "tournaments.deck.statler.notFound": "デッキリストが見つかりません。コードを確認してください",
   "tournaments.deck.statler.label": "Statlerのデッキコードまたはリンク",
-  "tournaments.deck.statler.placeholder": "Statlerのコードまたはリンク（例: pult-5vq）",
+  "tournaments.deck.statler.placeholder": "Statlerのコードまたはリンク（例: pult-3k）",
   "tournaments.deck.statler.checking": "確認中...",
   "tournaments.deck.statler.submit": "送信",
   "tournaments.rounds.conflictTitle": "ラウンドは保存済みです",

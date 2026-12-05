@@ -50,7 +50,7 @@ export const StatlerCodeField = ({ onResolved }: StatlerCodeFieldProps) => {
           disabled={loading}
           aria-label={gt('Statler deck code or link', { $id: 'tournaments.deck.statler.label' })}
           aria-invalid={error ? true : undefined}
-          placeholder={gt('Statler code or link (e.g. pult-5vq)', { $id: 'tournaments.deck.statler.placeholder' })}
+          placeholder={gt('Statler code or link (e.g. pult-3k)', { $id: 'tournaments.deck.statler.placeholder' })}
           onChange={(e) => {
             setValue(e.target.value);
             setError(null);

@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "Impossible de joindre Statler. Réessaie.",
   "tournaments.deck.statler.notFound": "Liste de deck introuvable, vérifie le code",
   "tournaments.deck.statler.label": "Code ou lien de deck Statler",
-  "tournaments.deck.statler.placeholder": "Code ou lien Statler (ex. pult-5vq)",
+  "tournaments.deck.statler.placeholder": "Code ou lien Statler (ex. pult-3k)",
   "tournaments.deck.statler.checking": "Vérification...",
   "tournaments.deck.statler.submit": "Valider",
   "tournaments.rounds.conflictTitle": "Manche déjà enregistrée",

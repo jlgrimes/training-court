@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "Statler ist nicht erreichbar. Bitte versuche es erneut.",
   "tournaments.deck.statler.notFound": "Deckliste nicht gefunden, prüfe den Code",
   "tournaments.deck.statler.label": "Statler-Deckcode oder Link",
-  "tournaments.deck.statler.placeholder": "Statler-Code oder Link (z. B. pult-5vq)",
+  "tournaments.deck.statler.placeholder": "Statler-Code oder Link (z. B. pult-3k)",
   "tournaments.deck.statler.checking": "Wird geprüft...",
   "tournaments.deck.statler.submit": "Absenden",
   "tournaments.rounds.conflictTitle": "Runde bereits gespeichert",

@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "Impossibile raggiungere Statler. Riprova.",
   "tournaments.deck.statler.notFound": "Lista del mazzo non trovata, controlla il codice",
   "tournaments.deck.statler.label": "Codice o link di mazzo Statler",
-  "tournaments.deck.statler.placeholder": "Codice o link Statler (es. pult-5vq)",
+  "tournaments.deck.statler.placeholder": "Codice o link Statler (es. pult-3k)",
   "tournaments.deck.statler.checking": "Controllo...",
   "tournaments.deck.statler.submit": "Invia",
   "tournaments.rounds.conflictTitle": "Turno già salvato",

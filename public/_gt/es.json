@@ -9,7 +9,7 @@
   "tournaments.deck.statler.networkError": "No se pudo conectar con Statler. Inténtalo de nuevo.",
   "tournaments.deck.statler.notFound": "Lista de mazo no encontrada, revisa el código",
   "tournaments.deck.statler.label": "Código o enlace de mazo de Statler",
-  "tournaments.deck.statler.placeholder": "Código o enlace de Statler (p. ej. pult-5vq)",
+  "tournaments.deck.statler.placeholder": "Código o enlace de Statler (p. ej. pult-3k)",
   "tournaments.deck.statler.checking": "Comprobando...",
   "tournaments.deck.statler.submit": "Enviar",
   "tournaments.rounds.conflictTitle": "Ronda ya guardada",
