@@ -1,4 +1,10 @@
 {
+  "preferences.languages.title": "언어",
+  "preferences.languages.app": "앱 언어",
+  "preferences.languages.system": "시스템 설정",
+  "preferences.languages.cards": "카드 언어",
+  "preferences.languages.match": "앱 언어 따르기",
+  "preferences.languages.fallback": "선택한 언어의 이미지가 없는 카드는 영어로 표시됩니다.",
   "tournaments.deck.statler.view": "Statler에서 보기",
   "tournaments.deck.statler.remove": "다른 덱 사용",
   "tournaments.statler.status.upcoming": "예정",

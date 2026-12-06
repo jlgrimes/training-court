@@ -53,6 +53,7 @@ export async function POST(request: Request) {
       const card = matches[0];
       return [replayCardKey(lookup), card ? {
         id: card.id, name: card.name, imageUrl: card.imageUrl, imageUrlHiRes: card.imageUrlHiRes,
+        metadata: { setCode: card.metadata.setCode, number: card.metadata.number ?? card.localId },
       } : null];
     }));
     return Response.json({ cardsByKey });

@@ -1,4 +1,10 @@
 {
+  "preferences.languages.title": "Sprachen",
+  "preferences.languages.app": "App-Sprache",
+  "preferences.languages.system": "System",
+  "preferences.languages.cards": "Kartensprache",
+  "preferences.languages.match": "App-Sprache verwenden",
+  "preferences.languages.fallback": "Karten ohne passendes Bild werden auf Englisch angezeigt.",
   "tournaments.deck.statler.view": "Auf Statler ansehen",
   "tournaments.deck.statler.remove": "Anderes Deck verwenden",
   "tournaments.statler.status.upcoming": "Bevorstehend",

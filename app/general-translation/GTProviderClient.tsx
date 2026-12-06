@@ -1,18 +1,38 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { GTProvider } from 'gt-react';
+import { useEffect, type ReactNode } from 'react';
+import { GTProvider, useLocale } from 'gt-react';
+import { useRecoilValue } from 'recoil';
+import { userAtom } from '@/app/recoil/atoms/user';
+import { useUserData } from '@/hooks/user-data/useUserData';
+import { appLanguages, isArtworkLanguage } from '@/lib/language-preferences';
 import gtConfig from '../../gt.config.json';
 import loadTranslations from './loadTranslations';
+import { CardLanguageContext } from '@/components/ptcg/card-language-context';
 
-interface GTProviderClientProps {
-  children: ReactNode;
+function CardLanguageProvider({ preference, children }: { preference?: string | null; children: ReactNode }) {
+  const locale = useLocale();
+  const language = preference === 'app' ? locale : preference;
+  useEffect(() => {
+    document.documentElement.lang = locale || gtConfig.defaultLocale;
+  }, [locale]);
+
+  return (
+    <CardLanguageContext.Provider value={language && isArtworkLanguage(language) ? language : 'en'}>
+      {children}
+    </CardLanguageContext.Provider>
+  );
 }
 
-export default function GTProviderClient({ children }: GTProviderClientProps) {
+export default function GTProviderClient({ children }: { children: ReactNode }) {
+  const user = useRecoilValue(userAtom);
+  const { data } = useUserData(user?.id);
+  const manual = data?.app_language;
   return (
-    <GTProvider config={gtConfig} loadTranslations={loadTranslations}>
-      {children}
+    <GTProvider config={gtConfig} loadTranslations={loadTranslations}
+      locale={manual && appLanguages.includes(manual) ? manual : undefined}
+      localeCookieName={manual ? 'training-court-manual-locale' : undefined}>
+      <CardLanguageProvider preference={data?.card_language}>{children}</CardLanguageProvider>
     </GTProvider>
   );
 }

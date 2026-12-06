@@ -1,4 +1,10 @@
 {
+  "preferences.languages.title": "Idiomas",
+  "preferences.languages.app": "Idioma do aplicativo",
+  "preferences.languages.system": "Sistema",
+  "preferences.languages.cards": "Idioma das cartas",
+  "preferences.languages.match": "Usar o idioma do aplicativo",
+  "preferences.languages.fallback": "As cartas sem imagem no idioma selecionado são exibidas em inglês.",
   "tournaments.deck.statler.view": "Ver no Statler",
   "tournaments.deck.statler.remove": "Usar outro deck",
   "tournaments.statler.status.upcoming": "Em breve",

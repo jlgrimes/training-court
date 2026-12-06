@@ -1,4 +1,10 @@
 {
+  "preferences.languages.title": "Bahasa",
+  "preferences.languages.app": "Bahasa aplikasi",
+  "preferences.languages.system": "Sistem",
+  "preferences.languages.cards": "Bahasa kartu",
+  "preferences.languages.match": "Ikuti bahasa aplikasi",
+  "preferences.languages.fallback": "Kartu tanpa gambar dalam bahasa yang dipilih ditampilkan dalam bahasa Inggris.",
   "tournaments.deck.statler.view": "Lihat di Statler",
   "tournaments.deck.statler.remove": "Gunakan deck lain",
   "tournaments.statler.status.upcoming": "Akan datang",

@@ -1,4 +1,10 @@
 {
+  "preferences.languages.title": "ภาษา",
+  "preferences.languages.app": "ภาษาของแอป",
+  "preferences.languages.system": "ตามระบบ",
+  "preferences.languages.cards": "ภาษาของการ์ด",
+  "preferences.languages.match": "ใช้ภาษาเดียวกับแอป",
+  "preferences.languages.fallback": "การ์ดที่ไม่มีภาพในภาษาที่เลือกจะแสดงเป็นภาษาอังกฤษ",
   "tournaments.deck.statler.view": "ดูบน Statler",
   "tournaments.deck.statler.remove": "ใช้เด็คอื่น",
   "tournaments.statler.status.upcoming": "กำลังจะมาถึง",

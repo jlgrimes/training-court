@@ -1,4 +1,10 @@
 {
+  "preferences.languages.title": "言語",
+  "preferences.languages.app": "アプリの言語",
+  "preferences.languages.system": "システム設定",
+  "preferences.languages.cards": "カードの言語",
+  "preferences.languages.match": "アプリの言語に合わせる",
+  "preferences.languages.fallback": "選択した言語の画像がないカードは英語で表示されます。",
   "tournaments.deck.statler.view": "Statlerで見る",
   "tournaments.deck.statler.remove": "別のデッキを使う",
   "tournaments.statler.status.upcoming": "開催予定",
