@@ -46,10 +46,26 @@ test('translates the Preferences headings, remembers both choices, and returns t
   }
   await expect(cardLanguage).toHaveAttribute('aria-busy', 'false');
 
+  let finishJapaneseLoad!: () => void;
+  const japaneseLoad = new Promise<void>(resolve => { finishJapaneseLoad = resolve; });
+  await page.route('**/_gt/ja.json', async route => {
+    await japaneseLoad;
+    await route.continue();
+  }, { times: 1 });
+
   await page.locator('#app-language').click();
-  await page.getByRole('option', { name: '日本語' }).click();
+  const loadRequested = page.waitForRequest('**/_gt/ja.json');
+  try {
+    await page.getByRole('option', { name: '日本語' }).click();
+    await loadRequested;
+    await expect(page.locator('#card-language')).toHaveText('Français');
+    await expect(page.getByRole('tab', { name: 'Appearance', exact: true })).toHaveAttribute('aria-selected', 'true');
+  } finally {
+    finishJapaneseLoad();
+  }
   await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'アカウント', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: '外観', exact: true })).toHaveAttribute('aria-selected', 'true');
 
   await page.reload();
   await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();

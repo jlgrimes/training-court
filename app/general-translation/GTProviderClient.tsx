@@ -10,8 +10,13 @@ import gtConfig from '../../gt.config.json';
 import loadTranslations from './loadTranslations';
 import { CardLanguageContext } from '@/components/ptcg/card-language-context';
 
-function CardLanguageProvider({ preference, children }: { preference?: string | null; children: ReactNode }) {
+function CardLanguageProvider({ preference, onReady, children }: {
+  preference?: string | null;
+  onReady: (ready: boolean) => void;
+  children: ReactNode;
+}) {
   const locale = useLocale();
+  useEffect(() => onReady(true), [onReady]);
   const [systemLanguage, setSystemLanguage] = useState('en');
   useEffect(() => {
     const updateSystemLanguage = () => setSystemLanguage(resolveSystemCardLanguage(
@@ -37,11 +42,14 @@ export default function GTProviderClient({ children }: { children: ReactNode }) 
   const user = useRecoilValue(userAtom);
   const { data } = useUserData(user?.id);
   const manual = data?.app_language;
+  const [ready, setReady] = useState(false);
+  const content = <CardLanguageProvider preference={data?.card_language} onReady={setReady}>{children}</CardLanguageProvider>;
   return (
     <GTProvider config={gtConfig} loadTranslations={loadTranslations}
       locale={manual && appLanguages.includes(manual) ? manual : undefined}
-      localeCookieName={manual ? 'training-court-manual-locale' : undefined}>
-      <CardLanguageProvider preference={data?.card_language}>{children}</CardLanguageProvider>
+      localeCookieName={manual ? 'training-court-manual-locale' : undefined}
+      fallback={ready ? content : undefined}>
+      {content}
     </GTProvider>
   );
 }
