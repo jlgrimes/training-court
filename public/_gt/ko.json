@@ -324,5 +324,11 @@
   "battleLogs.input.selectPlayer": "어느 플레이어인가요?",
   "battleLogs.input.playerPreference": "이 로그를 가져오면 선택한 닉네임이 설정에 저장됩니다.",
   "battleLogs.input.selectPlayerPlaceholder": "닉네임 선택",
-  "battleLogs.input.usernameUpdateFailed": "로그는 저장되었지만 사용자 이름을 업데이트하지 못했습니다. 설정에서 변경해 주세요."
+  "battleLogs.input.usernameUpdateFailed": "로그는 저장되었지만 사용자 이름을 업데이트하지 못했습니다. 설정에서 변경해 주세요.",
+  "tournaments.hats.none": "모자 없음",
+  "tournaments.hats.santa": "산타 모자",
+  "tournaments.hats.top": "실크햇",
+  "tournaments.hats.beanie": "초록색 비니",
+  "tournaments.hats.saved": "모자 선택을 저장했습니다",
+  "tournaments.hats.choose": "모자 선택"
 }

@@ -324,5 +324,11 @@
   "battleLogs.input.selectPlayer": "Anda pemain yang mana?",
   "battleLogs.input.playerPreference": "Nama yang dipilih akan disimpan di Preferensi saat Anda mengimpor log ini.",
   "battleLogs.input.selectPlayerPlaceholder": "Pilih nama Anda",
-  "battleLogs.input.usernameUpdateFailed": "Log Anda telah disimpan, tetapi nama pengguna tidak dapat diperbarui. Perbarui di Preferensi."
+  "battleLogs.input.usernameUpdateFailed": "Log Anda telah disimpan, tetapi nama pengguna tidak dapat diperbarui. Perbarui di Preferensi.",
+  "tournaments.hats.none": "Tanpa topi",
+  "tournaments.hats.santa": "Topi Sinterklas",
+  "tournaments.hats.top": "Topi silinder",
+  "tournaments.hats.beanie": "Kupluk hijau",
+  "tournaments.hats.saved": "Pilihan topi disimpan",
+  "tournaments.hats.choose": "Pilih topi"
 }

@@ -322,6 +322,7 @@ export type Database = {
           placement: string | null
           user: string,
           notes: string | null
+          sprites_public?: boolean
           statler_code?: string | null
           statler_tournament_id?: number | null
         }
@@ -339,6 +340,7 @@ export type Database = {
           placement?: string | null
           user: string,
           notes: string | null
+          sprites_public?: boolean
           statler_code?: string | null
           statler_tournament_id?: number | null
         }
@@ -356,6 +358,7 @@ export type Database = {
           placement?: string | null
           user?: string,
           notes: string | null
+          sprites_public?: boolean
           statler_code?: string | null
           statler_tournament_id?: number | null
         }
@@ -540,6 +543,14 @@ export type Database = {
           going_second_losses: number
           going_second_ties: number
           last_played: string
+        }[]
+      }
+      get_tournament_page_deck: {
+        Args: { tournament_id: string }
+        Returns: {
+          deck: string | null
+          statler_code: string | null
+          sprites_public: boolean
         }[]
       }
       get_tournament_rounds_by_user: {

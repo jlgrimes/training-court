@@ -15,7 +15,7 @@ import {
 import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
 import {
   attachPocketTournamentDecks,
-  attachTournamentDecks,
+  attachTournamentPageDeck,
   POCKET_TOURNAMENT_COLUMNS,
   TOURNAMENT_COLUMNS,
 } from '@/lib/tournament-decks';
@@ -57,7 +57,7 @@ export function TournamentPageClient({
     [tables.tournaments, tournamentId],
     async () => {
       const supabase = createClient();
-      // Decks can't be selected directly; they're attached via an RPC that hides them until the event is over.
+      // Sensitive deck fields are loaded through the tournament visibility functions.
       const { data } = await supabase
         .from(tables.tournaments)
         .select(game === 'pocket' ? POCKET_TOURNAMENT_COLUMNS : TOURNAMENT_COLUMNS)
@@ -65,9 +65,9 @@ export function TournamentPageClient({
         .maybeSingle();
       if (!data) return null;
       const row = data as unknown as { id: string };
-      const [withDeck] = game === 'pocket'
-        ? await attachPocketTournamentDecks(supabase, [row])
-        : await attachTournamentDecks(supabase, [row]);
+      const withDeck = game === 'pocket'
+        ? (await attachPocketTournamentDecks(supabase, [row]))[0]
+        : await attachTournamentPageDeck(supabase, row);
       return withDeck as unknown as TournamentRow;
     },
     initialTournament !== undefined

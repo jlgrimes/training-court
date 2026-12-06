@@ -20,6 +20,8 @@ jest.mock('../../components/archetype/AddArchetype/AddArchetype', () => ({
 
 const updateMock = jest.fn();
 const eqMock = jest.fn();
+const singleMock = jest.fn();
+const selectMock = jest.fn();
 jest.mock('../../utils/supabase/client', () => ({
   createClient: () => ({ from: () => ({ update: (...args: unknown[]) => updateMock(...args) }) }),
 }));
@@ -36,6 +38,8 @@ describe('EditableTournamentArchetype', () => {
     (getCookie as jest.Mock).mockReturnValue(undefined);
     eqMock.mockResolvedValue({ error: null });
     updateMock.mockReturnValue({ eq: eqMock });
+    selectMock.mockReturnValue({ single: singleMock });
+    singleMock.mockResolvedValue({ error: null });
   });
 
   it('renders add-deck button in empty state without extra label text', () => {
@@ -90,6 +94,39 @@ describe('EditableTournamentArchetype', () => {
   it('renders nothing for viewers when no deck was saved for a finished tournament', () => {
     const { container } = render(<EditableTournamentArchetype tournament={tournament({ date_to: OVER })} editDisabled />);
     expect(container.innerHTML).toBe('');
+  });
+
+  it('saves and reveals the sprites in one write', async () => {
+    eqMock.mockReturnValue({ select: selectMock });
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', sprites_public: false })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show my sprites now' }));
+
+    expect(updateMock).toHaveBeenCalledWith({ deck: 'gardevoir', sprites_public: true });
+    expect(selectMock).toHaveBeenCalledWith('id');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+    expect(screen.getByText('Your sprites are visible on the shared tournament page.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Show my sprites now' })).toBeNull();
+  });
+
+  it('shows revealed sprites on an active tournament to viewers', () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', sprites_public: true })} editDisabled />);
+
+    expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
+    expect(screen.queryByRole('button', { name: 'Show my sprites now' })).toBeNull();
+  });
+
+  it('keeps the dialog open and allows retry if the reveal fails', async () => {
+    eqMock.mockReturnValue({ select: selectMock });
+    singleMock.mockResolvedValue({ error: new Error('save failed') });
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', sprites_public: false })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show my sprites now' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Could not save your deck');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Show my sprites now' })).toBeTruthy();
   });
 
   describe('legacy cookie flush', () => {
