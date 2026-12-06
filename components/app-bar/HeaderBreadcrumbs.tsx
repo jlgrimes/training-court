@@ -124,7 +124,7 @@ export default function HeaderBreadcrumbs() {
     return breadcrumbs;
   }, [pathname]);
 
-  if (pathname === '/') return null;
+  if (pathname === '/' || pathname === '/home') return null;
 
   return (
     <Breadcrumb className="hidden sm:block">
