@@ -11,18 +11,25 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
 
+type LanguageField = 'app_language' | 'card_language';
+
 export function LanguagePreferences({ userId }: { userId: string }) {
   const { data } = useUserData(userId);
   const setData = useSetRecoilState(userDataAtom);
   const saving = useRef(false);
-  const [busy, setBusy] = useState(false);
+  const [pendingCardLanguage, setPendingCardLanguage] = useState<string>();
+  const [openField, setOpenField] = useState<LanguageField>();
   const { toast } = useToast();
   const gt = useGT();
 
-  async function save(field: 'app_language' | 'card_language', value: string) {
+  function changeOpen(field: LanguageField, open: boolean) {
+    if (!open || !saving.current) setOpenField(open ? field : undefined);
+  }
+
+  async function save(field: LanguageField, value: string) {
     if (saving.current) return;
     saving.current = true;
-    setBusy(true);
+    if (field === 'card_language') setPendingCardLanguage(value);
     try {
       const preference = value === 'system' ? null : value;
       const { data: saved, error } = await createClient().from('user data')
@@ -36,7 +43,7 @@ export function LanguagePreferences({ userId }: { userId: string }) {
       toast({ title: gt('Could not save preferences', { $id: 'gamePreferences.toast.errorTitle' }), variant: 'destructive' });
     } finally {
       saving.current = false;
-      setBusy(false);
+      setPendingCardLanguage(undefined);
     }
   }
 
@@ -47,7 +54,8 @@ export function LanguagePreferences({ userId }: { userId: string }) {
       <h3 id="language-preferences-heading" className="text-lg font-semibold"><T id="preferences.languages.title">Languages</T></h3>
       <div className="space-y-2">
         <Label htmlFor="app-language"><T id="preferences.languages.app">App language</T></Label>
-        <Select value={data?.app_language ?? 'system'} disabled={busy} onValueChange={value => save('app_language', value)}>
+        <Select value={data?.app_language ?? 'system'} open={openField === 'app_language'}
+          onOpenChange={open => changeOpen('app_language', open)} onValueChange={value => save('app_language', value)}>
           <SelectTrigger id="app-language"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="system"><T id="preferences.languages.system">System</T></SelectItem>
@@ -57,8 +65,9 @@ export function LanguagePreferences({ userId }: { userId: string }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="card-language"><T id="preferences.languages.cards">Card language</T></Label>
-        <Select value={cardLanguage} disabled={busy} onValueChange={value => save('card_language', value)}>
-          <SelectTrigger id="card-language" aria-describedby="card-language-help"><SelectValue /></SelectTrigger>
+        <Select value={pendingCardLanguage ?? cardLanguage} open={openField === 'card_language'}
+          onOpenChange={open => changeOpen('card_language', open)} onValueChange={value => save('card_language', value)}>
+          <SelectTrigger id="card-language" aria-busy={pendingCardLanguage !== undefined} aria-describedby="card-language-help"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="system"><T id="preferences.languages.system">System</T></SelectItem>
             {['en', ...Object.keys(cardCatalogs)].map(code => <SelectItem key={code} value={code}><span lang={code}>{languageNames[code]}</span></SelectItem>)}

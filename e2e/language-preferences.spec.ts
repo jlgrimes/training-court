@@ -7,9 +7,15 @@ test('translates the Preferences headings, remembers both choices, and returns t
     app_language: null,
     card_language: 'app',
   };
+  let finishFrenchSave!: () => void;
+  const frenchSave = new Promise<void>(resolve => { finishFrenchSave = resolve; });
   await page.route(url => decodeURIComponent(url.pathname) === '/rest/v1/user data', async route => {
     const request = route.request();
-    if (request.method() === 'POST') Object.assign(profile, request.postDataJSON());
+    if (request.method() === 'POST') {
+      const update = request.postDataJSON();
+      if (update.card_language === 'fr') await frenchSave;
+      Object.assign(profile, update);
+    }
     const id = new URL(request.url()).searchParams.get('id')?.replace(/^eq\./, '')
       ?? request.postDataJSON()?.id;
     const row = { id, live_screen_name: 'test', preferred_games: ['ptcg'], ...profile };
@@ -28,7 +34,17 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await page.locator('#card-language').click();
   await expect(page.getByRole('option', { name: 'Match app language' })).toHaveCount(0);
   await page.getByRole('option', { name: 'Français' }).click();
-  await expect(page.locator('#card-language')).toHaveText('Français');
+  const cardLanguage = page.locator('#card-language');
+  try {
+    await expect(cardLanguage).toHaveText('Français');
+    await expect(cardLanguage).toBeEnabled();
+    await expect(cardLanguage).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#app-language')).toBeEnabled();
+    expect(profile.card_language).toBe('app');
+  } finally {
+    finishFrenchSave();
+  }
+  await expect(cardLanguage).toHaveAttribute('aria-busy', 'false');
 
   await page.locator('#app-language').click();
   await page.getByRole('option', { name: '日本語' }).click();
@@ -50,6 +66,7 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await page.locator('#card-language').click();
   await page.getByRole('option', { name: 'English', exact: true }).click();
   await expect(page.locator('#card-language')).toHaveText('English');
+  await expect(cardLanguage).toHaveAttribute('aria-busy', 'false');
   expect(profile.card_language).toBe('en');
 
   await page.reload();
@@ -59,5 +76,6 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await page.locator('#card-language').click();
   await page.getByRole('option', { name: 'System', exact: true }).click();
   await expect(page.locator('#card-language')).toHaveText('System');
+  await expect(cardLanguage).toHaveAttribute('aria-busy', 'false');
   expect(profile.card_language).toBeNull();
 });
