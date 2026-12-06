@@ -1,0 +1,48 @@
+import { test, expect } from './fixtures';
+
+test.use({ locale: 'en-US' });
+
+test('translates the Preferences headings, remembers both choices, and returns to System', async ({ page }) => {
+  const profile: { app_language: string | null; card_language: string | null } = {
+    app_language: null,
+    card_language: null,
+  };
+  await page.route(url => decodeURIComponent(url.pathname) === '/rest/v1/user data', async route => {
+    const request = route.request();
+    if (request.method() === 'POST') Object.assign(profile, request.postDataJSON());
+    const id = new URL(request.url()).searchParams.get('id')?.replace(/^eq\./, '')
+      ?? request.postDataJSON()?.id;
+    const row = { id, live_screen_name: 'test', preferred_games: ['ptcg'], ...profile };
+    const single = request.headers().accept?.includes('application/vnd.pgrst.object+json');
+    await route.fulfill({ json: single ? row : [row] });
+  });
+
+  await page.goto('/preferences');
+  await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Appearance', exact: true }).click();
+  await expect(page.locator('#app-language')).toHaveText('System');
+  await expect(page.locator('#card-language')).toHaveText('English');
+
+  await page.locator('#card-language').click();
+  await page.getByRole('option', { name: 'Français' }).click();
+  await expect(page.locator('#card-language')).toHaveText('Français');
+
+  await page.locator('#app-language').click();
+  await page.getByRole('option', { name: '日本語' }).click();
+  await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'アカウント', exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: '外観', exact: true }).click();
+  await expect(page.locator('#app-language')).toHaveText('日本語');
+  await expect(page.locator('#card-language')).toHaveText('Français');
+
+  await page.locator('#app-language').click();
+  await page.getByRole('option', { name: 'システム設定' }).click();
+  await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible();
+  await expect(page.locator('#app-language')).toHaveText('System');
+  await expect(page.locator('#card-language')).toHaveText('Français');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible();
+});
