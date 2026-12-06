@@ -87,12 +87,12 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
   const handleHatChange = useCallback(async (nextHat: string | null) => {
     const supabase = (await import("@/utils/supabase/client")).createClient();
     const { error } = await supabase
-      .from(config.tournamentsTable as any)
+      .from('tournaments')
       .update({ hat_type: nextHat })
       .eq('id', props.tournament.id);
     if (error) throw error;
     setHatType(nextHat);
-  }, [config.tournamentsTable, props.tournament.id]);
+  }, [props.tournament.id]);
 
   return (
     <div className="w-full flex justify-center px-4 sm:px-8">
@@ -124,13 +124,13 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                 tournamentName={tournamentName}
                 config={config}
               />
-              {/* {isPremiumUser(props.user?.id) && ( */}
+              {config.gameId === 'pokemon-tcg' && (
                 <HatEditDialog
                   tournamentName={tournamentName}
                   currentHat={hatType}
                   onChange={handleHatChange}
                 />
-              {/* )} */}
+              )}
               <TournamentDeleteDialog
                 tournamentId={props.tournament.id}
                 tournamentName={tournamentName}
