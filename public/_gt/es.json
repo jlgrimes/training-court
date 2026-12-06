@@ -330,5 +330,7 @@
   "tournaments.hats.top": "Sombrero de copa",
   "tournaments.hats.beanie": "Gorro verde",
   "tournaments.hats.saved": "Selección de gorro guardada",
-  "tournaments.hats.choose": "Elegir un gorro"
+  "tournaments.hats.choose": "Elegir un gorro",
+  "patreonBanner.link": "Apoya a Training Court en Patreon",
+  "patreonBanner.dismiss": "Cerrar el aviso de Patreon"
 }
