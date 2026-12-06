@@ -38,8 +38,8 @@ export default function RootLayout({
   return (
      <html lang="en" className={GeistSans.className} suppressHydrationWarning>
       <body className='bg-background text-foreground'>
-        <RecoilProvider>
-          <GTProviderClient>
+        <GTProviderClient>
+          <RecoilProvider>
             <ClientAuthProvider />
             <RealtimeProvider>
               <DarkModeHydrationGuard>
@@ -67,8 +67,8 @@ export default function RootLayout({
 
               </DarkModeHydrationGuard>
             </RealtimeProvider>
-          </GTProviderClient>
-        </RecoilProvider>
+          </RecoilProvider>
+        </GTProviderClient>
       </body>
     </html>
   );

@@ -8,8 +8,6 @@ import { userDataAtom, userDataLoadingAtom, UserData } from '@/app/recoil/atoms/
 const mockUserData: UserData = {
   id: 'test-user-123',
   avatar: 'avatar.png',
-  app_language: null,
-  card_language: null,
   created_at: new Date().toISOString(),
   live_screen_name: 'TestPlayer',
   preferred_games: ['pokemon-tcg'],

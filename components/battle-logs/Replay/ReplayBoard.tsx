@@ -1,6 +1,5 @@
 'use client';
 
-import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { replayCardKey } from './card-identity';
 
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -17,7 +16,6 @@ export type CatalogCard = {
   name: string;
   imageUrlHiRes?: string;
   imageUrl?: string;
-  metadata?: { setCode?: string; number?: string };
 };
 
 type CardSize = 'featured' | 'bench' | 'side' | 'attachment';
@@ -37,8 +35,8 @@ function CardBack() {
 function Artwork({ name, card }: { name: string; card?: CatalogCard | null }) {
   const url = imageUrl(card);
   const [failedUrl, setFailedUrl] = useState<string>();
-  return card && url && url !== failedUrl ? (
-    <LocalizedCardImage card={card} className={styles.artwork} src={url} alt={name} loading="lazy" onError={() => setFailedUrl(url)} />
+  return url && url !== failedUrl ? (
+    <img className={styles.artwork} src={url} alt={name} loading="lazy" onError={() => setFailedUrl(url)} />
   ) : <div className={styles.cardFallback}>{name}</div>;
 }
 

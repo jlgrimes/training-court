@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
 import { Download, Save, Search, Trash2, Upload, XCircle } from 'lucide-react';
 
-import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { Button } from '@/components/ui/button';
 import { Card as UICard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -1352,8 +1351,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                       {savedDeck.entries.slice(0, 40).map((entry) => (
                         <div key={entry.id} className="overflow-hidden rounded-[2px] bg-muted/40">
                           {buildImageUrl(entry.imageUrlHiRes, entry.imageUrl) ? (
-                            <LocalizedCardImage
-                              card={entry}
+                            <img
                               src={buildImageUrl(entry.imageUrlHiRes, entry.imageUrl)}
                               alt={entry.name}
                               className="h-full w-full object-contain"
@@ -1623,8 +1621,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                   >
                     <div className="relative overflow-hidden rounded-md bg-muted [container-type:inline-size]">
                       {buildImageUrl(entry.imageUrlHiRes, entry.imageUrl) ? (
-                        <LocalizedCardImage
-                          card={entry}
+                        <img
                           src={buildImageUrl(entry.imageUrlHiRes, entry.imageUrl)}
                           alt={entry.name}
                           className="w-full aspect-[5/7] object-contain bg-muted"
@@ -1709,8 +1706,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                   }}
                 >
                   {buildImageUrl(card.imageUrlHiRes, card.imageUrl) ? (
-                    <LocalizedCardImage
-                      card={card}
+                    <img
                       src={buildImageUrl(card.imageUrlHiRes, card.imageUrl)}
                       alt={card.name}
                       className="w-full aspect-[5/7] rounded object-contain bg-muted"
@@ -1851,8 +1847,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
             )}
 
             {buildImageUrl(previewCard.imageUrlHiRes, previewCard.imageUrl) ? (
-              <LocalizedCardImage
-                card={previewCard}
+              <img
                 src={buildImageUrl(previewCard.imageUrlHiRes, previewCard.imageUrl)}
                 alt={previewCard.name}
                 className="max-h-[95vh] w-auto max-w-full rounded object-contain"
