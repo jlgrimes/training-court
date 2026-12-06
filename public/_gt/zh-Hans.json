@@ -1,9 +1,4 @@
 {
-  "preferences.languages.title": "语言",
-  "preferences.languages.app": "应用语言",
-  "preferences.languages.system": "跟随系统",
-  "preferences.languages.cards": "卡牌语言",
-  "preferences.languages.attribution": ["感谢 dillonzer 和 ",{"c":"CardCorpus"}," 提供卡牌扫描图。"],
   "tournaments.deck.statler.view": "在 Statler 上查看",
   "tournaments.deck.statler.remove": "使用其他卡组",
   "tournaments.statler.status.upcoming": "即将开始",

@@ -475,8 +475,6 @@ export type Database = {
           created_at: string
           id: string
           live_screen_name: string | null
-          app_language: string | null
-          card_language: string | null
           preferred_games: string[] | null
         }
         Insert: {
@@ -484,8 +482,6 @@ export type Database = {
           created_at?: string
           id: string
           live_screen_name?: string | null
-          app_language?: string | null
-          card_language?: string | null
           preferred_games?: string[] | null
         }
         Update: {
@@ -493,8 +489,6 @@ export type Database = {
           created_at?: string
           id?: string
           live_screen_name?: string | null
-          app_language?: string | null
-          card_language?: string | null
           preferred_games?: string[] | null
         }
         Relationships: [

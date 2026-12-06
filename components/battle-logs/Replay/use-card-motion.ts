@@ -1,10 +1,8 @@
-import { useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { CARD_MOTION_DURATION, getCardMovements, getHandCountTimelines, getDiscardTimelines } from './card-motion';
 import { replayCardKey } from './card-identity';
 import type { ReplayBoardState, ReplayCard, ReplayOperation } from './battle-log-replay.types';
 import type { CatalogCard } from './ReplayBoard';
-import { CardLanguageContext } from '@/components/ptcg/card-language-context';
-import { localizedImageUrl } from '@/lib/language-preferences';
 import styles from './ReplayBoard.module.css';
 
 type Snapshot = { board: ReplayBoardState; frame?: number; perspective: string; rects: Map<string, DOMRect> };
@@ -13,7 +11,6 @@ const measure = (root: HTMLElement) => new Map(Array.from(root.querySelectorAll<
 
 export function useCardMotion(root: RefObject<HTMLDivElement>, board: ReplayBoardState, perspective: string,
   cardsByKey: Record<string, CatalogCard | null>, motionFrame?: number, operations?: ReplayOperation[]) {
-  const language = useContext(CardLanguageContext);
   const previous = useRef<Snapshot>();
   const [handCountState, setHandCountState] = useState<{ board: ReplayBoardState; counts: Record<string, number>; discards: Record<string, ReplayCard[]> }>();
   const catalog = useRef(cardsByKey);
@@ -81,11 +78,7 @@ export function useCardMotion(root: RefObject<HTMLDivElement>, board: ReplayBoar
           const card = catalog.current[replayCardKey(movement.card)];
           const url = card?.imageUrlHiRes || card?.imageUrl;
           if (url) {
-            const image = document.createElement('img');
-            const localized = localizedImageUrl(card, language);
-            if (localized) image.addEventListener('error', () => { image.src = url; }, { once: true });
-            image.src = localized ?? url;
-            image.alt = '';
+            const image = document.createElement('img'); image.src = url; image.alt = '';
             ghost.appendChild(image);
           } else ghost.textContent = movement.card.name;
         };
@@ -135,7 +128,7 @@ export function useCardMotion(root: RefObject<HTMLDivElement>, board: ReplayBoar
       window.removeEventListener('scroll', onLayoutChange, true);
       reduced?.removeEventListener?.('change', onLayoutChange);
     };
-  }, [board, perspective, motionFrame, root, operations, language]);
+  }, [board, perspective, motionFrame, root, operations]);
 
   // Fit-to-viewport layout can settle in a second render without changing frames.
   useLayoutEffect(() => {

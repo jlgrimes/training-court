@@ -1,9 +1,4 @@
 {
-  "preferences.languages.title": "Bahasa",
-  "preferences.languages.app": "Bahasa aplikasi",
-  "preferences.languages.system": "Sistem",
-  "preferences.languages.cards": "Bahasa kartu",
-  "preferences.languages.attribution": ["Terima kasih kepada dillonzer dan ",{"c":"CardCorpus"}," atas hasil pindaian kartunya."],
   "tournaments.deck.statler.view": "Lihat di Statler",
   "tournaments.deck.statler.remove": "Gunakan deck lain",
   "tournaments.statler.status.upcoming": "Akan datang",
