@@ -335,5 +335,7 @@
   "tournaments.hats.top": "高顶礼帽",
   "tournaments.hats.beanie": "绿色针织帽",
   "tournaments.hats.saved": "已保存帽子选择",
-  "tournaments.hats.choose": "选择帽子"
+  "tournaments.hats.choose": "选择帽子",
+  "patreonBanner.link": "在 Patreon 上支持 Training Court",
+  "patreonBanner.dismiss": "关闭 Patreon 横幅"
 }

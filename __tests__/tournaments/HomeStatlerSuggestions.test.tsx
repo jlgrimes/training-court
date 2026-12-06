@@ -17,6 +17,7 @@ jest.mock('../../components/battle-logs/BattleLogsHome/BattleLogsHomePreview', (
 jest.mock('../../components/tournaments/TournamentsHome/TournamentsHomePreview', () => ({
   TournamentsHomePreview: () => <div data-testid="tournaments-preview" />,
 }));
+jest.mock('../../components/PatreonBanner', () => ({ PatreonBanner: () => null }));
 jest.mock('../../components/TrainingCourtWelcome', () => ({ TrainingCourtWelcome: () => null }));
 jest.mock('../../components/preferences/GamePreferences', () => ({ GamePreferences: () => null }));
 jest.mock('../../components/pocket/PocketHomePreview', () => ({

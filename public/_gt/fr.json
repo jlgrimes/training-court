@@ -335,5 +335,7 @@
   "tournaments.hats.top": "Haut-de-forme",
   "tournaments.hats.beanie": "Bonnet vert",
   "tournaments.hats.saved": "Choix du bonnet enregistré",
-  "tournaments.hats.choose": "Choisir un bonnet"
+  "tournaments.hats.choose": "Choisir un bonnet",
+  "patreonBanner.link": "Soutenir Training Court sur Patreon",
+  "patreonBanner.dismiss": "Fermer la bannière Patreon"
 }

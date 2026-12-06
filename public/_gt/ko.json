@@ -335,5 +335,7 @@
   "tournaments.hats.top": "실크햇",
   "tournaments.hats.beanie": "초록색 비니",
   "tournaments.hats.saved": "모자 선택을 저장했습니다",
-  "tournaments.hats.choose": "모자 선택"
+  "tournaments.hats.choose": "모자 선택",
+  "patreonBanner.link": "Patreon에서 Training Court 후원하기",
+  "patreonBanner.dismiss": "Patreon 배너 닫기"
 }

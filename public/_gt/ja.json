@@ -335,5 +335,7 @@
   "tournaments.hats.top": "シルクハット",
   "tournaments.hats.beanie": "緑のニット帽",
   "tournaments.hats.saved": "帽子の選択を保存しました",
-  "tournaments.hats.choose": "帽子を選ぶ"
+  "tournaments.hats.choose": "帽子を選ぶ",
+  "patreonBanner.link": "PatreonでTraining Courtを支援する",
+  "patreonBanner.dismiss": "Patreonのお知らせを閉じる"
 }
