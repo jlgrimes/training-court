@@ -141,6 +141,14 @@ npm run start    # Start production server
 npm run test     # Run tests
 ```
 
+## Staging
+
+Pull requests should target the `staging` branch, not `main`.
+
+[staging.trainingcourt.app](https://staging.trainingcourt.app) deploys from `staging`. It shares the production Supabase database, so test data is real and any migration you apply still affects production.
+
+To ship to production, open a pull request from `staging` into `main`.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
