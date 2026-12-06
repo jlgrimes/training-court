@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import TournamentRoundList, { computeRoundListLayout } from '../../components/tournaments/TournamentRoundList';
+import TournamentRoundList from '../../components/tournaments/TournamentRoundList';
 import { Database } from '../../database.types';
 
 jest.mock('gt-react', () => ({
@@ -47,38 +47,8 @@ function createRounds(count: number): Round[] {
   }));
 }
 
-beforeAll(() => {
-  (global as any).ResizeObserver = class {
-    observe() {}
-    disconnect() {}
-  };
-});
-
-describe('computeRoundListLayout', () => {
-  it('does not scale when content already fits', () => {
-    expect(computeRoundListLayout(600, 500)).toEqual({
-      scale: 1,
-      height: undefined,
-    });
-  });
-
-  it('scales to fit when content is taller than viewport budget', () => {
-    expect(computeRoundListLayout(500, 1000)).toEqual({
-      scale: 0.5,
-      height: 500,
-    });
-  });
-
-  it('caps scale at 0.9 maximum', () => {
-    expect(computeRoundListLayout(900, 950)).toEqual({
-      scale: 0.9,
-      height: 900,
-    });
-  });
-});
-
 describe('TournamentRoundList', () => {
-  it('renders all rows while preserving single-screen fit behavior', () => {
+  it('renders all rows at full size without scaling to the viewport', () => {
     const { container } = render(
       <TournamentRoundList
         tournament={createTournament()}
@@ -89,8 +59,13 @@ describe('TournamentRoundList', () => {
     );
 
     expect(screen.getAllByTestId('round-row')).toHaveLength(25);
+    expect(screen.getByText('Round')).toBeTruthy();
+    expect(screen.getByText('Deck')).toBeTruthy();
+    expect(screen.getByText('Result')).toBeTruthy();
+
     const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toContain('origin-top-left');
-    expect(root.className).not.toContain('overflow-y-auto');
+    expect(root.style.transform).toBe('');
+    expect(root.style.height).toBe('');
+    expect(root.className).not.toContain('origin-top-left');
   });
 });
