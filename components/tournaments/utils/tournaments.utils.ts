@@ -93,10 +93,11 @@ export const isTournamentOver = (dateTo: string | null | undefined, now: number 
 };
 
 /**
- * The deck to show publicly: hidden (null, rendered as a question mark) until the tournament is over.
- * The owner reads the real deck in the edit dialog instead.
+ * The deck to show on a sprite. The owner always sees their own deck (the database already
+ * returns it to them). Everyone else sees a question mark (null) until the tournament is over.
  */
 export const getRevealedTournamentDeck = (
   tournament: { deck: string | null; date_to: string },
-  now: number | Date = Date.now()
-): string | null => (isTournamentOver(tournament.date_to, now) ? tournament.deck : null);
+  now: number | Date = Date.now(),
+  isOwner = false,
+): string | null => (isOwner || isTournamentOver(tournament.date_to, now) ? tournament.deck : null);

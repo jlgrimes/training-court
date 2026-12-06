@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Code ou lien Statler (ex. pult-3k)",
   "tournaments.deck.statler.checking": "Vérification...",
   "tournaments.deck.statler.submit": "Valider",
+  "tournaments.deck.visibilityHint": "Votre deck est enregistré sur votre compte. Vous seul pouvez le voir pendant l'événement ; les autres le verront une fois le tournoi terminé.",
   "tournaments.rounds.conflictTitle": "Manche déjà enregistrée",
   "tournaments.rounds.conflictDescription": "La liste des manches a été actualisée. Vérifiez le numéro de la manche avant d’enregistrer votre brouillon.",
   "battleLogs.replay.evidence.reason.attachmentSource": "L’origine de la carte attachée (main, deck ou défausse) ne peut pas être déterminée à partir du journal et des règles prises en charge.",

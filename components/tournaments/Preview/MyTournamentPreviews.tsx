@@ -116,6 +116,7 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
             {filteredTournaments?.map((tournament) =>
               rounds ? (
                 <TournamentPreview
+                  isOwner
                   key={tournament.id}
                   tournament={tournament}
                   rounds={getTournamentRoundsFromUserRounds(rounds, tournament)}
@@ -131,6 +132,7 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
               {filteredTournaments?.map((tournament) =>
                 rounds ? (
                   <TournamentPreview
+                  isOwner
                   key={tournament.id}
                   tournament={tournament}
                   rounds={getTournamentRoundsFromUserRounds(rounds, tournament)}

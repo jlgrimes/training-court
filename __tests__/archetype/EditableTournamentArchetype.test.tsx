@@ -49,18 +49,26 @@ describe('EditableTournamentArchetype', () => {
     expect(screen.queryByText('Your deck:')).toBeNull();
   });
 
-  it('hides the saved deck behind a question mark for the owner until the tournament is over', () => {
+  it('shows the saved deck to the owner while the tournament is still running', () => {
     render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
 
     expect(screen.getByRole('button', { name: 'Edit deck' })).toBeTruthy();
-    expect(screen.getByTestId('sprite').textContent).toBe('question-mark');
+    expect(screen.getByTestId('sprite').textContent).toBe('gardevoir');
   });
 
-  it('shows the real deck in the edit dialog while it is hidden', () => {
+  it('shows the real deck in the edit dialog during the tournament', () => {
     render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir' })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
 
     expect(screen.getByTestId('picks').textContent).toBe('gardevoir');
+    expect(screen.getByText('Your deck is saved to your account. Only you can see it during the event; others will see it after the tournament ends.')).toBeTruthy();
+  });
+
+  it('does not show the visibility hint after the tournament is over', () => {
+    render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', date_to: OVER })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+
+    expect(screen.queryByText('Your deck is saved to your account. Only you can see it during the event; others will see it after the tournament ends.')).toBeNull();
   });
 
   it('hides the deck for viewers who cannot edit until the tournament is over', () => {
@@ -96,7 +104,10 @@ describe('EditableTournamentArchetype', () => {
 
     expect(updateMock).toHaveBeenCalledWith({ deck: 'gardevoir', sprites_public: true });
     expect(selectMock).toHaveBeenCalledWith('id');
-    await waitFor(() => expect(screen.getByTestId('sprite').textContent).toBe('gardevoir'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Edit deck' }));
+    expect(screen.getByText('Your sprites are visible on the shared tournament page.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Show my sprites now' })).toBeNull();
   });
 
   it('shows revealed sprites on an active tournament to viewers', () => {
@@ -106,7 +117,7 @@ describe('EditableTournamentArchetype', () => {
     expect(screen.queryByRole('button', { name: 'Show my sprites now' })).toBeNull();
   });
 
-  it('keeps the dialog open and the sprites hidden if the reveal fails', async () => {
+  it('keeps the dialog open and allows retry if the reveal fails', async () => {
     eqMock.mockReturnValue({ select: selectMock });
     singleMock.mockResolvedValue({ error: new Error('save failed') });
     render(<EditableTournamentArchetype tournament={tournament({ deck: 'gardevoir', sprites_public: false })} />);
@@ -115,7 +126,7 @@ describe('EditableTournamentArchetype', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('Could not save your deck');
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByTestId('sprite').textContent).toBe('question-mark');
+    expect(screen.getByRole('button', { name: 'Show my sprites now' })).toBeTruthy();
   });
 
   describe('legacy cookie flush', () => {

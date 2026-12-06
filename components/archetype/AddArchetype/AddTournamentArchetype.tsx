@@ -2,6 +2,7 @@
 
 import { createClient } from "@/utils/supabase/client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { T } from "gt-react";
 import { AddArchetype } from "./AddArchetype";
 import { StatlerCodeField } from "./StatlerCodeField";
 import { StatlerImportedCard } from "./StatlerImportedCard";
@@ -116,7 +117,7 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
     }
   };
 
-  const shownDeck = spritesVisible ? serverDeck : null;
+  const shownDeck = serverDeck;
 
   if (editDisabled) {
     if (!spritesVisible) return <Sprite name={null} hatType={hatType ?? undefined} />;
@@ -197,7 +198,7 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
         />
         {!spritesVisible && (
           <p className="my-0 text-sm">
-            Your sprites stay hidden until the tournament is over.
+            <T id="tournaments.deck.visibilityHint">Your deck is saved to your account. Only you can see it during the event; others will see it after the tournament ends.</T>
             {canRevealSprites && ' You can share them early with anyone who can view this tournament.'}
           </p>
         )}

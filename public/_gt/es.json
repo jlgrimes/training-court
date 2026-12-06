@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Código o enlace de Statler (p. ej. pult-3k)",
   "tournaments.deck.statler.checking": "Comprobando...",
   "tournaments.deck.statler.submit": "Enviar",
+  "tournaments.deck.visibilityHint": "Tu mazo se guarda en tu cuenta. Solo tú puedes verlo durante el evento; los demás lo verán cuando termine el torneo.",
   "tournaments.rounds.conflictTitle": "Ronda ya guardada",
   "tournaments.rounds.conflictDescription": "Se ha actualizado la lista de rondas. Revisa el número de ronda antes de guardar tu borrador.",
   "battleLogs.replay.evidence.reason.attachmentSource": "No se puede determinar el origen de la carta unida (mano, baraja o pila de descartes) a partir del registro y las reglas compatibles.",

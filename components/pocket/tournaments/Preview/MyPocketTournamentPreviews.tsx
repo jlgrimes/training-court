@@ -135,6 +135,7 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
             {filteredTournaments?.map((tournament) =>
               rounds ? (
                 <PocketTournamentPreview
+                  isOwner
                   key={tournament.id}
                   tournament={tournament}
                   rounds={rounds.filter((round) => round.tournament === tournament.id)}
@@ -149,6 +150,7 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
               {filteredTournaments?.map((tournament) =>
                 rounds ? (
                   <PocketTournamentPreview
+                  isOwner
                   key={tournament.id}
                   tournament={tournament}
                   rounds={rounds.filter((round) => round.tournament === tournament.id)}

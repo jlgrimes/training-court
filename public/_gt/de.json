@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Statler-Code oder Link (z. B. pult-3k)",
   "tournaments.deck.statler.checking": "Wird geprüft...",
   "tournaments.deck.statler.submit": "Absenden",
+  "tournaments.deck.visibilityHint": "Dein Deck wird in deinem Konto gespeichert. Nur du kannst es während des Turniers sehen; andere sehen es, sobald das Turnier vorbei ist.",
   "tournaments.rounds.conflictTitle": "Runde bereits gespeichert",
   "tournaments.rounds.conflictDescription": "Die Rundenliste wurde aktualisiert. Prüfe die Rundennummer, bevor du deinen Entwurf speicherst.",
   "battleLogs.replay.evidence.reason.attachmentSource": "Die Quelle der angelegten Karte (Hand, Deck oder Ablagestapel) lässt sich anhand des Protokolls und der unterstützten Regeln nicht bestimmen.",

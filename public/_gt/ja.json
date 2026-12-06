@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Statlerのコードまたはリンク（例: pult-3k）",
   "tournaments.deck.statler.checking": "確認中...",
   "tournaments.deck.statler.submit": "送信",
+  "tournaments.deck.visibilityHint": "デッキはアカウントに保存されます。大会中に見えるのはあなただけです。他の人には大会終了後に表示されます。",
   "tournaments.rounds.conflictTitle": "ラウンドは保存済みです",
   "tournaments.rounds.conflictDescription": "ラウンド一覧を更新しました。下書きを保存する前にラウンド番号を確認してください。",
   "battleLogs.replay.evidence.reason.attachmentSource": "ログと対応ルールからは、つけたカードの移動元（手札・山札・トラッシュ）を特定できません。",

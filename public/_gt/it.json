@@ -12,6 +12,7 @@
   "tournaments.deck.statler.placeholder": "Codice o link Statler (es. pult-3k)",
   "tournaments.deck.statler.checking": "Controllo...",
   "tournaments.deck.statler.submit": "Invia",
+  "tournaments.deck.visibilityHint": "Il tuo mazzo viene salvato nel tuo account. Solo tu puoi vederlo durante l'evento; gli altri lo vedranno al termine del torneo.",
   "tournaments.rounds.conflictTitle": "Turno già salvato",
   "tournaments.rounds.conflictDescription": "L’elenco dei turni è stato aggiornato. Controlla il numero del turno prima di salvare la bozza.",
   "battleLogs.replay.evidence.reason.attachmentSource": "Non è possibile determinare l'origine della carta assegnata (mano, mazzo o pila degli scarti) dal registro e dalle regole supportate.",

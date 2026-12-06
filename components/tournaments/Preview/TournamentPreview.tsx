@@ -13,6 +13,8 @@ interface TournamentPreviewProps {
   shouldHideCategoryBadge?: boolean;
   basePath?: string;
   hatType?: string | null;
+  /** When true, show the saved deck even if the tournament is still running. */
+  isOwner?: boolean;
 }
 
 export default function TournamentPreview(props: TournamentPreviewProps) {
@@ -22,7 +24,7 @@ export default function TournamentPreview(props: TournamentPreviewProps) {
       <Card clickable>
         <SmallCardHeader>
           <div className="grid grid-cols-two-sprite+3 items-center">
-            <Sprite name={getRevealedTournamentDeck(props.tournament)} hatType={props.hatType ?? props.tournament.hat_type ?? undefined} />
+            <Sprite name={getRevealedTournamentDeck(props.tournament, Date.now(), props.isOwner)} hatType={props.hatType ?? props.tournament.hat_type ?? undefined} />
             <div className="text-left col-span-2">
               <CardTitle className="dark:text-white">{props.tournament.name}</CardTitle>
               <CardDescription>
