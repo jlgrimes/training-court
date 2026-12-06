@@ -1,4 +1,9 @@
 {
+  "preferences.languages.title": "ภาษา",
+  "preferences.languages.app": "ภาษาของแอป",
+  "preferences.languages.system": "ตามระบบ",
+  "preferences.languages.cards": "ภาษาของการ์ด",
+  "preferences.languages.attribution": ["ขอบคุณ dillonzer และ ",{"c":"CardCorpus"}," สำหรับภาพสแกนการ์ด"],
   "tournaments.deck.statler.view": "ดูบน Statler",
   "tournaments.deck.statler.remove": "ใช้เด็คอื่น",
   "tournaments.statler.status.upcoming": "กำลังจะมาถึง",

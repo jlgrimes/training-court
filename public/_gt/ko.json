@@ -1,4 +1,9 @@
 {
+  "preferences.languages.title": "언어",
+  "preferences.languages.app": "앱 언어",
+  "preferences.languages.system": "시스템 설정",
+  "preferences.languages.cards": "카드 언어",
+  "preferences.languages.attribution": ["카드 이미지를 제공한 dillonzer와 ",{"c":"CardCorpus"},"에 감사드립니다."],
   "tournaments.deck.statler.view": "Statler에서 보기",
   "tournaments.deck.statler.remove": "다른 덱 사용",
   "tournaments.statler.status.upcoming": "예정",
