@@ -330,5 +330,7 @@
   "tournaments.hats.top": "หมวกทรงสูง",
   "tournaments.hats.beanie": "หมวกไหมพรมสีเขียว",
   "tournaments.hats.saved": "บันทึกหมวกที่เลือกแล้ว",
-  "tournaments.hats.choose": "เลือกหมวก"
+  "tournaments.hats.choose": "เลือกหมวก",
+  "patreonBanner.link": "สนับสนุน Training Court บน Patreon",
+  "patreonBanner.dismiss": "ปิดแบนเนอร์ Patreon"
 }

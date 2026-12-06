@@ -330,5 +330,7 @@
   "tournaments.hats.top": "Cilindro",
   "tournaments.hats.beanie": "Berretto verde",
   "tournaments.hats.saved": "Scelta del cappello salvata",
-  "tournaments.hats.choose": "Scegli un cappello"
+  "tournaments.hats.choose": "Scegli un cappello",
+  "patreonBanner.link": "Sostieni Training Court su Patreon",
+  "patreonBanner.dismiss": "Chiudi il banner di Patreon"
 }
