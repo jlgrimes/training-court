@@ -40,6 +40,8 @@ export function LanguagePreferences({ userId }: { userId: string }) {
     }
   }
 
+  const cardLanguage = data?.card_language === 'app' ? 'system' : data?.card_language ?? 'system';
+
   return (
     <section className="space-y-4" aria-labelledby="language-preferences-heading">
       <h3 id="language-preferences-heading" className="text-lg font-semibold"><T id="preferences.languages.title">Languages</T></h3>
@@ -55,17 +57,17 @@ export function LanguagePreferences({ userId }: { userId: string }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="card-language"><T id="preferences.languages.cards">Card language</T></Label>
-        <Select value={data?.card_language ?? 'system'} disabled={busy} onValueChange={value => save('card_language', value)}>
+        <Select value={cardLanguage} disabled={busy} onValueChange={value => save('card_language', value)}>
           <SelectTrigger id="card-language" aria-describedby="card-language-help"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="system"><T id="preferences.languages.system">System</T></SelectItem>
-            <SelectItem value="app"><T id="preferences.languages.match">Match app language</T></SelectItem>
             {['en', ...Object.keys(cardCatalogs)].map(code => <SelectItem key={code} value={code}><span lang={code}>{languageNames[code]}</span></SelectItem>)}
           </SelectContent>
         </Select>
-        <p id="card-language-help" className="text-sm text-muted-foreground">
-          <T id="preferences.languages.fallback">Cards without a matching image use English.</T>{' '}
-          <a href="https://github.com/cardcorpus/pokemon-card-dataset" className="underline">CardCorpus</a>
+        <p id="card-language-help" className="text-xs text-muted-foreground">
+          <T id="preferences.languages.attribution">
+            Thanks to dillonzer and <a href="https://github.com/cardcorpus/pokemon-card-dataset" className="underline">CardCorpus</a> for the card scans.
+          </T>
         </p>
       </div>
     </section>

@@ -21,7 +21,7 @@ function CardLanguageProvider({ preference, children }: { preference?: string | 
     window.addEventListener('languagechange', updateSystemLanguage);
     return () => window.removeEventListener('languagechange', updateSystemLanguage);
   }, []);
-  const language = preference === 'app' ? locale : preference ?? systemLanguage;
+  const language = preference === 'app' ? systemLanguage : preference ?? systemLanguage;
   useEffect(() => {
     document.documentElement.lang = locale || gtConfig.defaultLocale;
   }, [locale]);

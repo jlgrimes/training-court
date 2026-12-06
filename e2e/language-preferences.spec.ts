@@ -5,7 +5,7 @@ test.use({ locale: 'en-US' });
 test('translates the Preferences headings, remembers both choices, and returns to System', async ({ page }) => {
   const profile: { app_language: string | null; card_language: string | null } = {
     app_language: null,
-    card_language: null,
+    card_language: 'app',
   };
   await page.route(url => decodeURIComponent(url.pathname) === '/rest/v1/user data', async route => {
     const request = route.request();
@@ -23,7 +23,10 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await expect(page.locator('#app-language')).toHaveText('System');
   await expect(page.locator('#card-language')).toHaveText('System');
 
+  await expect(page.getByText('Thanks to dillonzer and CardCorpus for the card scans.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'CardCorpus' })).toHaveAttribute('href', 'https://github.com/cardcorpus/pokemon-card-dataset');
   await page.locator('#card-language').click();
+  await expect(page.getByRole('option', { name: 'Match app language' })).toHaveCount(0);
   await page.getByRole('option', { name: 'Français' }).click();
   await expect(page.locator('#card-language')).toHaveText('Français');
 
@@ -36,6 +39,7 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '外観', exact: true }).click();
   await expect(page.locator('#app-language')).toHaveText('日本語');
+  await expect(page.getByRole('link', { name: 'CardCorpus' })).toBeVisible();
   await expect(page.locator('#card-language')).toHaveText('Français');
 
   await page.locator('#app-language').click();
