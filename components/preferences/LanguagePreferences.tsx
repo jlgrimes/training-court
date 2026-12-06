@@ -24,7 +24,7 @@ export function LanguagePreferences({ userId }: { userId: string }) {
     saving.current = true;
     setBusy(true);
     try {
-      const preference = value === 'system' || (field === 'card_language' && value === 'en') ? null : value;
+      const preference = value === 'system' ? null : value;
       const { data: saved, error } = await createClient().from('user data')
         .upsert({ id: userId, [field]: preference }).select('*').single();
       if (error) throw error;
@@ -55,9 +55,10 @@ export function LanguagePreferences({ userId }: { userId: string }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="card-language"><T id="preferences.languages.cards">Card language</T></Label>
-        <Select value={data?.card_language ?? 'en'} disabled={busy} onValueChange={value => save('card_language', value)}>
+        <Select value={data?.card_language ?? 'system'} disabled={busy} onValueChange={value => save('card_language', value)}>
           <SelectTrigger id="card-language" aria-describedby="card-language-help"><SelectValue /></SelectTrigger>
           <SelectContent>
+            <SelectItem value="system"><T id="preferences.languages.system">System</T></SelectItem>
             <SelectItem value="app"><T id="preferences.languages.match">Match app language</T></SelectItem>
             {['en', ...Object.keys(cardCatalogs)].map(code => <SelectItem key={code} value={code}><span lang={code}>{languageNames[code]}</span></SelectItem>)}
           </SelectContent>

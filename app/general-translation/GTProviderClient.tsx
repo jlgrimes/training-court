@@ -1,18 +1,27 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { GTProvider, useLocale } from 'gt-react';
 import { useRecoilValue } from 'recoil';
 import { userAtom } from '@/app/recoil/atoms/user';
 import { useUserData } from '@/hooks/user-data/useUserData';
-import { appLanguages, isArtworkLanguage } from '@/lib/language-preferences';
+import { appLanguages, isArtworkLanguage, resolveSystemCardLanguage } from '@/lib/language-preferences';
 import gtConfig from '../../gt.config.json';
 import loadTranslations from './loadTranslations';
 import { CardLanguageContext } from '@/components/ptcg/card-language-context';
 
 function CardLanguageProvider({ preference, children }: { preference?: string | null; children: ReactNode }) {
   const locale = useLocale();
-  const language = preference === 'app' ? locale : preference;
+  const [systemLanguage, setSystemLanguage] = useState('en');
+  useEffect(() => {
+    const updateSystemLanguage = () => setSystemLanguage(resolveSystemCardLanguage(
+      navigator.languages?.length ? navigator.languages : [navigator.language]
+    ));
+    updateSystemLanguage();
+    window.addEventListener('languagechange', updateSystemLanguage);
+    return () => window.removeEventListener('languagechange', updateSystemLanguage);
+  }, []);
+  const language = preference === 'app' ? locale : preference ?? systemLanguage;
   useEffect(() => {
     document.documentElement.lang = locale || gtConfig.defaultLocale;
   }, [locale]);

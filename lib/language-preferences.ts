@@ -18,6 +18,21 @@ export function isArtworkLanguage(value: string): value is ArtworkLanguage {
   return Object.prototype.hasOwnProperty.call(cardCatalogs, value);
 }
 
+export function resolveSystemCardLanguage(locales: readonly string[]): ArtworkLanguage | 'en' {
+  for (const tag of locales) {
+    const [language] = tag.toLowerCase().split('-');
+    if (language === 'en' || isArtworkLanguage(language)) return language;
+    if (language === 'zh') {
+      try {
+        if (new Intl.Locale(tag).maximize().script === 'Hans') return 'zh-Hans';
+      } catch {
+        // Skip invalid locale tags.
+      }
+    }
+  }
+  return 'en';
+}
+
 export type ArtworkCard = { name: string; metadata?: { setCode?: string; number?: string } };
 
 export function localizedImageUrl(card: ArtworkCard | null | undefined, language: string) {

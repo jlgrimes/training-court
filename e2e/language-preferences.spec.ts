@@ -21,7 +21,7 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Appearance', exact: true }).click();
   await expect(page.locator('#app-language')).toHaveText('System');
-  await expect(page.locator('#card-language')).toHaveText('English');
+  await expect(page.locator('#card-language')).toHaveText('System');
 
   await page.locator('#card-language').click();
   await page.getByRole('option', { name: 'Français' }).click();
@@ -43,6 +43,17 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible();
   await expect(page.locator('#app-language')).toHaveText('System');
   await expect(page.locator('#card-language')).toHaveText('Français');
+  await page.locator('#card-language').click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await expect(page.locator('#card-language')).toHaveText('English');
+  expect(profile.card_language).toBe('en');
+
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Appearance', exact: true }).click();
+  await expect(page.locator('#card-language')).toHaveText('English');
+  await page.locator('#card-language').click();
+  await page.getByRole('option', { name: 'System', exact: true }).click();
+  await expect(page.locator('#card-language')).toHaveText('System');
+  expect(profile.card_language).toBeNull();
 });

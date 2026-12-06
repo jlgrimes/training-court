@@ -1,7 +1,7 @@
 /** @jest-environment node */
 jest.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 import { GET } from '@/app/card-art/route';
-import { localizedImageUrl } from '@/lib/language-preferences';
+import { localizedImageUrl, resolveSystemCardLanguage } from '@/lib/language-preferences';
 
 const source = { name: 'Charizard ex', metadata: { setCode: 'OBF', number: '125' } };
 const image = 'a'.repeat(32);
@@ -47,4 +47,12 @@ it('falls back for an incorrect English identity, borrowed art, or a wrong-langu
   expect((await GET(request())).status).toBe(404);
   mockCorpus('en');
   expect((await GET(request())).status).toBe(404);
+});
+
+it('uses supported browser languages in order and falls back to Dillonzer for English or unsupported languages', () => {
+  expect(resolveSystemCardLanguage(['pl-PL', 'fr-CA'])).toBe('fr');
+  expect(resolveSystemCardLanguage(['en-GB', 'ja-JP'])).toBe('en');
+  expect(resolveSystemCardLanguage(['zh-CN'])).toBe('zh-Hans');
+  expect(resolveSystemCardLanguage(['zh-TW', 'nl-NL'])).toBe('en');
+  expect(resolveSystemCardLanguage([])).toBe('en');
 });
