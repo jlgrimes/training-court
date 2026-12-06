@@ -11,10 +11,18 @@ const VIEW_COOLDOWN_MS = 7 * DAY_MS;
 const ACTION_COOLDOWN_MS = 30 * DAY_MS;
 
 export function PatreonBanner() {
-  const [visible, setVisible] = useState(false);
+  const [visibility, setVisibility] = useState<'hidden' | 'scheduled' | 'preview'>('hidden');
   const gt = useGT();
 
   useEffect(() => {
+    if (
+      process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' &&
+      new URLSearchParams(window.location.search).get('previewPatreon') === '1'
+    ) {
+      setVisibility('preview');
+      return;
+    }
+
     const now = Date.now();
 
     try {
@@ -26,12 +34,13 @@ export function PatreonBanner() {
       return;
     }
 
-    setVisible(true);
+    setVisibility('scheduled');
     track('Patreon Banner Viewed');
   }, []);
 
   function handleAction(event: 'Patreon Banner Clicked' | 'Patreon Banner Dismissed') {
-    if (event === 'Patreon Banner Dismissed') setVisible(false);
+    if (event === 'Patreon Banner Dismissed') setVisibility('hidden');
+    if (visibility === 'preview') return;
 
     try {
       window.localStorage.setItem(STORAGE_KEY, String(Date.now() + ACTION_COOLDOWN_MS));
@@ -42,7 +51,7 @@ export function PatreonBanner() {
     track(event);
   }
 
-  if (!visible) return null;
+  if (visibility === 'hidden') return null;
 
   return (
     <div className='flex min-w-0 items-center justify-between gap-2 rounded-md border border-yellow-300 bg-yellow-100 px-3 text-sm text-yellow-950 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-100'>
