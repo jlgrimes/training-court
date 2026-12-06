@@ -1,0 +1,68 @@
+{
+  "language": "en",
+  "winner": "player2",
+  "players": [
+    {
+      "name": "Bassoonboy135",
+      "deck": "mimikyu",
+      "oppDeck": "sneasler",
+      "result": "L"
+    },
+    {
+      "name": "player2",
+      "deck": "sneasler",
+      "oppDeck": "mimikyu",
+      "result": "W"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "player2": 6
+      },
+      "actionCount": 4,
+      "detailCount": 5
+    },
+    {
+      "turnTitle": "Turn # 1 - player2's Turn",
+      "player": "player2",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "player2": 5
+      },
+      "actionCount": 11,
+      "detailCount": 7
+    }
+  ],
+  "metadata": {
+    "Bassoonboy135": {
+      "archetype": "mimikyu",
+      "opp_archetype": "sneasler",
+      "turn_order": "2",
+      "result": "L"
+    },
+    "player2": {
+      "archetype": "sneasler",
+      "opp_archetype": "mimikyu",
+      "turn_order": "1",
+      "result": "W"
+    }
+  },
+  "reversed": [
+    {
+      "name": "player2",
+      "deck": "sneasler",
+      "oppDeck": "mimikyu",
+      "result": "W"
+    },
+    {
+      "name": "Bassoonboy135",
+      "deck": "mimikyu",
+      "oppDeck": "sneasler",
+      "result": "L"
+    }
+  ]
+}

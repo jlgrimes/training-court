@@ -1,0 +1,138 @@
+{
+  "language": "es",
+  "winner": "jugador1",
+  "players": [
+    {
+      "name": "jugador1",
+      "deck": "miraidon",
+      "oppDeck": "lugia",
+      "result": "W"
+    },
+    {
+      "name": "jugador2",
+      "deck": "lugia",
+      "oppDeck": "miraidon",
+      "result": "L"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Preparación",
+      "player": "",
+      "prizesAfterTurn": {
+        "jugador1": 6,
+        "jugador2": 6
+      },
+      "actionCount": 8,
+      "detailCount": 3
+    },
+    {
+      "turnTitle": "Turn # 1 - Turno de jugador2",
+      "player": "jugador2",
+      "prizesAfterTurn": {
+        "jugador1": 6,
+        "jugador2": 6
+      },
+      "actionCount": 6,
+      "detailCount": 5
+    },
+    {
+      "turnTitle": "Turn # 1 - Turno de jugador1",
+      "player": "jugador1",
+      "prizesAfterTurn": {
+        "jugador1": 6,
+        "jugador2": 6
+      },
+      "actionCount": 8,
+      "detailCount": 15
+    },
+    {
+      "turnTitle": "Turn # 2 - Turno de jugador2",
+      "player": "jugador2",
+      "prizesAfterTurn": {
+        "jugador1": 6,
+        "jugador2": 6
+      },
+      "actionCount": 9,
+      "detailCount": 8
+    },
+    {
+      "turnTitle": "Turn # 2 - Turno de jugador1",
+      "player": "jugador1",
+      "prizesAfterTurn": {
+        "jugador1": 4,
+        "jugador2": 6
+      },
+      "actionCount": 15,
+      "detailCount": 14
+    },
+    {
+      "turnTitle": "Turn # 3 - Turno de jugador2",
+      "player": "jugador2",
+      "prizesAfterTurn": {
+        "jugador1": 4,
+        "jugador2": 6
+      },
+      "actionCount": 14,
+      "detailCount": 16
+    },
+    {
+      "turnTitle": "Turn # 3 - Turno de jugador1",
+      "player": "jugador1",
+      "prizesAfterTurn": {
+        "jugador1": 2,
+        "jugador2": 6
+      },
+      "actionCount": 23,
+      "detailCount": 25
+    },
+    {
+      "turnTitle": "Turn # 4 - Turno de jugador2",
+      "player": "jugador2",
+      "prizesAfterTurn": {
+        "jugador1": 2,
+        "jugador2": 4
+      },
+      "actionCount": 15,
+      "detailCount": 21
+    },
+    {
+      "turnTitle": "Turn # 4 - Turno de jugador1",
+      "player": "jugador1",
+      "prizesAfterTurn": {
+        "jugador1": 0,
+        "jugador2": 4
+      },
+      "actionCount": 19,
+      "detailCount": 11
+    }
+  ],
+  "metadata": {
+    "jugador1": {
+      "archetype": "miraidon",
+      "opp_archetype": "lugia",
+      "turn_order": "2",
+      "result": "W"
+    },
+    "jugador2": {
+      "archetype": "lugia",
+      "opp_archetype": "miraidon",
+      "turn_order": "1",
+      "result": "L"
+    }
+  },
+  "reversed": [
+    {
+      "name": "jugador2",
+      "deck": "lugia",
+      "oppDeck": "miraidon",
+      "result": "L"
+    },
+    {
+      "name": "jugador1",
+      "deck": "miraidon",
+      "oppDeck": "lugia",
+      "result": "W"
+    }
+  ]
+}

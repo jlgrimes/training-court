@@ -1,0 +1,148 @@
+{
+  "language": "en",
+  "winner": "Player1",
+  "players": [
+    {
+      "name": "Player1",
+      "deck": "gholdengo",
+      "oppDeck": "greninja",
+      "result": "W"
+    },
+    {
+      "name": "Player2",
+      "deck": "greninja",
+      "oppDeck": "gholdengo",
+      "result": "L"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "Player1": 6,
+        "Player2": 6
+      },
+      "actionCount": 4,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player1",
+      "prizesAfterTurn": {
+        "Player1": 6,
+        "Player2": 6
+      },
+      "actionCount": 8,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player2",
+      "prizesAfterTurn": {
+        "Player1": 6,
+        "Player2": 6
+      },
+      "actionCount": 6,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player1",
+      "prizesAfterTurn": {
+        "Player1": 5,
+        "Player2": 6
+      },
+      "actionCount": 17,
+      "detailCount": 22
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player2",
+      "prizesAfterTurn": {
+        "Player1": 5,
+        "Player2": 6
+      },
+      "actionCount": 11,
+      "detailCount": 18
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player1",
+      "prizesAfterTurn": {
+        "Player1": 4,
+        "Player2": 6
+      },
+      "actionCount": 12,
+      "detailCount": 11
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player2",
+      "prizesAfterTurn": {
+        "Player1": 4,
+        "Player2": 6
+      },
+      "actionCount": 10,
+      "detailCount": 15
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player1",
+      "prizesAfterTurn": {
+        "Player1": 3,
+        "Player2": 6
+      },
+      "actionCount": 9,
+      "detailCount": 8
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player2",
+      "prizesAfterTurn": {
+        "Player1": 3,
+        "Player2": 6
+      },
+      "actionCount": 10,
+      "detailCount": 10
+    },
+    {
+      "turnTitle": "[playerName]'s Turn",
+      "player": "Player1",
+      "prizesAfterTurn": {
+        "Player1": 3,
+        "Player2": 6
+      },
+      "actionCount": 7,
+      "detailCount": 6
+    }
+  ],
+  "metadata": {
+    "Player1": {
+      "archetype": "gholdengo",
+      "opp_archetype": "greninja",
+      "turn_order": "1",
+      "result": "W"
+    },
+    "Player2": {
+      "archetype": "greninja",
+      "opp_archetype": "gholdengo",
+      "turn_order": "2",
+      "result": "L"
+    }
+  },
+  "reversed": [
+    {
+      "name": "Player2",
+      "deck": "greninja",
+      "oppDeck": "gholdengo",
+      "result": "L"
+    },
+    {
+      "name": "Player1",
+      "deck": "gholdengo",
+      "oppDeck": "greninja",
+      "result": "W"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "language": "en",
+  "winner": "Bassoonboy135",
+  "players": [
+    {
+      "name": "Bassoonboy135",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "W"
+    },
+    {
+      "name": "Oyauguru",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "L"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "Oyauguru": 6
+      },
+      "actionCount": 7,
+      "detailCount": 20
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "Oyauguru": 6
+      },
+      "actionCount": 5,
+      "detailCount": 4
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "Oyauguru": 6
+      },
+      "actionCount": 10,
+      "detailCount": 8
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 5,
+        "Oyauguru": 6
+      },
+      "actionCount": 13,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 5,
+        "Oyauguru": 5
+      },
+      "actionCount": 11,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 5,
+        "Oyauguru": 5
+      },
+      "actionCount": 5,
+      "detailCount": 10
+    }
+  ],
+  "metadata": {
+    "Bassoonboy135": {
+      "archetype": "dragapult",
+      "opp_archetype": "dragapult",
+      "turn_order": "1",
+      "result": "W"
+    },
+    "Oyauguru": {
+      "archetype": "dragapult",
+      "opp_archetype": "dragapult",
+      "turn_order": "2",
+      "result": "L"
+    }
+  },
+  "reversed": [
+    {
+      "name": "Oyauguru",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "L"
+    },
+    {
+      "name": "Bassoonboy135",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "W"
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "language": "en",
+  "winner": "Bassoonboy135",
+  "players": [
+    {
+      "name": "Bassoonboy135",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "W"
+    },
+    {
+      "name": "Oyauguru",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "L"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "Oyauguru": 6
+      },
+      "actionCount": 7,
+      "detailCount": 20
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "Oyauguru": 6
+      },
+      "actionCount": 5,
+      "detailCount": 4
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 6,
+        "Oyauguru": 6
+      },
+      "actionCount": 10,
+      "detailCount": 8
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 5,
+        "Oyauguru": 6
+      },
+      "actionCount": 13,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 5,
+        "Oyauguru": 5
+      },
+      "actionCount": 11,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 5,
+        "Oyauguru": 5
+      },
+      "actionCount": 12,
+      "detailCount": 21
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 5,
+        "Oyauguru": 4
+      },
+      "actionCount": 10,
+      "detailCount": 9
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 10,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 15,
+      "detailCount": 16
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 14,
+      "detailCount": 16
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 8,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 8,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 8,
+      "detailCount": 11
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 11,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 10,
+      "detailCount": 11
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 10,
+      "detailCount": 12
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 4,
+        "Oyauguru": 4
+      },
+      "actionCount": 6,
+      "detailCount": 5
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 1,
+        "Oyauguru": 4
+      },
+      "actionCount": 17,
+      "detailCount": 15
+    },
+    {
+      "turnTitle": "Oyauguru's Turn",
+      "player": "Oyauguru",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 1,
+        "Oyauguru": 4
+      },
+      "actionCount": 4,
+      "detailCount": 9
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "Bassoonboy135": 1,
+        "Oyauguru": 4
+      },
+      "actionCount": 5,
+      "detailCount": 2
+    }
+  ],
+  "metadata": {
+    "Bassoonboy135": {
+      "archetype": "dragapult",
+      "opp_archetype": "dragapult",
+      "turn_order": "1",
+      "result": "W"
+    },
+    "Oyauguru": {
+      "archetype": "dragapult",
+      "opp_archetype": "dragapult",
+      "turn_order": "2",
+      "result": "L"
+    }
+  },
+  "reversed": [
+    {
+      "name": "Oyauguru",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "L"
+    },
+    {
+      "name": "Bassoonboy135",
+      "deck": "dragapult",
+      "oppDeck": "dragapult",
+      "result": "W"
+    }
+  ]
+}

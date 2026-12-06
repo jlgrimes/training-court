@@ -1,0 +1,78 @@
+{
+  "language": "en",
+  "winner": "Gregamilenko",
+  "players": [
+    {
+      "name": "Gregamilenko",
+      "deck": null,
+      "oppDeck": "lunatone",
+      "result": "W"
+    },
+    {
+      "name": "yaaafii",
+      "deck": "lunatone",
+      "oppDeck": null,
+      "result": "L"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "Gregamilenko": 6,
+        "yaaafii": 6
+      },
+      "actionCount": 4,
+      "detailCount": 4
+    },
+    {
+      "turnTitle": "yaaafii's Turn",
+      "player": "yaaafii",
+      "prizesAfterTurn": {
+        "Gregamilenko": 6,
+        "yaaafii": 6
+      },
+      "actionCount": 1,
+      "detailCount": 0
+    },
+    {
+      "turnTitle": "Gregamilenko's Turn",
+      "player": "Gregamilenko",
+      "prizesAfterTurn": {
+        "Gregamilenko": 6,
+        "yaaafii": 6
+      },
+      "actionCount": 2,
+      "detailCount": 0
+    }
+  ],
+  "metadata": {
+    "Gregamilenko": {
+      "archetype": null,
+      "opp_archetype": "lunatone",
+      "turn_order": "2",
+      "result": "W"
+    },
+    "yaaafii": {
+      "archetype": "lunatone",
+      "opp_archetype": null,
+      "turn_order": "1",
+      "result": "L"
+    }
+  },
+  "reversed": [
+    {
+      "name": "yaaafii",
+      "deck": "lunatone",
+      "oppDeck": null,
+      "result": "L"
+    },
+    {
+      "name": "Gregamilenko",
+      "deck": null,
+      "oppDeck": "lunatone",
+      "result": "W"
+    }
+  ]
+}

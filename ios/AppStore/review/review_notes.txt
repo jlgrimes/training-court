@@ -1,0 +1,5 @@
+Training Court works without an account, so there is no demo login to give. The only sign-in is optional, for people who already have an account on trainingcourt.app; the app cannot make accounts.
+
+To see the app work, you need a Pokémon TCG Live battle log. A sample is attached (e2eSampleBattleLog.txt). Open it, copy all the text, return to the app and tap Paste (or open the .txt file in Training Court from Files). Choose either player when asked which one you are, check the review screen and tap Save. The game then appears in History.
+
+Deleting an account: the app does not create accounts; an account is made, and deleted, on trainingcourt.app (Preferences > Delete account). The Account screen in the app says where.
