@@ -1,4 +1,10 @@
 {
+  "battleLogs.copy.action": "Originalprotokoll kopieren",
+  "battleLogs.copy.success": "Originalprotokoll kopiert.",
+  "battleLogs.copy.error": "Das Originalprotokoll konnte nicht kopiert werden.",
+  "battleLogs.delete.action": "Partie löschen",
+  "battleLogs.delete.description": "Dadurch werden diese Partie und die zugehörigen Notizen dauerhaft aus deinem Konto gelöscht.",
+  "battleLogs.delete.error": "Die Partie konnte nicht gelöscht werden.",
   "tournaments.deck.statler.view": "Auf Statler ansehen",
   "tournaments.deck.statler.remove": "Anderes Deck verwenden",
   "tournaments.statler.status.upcoming": "Bevorstehend",

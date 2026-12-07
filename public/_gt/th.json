@@ -1,4 +1,10 @@
 {
+  "battleLogs.copy.action": "คัดลอกบันทึกต้นฉบับ",
+  "battleLogs.copy.success": "คัดลอกบันทึกต้นฉบับแล้ว",
+  "battleLogs.copy.error": "ไม่สามารถคัดลอกบันทึกต้นฉบับได้",
+  "battleLogs.delete.action": "ลบแมตช์",
+  "battleLogs.delete.description": "แมตช์นี้และบันทึกย่อของแมตช์จะถูกลบออกจากบัญชีของคุณอย่างถาวร",
+  "battleLogs.delete.error": "ไม่สามารถลบแมตช์ได้",
   "tournaments.deck.statler.view": "ดูบน Statler",
   "tournaments.deck.statler.remove": "ใช้เด็คอื่น",
   "tournaments.statler.status.upcoming": "กำลังจะมาถึง",

@@ -1,4 +1,10 @@
 {
+  "battleLogs.copy.action": "Copier le journal original",
+  "battleLogs.copy.success": "Journal original copié.",
+  "battleLogs.copy.error": "Impossible de copier le journal original.",
+  "battleLogs.delete.action": "Supprimer la partie",
+  "battleLogs.delete.description": "Cette partie et ses notes seront définitivement supprimées de votre compte.",
+  "battleLogs.delete.error": "Impossible de supprimer la partie.",
   "tournaments.deck.statler.view": "Voir sur Statler",
   "tournaments.deck.statler.remove": "Utiliser un autre deck",
   "tournaments.statler.status.upcoming": "À venir",

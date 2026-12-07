@@ -1,4 +1,10 @@
 {
+  "battleLogs.copy.action": "Copia il registro originale",
+  "battleLogs.copy.success": "Registro originale copiato.",
+  "battleLogs.copy.error": "Impossibile copiare il registro originale.",
+  "battleLogs.delete.action": "Elimina partita",
+  "battleLogs.delete.description": "Questa partita e le relative note verranno eliminate definitivamente dal tuo account.",
+  "battleLogs.delete.error": "Impossibile eliminare la partita.",
   "tournaments.deck.statler.view": "Vedi su Statler",
   "tournaments.deck.statler.remove": "Usa un altro mazzo",
   "tournaments.statler.status.upcoming": "In arrivo",

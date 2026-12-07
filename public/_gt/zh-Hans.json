@@ -1,4 +1,10 @@
 {
+  "battleLogs.copy.action": "复制原始对战日志",
+  "battleLogs.copy.success": "已复制原始对战日志。",
+  "battleLogs.copy.error": "无法复制原始对战日志。",
+  "battleLogs.delete.action": "删除对战",
+  "battleLogs.delete.description": "此对战及其备注将从你的账户中永久删除。",
+  "battleLogs.delete.error": "无法删除此对战。",
   "tournaments.deck.statler.view": "在 Statler 上查看",
   "tournaments.deck.statler.remove": "使用其他卡组",
   "tournaments.statler.status.upcoming": "即将开始",

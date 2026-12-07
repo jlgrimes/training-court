@@ -1,4 +1,10 @@
 {
+  "battleLogs.copy.action": "元の対戦ログをコピー",
+  "battleLogs.copy.success": "元の対戦ログをコピーしました。",
+  "battleLogs.copy.error": "元の対戦ログをコピーできませんでした。",
+  "battleLogs.delete.action": "対戦を削除",
+  "battleLogs.delete.description": "この対戦とそのメモがアカウントから完全に削除されます。",
+  "battleLogs.delete.error": "対戦を削除できませんでした。",
   "tournaments.deck.statler.view": "Statlerで見る",
   "tournaments.deck.statler.remove": "別のデッキを使う",
   "tournaments.statler.status.upcoming": "開催予定",
