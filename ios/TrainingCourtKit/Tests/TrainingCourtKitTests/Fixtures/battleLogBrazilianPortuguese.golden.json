@@ -1,0 +1,98 @@
+{
+  "language": "pt-br",
+  "winner": "BrPtPlayer2",
+  "players": [
+    {
+      "name": "BrPtPlayer1",
+      "deck": null,
+      "oppDeck": "dragapult",
+      "result": "L"
+    },
+    {
+      "name": "BrPtPlayer2",
+      "deck": "dragapult",
+      "oppDeck": null,
+      "result": "W"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Preparação",
+      "player": "",
+      "prizesAfterTurn": {
+        "BrPtPlayer1": 6,
+        "BrPtPlayer2": 6
+      },
+      "actionCount": 10,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Turn # 1 - Turno de BrPtPlayer1",
+      "player": "BrPtPlayer1",
+      "prizesAfterTurn": {
+        "BrPtPlayer1": 6,
+        "BrPtPlayer2": 6
+      },
+      "actionCount": 5,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Turn # 2 - Turno de BrPtPlayer2",
+      "player": "BrPtPlayer2",
+      "prizesAfterTurn": {
+        "BrPtPlayer1": 6,
+        "BrPtPlayer2": 6
+      },
+      "actionCount": 10,
+      "detailCount": 13
+    },
+    {
+      "turnTitle": "Turn # 3 - Turno de BrPtPlayer1",
+      "player": "BrPtPlayer1",
+      "prizesAfterTurn": {
+        "BrPtPlayer1": 5,
+        "BrPtPlayer2": 6
+      },
+      "actionCount": 14,
+      "detailCount": 9
+    },
+    {
+      "turnTitle": "Turn # 4 - Turno de BrPtPlayer2",
+      "player": "BrPtPlayer2",
+      "prizesAfterTurn": {
+        "BrPtPlayer1": 5,
+        "BrPtPlayer2": 6
+      },
+      "actionCount": 9,
+      "detailCount": 9
+    }
+  ],
+  "metadata": {
+    "BrPtPlayer1": {
+      "archetype": null,
+      "opp_archetype": "dragapult",
+      "turn_order": "1",
+      "result": "L"
+    },
+    "BrPtPlayer2": {
+      "archetype": "dragapult",
+      "opp_archetype": null,
+      "turn_order": "2",
+      "result": "W"
+    }
+  },
+  "reversed": [
+    {
+      "name": "BrPtPlayer2",
+      "deck": "dragapult",
+      "oppDeck": null,
+      "result": "W"
+    },
+    {
+      "name": "BrPtPlayer1",
+      "deck": null,
+      "oppDeck": "dragapult",
+      "result": "L"
+    }
+  ]
+}

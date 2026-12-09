@@ -1,0 +1,108 @@
+{
+  "language": "en",
+  "winner": "Alienaura1",
+  "players": [
+    {
+      "name": "Vertuistik",
+      "deck": null,
+      "oppDeck": "dragapult",
+      "result": "L"
+    },
+    {
+      "name": "Alienaura1",
+      "deck": "dragapult",
+      "oppDeck": null,
+      "result": "W"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "Vertuistik": 6,
+        "Alienaura1": 6
+      },
+      "actionCount": 4,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "Vertuistik's Turn",
+      "player": "Vertuistik",
+      "prizesAfterTurn": {
+        "Vertuistik": 6,
+        "Alienaura1": 6
+      },
+      "actionCount": 4,
+      "detailCount": 0
+    },
+    {
+      "turnTitle": "Alienaura1's Turn",
+      "player": "Alienaura1",
+      "prizesAfterTurn": {
+        "Vertuistik": 6,
+        "Alienaura1": 6
+      },
+      "actionCount": 8,
+      "detailCount": 6
+    },
+    {
+      "turnTitle": "Vertuistik's Turn",
+      "player": "Vertuistik",
+      "prizesAfterTurn": {
+        "Vertuistik": 6,
+        "Alienaura1": 6
+      },
+      "actionCount": 8,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "Alienaura1's Turn",
+      "player": "Alienaura1",
+      "prizesAfterTurn": {
+        "Vertuistik": 6,
+        "Alienaura1": 5
+      },
+      "actionCount": 17,
+      "detailCount": 21
+    },
+    {
+      "turnTitle": "Vertuistik's Turn",
+      "player": "Vertuistik",
+      "prizesAfterTurn": {
+        "Vertuistik": 6,
+        "Alienaura1": 5
+      },
+      "actionCount": 8,
+      "detailCount": 6
+    }
+  ],
+  "metadata": {
+    "Vertuistik": {
+      "archetype": null,
+      "opp_archetype": "dragapult",
+      "turn_order": "1",
+      "result": "L"
+    },
+    "Alienaura1": {
+      "archetype": "dragapult",
+      "opp_archetype": null,
+      "turn_order": "2",
+      "result": "W"
+    }
+  },
+  "reversed": [
+    {
+      "name": "Alienaura1",
+      "deck": "dragapult",
+      "oppDeck": null,
+      "result": "W"
+    },
+    {
+      "name": "Vertuistik",
+      "deck": null,
+      "oppDeck": "dragapult",
+      "result": "L"
+    }
+  ]
+}

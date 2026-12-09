@@ -1,0 +1,88 @@
+{
+  "language": "en",
+  "winner": "Bassoonboy135",
+  "players": [
+    {
+      "name": "ggsatou",
+      "deck": null,
+      "oppDeck": "dragapult",
+      "result": "L"
+    },
+    {
+      "name": "Bassoonboy135",
+      "deck": "dragapult",
+      "oppDeck": null,
+      "result": "W"
+    }
+  ],
+  "sections": [
+    {
+      "turnTitle": "Setup",
+      "player": "",
+      "prizesAfterTurn": {
+        "ggsatou": 6,
+        "Bassoonboy135": 6
+      },
+      "actionCount": 4,
+      "detailCount": 7
+    },
+    {
+      "turnTitle": "ggsatou's Turn",
+      "player": "ggsatou",
+      "prizesAfterTurn": {
+        "ggsatou": 6,
+        "Bassoonboy135": 6
+      },
+      "actionCount": 4,
+      "detailCount": 2
+    },
+    {
+      "turnTitle": "Bassoonboy135's Turn",
+      "player": "Bassoonboy135",
+      "prizesAfterTurn": {
+        "ggsatou": 6,
+        "Bassoonboy135": 6
+      },
+      "actionCount": 4,
+      "detailCount": 4
+    },
+    {
+      "turnTitle": "ggsatou's Turn",
+      "player": "ggsatou",
+      "prizesAfterTurn": {
+        "ggsatou": 6,
+        "Bassoonboy135": 6
+      },
+      "actionCount": 3,
+      "detailCount": 3
+    }
+  ],
+  "metadata": {
+    "ggsatou": {
+      "archetype": null,
+      "opp_archetype": "dragapult",
+      "turn_order": "1",
+      "result": "L"
+    },
+    "Bassoonboy135": {
+      "archetype": "dragapult",
+      "opp_archetype": null,
+      "turn_order": "2",
+      "result": "W"
+    }
+  },
+  "reversed": [
+    {
+      "name": "Bassoonboy135",
+      "deck": "dragapult",
+      "oppDeck": null,
+      "result": "W"
+    },
+    {
+      "name": "ggsatou",
+      "deck": null,
+      "oppDeck": "dragapult",
+      "result": "L"
+    }
+  ]
+}
