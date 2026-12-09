@@ -40,5 +40,9 @@ export type ArtworkCard = { name: string; metadata?: { setCode?: string; number?
 export function localizedImageUrl(card: ArtworkCard | null | undefined, language: string) {
   const { setCode, number } = card?.metadata ?? {};
   if (!card || !isArtworkLanguage(language) || !setCode || !number) return undefined;
-  return '/card-art?' + new URLSearchParams({ lang: language, set: setCode.toUpperCase(), number, name: card.name });
+  const set = setCode.toUpperCase();
+  const params = new URLSearchParams({ lang: language, set, number, name: card.name });
+  // Previous releases cached misses for Dillonzer's synthetic Energy numbers.
+  if (set === 'MEG' && /^99[1-8]$/.test(number)) params.set('v', '2');
+  return '/card-art?' + params;
 }

@@ -76,6 +76,7 @@ it.each([
   ];
   global.fetch = jest.fn(async () => Response.json(pages.shift()));
   const url = localizedImageUrl({ name, metadata: { setCode: 'MEG', number: '998' } }, lang);
+  expect(url).toContain('&v=2');
   const response = await GET(new Request('https://example.com' + url));
   expect(response.status).toBe(302);
 });

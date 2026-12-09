@@ -18,7 +18,7 @@ export async function GET(request: Request) {
       return new Response(null, { status: 302, headers: { ...headers, Location: result.url } });
     }
     console.info('[card-art] English fallback', { set, number, language, reason: result.reason });
-    return new Response(null, { status: 404, headers: { ...headers, 'X-Card-Art-Reason': result.reason } });
+    return new Response(null, { status: 404, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Card-Art-Reason': result.reason } });
   } catch (error) {
     console.warn('[card-art] Lookup failed', { set, number, language,
       reason: error instanceof Error ? error.message : 'upstream-error' });
