@@ -16,7 +16,12 @@ export function LocalizedCardImage({ card, src, alt, onError, ...props }: Props)
   const showLocalized = localized && localized !== failed;
   return <img {...props} src={showLocalized ? localized : src} alt={alt}
     onError={event => {
-      if (showLocalized) setFailed(localized);
-      else onError?.(event);
+      if (showLocalized) {
+        // img.onerror cannot distinguish a route failure from a failed CDN download.
+        console.debug('[card-art] Localized image failed, using English', {
+          set: card.metadata?.setCode, number: card.metadata?.number, language,
+        });
+        setFailed(localized);
+      } else onError?.(event);
     }} />;
 }

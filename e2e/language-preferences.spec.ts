@@ -33,6 +33,7 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await expect(page.getByRole('link', { name: 'CardCorpus' })).toHaveAttribute('href', 'https://github.com/cardcorpus/pokemon-card-dataset');
   await page.locator('#card-language').click();
   await expect(page.getByRole('option', { name: 'Match app language' })).toHaveCount(0);
+  await expect(page.getByRole('option', { name: '繁體中文' })).toBeVisible();
   await page.getByRole('option', { name: 'Français' }).click();
   const cardLanguage = page.locator('#card-language');
   try {
@@ -114,4 +115,26 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await expect(page.locator('#card-language')).toHaveText('System');
   await expect(cardLanguage).toHaveAttribute('aria-busy', 'false');
   expect(profile.card_language).toBeNull();
+
+  await cardLanguage.click();
+  await page.getByRole('option', { name: '日本語' }).click();
+  await expect(cardLanguage).toHaveAttribute('aria-busy', 'false');
+  expect(profile.card_language).toBe('ja');
+
+  await page.route('**/api/ptcg/cards/search?*', route => route.fulfill({ json: { cards: [{
+    id: 'Pitch Black-046', name: 'Drilbur', metadata: { setCode: 'PBL', number: '046' },
+    imageUrl: '/english.png', imageUrlHiRes: '/english.png',
+  }] } }));
+  await page.route('**/card-art?*', route => route.fulfill({
+    contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+  }));
+  await page.goto('/ptcg/deckbuilder/new');
+  for (const refresh of [false, true]) {
+    if (refresh) await page.reload();
+    await page.locator('#card-search').fill('Drilbur');
+    await page.locator('#card-search').press('Enter');
+    await expect(page.getByRole('img', { name: 'Drilbur' })).toHaveAttribute(
+      'src', '/card-art?lang=ja&set=PBL&number=046&name=Drilbur'
+    );
+  }
 });

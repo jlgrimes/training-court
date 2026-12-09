@@ -53,6 +53,37 @@ it('uses supported browser languages in order and falls back to Dillonzer for En
   expect(resolveSystemCardLanguage(['pl-PL', 'fr-CA'])).toBe('fr');
   expect(resolveSystemCardLanguage(['en-GB', 'ja-JP'])).toBe('en');
   expect(resolveSystemCardLanguage(['zh-CN'])).toBe('zh-Hans');
-  expect(resolveSystemCardLanguage(['zh-TW', 'nl-NL'])).toBe('en');
+  expect(resolveSystemCardLanguage(['zh-TW', 'nl-NL'])).toBe('zh-Hant');
+  expect(resolveSystemCardLanguage(['zh-HK'])).toBe('zh-Hant');
+  expect(resolveSystemCardLanguage(['zh-Hant-CN'])).toBe('zh-Hant');
   expect(resolveSystemCardLanguage([])).toBe('en');
+});
+
+it.each([
+  ['ja', 'japanese', 'MEE', '008'],
+  ['zh-Hant', 'zh-hant', 'MEE', '008'],
+  ['zh-Hans', 'zh-hans', 'SVE', '008'],
+  ['ko', 'korean', 'SVE', '016'],
+])('matches MEG 998 by verified Basic Metal Energy identity in %s', async (lang, catalog, code, id) => {
+  const name = 'Basic Metal Energy';
+  const pages = [
+    { sets: [{ id: 'energy', code, language: 'en' }] },
+    { cards: [{ id, name, number: { short: id }, language: 'en', painting: { id: 'metal' } }] },
+    { prints: {
+      energy: { [id]: { links: { counterparts: { [catalog]: { set: 'target', id: 'met' } } } } },
+      target: { met: { language: lang, picture: { front: { image } } } },
+    } },
+  ];
+  global.fetch = jest.fn(async () => Response.json(pages.shift()));
+  const url = localizedImageUrl({ name, metadata: { setCode: 'MEG', number: '998' } }, lang);
+  const response = await GET(new Request('https://example.com' + url));
+  expect(response.status).toBe(302);
+});
+
+it('distinguishes an unmatched printing from missing language coverage', async () => {
+  mockCorpus();
+  expect((await GET(request('Wrong name'))).headers.get('X-Card-Art-Reason')).toBe('printing-mismatch');
+  const missing = await GET(new Request(request().url.replace('lang=ja', 'lang=zh-Hant')));
+  expect(missing.status).toBe(404);
+  expect(missing.headers.get('X-Card-Art-Reason')).toBe('missing-counterpart');
 });

@@ -4,13 +4,13 @@ export const appLanguages = [config.defaultLocale, ...config.locales];
 
 export const languageNames: Record<string, string> = {
   en: 'English', fr: 'Français', es: 'Español', de: 'Deutsch', ja: '日本語',
-  ko: '한국어', pt: 'Português', 'zh-Hans': '简体中文', it: 'Italiano',
+  ko: '한국어', pt: 'Português', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', it: 'Italiano',
   id: 'Bahasa Indonesia', th: 'ไทย',
 };
 
 export const cardCatalogs = {
   fr: 'french', es: 'spanish', de: 'german', ja: 'japanese', ko: 'korean',
-  pt: 'portuguese', 'zh-Hans': 'zh-hans', it: 'italian', id: 'indonesian', th: 'thai',
+  pt: 'portuguese', 'zh-Hans': 'zh-hans', 'zh-Hant': 'zh-hant', it: 'italian', id: 'indonesian', th: 'thai',
 } as const;
 
 export type ArtworkLanguage = keyof typeof cardCatalogs;
@@ -24,7 +24,9 @@ export function resolveSystemCardLanguage(locales: readonly string[]): ArtworkLa
     if (language === 'en' || isArtworkLanguage(language)) return language;
     if (language === 'zh') {
       try {
-        if (new Intl.Locale(tag).maximize().script === 'Hans') return 'zh-Hans';
+        const script = new Intl.Locale(tag).maximize().script;
+        if (script === 'Hans') return 'zh-Hans';
+        if (script === 'Hant') return 'zh-Hant';
       } catch {
         // Skip invalid locale tags.
       }
