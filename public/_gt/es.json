@@ -1,4 +1,9 @@
 {
+  "preferences.languages.title": "Idiomas",
+  "preferences.languages.app": "Idioma de la aplicación",
+  "preferences.languages.system": "Sistema",
+  "preferences.languages.cards": "Idioma de las cartas",
+  "preferences.languages.attribution": ["Gracias a dillonzer y a ",{"c":"CardCorpus"}," por las imágenes de las cartas."],
   "tournaments.deck.statler.view": "Ver en Statler",
   "tournaments.deck.statler.remove": "Usar otro mazo",
   "tournaments.statler.status.upcoming": "Próximo",

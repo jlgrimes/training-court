@@ -1,4 +1,9 @@
 {
+  "preferences.languages.title": "言語",
+  "preferences.languages.app": "アプリの言語",
+  "preferences.languages.system": "システム設定",
+  "preferences.languages.cards": "カードの言語",
+  "preferences.languages.attribution": ["カード画像を提供してくれたdillonzerと",{"c":"CardCorpus"},"に感謝します。"],
   "tournaments.deck.statler.view": "Statlerで見る",
   "tournaments.deck.statler.remove": "別のデッキを使う",
   "tournaments.statler.status.upcoming": "開催予定",
