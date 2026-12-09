@@ -74,8 +74,28 @@ test('translates the Preferences headings, remembers both choices, and returns t
   await expect(page.getByRole('link', { name: 'CardCorpus' })).toBeVisible();
   await expect(page.locator('#card-language')).toHaveText('Français');
 
+  let finishFrenchLoad!: () => void;
+  const frenchLoad = new Promise<void>(resolve => { finishFrenchLoad = resolve; });
+  await page.route('**/_gt/fr.json', async route => {
+    await frenchLoad;
+    await route.continue();
+  }, { times: 1 });
+  const frenchRequested = page.waitForRequest('**/_gt/fr.json');
   await page.locator('#app-language').click();
-  await page.getByRole('option', { name: 'システム設定' }).click();
+  try {
+    await page.getByRole('option', { name: 'Français', exact: true }).click();
+    await frenchRequested;
+    await expect(page.getByRole('heading', { name: '設定', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: '外観', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+  } finally {
+    finishFrenchLoad();
+  }
+  await expect(page.getByRole('heading', { name: 'Préférences', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Apparence', exact: true })).toHaveAttribute('aria-selected', 'true');
+
+  await page.locator('#app-language').click();
+  await page.getByRole('option', { name: 'Système', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeVisible();
   await expect(page.locator('#app-language')).toHaveText('System');
   await expect(page.locator('#card-language')).toHaveText('Français');
