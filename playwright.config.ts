@@ -33,7 +33,7 @@ export default defineConfig({
         storageState: authFile,
       },
       dependencies: ['setup'],
-      testIgnore: [/.*\.setup\.ts/, /database\//],
+      testIgnore: [/.*\.setup\.ts/, /database\//, /refresh\//],
     },
   ],
   webServer: {
