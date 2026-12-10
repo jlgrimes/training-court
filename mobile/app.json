@@ -10,7 +10,12 @@
     "ios": {
       "bundleIdentifier": "app.trainingcourt.mobile",
       "supportsTablet": true,
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "appleTeamId": "MR26CCZ496",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +25,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.trainingcourt.mobile"
+      "package": "app.trainingcourt.mobile",
+      "versionCode": 1
     },
     "web": {
       "output": "single",
