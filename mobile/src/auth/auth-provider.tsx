@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { demoSource, DEMO_USER_ID } from '@/data/demo-source';
@@ -23,6 +24,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [isDemo, setIsDemo] = useState(false);
+  const url = Linking.useLinkingURL();
+
+  // Dev builds only: trainingcourt://?demo=1 opens the demo data (used for simulator screenshots).
+  useEffect(() => {
+    if (__DEV__ && url && /[?&]demo=1/.test(url)) setIsDemo(true);
+  }, [url]);
 
   useEffect(() => {
     supabase.auth
