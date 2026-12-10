@@ -10,7 +10,7 @@
     "ios": {
       "bundleIdentifier": "app.trainingcourt.mobile",
       "supportsTablet": true,
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/training-court.icon",
       "appleTeamId": "MR26CCZ496",
       "buildNumber": "1",
       "infoPlist": {
@@ -40,7 +40,11 @@
         {
           "backgroundColor": "#4F5BFF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 96,
+          "dark": {
+            "backgroundColor": "#1B1F5E",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ]
     ],
