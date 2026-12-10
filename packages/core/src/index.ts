@@ -10,3 +10,4 @@ export * from './battle-log/battle-log-metadata';
 export * from './battle-log/log-row';
 export * from './tournaments/formats';
 export * from './tournaments/tournament-decks';
+export * from './tournaments/record';
