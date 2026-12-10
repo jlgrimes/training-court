@@ -11,8 +11,10 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const mine = samePtcglUsername(turn.player, me);
-  // The first line of a section repeats its title (e.g. "Setup"); do not list it as an action.
-  const actions = turn.actions.filter((a, i) => !(i === 0 && a.title.trim() === turn.turnTitle.trim() && a.details.length === 0));
+  // The first line of a section repeats its title (e.g. "Setup"); show its sub-lines (coin flip) as actions instead.
+  const actions = turn.actions.flatMap((a, i) =>
+    i === 0 && a.title.trim() === turn.turnTitle.trim() ? a.details.map((d) => ({ title: d.trim(), details: [] as string[] })) : [a],
+  );
   const shown = open ? actions : actions.slice(0, PREVIEW);
   const hidden = actions.length - shown.length;
   const prizes = Object.entries(turn.prizesAfterTurn);

@@ -11,6 +11,8 @@ import { router, Stack } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useAuth } from '@/auth/auth-provider';
+import { DEMO_LOG } from '@/data/demo-log';
 import { useImportLog, useUserData } from '@/data/queries';
 import { HeaderButton } from '@/features/header-button';
 import { Screen } from '@/features/screen';
@@ -29,6 +31,7 @@ function parse(text: string): { log: BattleLog } | { error: string } | null {
 
 export default function ImportLogScreen() {
   const { colors } = useTheme();
+  const { isDemo } = useAuth();
   const user = useUserData();
   const mutation = useImportLog();
   const [text, setText] = useState('');
@@ -97,6 +100,7 @@ export default function ImportLogScreen() {
               In Pokémon TCG Live, open a finished game, tap Export, and paste the log here.
             </Text>
             <Button title="Paste from clipboard" variant="glass" onPress={paste} />
+            {isDemo ? <Button title="Use the sample log" variant="ghost" onPress={() => setText(DEMO_LOG)} /> : null}
           </>
         ) : null}
         <TextField multiline value={text} onChangeText={setText} placeholder="Paste PTCGL log here" autoCorrect={false} autoCapitalize="none" />
