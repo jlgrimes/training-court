@@ -5,6 +5,53 @@ import { test, expect } from './fixtures';
 const myDeck = 'gardevoir';
 const opponentDeck = 'alakazam, dunsparce';
 
+test('adding a tournament round opens a modal and saves only when submitted', async ({ page, account }) => {
+  const tournamentId = randomUUID();
+  const { error } = await account.client.from('tournaments').insert({
+    id: tournamentId,
+    user: account.id,
+    name: 'E2E add round modal',
+    date_from: '2026-09-01',
+    date_to: '2026-09-01',
+    deck: myDeck,
+    format: 'Standard',
+  });
+  expect(error).toBeNull();
+
+  await page.goto('/login');
+  await page.getByPlaceholder('you@example.com').fill(account.email);
+  await page.locator('input[type="password"]').fill(account.password);
+  await page.getByRole('button', { name: /sign in/i }).click();
+  await page.waitForURL('**/home');
+  await page.goto(`/ptcg/tournaments/${tournamentId}`);
+
+  const addRound = page.getByRole('button', { name: 'Add round', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Round 1', exact: true });
+  const saveRound = dialog.getByRole('button', { name: 'Add round', exact: true });
+
+  await addRound.click();
+  await expect(dialog).toBeVisible();
+  await expect(saveRound).toBeDisabled();
+  await dialog.getByRole('radio', { name: /^bye$/i }).click();
+  await expect(saveRound).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(addRound).toBeFocused();
+
+  await addRound.click();
+  await expect(saveRound).toBeDisabled();
+  await dialog.getByRole('radio', { name: /^bye$/i }).click();
+  await saveRound.click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(/^bye$/i)).toBeVisible();
+
+  const { data: rounds, error: roundsError } = await account.client.from('tournament rounds')
+    .select('round_num,result')
+    .eq('tournament', tournamentId);
+  expect(roundsError).toBeNull();
+  expect(rounds).toEqual([{ round_num: 1, result: ['W'] }]);
+});
+
 async function expectDisplayedRecord(page: Page, record: string) {
   await page.goto('/ptcg/stats');
   const deckRow = page.getByRole('row').filter({ hasText: 'Gardevoir' });

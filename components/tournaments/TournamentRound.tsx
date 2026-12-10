@@ -32,10 +32,7 @@ export const TournamentRound = (props: TournamentRoundProps) => {
           editedRoundNumber={props.round.round_num}
           existingRound={props.round}
           updateClientRounds={props.updateClientRoundsOnEdit}
-          editing={props.isEditing}
-          // a little deceptive whoops, but we don't need to pass set is editing true or false.
-          // maybe change this prop...
-          setEditing={() => props.handleEditingRoundToggle()}
+          onClose={props.handleEditingRoundToggle}
           roundsTableName={props.roundsTableName}
         />
       </div>

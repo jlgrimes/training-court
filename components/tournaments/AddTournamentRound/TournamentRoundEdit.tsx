@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../ui/button";
 import { Card, CardHeader, CardTitle } from "../../ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../ui/dialog";
 import { createClient } from "@/utils/supabase/client";
 import { useToast } from "../../ui/use-toast";
 import { AddArchetype } from "../../archetype/AddArchetype/AddArchetype";
-import { GhostIcon, HandIcon, HandshakeIcon, Loader2, Plus, Upload } from "lucide-react";
+import { GhostIcon, HandIcon, HandshakeIcon, Loader2 } from "lucide-react";
 import { RoundResultInput } from "./RoundResultInput";
 import { Database } from "@/database.types";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -16,24 +17,24 @@ import { useGT } from "gt-react";
 
 type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
 
-export interface TournamentRoundEditProps {
-  editing: boolean;
-  setEditing: (editing: boolean) => void;
-
+type TournamentRoundEditProps = {
   tournamentId: string;
   userId: string;
   editedRoundNumber: number;
-  existingRound?: RoundRow;
   updateClientRounds: (newRound: RoundRow) => void;
   replaceClientRounds?: (rounds: RoundRow[]) => void;
   roundsTableName?: string;
-}
+} & (
+  | { trigger: ReactElement; existingRound?: never; onClose?: never }
+  | { trigger?: never; existingRound: RoundRow; onClose: () => void }
+);
 
 export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const { toast } = useToast();
   const gt = useGT();
   const roundsTable = props.roundsTableName ?? 'tournament rounds';
 
+  const [open, setOpen] = useState(false);
   const [deck, setDeck] = useState<string | undefined>(undefined);
   const [result, setResult] = useState<string[]>([]);
   const [turnOrders, setTurnOrders] = useState<string[]>([]);
@@ -76,6 +77,27 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
     }
   }, [props.existingRound?.turn_orders, props.existingRound?.result]);
 
+  const closeEditor = () => {
+    if (props.onClose) {
+      props.onClose();
+    } else {
+      setOpen(false);
+    }
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (saving.current) return;
+
+    if (nextOpen) {
+      setDeck(undefined);
+      setResult([]);
+      setTurnOrders([]);
+      setImmediateMatchEnd(null);
+      newRoundId.current = undefined;
+    }
+    setOpen(nextOpen);
+  };
+
   const handleRoundEdit = async () => {
     if (saving.current) return;
     saving.current = true;
@@ -109,7 +131,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
 
         // A retry can arrive after the first request saved but lost its response.
         if (currentRounds.some(round => round.id === newRoundId.current)) {
-          props.setEditing(false);
+          closeEditor();
         } else {
           toast({
             title: gt('Round already saved', { $id: 'tournaments.rounds.conflictTitle' }),
@@ -122,9 +144,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
       if (error) throw new Error(error.message);
 
       props.updateClientRounds(data);
-      setResult([]);
-      setImmediateMatchEnd(null);
-      props.setEditing(false);
+      closeEditor();
     } catch (error) {
       toast({
         variant: "destructive",
@@ -136,58 +156,72 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
       setLoading(false);
     }
   };
-  
 
-  if (props.editing) return (
+  const roundTitle = <>Round {props.editedRoundNumber}</>;
+  const fields = (
+    <div className="flex w-full min-w-0 flex-col gap-4">
+      <div className="flex flex-col w-full gap-2">
+        <Label>Opponent's deck</Label>
+        <AddArchetype archetype={deck} setArchetype={setDeck} isDisabled={immediateMatchEnd !== null} />
+      </div>
+      <div className="flex flex-col w-full gap-2">
+        <RoundResultInput result={result} setResult={setResult} isMatchImmediatelyEnded={!!immediateMatchEnd} turnOrder={turnOrders} setTurnOrder={setTurnOrders} />
+      </div>
+      <div className="flex flex-col w-full gap-2">
+        <Label>Other outcome</Label>
+        <ToggleGroup className="flex-wrap justify-start" type='single' variant='outline' value={immediateMatchEnd ?? undefined} onValueChange={(value) => {
+          if (value === '') return setImmediateMatchEnd(null);
+          setImmediateMatchEnd(value as ImmediateMatchEndScenarios);
+        }}>
+          <ToggleGroupItem value={MATCH_END_REASONS.ID}>
+            <HandshakeIcon className="mr-1 h-4 w-4" />
+            {MATCH_END_REASONS.ID}
+          </ToggleGroupItem>
+          <ToggleGroupItem value={MATCH_END_REASONS.NO_SHOW}>
+            <GhostIcon className="mr-1 h-4 w-4" />
+            {MATCH_END_REASONS.NO_SHOW}
+          </ToggleGroupItem>
+          <ToggleGroupItem value={MATCH_END_REASONS.BYE}>
+            <HandIcon className="mr-1 h-4 w-4" />
+            {MATCH_END_REASONS.BYE}
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <Button className='col-span-2' onClick={handleRoundEdit} type="submit" disabled={loading || (!ifChangesWereMade || ((immediateMatchEnd === null) && (!deck || (result.length === 0))))}>
+          {loading ? (<><Loader2 className="animate-spin mr-2 h-4 w-4 text-white" /> Saving...</>) : props.existingRound ? 'Update round' : 'Add round'}</Button>
+        <Button variant='secondary' type="button" disabled={loading} onClick={() => {
+          if (!saving.current) closeEditor();
+        }}>Cancel</Button>
+      </div>
+    </div>
+  );
+
+  if (props.trigger) {
+    return (
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogTrigger asChild>{props.trigger}</DialogTrigger>
+        <DialogContent
+          aria-describedby={undefined}
+          className="max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] overflow-y-auto rounded-lg"
+        >
+          <DialogHeader>
+            <DialogTitle>{roundTitle}</DialogTitle>
+          </DialogHeader>
+          {fields}
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
     <Card>
       <CardHeader>
         <CardTitle className="my-2 flex justify-between items-center dark:text-gray-400">
-          <Label>Round {props.editedRoundNumber}</Label>
+          <Label>{roundTitle}</Label>
         </CardTitle>
-        <div className="flex flex-col w-full gap-4">
-          <div className="flex flex-col w-full gap-2">
-            <Label>Opponent's deck</Label>
-            <AddArchetype archetype={deck} setArchetype={setDeck} isDisabled={immediateMatchEnd !== null} />
-          </div>
-          <div className="flex flex-col w-full gap-2">
-            <RoundResultInput result={result} setResult={setResult} isMatchImmediatelyEnded={!!immediateMatchEnd} turnOrder={turnOrders} setTurnOrder={setTurnOrders} />
-          </div>
-          <div className="flex flex-col w-full gap-2">
-            <Label>Other outcome</Label>
-            <ToggleGroup className="justify-start" type='single' variant='outline' value={immediateMatchEnd ?? undefined} onValueChange={(value) => {
-                if (value === '') return setImmediateMatchEnd(null);
-                setImmediateMatchEnd(value as ImmediateMatchEndScenarios);
-              }}>
-              <ToggleGroupItem value={MATCH_END_REASONS.ID}>
-                <HandshakeIcon className="mr-1 h-4 w-4" />
-                {MATCH_END_REASONS.ID}
-              </ToggleGroupItem>
-              <ToggleGroupItem value={MATCH_END_REASONS.NO_SHOW}>
-                <GhostIcon className="mr-1 h-4 w-4" />
-                {MATCH_END_REASONS.NO_SHOW}
-              </ToggleGroupItem>
-              <ToggleGroupItem value={MATCH_END_REASONS.BYE}>
-                <HandIcon className="mr-1 h-4 w-4" />
-                {MATCH_END_REASONS.BYE}
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <Button className='col-span-2' onClick={handleRoundEdit} type="submit" disabled={loading || (!ifChangesWereMade || ((immediateMatchEnd === null) && (!deck || (result.length === 0))))}>
-              {loading ? (<><Loader2 className="animate-spin mr-2 h-4 w-4 text-white" /> Saving...</>) : props.existingRound ? 'Update round' : 'Add round'}</Button>
-            <Button variant='secondary' type="button" disabled={loading} onClick={() => {
-              if (!saving.current) props.setEditing(false);
-            }}>Cancel</Button>
-          </div>
-      </div>
+        {fields}
       </CardHeader>
     </Card>
-  )
-
-  return (
-    <Button size='sm' variant={'outline'} onClick={() => props.setEditing(true)}>
-      {props.existingRound && <><Upload className="mr-2 h-4 w-4" />Update round</>}
-      {!props.existingRound && <><Plus className="mr-2 h-4 w-4" />Add round</>}
-    </Button>
-  )
+  );
 }
