@@ -1,16 +1,17 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 
 import { useLogs } from '@/data/queries';
 import { HeaderButton } from '@/features/header-button';
 import { LogCard } from '@/features/logs/log-card';
+import { ImportButton, SavedToast, useQuickImport } from '@/features/logs/quick-import';
 import { RecordSummary } from '@/features/logs/record-summary';
 import { Screen } from '@/features/screen';
 import { groupByDay } from '@/lib/dates';
-import { Button, EmptyState, ErrorState, LoadingState, SectionHeader } from '@/ui';
+import { EmptyState, ErrorState, LoadingState, SectionHeader, Text } from '@/ui';
 
 export default function LogsScreen() {
   const logs = useLogs();
-  const openImport = () => router.push('/import-log');
+  const quick = useQuickImport();
 
   let body;
   if (logs.isPending) body = <LoadingState />;
@@ -22,12 +23,13 @@ export default function LogsScreen() {
         md="content_paste"
         title="No battle logs yet"
         message="Copy a game log from Pokémon TCG Live and import it here."
-        action={<Button title="Import a log" onPress={openImport} />}
+        action={<ImportButton quick={quick} />}
       />
     );
   else
     body = (
       <>
+        <ImportButton quick={quick} />
         <RecordSummary logs={logs.data} />
         {groupByDay(logs.data, (l) => l.created_at).map((group) => (
           <Fragment key={group.title} title={group.title} count={group.data.length}>
@@ -41,8 +43,14 @@ export default function LogsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerRight: () => <HeaderButton sf="plus" md="add" label="Import battle log" onPress={openImport} /> }} />
+      <Stack.Screen options={{ headerRight: () => <HeaderButton sf="plus" md="add" label="Import battle log" onPress={() => void quick.fromClipboard()} /> }} />
       <Screen refreshing={logs.isRefetching} onRefresh={() => logs.refetch()}>
+        <SavedToast quick={quick} />
+        {quick.error ? (
+          <Text variant="footnote" tone="loss">
+            {quick.error}
+          </Text>
+        ) : null}
         {body}
       </Screen>
     </>

@@ -41,13 +41,6 @@ export interface TournamentWithRecord extends Tournament {
   roundCount: number;
 }
 
-export interface PocketGame {
-  id: number;
-  created_at: string;
-  deck: string;
-  opp_deck: string;
-  result: string;
-}
 
 export interface ImportLogInput {
   log: string;
@@ -59,7 +52,8 @@ export interface ImportLogInput {
   format: string | null;
 }
 
-export type Game = 'ptcg' | 'pocket';
+/** The mobile app is Pokémon TCG only (Pocket lives on the website). */
+export type Game = 'ptcg';
 
 export interface SaveTournamentInput {
   /** Omit to create. */
@@ -105,7 +99,6 @@ export interface DataSource {
   importLog(userId: string, input: ImportLogInput): Promise<{ id: string; usernameSaved: boolean }>;
   listTournaments(userId: string, game: Game): Promise<TournamentWithRecord[]>;
   getTournament(id: string, game: Game): Promise<{ tournament: Tournament; rounds: Round[] } | null>;
-  listPocketGames(userId: string): Promise<PocketGame[]>;
   saveTournament(userId: string, game: Game, input: SaveTournamentInput): Promise<{ id: string }>;
   saveRound(userId: string, game: Game, tournamentId: string, input: SaveRoundInput): Promise<void>;
 }

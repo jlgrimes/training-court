@@ -1,7 +1,7 @@
 import { getRecord } from '@training-court/core';
 
 import { DEMO_LOG } from './demo-log';
-import type { DataSource, Game, LogListItem, LogRow, PocketGame, Round, Tournament } from './types';
+import type { DataSource, Game, LogListItem, LogRow, Round, Tournament } from './types';
 
 /**
  * In-memory sample data for dev builds ("Explore demo" on the sign-in screen), screenshots,
@@ -43,15 +43,12 @@ const tournaments: Record<Game, Tournament[]> = {
     { id: 'demo-t-2', created_at: ago(20), user: DEMO_USER_ID, name: 'League Cup – Card Shop', date_from: day(20), date_to: day(20), category: 'cup', placement: 't4', format: 'SVI-MEG', notes: null, deck: 'gardevoir' },
     { id: 'demo-t-3', created_at: ago(45), user: DEMO_USER_ID, name: 'Portland Regionals', date_from: day(46), date_to: day(45), category: 'regional', placement: null, format: 'SVI-DRI', notes: null, deck: 'charizard,pidgeot' },
   ],
-  pocket: [
-    { id: 'demo-p-1', created_at: ago(5), user: DEMO_USER_ID, name: 'Pocket Weekly #12', date_from: day(5), date_to: day(5), category: 'online', placement: 't4', format: 'B1', notes: null, deck: 'darkrai,giratina' },
-  ],
 };
 
 const oppDecks = ['gardevoir', 'raging-bolt,ogerpon', 'charizard,pidgeot', 'gholdengo', 'dragapult', 'lugia,archeops', 'terapagos,dusknoir', 'joltik,pikachu', 'iron-hands'];
 const roundResults: string[][] = [['W', 'W'], ['W', 'L', 'W'], ['L', 'L'], ['W', 'L', 'W'], ['W', 'W'], ['L', 'W', 'T'], ['W', 'L', 'W'], ['W', 'W'], ['L', 'W', 'L']];
 
-const rounds: Round[] = [...tournaments.ptcg, ...tournaments.pocket].flatMap((t, ti) =>
+const rounds: Round[] = tournaments.ptcg.flatMap((t, ti) =>
   roundResults.slice(0, ti === 0 ? 9 : 5).map((result, i) => ({
     id: `${t.id}-r${i + 1}`,
     created_at: t.created_at,
@@ -64,13 +61,6 @@ const rounds: Round[] = [...tournaments.ptcg, ...tournaments.pocket].flatMap((t,
   })),
 );
 
-const pocketGames: PocketGame[] = [
-  ['darkrai,giratina', 'pikachu', 'W', 0],
-  ['darkrai,giratina', 'mewtwo', 'W', 0],
-  ['darkrai,giratina', 'charizard', 'L', 1],
-  ['celebi', 'pikachu', 'W', 2],
-  ['celebi', 'gyarados', 'L', 4],
-].map(([deck, opp, result, d], i) => ({ id: i + 1, created_at: ago(d as number, i), deck: deck as string, opp_deck: opp as string, result: result as string }));
 
 const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 250));
 
@@ -106,7 +96,6 @@ export const demoSource: DataSource = {
     const tournament = tournaments[game].find((t) => t.id === id);
     return wait(tournament ? { tournament, rounds: rounds.filter((r) => r.tournament === id) } : null);
   },
-  listPocketGames: () => wait(pocketGames),
   async saveTournament(userId, game, input) {
     const list = tournaments[game];
     const existing = input.id ? list.find((t) => t.id === input.id) : undefined;

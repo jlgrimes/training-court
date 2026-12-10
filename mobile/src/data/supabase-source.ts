@@ -1,14 +1,12 @@
 import {
-  attachPocketTournamentDecks,
   attachTournamentDecks,
   getRecord,
-  POCKET_TOURNAMENT_COLUMNS,
   TOURNAMENT_COLUMNS,
 } from '@training-court/core';
 
 import { supabase } from '@/lib/supabase';
 
-import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type PocketGame, type Round, type Tournament, type UserData } from './types';
+import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type Round, type Tournament, type UserData } from './types';
 
 /** Same as the website: store the picked calendar day at 12:00 UTC so it never shifts across time zones. */
 export function toUtcNoon(date: Date) {
@@ -20,7 +18,6 @@ const ROUND_COLUMNS = 'id,created_at,tournament,round_num,result,deck,turn_order
 
 const tables = {
   ptcg: { tournaments: 'tournaments', rounds: 'tournament rounds', columns: TOURNAMENT_COLUMNS },
-  pocket: { tournaments: 'pocket_tournaments', rounds: 'pocket_tournament_rounds', columns: POCKET_TOURNAMENT_COLUMNS },
 } as const;
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -29,7 +26,8 @@ function check<T>(res: { data: T | null; error: { message: string } | null }): T
 }
 
 async function withDecks<T extends { id: string }>(game: Game, rows: T[]): Promise<(T & { deck: string | null })[]> {
-  return game === 'ptcg' ? attachTournamentDecks(supabase, rows) : attachPocketTournamentDecks(supabase, rows);
+  void game;
+  return attachTournamentDecks(supabase, rows);
 }
 
 export const supabaseSource: DataSource = {
@@ -99,9 +97,6 @@ export const supabaseSource: DataSource = {
     return { tournament, rounds: (rounds ?? []) as unknown as Round[] };
   },
 
-  async listPocketGames(userId) {
-    return check(await supabase.from('pocket_games').select('id,created_at,deck,opp_deck,result').eq('user', userId).order('created_at', { ascending: false }).limit(500)) as PocketGame[];
-  },
 
   async saveTournament(userId, game, input) {
     // Mirrors TournamentCreate / TournamentEditDialog on the website.

@@ -26,7 +26,5 @@ export function placementLabel(p: string | null | undefined): string | null {
   return m ? `Top ${m[1]}` : p;
 }
 
-export const POCKET_FORMATS = ['A1', 'A1a', 'A2', 'A2a', 'A2b', 'A3', 'A3a', 'A3b', 'A4', 'A4a', 'A4b', 'B1'];
-
 export const MATCH_END_REASONS = ['ID', 'No show', 'Bye'] as const;
 export type MatchEndReason = (typeof MATCH_END_REASONS)[number];

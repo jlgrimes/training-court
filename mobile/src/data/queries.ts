@@ -34,10 +34,6 @@ export function useTournament(id: string, game: Game) {
   return useQuery({ queryKey: [...scope, 'tournament', game, id], queryFn: () => source.getTournament(id, game) });
 }
 
-export function usePocketGames() {
-  const { userId, source, scope } = useScope();
-  return useQuery({ queryKey: [...scope, 'pocket-games'], queryFn: () => source.listPocketGames(userId!), enabled: !!userId });
-}
 
 export function useImportLog() {
   const { userId, source, scope } = useScope();

@@ -48,7 +48,7 @@ function Toggle({ options, value, onChange, disabled }: { options: { value: stri
 export default function RoundEditScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ game?: string; tournamentId: string; roundId?: string; roundNum?: string }>();
-  const game: Game = params.game === 'pocket' ? 'pocket' : 'ptcg';
+  const game: Game = 'ptcg';
   const q = useTournament(params.tournamentId, game);
   const save = useSaveRound(game, params.tournamentId);
   const existing = useMemo(() => q.data?.rounds.find((r) => r.id === params.roundId), [q.data, params.roundId]);

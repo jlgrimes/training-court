@@ -11,9 +11,7 @@ export function TournamentCard({ tournament, game }: { tournament: TournamentWit
     <PressableCard
       accessibilityRole="button"
       onPress={() =>
-        game === 'ptcg'
-          ? router.push({ pathname: '/tournaments/[id]', params: { id: tournament.id } })
-          : router.push({ pathname: '/pocket/tournaments/[id]', params: { id: tournament.id } })
+        router.push({ pathname: '/tournaments/[id]', params: { id: tournament.id } })
       }
       style={styles.card}>
       <DeckSprites archetype={tournament.deck} size={48} />

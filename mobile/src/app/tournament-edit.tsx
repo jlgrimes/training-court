@@ -8,7 +8,7 @@ import type { Game } from '@/data/types';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
-import { categoryLabel, placementLabel, POCKET_FORMATS, TOURNAMENT_CATEGORIES, TOURNAMENT_PLACEMENTS } from '@/features/tournaments/labels';
+import { categoryLabel, placementLabel, TOURNAMENT_CATEGORIES, TOURNAMENT_PLACEMENTS } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { archetypeLabel, Button, Card, ChoicePicker, DateField, DeckSprites, haptics, Icon, PressableCard, space, Text, TextField, useTheme } from '@/ui';
 
@@ -20,8 +20,8 @@ export const storedDay = (iso: string) => {
 
 export default function TournamentEditScreen() {
   const { colors } = useTheme();
-  const params = useLocalSearchParams<{ game?: string; id?: string }>();
-  const game: Game = params.game === 'pocket' ? 'pocket' : 'ptcg';
+  const params = useLocalSearchParams<{ id?: string }>();
+  const game: Game = 'ptcg';
   const existing = useTournament(params.id ?? '', game);
   const editing = !!params.id;
   const save = useSaveTournament(game);
@@ -48,7 +48,7 @@ export default function TournamentEditScreen() {
     setDeck(tr.deck);
   }, [editing, existing.data]);
 
-  const formats = game === 'pocket' ? POCKET_FORMATS : tournamentFormats;
+  const formats = tournamentFormats;
   const canSave = !!name.trim() && !save.isPending;
 
   const submit = async () => {
@@ -68,7 +68,7 @@ export default function TournamentEditScreen() {
       haptics.success();
       router.back();
       if (!editing) {
-        router.push(game === 'ptcg' ? { pathname: '/tournaments/[id]', params: { id } } : { pathname: '/pocket/tournaments/[id]', params: { id } });
+        router.push({ pathname: '/tournaments/[id]', params: { id } });
       }
     } catch {
       haptics.error();
