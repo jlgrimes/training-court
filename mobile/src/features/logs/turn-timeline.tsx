@@ -11,8 +11,10 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const mine = samePtcglUsername(turn.player, me);
-  const shown = open ? turn.actions : turn.actions.slice(0, PREVIEW);
-  const hidden = turn.actions.length - shown.length;
+  // The first line of a section repeats its title (e.g. "Setup"); do not list it as an action.
+  const actions = turn.actions.filter((a, i) => !(i === 0 && a.title.trim() === turn.turnTitle.trim() && a.details.length === 0));
+  const shown = open ? actions : actions.slice(0, PREVIEW);
+  const hidden = actions.length - shown.length;
   const prizes = Object.entries(turn.prizesAfterTurn);
 
   return (
@@ -44,7 +46,7 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
           </View>
         ))}
       </View>
-      {turn.actions.length > PREVIEW || turn.actions.some((a) => a.details.length) ? (
+      {actions.length > PREVIEW || actions.some((a) => a.details.length) ? (
         <Pressable
           accessibilityRole="button"
           onPress={() => {
@@ -53,7 +55,7 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
           }}
           hitSlop={8}>
           <Text variant="subhead" tone="accent" weight="600">
-            {open ? 'Show less' : hidden > 0 ? `Show all ${turn.actions.length} actions` : 'Show details'}
+            {open ? 'Show less' : hidden > 0 ? `Show all ${actions.length} actions` : 'Show details'}
           </Text>
         </Pressable>
       ) : null}
