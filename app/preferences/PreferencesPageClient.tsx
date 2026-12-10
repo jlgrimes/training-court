@@ -1,5 +1,7 @@
 'use client';
 
+import { T } from 'gt-react';
+import { LanguagePreferences } from '@/components/preferences/LanguagePreferences';
 import { AvatarSelector } from '@/components/avatar/AvatarSelector';
 import { DeleteAccountSection } from '@/components/preferences/DeleteAccountSection';
 import { ScreenNameEditable } from '@/components/screen-name/ScreenNameEditable';
@@ -19,7 +21,7 @@ export function PreferencesPageClient({ avatarImages }: { avatarImages: string[]
 
   return (
     <>
-      <Header>Preferences</Header>
+      <Header><T id="preferences.header">Preferences</T></Header>
       <Tabs
         defaultValue='account'
         orientation='vertical'
@@ -27,21 +29,21 @@ export function PreferencesPageClient({ avatarImages }: { avatarImages: string[]
       >
         <TabsList className='md:flex-col w-full md:w-[200px] h-full gap-2 md:p-2'>
           <TabsTrigger value='account' className='w-full'>
-            Account
+            <T id="preferences.tabs.account">Account</T>
           </TabsTrigger>
           <TabsTrigger value='appearance' className='w-full'>
-            Appearance
+            <T id="preferences.tabs.appearance">Appearance</T>
           </TabsTrigger>
         </TabsList>
         <TabsContent value='account' className='w-full'>
           <div className='flex-col'>
             <div className='flex justify-between items-center'>
-              <Label>Avatar</Label>
+              <Label><T id="preferences.account.avatar">Avatar</T></Label>
               <AvatarSelector userId={user.id} avatarImages={avatarImages} />
             </div>
             <Separator className='my-4' />
             <div className='flex justify-between items-center'>
-              <Label>PTCG Live screen name</Label>
+              <Label><T id="preferences.account.screenName">PTCG Live screen name</T></Label>
               <ScreenNameEditable userId={user.id} />
             </div>
             <Separator className='my-4' />
@@ -50,6 +52,8 @@ export function PreferencesPageClient({ avatarImages }: { avatarImages: string[]
         </TabsContent>
         <TabsContent value='appearance' className='w-full'>
           <div className='flex flex-col gap-6'>
+            <LanguagePreferences userId={user.id} />
+            <Separator />
             <GamePreferences
               userId={user.id}
               initialPreferredGames={preferredGames}
