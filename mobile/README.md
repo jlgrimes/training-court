@@ -13,6 +13,17 @@ iOS and Android app for [Training Court](https://www.trainingcourt.app), built w
 
 English only for now; the website's `public/_gt` translations aren't wired in yet.
 
+## v1.0 (TestFlight)
+
+- **Battle Logs + Tournaments only.** Pocket stays on the website.
+- **One-tap import.** Logs tab → Paste (iOS system paste control, so no "Allow Paste" prompt). The log is parsed and saved right away: your side is your saved PTCGL username, decks are auto-detected, and the format is the last one you used. A toast confirms the save; tap it to view or edit. The paste sheet only opens when the clipboard has no usable log or on the first import, before we know your PTCGL name.
+- **Deep link import:** `trainingcourt://import-log?log=<url-encoded log>` opens the sheet with the log filled in. This is the share-sheet stand-in for now. A real iOS share extension or Android SEND intent needs a native target.
+- **Tournaments:** create, edit, and add or edit rounds. These use the same tables, fields, and validation as the website (noon-UTC dates, round conflict handling, ID/No show/Bye).
+- **Native controls:** SwiftUI segmented/menu pickers and DatePicker (@expo/ui) on iOS, Material 3 on Android, form sheets with detents, haptics, and Reanimated transitions.
+- **Language:** follows the device language using the website's `public/_gt` translations, with English as the fallback.
+- **Release safety:** demo data and the screenshot mode exist only in `__DEV__` builds.
+
+
 ## Run it
 
 ```bash

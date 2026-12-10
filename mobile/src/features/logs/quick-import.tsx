@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeOutUp, ZoomIn, FadeInUp } from 'react-native-reanimated';
 
+import { useAuth } from '@/auth/auth-provider';
+import { DEMO_LOG } from '@/data/demo-log';
 import { useImportLog, useUserData } from '@/data/queries';
 import { t } from '@/i18n';
 import { archetypeLabel, Button, DeckSprites, GlassSurface, haptics, Icon, radius, ResultBadge, space, Text, useTheme } from '@/ui';
@@ -22,12 +24,15 @@ const openSheet = (log?: string) => router.push(log ? { pathname: '/import-log',
  * (decks auto-detected, you = your saved PTCGL username, last format you picked).
  */
 export function useQuickImport() {
+  const { isDemo } = useAuth();
   const user = useUserData();
   const mutation = useImportLog();
   const [saved, setSaved] = useState<Saved | null>(null);
 
   const run = useCallback(
-    async (text: string | null | undefined) => {
+    async (input: string | null | undefined) => {
+      // Dev demo mode only (simulators can't reliably fill the pasteboard): fall back to the sample log.
+      const text = !input?.trim() && isDemo ? DEMO_LOG : input;
       if (!text?.trim()) {
         haptics.error();
         return openSheet();
@@ -65,7 +70,7 @@ export function useQuickImport() {
         haptics.error();
       }
     },
-    [mutation, user.data?.live_screen_name],
+    [isDemo, mutation, user.data?.live_screen_name],
   );
 
   const fromClipboard = useCallback(async () => run(await Clipboard.getStringAsync().catch(() => '')), [run]);
