@@ -103,7 +103,19 @@ export default function ImportLogScreen() {
             {isDemo ? <Button title="Use the sample log" variant="ghost" onPress={() => setText(DEMO_LOG)} /> : null}
           </>
         ) : null}
-        <TextField multiline value={text} onChangeText={setText} placeholder="Paste PTCGL log here" autoCorrect={false} autoCapitalize="none" />
+        {log ? (
+          <Card muted style={styles.pasted}>
+            <View style={styles.flex}>
+              <Text variant="headline">Log pasted</Text>
+              <Text variant="footnote" tone="secondary">
+                {names.join(' vs ')} · {Math.max(0, log.sections.length - 1)} turns
+              </Text>
+            </View>
+            <Button title="Clear" variant="ghost" onPress={() => setText('')} />
+          </Card>
+        ) : (
+          <TextField multiline value={text} onChangeText={setText} placeholder="Paste PTCGL log here" autoCorrect={false} autoCapitalize="none" style={styles.editor} />
+        )}
         {parsed && 'error' in parsed ? (
           <Text variant="footnote" tone="loss">
             {parsed.error}
@@ -185,6 +197,9 @@ export default function ImportLogScreen() {
 
 const styles = StyleSheet.create({
   section: { gap: space.md },
+  pasted: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  flex: { flex: 1, gap: 2 },
+  editor: { maxHeight: 260 },
   matchup: { flexDirection: 'row', alignItems: 'center' },
   side: { flex: 1, alignItems: 'center', gap: space.xs },
   middle: { alignItems: 'center', gap: space.xs },
