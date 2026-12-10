@@ -29,7 +29,10 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={!!userId}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="import-log" options={{ presentation: 'modal', headerShown: true, title: 'Import battle log', headerTintColor: colors.accent, headerTitleStyle: { color: colors.text } }} />
+          <Stack.Screen name="import-log" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.62, 1], sheetGrabberVisible: true, sheetCornerRadius: 28, contentStyle: { backgroundColor: colors.background } }} />
+          <Stack.Screen name="deck-picker" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true, sheetCornerRadius: 28, contentStyle: { backgroundColor: colors.background } }} />
+          <Stack.Screen name="tournament-edit" options={{ presentation: 'formSheet', sheetAllowedDetents: [1], sheetGrabberVisible: true, sheetCornerRadius: 28, contentStyle: { backgroundColor: colors.background } }} />
+          <Stack.Screen name="round-edit" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.7, 1], sheetGrabberVisible: true, sheetCornerRadius: 28, contentStyle: { backgroundColor: colors.background } }} />
         </Stack.Protected>
         <Stack.Protected guard={!userId}>
           <Stack.Screen name="sign-in" />

@@ -8,7 +8,12 @@ import {
 
 import { supabase } from '@/lib/supabase';
 
-import type { DataSource, Game, LogListItem, LogRow, PocketGame, Round, Tournament, UserData } from './types';
+import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type PocketGame, type Round, type Tournament, type UserData } from './types';
+
+/** Same as the website: store the picked calendar day at 12:00 UTC so it never shifts across time zones. */
+export function toUtcNoon(date: Date) {
+  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0)).toISOString();
+}
 
 const LOG_LIST_COLUMNS = 'id,created_at,user,archetype,opp_archetype,result,turn_order,format,decklist_id,notes';
 const ROUND_COLUMNS = 'id,created_at,tournament,round_num,result,deck,turn_orders,match_end_reason';
@@ -96,5 +101,47 @@ export const supabaseSource: DataSource = {
 
   async listPocketGames(userId) {
     return check(await supabase.from('pocket_games').select('id,created_at,deck,opp_deck,result').eq('user', userId).order('created_at', { ascending: false }).limit(500)) as PocketGame[];
+  },
+
+  async saveTournament(userId, game, input) {
+    // Mirrors TournamentCreate / TournamentEditDialog on the website.
+    const t = tables[game];
+    const details = {
+      name: input.name.trim(),
+      date_from: toUtcNoon(input.dateFrom),
+      date_to: toUtcNoon(input.dateTo),
+      category: input.category,
+      placement: input.placement,
+      format: input.format,
+    };
+    let id = input.id;
+    if (id) {
+      check(await supabase.from(t.tournaments).update(details).eq('id', id));
+    } else {
+      const rows = check(await supabase.from(t.tournaments).insert({ ...details, user: userId }).select('id')) as { id: string }[];
+      id = rows[0].id;
+    }
+    if (input.deck !== undefined) {
+      // Same write as AddTournamentArchetype (no select: deck columns aren't client-readable).
+      check(await supabase.from(t.tournaments).update({ deck: input.deck }).eq('id', id));
+    }
+    return { id };
+  },
+
+  async saveRound(userId, game, tournamentId, input) {
+    // Mirrors TournamentRoundEdit on the website.
+    const t = tables[game];
+    const details = { result: input.result, deck: input.deck, match_end_reason: input.matchEndReason, turn_orders: input.turnOrders };
+    if (input.id) {
+      check(await supabase.from(t.rounds).update(details).eq('id', input.id).eq('tournament', tournamentId));
+      return;
+    }
+    const { error } = await supabase.from(t.rounds).insert({ ...details, id: input.newId, tournament: tournamentId, round_num: input.roundNum, user: userId });
+    if (error?.code === '23505') {
+      const current = check(await supabase.from(t.rounds).select('id').eq('tournament', tournamentId)) as { id: string }[];
+      // A retry can arrive after the first request saved but lost its response.
+      throw new RoundConflictError(current.some((r) => r.id === input.newId));
+    }
+    if (error) throw new Error(error.message);
   },
 };

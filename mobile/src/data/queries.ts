@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/auth/auth-provider';
 
-import type { Game, ImportLogInput } from './types';
+import type { Game, ImportLogInput, SaveRoundInput, SaveTournamentInput } from './types';
 
 const useScope = () => {
   const { userId, isDemo, source } = useAuth();
@@ -47,6 +47,30 @@ export function useImportLog() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: [...scope, 'logs'] });
       void client.invalidateQueries({ queryKey: [...scope, 'user-data'] });
+    },
+  });
+}
+
+export function useSaveTournament(game: Game) {
+  const { userId, source, scope } = useScope();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SaveTournamentInput) => source.saveTournament(userId!, game, input),
+    onSuccess: ({ id }) => {
+      void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
+      void client.invalidateQueries({ queryKey: [...scope, 'tournament', game, id] });
+    },
+  });
+}
+
+export function useSaveRound(game: Game, tournamentId: string) {
+  const { userId, source, scope } = useScope();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SaveRoundInput) => source.saveRound(userId!, game, tournamentId, input),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
+      void client.invalidateQueries({ queryKey: [...scope, 'tournament', game, tournamentId] });
     },
   });
 }

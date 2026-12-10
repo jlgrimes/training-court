@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/auth-provider';
 import { env, isSupabaseConfigured } from '@/lib/env';
 import { Button, DeckSprites, GlassSurface, haptics, radius, space, Text, TextField, useTheme, type TextFieldHandle } from '@/ui';
+import { t } from '@/i18n';
 
 export default function SignInScreen() {
   const { signIn, startDemo } = useAuth();
@@ -62,7 +63,7 @@ export default function SignInScreen() {
                 </Text>
               ) : null}
               <TextField
-                label="Email"
+                label={t('auth.email', 'Email')}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -76,7 +77,7 @@ export default function SignInScreen() {
               />
               <TextField
                 ref={passwordRef}
-                label="Password"
+                label={t('auth.password', 'Password')}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
@@ -92,7 +93,7 @@ export default function SignInScreen() {
                   {error}
                 </Text>
               ) : null}
-              <Button title="Sign in" size="lg" loading={busy} disabled={!email || !password} onPress={submit} testID="sign-in-submit" />
+              <Button title={t('auth.signIn', 'Sign in')} size="lg" loading={busy} disabled={!email || !password} onPress={submit} testID="sign-in-submit" />
             </GlassSurface>
 
             <Button title="New here? Create an account" variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} />

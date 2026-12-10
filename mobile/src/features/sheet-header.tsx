@@ -1,0 +1,43 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { haptics, space, Text, useTheme } from '@/ui';
+
+/** Title bar for formSheet screens (native sheets don't get a stack header). */
+export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel', actionLabel, onAction, actionDisabled }: { title: string; onCancel: () => void; cancelLabel?: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.bar, { borderBottomColor: colors.border }]}>
+      <Pressable accessibilityRole="button" hitSlop={12} onPress={onCancel} style={styles.side}>
+        <Text variant="body" style={{ color: colors.accent }}>
+          {cancelLabel}
+        </Text>
+      </Pressable>
+      <Text variant="headline" numberOfLines={1} style={styles.title}>
+        {title}
+      </Text>
+      <View style={[styles.side, styles.right]}>
+        {actionLabel ? (
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={12}
+            disabled={actionDisabled}
+            onPress={() => {
+              haptics.tap();
+              onAction?.();
+            }}>
+            <Text variant="body" weight="700" style={{ color: actionDisabled ? colors.textSecondary : colors.accent }}>
+              {actionLabel}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  side: { width: 80 },
+  right: { alignItems: 'flex-end' },
+  title: { flex: 1, textAlign: 'center' },
+});

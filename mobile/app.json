@@ -14,7 +14,21 @@
       "appleTeamId": "MR26CCZ496",
       "buildNumber": "1",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "fr",
+          "es",
+          "de",
+          "ja",
+          "ko",
+          "pt",
+          "zh-Hans",
+          "it",
+          "id",
+          "th"
+        ],
+        "CFBundleDevelopmentRegion": "en"
       }
     },
     "android": {
@@ -46,7 +60,8 @@
             "image": "./assets/images/splash-icon.png"
           }
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,

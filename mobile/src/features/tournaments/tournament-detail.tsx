@@ -1,12 +1,15 @@
 import { convertGameResultsToRoundResult, getRecordObj } from '@training-court/core';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useTournament } from '@/data/queries';
 import type { Game, Round } from '@/data/types';
+import { HeaderButton } from '@/features/header-button';
 import { Screen } from '@/features/screen';
+import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
+import { t } from '@/i18n';
 import { dateRangeLabel } from '@/lib/dates';
-import { archetypeLabel, Card, DeckSprites, EmptyState, ErrorState, GameResults, LoadingState, ResultBadge, SectionHeader, space, StatTile, Text, useTheme } from '@/ui';
+import { archetypeLabel, Button, Card, PressableCard, DeckSprites, EmptyState, ErrorState, GameResults, LoadingState, ResultBadge, SectionHeader, space, StatTile, Text, useTheme } from '@/ui';
 
 function Chip({ label }: { label: string }) {
   const { colors } = useTheme();
@@ -19,10 +22,10 @@ function Chip({ label }: { label: string }) {
   );
 }
 
-function RoundRow({ round }: { round: Round }) {
+function RoundRow({ round, onPress }: { round: Round; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Card style={styles.round}>
+    <PressableCard onPress={onPress} style={styles.round}>
       <View style={[styles.roundNum, { backgroundColor: colors.surfaceMuted }]}>
         <Text variant="footnote" weight="800" rounded>
           R{round.round_num}
@@ -31,12 +34,17 @@ function RoundRow({ round }: { round: Round }) {
       <DeckSprites archetype={round.deck} size={36} />
       <View style={styles.flex}>
         <Text variant="headline" numberOfLines={1}>
-          {archetypeLabel(round.deck)}
+          {round.match_end_reason && !round.deck ? round.match_end_reason : archetypeLabel(round.deck)}
         </Text>
         {round.result.length > 1 ? <GameResults results={round.result} /> : null}
       </View>
+      {round.match_end_reason ? (
+        <Text variant="footnote" weight="700" tone="secondary">
+          {round.match_end_reason}
+        </Text>
+      ) : null}
       <ResultBadge result={convertGameResultsToRoundResult(round.result ?? [])} size="lg" />
-    </Card>
+    </PressableCard>
   );
 }
 
@@ -64,7 +72,7 @@ export function TournamentDetail({ id, game }: { id: string; game: Game }) {
             {dateRangeLabel(tournament.date_from, tournament.date_to)} · {archetypeLabel(tournament.deck, 'Deck hidden')}
           </Text>
           <View style={styles.chips}>
-            {[tournament.placement, tournament.format, tournament.category].filter(Boolean).map((c) => (
+            {[placementLabel(tournament.placement), tournament.format, categoryLabel(tournament.category)].filter(Boolean).map((c) => (
               <Chip key={c as string} label={c as string} />
             ))}
           </View>
@@ -75,14 +83,18 @@ export function TournamentDetail({ id, game }: { id: string; game: Game }) {
           </View>
         </Card>
         <SectionHeader title="Rounds" trailing={rounds.length ? `${rounds.length}` : undefined} />
-        {rounds.length ? rounds.map((r) => <RoundRow key={r.id} round={r} />) : <EmptyState sf="list.number" md="format_list_numbered" title="No rounds yet" message="Add rounds on trainingcourt.app for now." />}
+        {rounds.map((r) => (
+          <RoundRow key={r.id} round={r} onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } })} />
+        ))}
+        {!rounds.length ? <EmptyState sf="list.number" md="format_list_numbered" title="No rounds yet" message="Log each round as you play." /> : null}
+        <Button title={'Add round ' + (rounds.length + 1)} variant="glass" onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundNum: String(rounds.length + 1) } })} />
       </>
     );
   }
 
   return (
     <>
-      <Stack.Screen options={{ title, headerLargeTitleEnabled: false }} />
+      <Stack.Screen options={{ title, headerLargeTitleEnabled: false, headerRight: query.data ? () => <HeaderButton sf="pencil" md="edit" label="Edit tournament" onPress={() => router.push({ pathname: '/tournament-edit', params: { game, id } })} /> : undefined }} />
       <Screen refreshing={query.isRefetching} onRefresh={() => query.refetch()}>
         {body}
       </Screen>

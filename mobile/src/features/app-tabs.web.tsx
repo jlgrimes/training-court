@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GlassSurface, space, Text, useTheme } from '@/ui';
+import { t } from '@/i18n';
 
 /** Web/desktop: floating glass nav bar instead of a phone tab bar. */
 export default function AppTabs() {
@@ -12,13 +13,13 @@ export default function AppTabs() {
       <TabList asChild>
         <NavBar>
           <TabTrigger name="(logs)" href="/" asChild>
-            <NavButton>Logs</NavButton>
+            <NavButton>{t('breadcrumbs.logs', 'Logs')}</NavButton>
           </TabTrigger>
           <TabTrigger name="tournaments" href="/tournaments" asChild>
-            <NavButton>Tournaments</NavButton>
+            <NavButton>{t('sidebar.tournaments', 'Tournaments')}</NavButton>
           </TabTrigger>
           <TabTrigger name="pocket" href="/pocket" asChild>
-            <NavButton>Pocket</NavButton>
+            <NavButton>{t('breadcrumbs.pocket', 'Pocket')}</NavButton>
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
             <NavButton>Profile</NavButton>

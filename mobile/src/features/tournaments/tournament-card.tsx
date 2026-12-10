@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import type { Game, TournamentWithRecord } from '@/data/types';
 import { dateRangeLabel } from '@/lib/dates';
 import { archetypeLabel, DeckSprites, PressableCard, space, Text } from '@/ui';
+import { placementLabel } from './labels';
 
 export function TournamentCard({ tournament, game }: { tournament: TournamentWithRecord; game: Game }) {
   return (
@@ -28,7 +29,7 @@ export function TournamentCard({ tournament, game }: { tournament: TournamentWit
         <Text variant="statSmall">{tournament.roundCount ? tournament.record : '–'}</Text>
         {tournament.placement ? (
           <Text variant="caption" tone="accent" weight="700">
-            {tournament.placement}
+            {placementLabel(tournament.placement)}
           </Text>
         ) : null}
       </View>

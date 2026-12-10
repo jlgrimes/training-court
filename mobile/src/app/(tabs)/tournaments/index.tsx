@@ -1,14 +1,20 @@
+import { router, Stack } from 'expo-router';
+
 import { useTournaments } from '@/data/queries';
+import { HeaderButton } from '@/features/header-button';
+import { t } from '@/i18n';
 import { Screen } from '@/features/screen';
 import { TournamentCard } from '@/features/tournaments/tournament-card';
-import { EmptyState, ErrorState, LoadingState, SectionHeader } from '@/ui';
+import { Button, EmptyState, ErrorState, LoadingState, SectionHeader } from '@/ui';
+
+const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
 
 export default function TournamentsScreen() {
   const q = useTournaments('ptcg');
   let body;
   if (q.isPending) body = <LoadingState />;
   else if (q.isError) body = <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;
-  else if (q.data.length === 0) body = <EmptyState sf="trophy" md="emoji_events" title="No tournaments yet" message="Tournaments you add on trainingcourt.app show up here." />;
+  else if (q.data.length === 0) body = <EmptyState sf="trophy" md="emoji_events" title="No tournaments yet" message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />;
   else {
     const year = (t: { date_from: string }) => t.date_from.slice(0, 4);
     const years = [...new Set(q.data.map(year))];
@@ -21,8 +27,11 @@ export default function TournamentsScreen() {
     });
   }
   return (
+    <>
+    <Stack.Screen options={{ headerRight: () => <HeaderButton sf="plus" md="add" label={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} /> }} />
     <Screen refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
       {body}
     </Screen>
+    </>
   );
 }

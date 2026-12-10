@@ -39,12 +39,12 @@ let logs: LogRow[] = logSeed.map(([archetype, opp, result, turn, d, h], i) => ({
 
 const tournaments: Record<Game, Tournament[]> = {
   ptcg: [
-    { id: 'demo-t-1', created_at: ago(2), user: DEMO_USER_ID, name: 'Las Vegas Regionals', date_from: day(3), date_to: day(2), category: 'regional', placement: 'Top 32', format: 'SVI-MEG', notes: null, deck: 'dragapult' },
-    { id: 'demo-t-2', created_at: ago(20), user: DEMO_USER_ID, name: 'League Cup – Card Shop', date_from: day(20), date_to: day(20), category: 'cup', placement: 'Top 4', format: 'SVI-MEG', notes: null, deck: 'gardevoir' },
+    { id: 'demo-t-1', created_at: ago(2), user: DEMO_USER_ID, name: 'Las Vegas Regionals', date_from: day(3), date_to: day(2), category: 'regional', placement: 't32', format: 'SVI-MEG', notes: null, deck: 'dragapult' },
+    { id: 'demo-t-2', created_at: ago(20), user: DEMO_USER_ID, name: 'League Cup – Card Shop', date_from: day(20), date_to: day(20), category: 'cup', placement: 't4', format: 'SVI-MEG', notes: null, deck: 'gardevoir' },
     { id: 'demo-t-3', created_at: ago(45), user: DEMO_USER_ID, name: 'Portland Regionals', date_from: day(46), date_to: day(45), category: 'regional', placement: null, format: 'SVI-DRI', notes: null, deck: 'charizard,pidgeot' },
   ],
   pocket: [
-    { id: 'demo-p-1', created_at: ago(5), user: DEMO_USER_ID, name: 'Pocket Weekly #12', date_from: day(5), date_to: day(5), category: 'online', placement: '3rd', format: 'PTCG Pocket', notes: null, deck: 'darkrai,giratina' },
+    { id: 'demo-p-1', created_at: ago(5), user: DEMO_USER_ID, name: 'Pocket Weekly #12', date_from: day(5), date_to: day(5), category: 'online', placement: 't4', format: 'B1', notes: null, deck: 'darkrai,giratina' },
   ],
 };
 
@@ -107,4 +107,30 @@ export const demoSource: DataSource = {
     return wait(tournament ? { tournament, rounds: rounds.filter((r) => r.tournament === id) } : null);
   },
   listPocketGames: () => wait(pocketGames),
+  async saveTournament(userId, game, input) {
+    const list = tournaments[game];
+    const existing = input.id ? list.find((t) => t.id === input.id) : undefined;
+    const details = {
+      name: input.name.trim(),
+      date_from: input.dateFrom.toISOString().slice(0, 10),
+      date_to: input.dateTo.toISOString().slice(0, 10),
+      category: input.category,
+      placement: input.placement,
+      format: input.format,
+    };
+    if (existing) {
+      Object.assign(existing, details, input.deck !== undefined ? { deck: input.deck } : {});
+      return wait({ id: existing.id });
+    }
+    const id = 'demo-' + game + '-' + Date.now();
+    list.unshift({ id, created_at: new Date().toISOString(), user: userId, notes: null, deck: input.deck ?? null, ...details });
+    return wait({ id });
+  },
+  async saveRound(_userId, _game, tournamentId, input) {
+    const details = { result: input.result, deck: input.deck, match_end_reason: input.matchEndReason, turn_orders: input.turnOrders };
+    const existing = input.id ? rounds.find((r) => r.id === input.id) : undefined;
+    if (existing) Object.assign(existing, details);
+    else rounds.push({ id: input.newId ?? 'r-' + Date.now(), created_at: new Date().toISOString(), tournament: tournamentId, round_num: input.roundNum, ...details });
+    await wait(null);
+  },
 };

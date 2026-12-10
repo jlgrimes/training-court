@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,7 +7,7 @@ import type { PocketGame } from '@/data/types';
 import { Screen } from '@/features/screen';
 import { TournamentCard } from '@/features/tournaments/tournament-card';
 import { groupByDay } from '@/lib/dates';
-import { archetypeLabel, Card, DeckSprites, EmptyState, ErrorState, LoadingState, ResultBadge, SectionHeader, Segmented, space, StatTile, Text } from '@/ui';
+import { archetypeLabel, Button, Card, DeckSprites, EmptyState, ErrorState, LoadingState, ResultBadge, SectionHeader, Segmented, space, StatTile, Text } from '@/ui';
 
 type Tab = 'games' | 'tournaments';
 
@@ -57,9 +58,11 @@ function Tournaments() {
   const q = useTournaments('pocket');
   if (q.isPending) return <LoadingState />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;
-  if (q.data.length === 0) return <EmptyState sf="trophy" md="emoji_events" title="No Pocket tournaments yet" />;
+  const add = <Button title="New tournament" variant="glass" onPress={() => router.push({ pathname: '/tournament-edit', params: { game: 'pocket' } })} />;
+  if (q.data.length === 0) return <EmptyState sf="trophy" md="emoji_events" title="No Pocket tournaments yet" action={add} />;
   return (
     <>
+      {add}
       {q.data.map((t) => (
         <TournamentCard key={t.id} tournament={t} game="pocket" />
       ))}

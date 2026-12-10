@@ -1,11 +1,15 @@
 import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
+import { LogBox } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { demoSource, DEMO_USER_ID } from '@/data/demo-source';
 import { supabaseSource } from '@/data/supabase-source';
 import type { DataSource } from '@/data/types';
 import { supabase } from '@/lib/supabase';
+
+/** Demo/sample data is a dev-build tool (simulator screenshots, design work). Release builds never expose it. */
+const DEMO_ALLOWED = __DEV__;
 
 type AuthState = {
   ready: boolean;
@@ -23,12 +27,18 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [isDemo, setIsDemo] = useState(false);
+  const [demoState, setIsDemo] = useState(false);
+  // Demo data can never be turned on in a release build.
+  const isDemo = DEMO_ALLOWED && demoState;
   const url = Linking.useLinkingURL();
 
   // Dev builds only: trainingcourt://?demo=1 opens the demo data (used for simulator screenshots).
   useEffect(() => {
-    if (__DEV__ && url && /[?&]demo=1/.test(url)) setIsDemo(true);
+    if (DEMO_ALLOWED && url && /[?&]demo=1/.test(url)) {
+      // Screenshot mode: keep dev-only LogBox/debugger banners out of the frame.
+      LogBox.ignoreAllLogs(true);
+      setIsDemo(true);
+    }
   }, [url]);
 
   useEffect(() => {
@@ -63,7 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       source: isDemo ? demoSource : supabaseSource,
       signIn,
       signOut,
-      startDemo: () => setIsDemo(true),
+      startDemo: () => {
+        if (DEMO_ALLOWED) setIsDemo(true);
+      },
     }),
     [ready, session, isDemo, signIn, signOut],
   );

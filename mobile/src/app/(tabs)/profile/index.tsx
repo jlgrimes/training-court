@@ -7,6 +7,7 @@ import { useUserData } from '@/data/queries';
 import { Screen } from '@/features/screen';
 import { env } from '@/lib/env';
 import { Button, Card, space, Text, useTheme } from '@/ui';
+import { t } from '@/i18n';
 
 export default function ProfileScreen() {
   const { email, isDemo, signOut } = useAuth();
@@ -40,7 +41,7 @@ export default function ProfileScreen() {
       </Card>
       <View style={styles.actions}>
         <Button title="Open trainingcourt.app" variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} />
-        <Button title={isDemo ? 'Exit demo' : 'Sign out'} variant="destructive" onPress={() => void signOut()} />
+        <Button title={isDemo ? 'Exit demo' : t('auth.logOut', 'Sign out')} variant="destructive" onPress={() => void signOut()} />
       </View>
       <Text variant="caption" tone="tertiary" style={styles.version}>
         Training Court {Constants.expoConfig?.version ?? ''}

@@ -61,6 +61,38 @@ export interface ImportLogInput {
 
 export type Game = 'ptcg' | 'pocket';
 
+export interface SaveTournamentInput {
+  /** Omit to create. */
+  id?: string;
+  name: string;
+  dateFrom: Date;
+  dateTo: Date;
+  category: string | null;
+  placement: string | null;
+  format: string | null;
+  /** Only written when it changed (deck columns are write-only for clients; reads go through RPCs). */
+  deck?: string | null;
+}
+
+export interface SaveRoundInput {
+  /** Omit to create. */
+  id?: string;
+  /** Client-generated id for new rounds, so a retried insert can't double-save. */
+  newId?: string;
+  roundNum: number;
+  result: string[];
+  deck: string | null;
+  turnOrders: string[];
+  matchEndReason: string | null;
+}
+
+/** Another device saved this round number first (unique tournament+round_num). */
+export class RoundConflictError extends Error {
+  constructor(public alreadySavedByUs: boolean) {
+    super('Round already saved');
+  }
+}
+
 /**
  * Everything the screens read or write. Screens never talk to Supabase directly, so the
  * same screens can run against the demo source (dev previews, screenshots) or, later,
@@ -74,4 +106,6 @@ export interface DataSource {
   listTournaments(userId: string, game: Game): Promise<TournamentWithRecord[]>;
   getTournament(id: string, game: Game): Promise<{ tournament: Tournament; rounds: Round[] } | null>;
   listPocketGames(userId: string): Promise<PocketGame[]>;
+  saveTournament(userId: string, game: Game, input: SaveTournamentInput): Promise<{ id: string }>;
+  saveRound(userId: string, game: Game, tournamentId: string, input: SaveRoundInput): Promise<void>;
 }
