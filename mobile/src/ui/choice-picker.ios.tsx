@@ -1,16 +1,17 @@
 import { Host, Picker, Text } from '@expo/ui/swift-ui';
-import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import { pickerStyle, tag, tint } from '@expo/ui/swift-ui/modifiers';
 import { StyleSheet, View } from 'react-native';
 
 import type { ChoicePickerProps } from './choice-picker.types';
 import { haptics } from './haptics';
 import { Text as RNText } from './text';
-import { space } from './theme';
+import { space, useTheme } from './theme';
 
 const NONE = '__none__';
 
 /** iOS: label on the left, native SwiftUI menu Picker on the right (like Settings). */
 export function ChoicePicker({ label, options, value, onChange, placeholder }: ChoicePickerProps) {
+  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       <RNText variant="body" style={styles.label}>
@@ -18,7 +19,7 @@ export function ChoicePicker({ label, options, value, onChange, placeholder }: C
       </RNText>
       <Host matchContents>
         <Picker<string>
-          modifiers={[pickerStyle('menu')]}
+          modifiers={[pickerStyle('menu'), tint(colors.accent as string)]}
           label={label}
           selection={value ?? NONE}
           onSelectionChange={(next) => {
