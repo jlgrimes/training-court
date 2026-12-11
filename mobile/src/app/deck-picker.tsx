@@ -103,7 +103,7 @@ export default function DeckPickerScreen() {
                 <SectionHeader title="Your recent decks" />
                 <Card padded={false}>
                   {recent.map((a, i) => (
-                    <ListRow key={a} leading={<DeckSprites archetype={a} size={size.sprite.sm} />} label={archetypeLabel(a)} onPress={() => done(a)} last={i === recent.length - 1} />
+                    <ListRow key={a} leading={<DeckSprites archetype={a} size={size.sprite.sm} fixed />} label={archetypeLabel(a)} onPress={() => done(a)} last={i === recent.length - 1} />
                   ))}
                 </Card>
               </View>

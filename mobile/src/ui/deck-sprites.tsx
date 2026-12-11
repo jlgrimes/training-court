@@ -32,21 +32,28 @@ export const archetypeNames = (archetype: string | null | undefined) => archetyp
 /** Overlap between the two sprites of a two-Pokémon deck, as a fraction of the sprite size. */
 const OVERLAP = 0.3;
 
-/** One or two crisp pixel sprites for an archetype ("dragapult,dusknoir"), overlapped. */
-export function DeckSprites({ archetype, size }: { archetype: string | null | undefined; size: number }) {
+/** Width of a two-sprite pair, so list rows can reserve it and keep their titles on one left edge. */
+export const deckSpritesWidth = (size: number) => size * (2 - OVERLAP);
+
+/**
+ * One or two crisp pixel sprites for an archetype ("dragapult,dusknoir"), overlapped.
+ * 'fixed' reserves the width of a pair and centers what's there, for aligned list rows.
+ */
+export function DeckSprites({ archetype, size, fixed }: { archetype: string | null | undefined; size: number; fixed?: boolean }) {
   const { colors } = useTheme();
   const parts = archetypeParts(archetype).slice(0, 2);
   if (parts.length === 0) {
-    return (
+    const dot = (
       <View style={[styles.unknown, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceMuted }]}>
         <Text variant="headline" tone="tertiary" rounded>
           ?
         </Text>
       </View>
     );
+    return fixed ? <View style={[styles.row, styles.center, { width: deckSpritesWidth(size), height: size }]}>{dot}</View> : dot;
   }
   return (
-    <View accessibilityLabel={archetypeLabel(archetype)} style={[styles.row, { height: size, minWidth: size }]}>
+    <View accessibilityLabel={archetypeLabel(archetype)} style={[styles.row, { height: size, minWidth: size }, fixed && [styles.center, { width: deckSpritesWidth(size) }]]}>
       {parts.map((p, i) => (
         <PixelSprite key={p} uri={spriteUrl(p)} size={size} style={i === 0 ? undefined : { marginLeft: -size * OVERLAP }} />
       ))}
@@ -56,5 +63,6 @@ export function DeckSprites({ archetype, size }: { archetype: string | null | un
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  center: { justifyContent: 'center' },
   unknown: { alignItems: 'center', justifyContent: 'center' },
 });

@@ -14,7 +14,7 @@ export function TournamentCard({ tournament }: { tournament: TournamentWithRecor
       accessibilityLabel={`${tournament.name}, ${archetypeLabel(tournament.deck, 'no deck')}`}
       onPress={() => router.push({ pathname: '/tournaments/[id]', params: { id: tournament.id } })}
       style={styles.card}>
-      <DeckSprites archetype={tournament.deck} size={size.sprite.md} />
+      <DeckSprites archetype={tournament.deck} size={size.sprite.md} fixed />
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
           {tournament.name}

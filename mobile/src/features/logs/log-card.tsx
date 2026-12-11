@@ -16,7 +16,7 @@ export function LogCard({ log }: { log: LogListItem }) {
       accessibilityLabel={`${archetypeLabel(log.archetype)} versus ${archetypeLabel(log.opp_archetype)}`}
       onPress={() => router.push({ pathname: '/logs/[id]', params: { id: log.id } })}
       style={styles.card}>
-      <DeckSprites archetype={log.opp_archetype} size={size.sprite.md} />
+      <DeckSprites archetype={log.opp_archetype} size={size.sprite.md} fixed />
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
           {archetypeLabel(log.opp_archetype)}

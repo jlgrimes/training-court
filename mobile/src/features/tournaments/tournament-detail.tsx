@@ -1,6 +1,6 @@
 import { convertGameResultsToRoundResult, getRecordObj } from '@training-court/core';
 import { router, Stack } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useTournament } from '@/data/queries';
 import type { Game, Round } from '@/data/types';
@@ -22,8 +22,12 @@ function Chip({ label }: { label: string }) {
   );
 }
 
+/** Below this width (iPhone Duo, split view) round rows drop the reserved sprite-pair width to keep names readable. */
+const COMPACT_WIDTH = 380;
+
 function RoundRow({ round, onPress, showGames }: { round: Round; onPress: () => void; showGames: boolean }) {
   const { colors } = useTheme();
+  const compact = useWindowDimensions().width < COMPACT_WIDTH;
   const names = archetypeNames(round.deck).slice(0, 2);
   return (
     <PressableCard onPress={onPress} style={styles.round}>
@@ -32,7 +36,7 @@ function RoundRow({ round, onPress, showGames }: { round: Round; onPress: () => 
           {round.round_num}
         </Text>
       </View>
-      <DeckSprites archetype={round.deck} size={size.sprite.sm} />
+      <DeckSprites archetype={round.deck} size={size.sprite.sm} fixed={!compact} />
       {/* One Pokémon per line, truncated: narrow rows never break a name mid-word. */}
       <View style={styles.flex}>
         {names.length ? (
