@@ -124,7 +124,7 @@ export default function RoundEditScreen() {
   const roundResult = result.length ? convertGameResultsToRoundResult(result) : null;
 
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
+    <>
       <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={`${t('tournaments.rounds.round', 'Round')} ${roundNum}`} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />}>
         <Card style={styles.section}>
           <Text variant="overline" tone="secondary">
@@ -199,7 +199,7 @@ export default function RoundEditScreen() {
         ) : null}
         <Button title={existing ? 'Save round' : 'Add round'} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
       </Screen>
-    </View>
+    </>
   );
 }
 

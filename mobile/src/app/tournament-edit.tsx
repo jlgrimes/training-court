@@ -78,7 +78,7 @@ export default function TournamentEditScreen() {
   const title = editing ? 'Edit tournament' : t('tournaments.create.title', 'Create tournament');
 
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
+    <>
       <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={title} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />}>
         <Card style={styles.section}>
           <TextField value={name} onChangeText={setName} placeholder={t('tournaments.create.namePlaceholder', 'Tournament name')} autoFocus={!editing} returnKeyType="done" />
@@ -117,7 +117,7 @@ export default function TournamentEditScreen() {
         ) : null}
         <Button title={editing ? 'Save changes' : t('tournaments.create.add', 'Add tournament')} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
       </Screen>
-    </View>
+    </>
   );
 }
 

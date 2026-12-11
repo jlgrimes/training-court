@@ -16,25 +16,33 @@ export function Screen({
   onRefresh?: () => void;
   contentStyle?: StyleProp<ViewStyle>;
   /**
-   * formSheet title bar. Native sheets size their scroll view to the whole sheet, so the bar
-   * lives inside the scroll view as a sticky first row instead of above it.
+   * formSheet title bar, laid out above the scroll view.
    */
   sheetHeader?: ReactNode;
 }) {
   const { colors } = useTheme();
   const sheet = !!sheetHeader;
-  return (
+  const scroll = (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior={sheet ? 'never' : 'automatic'}
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
-      stickyHeaderIndices={sheet ? [0] : undefined}
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
       contentContainerStyle={sheet ? styles.sheetContainer : styles.container}>
-      {sheet ? <View style={{ backgroundColor: colors.background }}>{sheetHeader}</View> : null}
       <View style={[styles.inner, sheet && styles.sheetInner, contentStyle]}>{children}</View>
     </ScrollView>
+  );
+  if (!sheet) return scroll;
+  // react-native-screens formSheets expect [header, ScrollView] as the sheet's direct children,
+  // with the header marked non-collapsable, so the scroll view is laid out below the header.
+  return (
+    <>
+      <View collapsable={false} style={{ backgroundColor: colors.background }}>
+        {sheetHeader}
+      </View>
+      {scroll}
+    </>
   );
 }
 

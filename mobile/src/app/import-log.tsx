@@ -149,7 +149,7 @@ export default function ImportLogScreen() {
   const turns = log ? Math.max(0, log.sections.length - 1) : 0;
 
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
+    <>
       <Screen contentStyle={styles.content} sheetHeader={<SheetHeader
         title={log ? t('battleLogs.input.reviewTitle', 'Review battle log') : t('battleLogs.input.addLog', 'Add log')}
         onCancel={() => router.back()}
@@ -292,7 +292,7 @@ export default function ImportLogScreen() {
           </Animated.View>
         ) : null}
       </Screen>
-    </View>
+    </>
   );
 }
 
