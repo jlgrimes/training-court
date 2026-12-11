@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type Vi
 import { GlassSurface } from './glass-surface';
 import { haptics } from './haptics';
 import { Text } from './text';
-import { radius, space, useTheme } from './theme';
+import { opacity, pressScale, radius, size, space, useTheme } from './theme';
 
 export type ButtonProps = {
   title: string;
@@ -18,11 +18,10 @@ export type ButtonProps = {
   testID?: string;
 };
 
-export function Button({ title, onPress, variant = 'primary', size = 'md', icon, loading, disabled, style, testID }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', size: s = 'md', icon, loading, disabled, style, testID }: ButtonProps) {
   const { colors } = useTheme();
-  const height = size === 'lg' ? 54 : 44;
-  const fg =
-    variant === 'primary' ? colors.onAccent : variant === 'destructive' ? colors.loss : variant === 'ghost' ? colors.accent : colors.text;
+  const height = size.control[s];
+  const fg = variant === 'primary' ? colors.onAccent : variant === 'destructive' ? colors.loss : variant === 'ghost' ? colors.accent : colors.text;
   const content = (
     <View style={[styles.content, { height }]}>
       {loading ? <ActivityIndicator color={fg} /> : icon}
@@ -42,19 +41,17 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', icon,
         haptics.tap();
         onPress?.();
       }}
-      style={({ pressed }) => [{ opacity: disabled ? 0.45 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}>
+      style={({ pressed }) => [{ opacity: disabled ? opacity.disabled : pressed ? opacity.pressed : 1, transform: [{ scale: pressed ? pressScale.button : 1 }] }, style]}>
       {variant === 'glass' ? (
-        <GlassSurface interactive style={[styles.shape, { borderRadius: height / 2 }]}>
+        <GlassSurface interactive style={[styles.shape, { borderRadius: radius.pill }]}>
           {content}
         </GlassSurface>
       ) : (
         <View
           style={[
             styles.shape,
-            { borderRadius: height / 2 },
             variant === 'primary' && { backgroundColor: colors.accent },
-            variant === 'secondary' && { backgroundColor: colors.surfaceMuted },
-            variant === 'destructive' && { backgroundColor: colors.surfaceMuted },
+            (variant === 'secondary' || variant === 'destructive') && { backgroundColor: colors.surfaceMuted },
           ]}>
           {content}
         </View>
@@ -64,8 +61,6 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', icon,
 }
 
 const styles = StyleSheet.create({
-  shape: { borderCurve: 'continuous', overflow: 'hidden' },
-  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.xl },
+  shape: { borderRadius: radius.pill, borderCurve: 'continuous', overflow: 'hidden' },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.xxl },
 });
-
-export const buttonRadius = radius.pill;

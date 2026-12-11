@@ -1,7 +1,7 @@
 import type { BattleLog } from '@training-court/core';
 import { StyleSheet, View } from 'react-native';
 
-import { archetypeLabel, Card, DeckSprites, ResultBadge, space, Text, useTheme } from '@/ui';
+import { archetypeNames, Card, DeckSprites, ResultBadge, size, space, Text, useTheme } from '@/ui';
 
 function PrizeDots({ taken }: { taken: number }) {
   const { colors } = useTheme();
@@ -14,16 +14,28 @@ function PrizeDots({ taken }: { taken: number }) {
   );
 }
 
+/** Deck name with each Pokémon on its own line, so narrow columns never break a name mid-word. */
+export function DeckName({ archetype, align = 'center' }: { archetype: string | null | undefined; align?: 'left' | 'center' }) {
+  const names = archetypeNames(archetype);
+  return (
+    <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start', alignSelf: 'stretch' }}>
+      {(names.length ? names : ['Unknown deck']).slice(0, 2).map((n) => (
+        <Text key={n} variant="headline" align={align} numberOfLines={1}>
+          {n}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 function Side({ label, name, archetype, result, taken }: { label: string; name: string; archetype: string | null | undefined; result: string; taken: number }) {
   return (
     <View style={styles.side}>
-      <Text variant="overline" tone="secondary">
+      <Text variant="overline" tone="secondary" numberOfLines={1}>
         {label}
       </Text>
-      <DeckSprites archetype={archetype} size={64} />
-      <Text variant="headline" style={styles.center} numberOfLines={2}>
-        {archetypeLabel(archetype)}
-      </Text>
+      <DeckSprites archetype={archetype} size={size.sprite.lg} />
+      <DeckName archetype={archetype} />
       <Text variant="footnote" tone="secondary" numberOfLines={1}>
         {name}
       </Text>
@@ -33,7 +45,7 @@ function Side({ label, name, archetype, result, taken }: { label: string; name: 
   );
 }
 
-/** Scoreboard: you on the left, opponent on the right (design from the SwiftUI prototype in PR #88). */
+/** Scoreboard: you on the left, opponent on the right. */
 export function MatchupCard({ log, myDeck, oppDeck }: { log: BattleLog; myDeck: string | null; oppDeck: string | null }) {
   const [me, opp] = log.players;
   const last = log.sections[log.sections.length - 1]?.prizesAfterTurn ?? {};
@@ -42,9 +54,11 @@ export function MatchupCard({ log, myDeck, oppDeck }: { log: BattleLog; myDeck: 
     <Card style={styles.card}>
       <View style={styles.row}>
         <Side label="You" name={me.name} archetype={myDeck ?? me.deck} result={me.result} taken={taken(me.name)} />
-        <Text variant="title2" tone="tertiary" rounded weight="900" style={styles.vs}>
-          vs
-        </Text>
+        <View style={styles.vs}>
+          <Text variant="footnote" tone="tertiary" rounded weight="black">
+            VS
+          </Text>
+        </View>
         <Side label="Opponent" name={opp.name} archetype={oppDeck ?? opp.deck} result={opp.result} taken={taken(opp.name)} />
       </View>
     </Card>
@@ -53,10 +67,10 @@ export function MatchupCard({ log, myDeck, oppDeck }: { log: BattleLog; myDeck: 
 
 const styles = StyleSheet.create({
   card: { paddingVertical: space.xl },
-  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   side: { flex: 1, alignItems: 'center', gap: space.sm },
-  vs: { marginTop: 46 },
-  center: { textAlign: 'center' },
-  prizes: { flexDirection: 'row', gap: 4 },
-  prize: { width: 9, height: 12, borderRadius: 2.5 },
+  // Centers "VS" on the sprite row: overline line + gap + half the sprite box.
+  vs: { height: size.sprite.lg, justifyContent: 'center', marginTop: space.lg + space.sm },
+  prizes: { flexDirection: 'row', gap: space.xs },
+  prize: { width: size.prizeDot.width, height: size.prizeDot.height, borderRadius: size.prizeDot.radius },
 });

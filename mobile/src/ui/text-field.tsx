@@ -2,7 +2,7 @@ import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Text } from './text';
-import { radius, space, useTheme } from './theme';
+import { hairline, radius, size, space, typeScale, useTheme } from './theme';
 
 export type TextFieldHandle = ComponentRef<typeof TextInput>;
 export type TextFieldProps = Omit<TextInputProps, 'ref'> & { label?: string; hint?: string; ref?: Ref<TextFieldHandle> };
@@ -24,7 +24,7 @@ export function TextField({ label, hint, style, multiline, ref, ...rest }: TextF
         style={[
           styles.input,
           { backgroundColor: colors.surfaceMuted, color: colors.text, borderColor: colors.border },
-          multiline && { minHeight: 140, textAlignVertical: 'top', fontFamily: fonts.mono, fontSize: 13 },
+          multiline && { minHeight: size.editorMinHeight, textAlignVertical: 'top', fontFamily: fonts.mono, fontSize: typeScale.mono.fontSize },
           style,
         ]}
       />
@@ -38,14 +38,14 @@ export function TextField({ label, hint, style, multiline, ref, ...rest }: TextF
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.xs + 2 },
+  wrap: { gap: space.sm },
   input: {
     borderRadius: radius.md,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: hairline,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
-    fontSize: 17,
-    minHeight: 48,
+    fontSize: typeScale.body.fontSize,
+    minHeight: size.inputMinHeight,
   },
 });

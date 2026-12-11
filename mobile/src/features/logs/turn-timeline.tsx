@@ -3,7 +3,7 @@ import { samePtcglUsername } from '@training-court/core';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Card, haptics, space, Text, useTheme } from '@/ui';
+import { Card, haptics, hitSlop, size, space, Text, useTheme } from '@/ui';
 
 const PREVIEW = 3;
 
@@ -55,8 +55,8 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
             haptics.tap();
             setOpen((v) => !v);
           }}
-          hitSlop={8}>
-          <Text variant="subhead" tone="accent" weight="600">
+          hitSlop={hitSlop.sm}>
+          <Text variant="subhead" tone="accent" weight="semibold">
             {open ? 'Show less' : hidden > 0 ? `Show all ${actions.length} actions` : 'Show details'}
           </Text>
         </Pressable>
@@ -79,8 +79,8 @@ const styles = StyleSheet.create({
   list: { gap: space.sm },
   card: { gap: space.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  marker: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
-  flex: { flex: 1, gap: 2 },
+  marker: { width: size.timelineMarker, alignSelf: 'stretch', borderRadius: size.timelineMarker },
+  flex: { flex: 1, gap: space.xxs },
   actions: { gap: space.sm },
-  action: { gap: 2 },
+  action: { gap: space.xxs },
 });

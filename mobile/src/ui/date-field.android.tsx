@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { formatDay, type DateFieldProps } from './date-field.types';
 import { haptics } from './haptics';
 import { Text } from './text';
-import { radius, space, useTheme } from './theme';
+import { radius, size, space, useTheme } from './theme';
 
 /** Android: tappable field that opens the Material 3 date picker dialog. */
 export function DateField({ label, value, onChange, minimum }: DateFieldProps) {
@@ -23,7 +23,7 @@ export function DateField({ label, value, onChange, minimum }: DateFieldProps) {
           setOpen(true);
         }}
         style={[styles.value, { backgroundColor: colors.surfaceMuted }]}>
-        <Text variant="subhead" weight="600">
+        <Text variant="subhead" weight="semibold">
           {formatDay(value)}
         </Text>
       </Pressable>
@@ -45,7 +45,7 @@ export function DateField({ label, value, onChange, minimum }: DateFieldProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 36 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.formRowMinHeight },
   label: { flex: 1 },
-  value: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm },
+  value: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.sm },
 });

@@ -6,12 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/auth-provider';
 import { env, isSupabaseConfigured } from '@/lib/env';
-import { Button, DeckSprites, GlassSurface, haptics, radius, space, Text, TextField, useTheme, type TextFieldHandle } from '@/ui';
+import { Button, GlassSurface, haptics, PixelSprite, radius, size, space, spriteUrl, Text, TextField, useTheme, Wordmark, type TextFieldHandle } from '@/ui';
 import { t } from '@/i18n';
 
 export default function SignInScreen() {
   const { signIn, startDemo } = useAuth();
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,24 +37,22 @@ export default function SignInScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <LinearGradient
-        colors={dark ? ['#1B1F5C', '#0B0B12', colors.background] : ['#C9CFFF', '#EEF0FF', colors.background]}
-        locations={[0, 0.45, 1]}
+        colors={[colors.heroFrom, colors.heroTo, colors.background]}
+        locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
       />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24, paddingLeft: insets.left + space.xl, paddingRight: insets.right + space.xl }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + space.huge, paddingBottom: insets.bottom + space.xxl, paddingLeft: insets.left + space.xl, paddingRight: insets.right + space.xl }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.inner}>
-            <View style={styles.spriteRow}>
-              <DeckSprites archetype="dragapult" size={72} />
-              <DeckSprites archetype="gardevoir" size={72} />
-              <DeckSprites archetype="charizard" size={72} />
+            <Wordmark hero />
+            <Text variant="body" tone="secondary" align="center">
+              Battle logs and tournaments for Pokémon TCG.
+            </Text>
+            <View style={styles.spriteRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {HERO_SPRITES.map((s) => (
+                <PixelSprite key={s} uri={spriteUrl(s)} size={size.sprite.lg} />
+              ))}
             </View>
-            <Text variant="largeTitle" style={styles.center}>
-              Training Court
-            </Text>
-            <Text variant="body" tone="secondary" style={[styles.center, styles.tagline]}>
-              Your Pokémon TCG battle logs and tournaments, in your pocket.
-            </Text>
 
             <GlassSurface style={styles.card}>
               {!isSupabaseConfigured ? (
@@ -105,11 +103,11 @@ export default function SignInScreen() {
   );
 }
 
+const HERO_SPRITES = ['dragapult', 'gardevoir', 'charizard'];
+
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1 },
-  inner: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: space.md },
-  spriteRow: { flexDirection: 'row', justifyContent: 'center', gap: space.xs, marginBottom: space.sm },
-  center: { textAlign: 'center' },
-  tagline: { marginBottom: space.lg },
+  inner: { width: '100%', maxWidth: size.formMaxWidth, alignSelf: 'center', gap: space.md },
+  spriteRow: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginVertical: space.sm },
   card: { padding: space.xl, gap: space.lg, borderRadius: radius.xl, borderCurve: 'continuous' },
 });

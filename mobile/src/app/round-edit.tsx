@@ -11,7 +11,7 @@ import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
 import { MATCH_END_REASONS } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
-import { archetypeLabel, Button, Card, DeckSprites, haptics, Icon, NativeSegmented, PressableCard, radius, ResultBadge, space, Text, useTheme } from '@/ui';
+import { archetypeLabel, Button, Card, DeckSprites, haptics, Icon, NativeSegmented, opacity, PressableCard, radius, ResultBadge, size, space, Text, useTheme } from '@/ui';
 
 const uuid = () => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
   const r = (Math.random() * 16) | 0;
@@ -21,7 +21,7 @@ const uuid = () => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx
 function Toggle({ options, value, onChange, disabled }: { options: { value: string; label: string }[]; value: string | undefined; onChange: (v: string) => void; disabled?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.toggle, { backgroundColor: colors.surfaceMuted, opacity: disabled ? 0.35 : 1 }]}>
+    <View style={[styles.toggle, { backgroundColor: colors.surfaceMuted, opacity: disabled ? opacity.disabled : 1 }]}>
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -35,7 +35,7 @@ function Toggle({ options, value, onChange, disabled }: { options: { value: stri
               onChange(selected ? '' : o.value);
             }}
             style={[styles.toggleItem, selected && { backgroundColor: colors.accent }]}>
-            <Text variant="subhead" weight="700" tone={selected ? 'onAccent' : 'primary'}>
+            <Text variant="subhead" weight="bold" tone={selected ? 'onAccent' : 'primary'}>
               {o.label}
             </Text>
           </Pressable>
@@ -140,14 +140,16 @@ export default function RoundEditScreen() {
         {!matchEnd ? (
           <Animated.View entering={FadeIn} exiting={FadeOut} layout={LinearTransition}>
             <PressableCard onPress={() => openDeckPicker(deck ?? '', t('battleLogs.input.opponentsDeck', "Opponent's deck"), (v) => setDeck(v || null))} style={styles.deck}>
-              {deck ? <DeckSprites archetype={deck} size={44} /> : <Icon sf="plus.circle.fill" md="add_circle" size={30} color={colors.accent} />}
+              {deck ? <DeckSprites archetype={deck} size={size.sprite.md} /> : <Icon sf="plus.circle.fill" md="add_circle" size={size.icon.xl} color={colors.accent} />}
               <View style={styles.flex}>
                 <Text variant="overline" tone="secondary">
                   {t('battleLogs.input.opponentsDeck', "Opponent's deck")}
                 </Text>
-                <Text variant="headline">{deck ? archetypeLabel(deck) : 'Pick their deck'}</Text>
+                <Text variant="headline" numberOfLines={1}>
+                  {deck ? archetypeLabel(deck) : 'Pick their deck'}
+                </Text>
               </View>
-              <Icon sf="chevron.right" md="chevron_right" size={14} color={colors.textSecondary} />
+              <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} />
             </PressableCard>
           </Animated.View>
         ) : null}
@@ -165,7 +167,7 @@ export default function RoundEditScreen() {
               if (off && pos > 0) return null;
               return (
                 <Animated.View key={pos} entering={FadeIn} exiting={FadeOut} style={styles.game}>
-                  <Text variant="subhead" weight="600" style={styles.gameLabel}>
+                  <Text variant="subhead" weight="semibold" style={styles.gameLabel}>
                     Game {pos + 1}
                   </Text>
                   <Toggle
@@ -210,7 +212,7 @@ const styles = StyleSheet.create({
   deck: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   resultHeader: { flexDirection: 'row', alignItems: 'center' },
   game: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  gameLabel: { width: 64 },
-  toggle: { flexDirection: 'row', borderRadius: radius.pill, padding: 3, gap: 2 },
-  toggleItem: { minWidth: 38, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, alignItems: 'center' },
+  gameLabel: { width: size.formLabelWidth },
+  toggle: { flexDirection: 'row', borderRadius: radius.pill, padding: space.xxs, gap: space.xxs },
+  toggleItem: { minWidth: size.control.sm, paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, alignItems: 'center' },
 });

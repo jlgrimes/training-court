@@ -2,12 +2,13 @@ import { Host, Picker, Text } from '@expo/ui/swift-ui';
 import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 
 import { haptics } from './haptics';
+import { size } from './theme';
 import type { NativeSegmentedProps } from './native-segmented.types';
 
 /** SwiftUI segmented Picker (Liquid Glass on iOS 26+). */
 export function NativeSegmented<T extends string>({ options, value, onChange }: NativeSegmentedProps<T>) {
   return (
-    <Host matchContents={{ vertical: true }} style={{ width: '100%', minHeight: 32 }}>
+    <Host matchContents={{ vertical: true }} style={{ width: '100%', minHeight: size.control.sm }}>
       <Picker<string>
         modifiers={[pickerStyle('segmented')]}
         selection={value ?? ''}

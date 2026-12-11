@@ -9,13 +9,13 @@ import { Screen } from '@/features/screen';
 import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { dateRangeLabel } from '@/lib/dates';
-import { archetypeLabel, Button, Card, PressableCard, DeckSprites, EmptyState, ErrorState, GameColumns, LoadingState, ResultBadge, SectionHeader, space, StatTile, Text, useTheme } from '@/ui';
+import { archetypeLabel, archetypeNames, Button, Card, DeckSprites, EmptyState, ErrorState, GameColumns, hairline, LoadingState, PressableCard, radius, ResultBadge, SectionHeader, size, space, StatTile, Text, useTheme } from '@/ui';
 
 function Chip({ label }: { label: string }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.chip, { backgroundColor: colors.accentSoft }]}>
-      <Text variant="footnote" tone="accent" weight="600">
+      <Text variant="footnote" tone="accent" weight="semibold">
         {label}
       </Text>
     </View>
@@ -24,21 +24,30 @@ function Chip({ label }: { label: string }) {
 
 function RoundRow({ round, onPress, showGames }: { round: Round; onPress: () => void; showGames: boolean }) {
   const { colors } = useTheme();
-  const title = round.match_end_reason && !round.deck ? round.match_end_reason : archetypeLabel(round.deck);
+  const names = archetypeNames(round.deck).slice(0, 2);
   return (
     <PressableCard onPress={onPress} style={styles.round}>
       <View style={[styles.roundNum, { backgroundColor: colors.surfaceMuted }]}>
-        <Text variant="footnote" weight="800" rounded>
-          R{round.round_num}
+        <Text variant="footnote" weight="heavy" rounded>
+          {round.round_num}
         </Text>
       </View>
-      <DeckSprites archetype={round.deck} size={32} />
+      <DeckSprites archetype={round.deck} size={size.sprite.sm} />
+      {/* One Pokémon per line, truncated: narrow rows never break a name mid-word. */}
       <View style={styles.flex}>
-        <Text variant="headline" numberOfLines={2}>
-          {title}
-        </Text>
-        {round.match_end_reason && round.deck ? (
-          <Text variant="caption" weight="700" tone="secondary" numberOfLines={1}>
+        {names.length ? (
+          names.map((n) => (
+            <Text key={n} variant="subhead" weight="semibold" numberOfLines={1}>
+              {n}
+            </Text>
+          ))
+        ) : (
+          <Text variant="subhead" weight="semibold" tone={round.match_end_reason ? 'primary' : 'tertiary'} numberOfLines={1}>
+            {round.match_end_reason ?? 'Unknown deck'}
+          </Text>
+        )}
+        {round.match_end_reason && names.length ? (
+          <Text variant="caption" tone="secondary" numberOfLines={1}>
             {round.match_end_reason}
           </Text>
         ) : null}
@@ -51,6 +60,7 @@ function RoundRow({ round, onPress, showGames }: { round: Round; onPress: () => 
 }
 
 export function TournamentDetail({ id, game }: { id: string; game: Game }) {
+  const { colors } = useTheme();
   const query = useTournament(id, game);
   const title = query.data?.tournament.name ?? '';
 
@@ -66,21 +76,23 @@ export function TournamentDetail({ id, game }: { id: string; game: Game }) {
     body = (
       <>
         <Card style={styles.hero}>
-          <DeckSprites archetype={tournament.deck} size={76} />
-          <Text variant="title2" style={styles.center}>
+          <DeckSprites archetype={tournament.deck} size={size.sprite.xl} />
+          <Text variant="title2" align="center">
             {tournament.name}
           </Text>
-          <Text variant="subhead" tone="secondary">
-            {dateRangeLabel(tournament.date_from, tournament.date_to)} · {archetypeLabel(tournament.deck, 'Deck hidden')}
+          <Text variant="subhead" tone="secondary" align="center" numberOfLines={1}>
+            {archetypeLabel(tournament.deck, 'Deck hidden')}
+          </Text>
+          <Text variant="footnote" tone="tertiary" align="center">
+            {dateRangeLabel(tournament.date_from, tournament.date_to)}
           </Text>
           <View style={styles.chips}>
             {[placementLabel(tournament.placement), tournament.format, categoryLabel(tournament.category)].filter(Boolean).map((c) => (
               <Chip key={c as string} label={c as string} />
             ))}
           </View>
-          <View style={styles.stats}>
+          <View style={[styles.stats, { borderTopColor: colors.border }]}>
             <StatTile label="Record" value={rec.ties ? `${rec.wins}-${rec.losses}-${rec.ties}` : `${rec.wins}-${rec.losses}`} />
-            <StatTile label="Rounds" value={String(rounds.length)} />
             <StatTile label="Game wins" value={games.length ? `${Math.round((gameWins / games.length) * 100)}%` : '–'} tone="accent" />
           </View>
         </Card>
@@ -105,12 +117,11 @@ export function TournamentDetail({ id, game }: { id: string; game: Game }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: space.sm, paddingVertical: space.xl },
-  center: { textAlign: 'center' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs },
-  chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  stats: { flexDirection: 'row', gap: space.md, marginTop: space.md, alignSelf: 'stretch', paddingHorizontal: space.sm },
+  hero: { alignItems: 'center', gap: space.xs, paddingVertical: space.xl },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs, marginTop: space.sm },
+  chip: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill },
+  stats: { flexDirection: 'row', gap: space.lg, marginTop: space.lg, paddingTop: space.lg, alignSelf: 'stretch', borderTopWidth: hairline },
   round: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.md },
-  roundNum: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  flex: { flex: 1, gap: 4 },
+  roundNum: { width: size.roundNumber, height: size.roundNumber, borderRadius: size.roundNumber / 2, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1, gap: space.xxs },
 });

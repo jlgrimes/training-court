@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { DateFieldProps } from './date-field.types';
 import { Text } from './text';
-import { space } from './theme';
+import { size, space } from './theme';
 
 /** iOS: compact SwiftUI DatePicker (tap opens the native calendar popover). */
 export function DateField({ label, value, onChange, minimum }: DateFieldProps) {
@@ -20,6 +20,6 @@ export function DateField({ label, value, onChange, minimum }: DateFieldProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 36 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.formRowMinHeight },
   label: { flex: 1 },
 });

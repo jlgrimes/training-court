@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { space, useTheme } from '@/ui';
+import { layout, size, space, useTheme } from '@/ui';
 
 /**
  * Scrolling page that sits under the (Liquid Glass) large-title header and caps width on desktop.
@@ -55,8 +55,8 @@ export function Screen({
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: space.lg, paddingBottom: 120, paddingTop: space.sm },
-  sheetContainer: { paddingBottom: 60 },
-  inner: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: space.sm },
-  sheetInner: { paddingHorizontal: space.lg, paddingTop: space.md },
+  container: { paddingHorizontal: layout.gutter, paddingBottom: layout.tabBarClearance, paddingTop: space.sm },
+  sheetContainer: { paddingBottom: layout.sheetBottomClearance },
+  inner: { width: '100%', maxWidth: size.contentMaxWidth, alignSelf: 'center', gap: layout.rowGap },
+  sheetInner: { paddingHorizontal: layout.gutter, paddingTop: space.lg },
 });

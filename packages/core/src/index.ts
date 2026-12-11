@@ -11,3 +11,4 @@ export * from './battle-log/log-row';
 export * from './tournaments/formats';
 export * from './tournaments/tournament-decks';
 export * from './tournaments/record';
+export * as designTokens from './design/tokens';

@@ -1,7 +1,7 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
 import type { GlassSurfaceProps } from './glass-surface.types';
-import { useTheme } from './theme';
+import { hairline, useTheme } from './theme';
 
 /** Translucent surface used where Liquid Glass is unavailable (Android, web/desktop, iOS < 26). */
 export function FallbackGlassSurface({ style, tint, variant: _variant, interactive: _interactive, ...rest }: GlassSurfaceProps) {
@@ -22,5 +22,5 @@ export function FallbackGlassSurface({ style, tint, variant: _variant, interacti
 const webBlur = { backdropFilter: 'blur(24px) saturate(180%)', WebkitBackdropFilter: 'blur(24px) saturate(180%)' };
 
 const styles = StyleSheet.create({
-  base: { borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  base: { borderWidth: hairline, overflow: 'hidden' },
 });

@@ -27,9 +27,11 @@ import {
   DeckSprites,
   haptics,
   Icon,
+  IconTile,
   NativeSegmented,
   radius,
   ResultBadge,
+  size,
   space,
   Text,
   TextField,
@@ -161,21 +163,19 @@ export default function ImportLogScreen() {
         {!log ? (
           <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.section}>
             <View style={styles.hero}>
-              <View style={[styles.heroIcon, { backgroundColor: colors.accentSoft }]}>
-                <Icon sf="doc.on.clipboard" md="content_paste" size={30} color={colors.accent} />
-              </View>
-              <Text variant="title2" style={styles.center}>
+              <IconTile sf="doc.on.clipboard" md="content_paste" />
+              <Text variant="title2" align="center">
                 {t('battleLogs.input.copyFirst', 'Copy a battle log first.')}
               </Text>
-              <Text variant="subhead" tone="secondary" style={styles.center}>
+              <Text variant="subhead" tone="secondary" align="center">
                 In Pokémon TCG Live, open a finished game, tap Export, then come back here.
               </Text>
             </View>
 
             {clipboardHasText ? (
               <Animated.View entering={FadeInDown.springify()} style={[styles.ready, { backgroundColor: colors.accentSoft }]}>
-                <Icon sf="sparkles" md="auto_awesome" size={16} color={colors.accent} />
-                <Text variant="footnote" weight="600" style={{ color: colors.accent }}>
+                <Icon sf="sparkles" md="auto_awesome" size={size.icon.sm} color={colors.accent} />
+                <Text variant="footnote" weight="semibold" tone="accent">
                   There's something on your clipboard
                 </Text>
               </Animated.View>
@@ -188,7 +188,7 @@ export default function ImportLogScreen() {
                 displayMode="iconAndLabel"
                 cornerStyle="capsule"
                 backgroundColor={colors.accent as string}
-                foregroundColor="#FFFFFF"
+                foregroundColor={colors.onAccent as string}
                 style={styles.pasteButton}
                 onPress={(data) => {
                   haptics.tap();
@@ -196,10 +196,10 @@ export default function ImportLogScreen() {
                 }}
               />
             ) : (
-              <Button title="Paste from clipboard" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={18} color={colors.onAccent} />} size="lg" onPress={pasteFallback} />
+              <Button title="Paste from clipboard" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onAccent} />} size="lg" onPress={pasteFallback} />
             )}
             {pasteError ? (
-              <Text variant="footnote" tone="loss" style={styles.center}>
+              <Text variant="footnote" tone="loss" align="center">
                 {pasteError}
               </Text>
             ) : null}
@@ -216,7 +216,7 @@ export default function ImportLogScreen() {
         {parsed && 'error' in parsed ? (
           <Animated.View entering={FadeInDown}>
             <Card style={[styles.errorCard, { borderColor: colors.loss }]}>
-              <Icon sf="exclamationmark.triangle.fill" md="warning" size={22} color={colors.loss} />
+              <Icon sf="exclamationmark.triangle.fill" md="warning" size={size.icon.lg} color={colors.loss} />
               <View style={styles.flex}>
                 <Text variant="headline">{t('battleLogs.input.parseError', "We couldn't read your battle log.")}</Text>
                 <Text variant="footnote" tone="secondary">
@@ -231,7 +231,7 @@ export default function ImportLogScreen() {
         {log ? (
           <Animated.View entering={FadeInDown.springify().damping(18)} layout={LinearTransition} style={styles.section}>
             <Card muted style={styles.pasted}>
-              <Icon sf="checkmark.circle.fill" md="check_circle" size={22} color={colors.win} />
+              <Icon sf="checkmark.circle.fill" md="check_circle" size={size.icon.lg} color={colors.win} />
               <View style={styles.flex}>
                 <Text variant="headline">{names.join(' vs ')}</Text>
                 <Text variant="footnote" tone="secondary">
@@ -266,7 +266,7 @@ export default function ImportLogScreen() {
                     </View>
                     <DeckSlot label={t('battleLogs.input.opponentsDeck', "Opponent's deck")} archetype={oppDeck} onPress={() => openDeckPicker(oppDeck, t('battleLogs.input.opponentsDeck', "Opponent's deck"), setOppDeck)} />
                   </View>
-                  <Text variant="caption" tone="secondary" style={styles.center}>
+                  <Text variant="caption" tone="secondary" align="center">
                     Decks are detected from the log. Tap one to change it.
                   </Text>
                 </Card>
@@ -308,18 +308,18 @@ function DeckSlot({ label, archetype, onPress }: { label: string; archetype: str
       }}
       style={({ pressed }) => [styles.side, { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' }]}>
       {archetype ? (
-        <DeckSprites archetype={archetype} size={56} />
+        <DeckSprites archetype={archetype} size={size.sprite.lg} />
       ) : (
         <View style={[styles.unknown, { backgroundColor: colors.surfaceMuted }]}>
-          <Icon sf="questionmark" md="help" size={22} color={colors.textSecondary} />
+          <Icon sf="questionmark" md="help" size={size.icon.lg} color={colors.textSecondary} />
         </View>
       )}
-      <Text variant="footnote" weight="600" numberOfLines={1}>
+      <Text variant="footnote" weight="semibold" numberOfLines={1}>
         {archetype ? archetypeLabel(archetype) : 'Unknown'}
       </Text>
       <View style={styles.edit}>
-        <Icon sf="pencil" md="edit" size={11} color={colors.accent} />
-        <Text variant="caption" style={{ color: colors.accent }}>
+        <Icon sf="pencil" md="edit" size={size.icon.xs} color={colors.accent} />
+        <Text variant="caption" tone="accent">
           {label}
         </Text>
       </View>
@@ -332,16 +332,14 @@ const styles = StyleSheet.create({
   content: { gap: space.md },
   section: { gap: space.md },
   hero: { alignItems: 'center', gap: space.sm, paddingTop: space.lg },
-  heroIcon: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
-  center: { textAlign: 'center' },
   ready: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: space.sm, borderRadius: radius.pill },
-  pasteButton: { height: 52, width: '100%' },
-  editor: { maxHeight: 220 },
-  errorCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1 },
+  pasteButton: { height: size.control.lg, width: '100%' },
+  editor: { maxHeight: size.editorMaxHeight },
+  errorCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: size.borderSelected },
   pasted: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   matchup: { flexDirection: 'row', alignItems: 'center' },
   side: { flex: 1, alignItems: 'center', gap: space.xs, paddingVertical: space.sm, borderRadius: radius.md },
-  unknown: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  unknown: { width: size.sprite.lg, height: size.sprite.lg, borderRadius: size.sprite.lg / 2, alignItems: 'center', justifyContent: 'center' },
   middle: { alignItems: 'center', gap: space.xs },
-  edit: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  edit: { flexDirection: 'row', alignItems: 'center', gap: space.xxs },
 });

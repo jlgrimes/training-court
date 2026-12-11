@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import type { DateFieldProps } from './date-field.types';
 import { Text } from './text';
 import { TextField } from './text-field';
-import { space } from './theme';
+import { size, space } from './theme';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -35,5 +35,5 @@ export function DateField({ label, value, onChange }: DateFieldProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   label: { flex: 1 },
-  input: { width: 160 },
+  input: { width: size.dateInputWidth },
 });

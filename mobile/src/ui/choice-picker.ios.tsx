@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import type { ChoicePickerProps } from './choice-picker.types';
 import { haptics } from './haptics';
 import { Text as RNText } from './text';
-import { space, useTheme } from './theme';
+import { size, space, useTheme } from './theme';
 
 const NONE = '__none__';
 
@@ -39,6 +39,6 @@ export function ChoicePicker({ label, options, value, onChange, placeholder }: C
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 36 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.formRowMinHeight },
   label: { flex: 1 },
 });

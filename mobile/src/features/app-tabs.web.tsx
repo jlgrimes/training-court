@@ -2,7 +2,7 @@ import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'ex
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { GlassSurface, space, Text, useTheme } from '@/ui';
+import { GlassSurface, radius, size, space, Text, useTheme, Wordmark } from '@/ui';
 import { t } from '@/i18n';
 
 /** Web/desktop: floating glass nav bar instead of a phone tab bar. */
@@ -31,9 +31,9 @@ function NavBar({ children, ...rest }: { children?: React.ReactNode }) {
   return (
     <View {...rest} style={styles.wrap}>
       <GlassSurface style={styles.bar}>
-        <Text variant="headline" weight="800" style={styles.brand}>
-          Training Court
-        </Text>
+        <View style={styles.brand}>
+          <Wordmark />
+        </View>
         {children}
       </GlassSurface>
     </View>
@@ -46,7 +46,7 @@ function NavButton({ children, isFocused, ...props }: NavButtonProps) {
   const { colors } = useTheme();
   return (
     <Pressable {...props} style={[styles.button, isFocused && { backgroundColor: colors.accentSoft }]}>
-      <Text variant="subhead" weight="600" tone={isFocused ? 'accent' : 'secondary'}>
+      <Text variant="subhead" weight="semibold" tone={isFocused ? 'accent' : 'secondary'}>
         {children}
       </Text>
     </Pressable>
@@ -55,7 +55,7 @@ function NavButton({ children, isFocused, ...props }: NavButtonProps) {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', bottom: space.lg, width: '100%', alignItems: 'center', paddingHorizontal: space.lg },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: space.xs, padding: space.xs, borderRadius: 999, maxWidth: 760, width: '100%' },
-  brand: { marginHorizontal: space.md, marginRight: 'auto' },
-  button: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: 999 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: space.xs, padding: space.xs, borderRadius: radius.pill, maxWidth: size.contentMaxWidth, width: '100%' },
+  brand: { marginLeft: space.xs, marginRight: 'auto' },
+  button: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.pill },
 });

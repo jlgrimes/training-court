@@ -5,55 +5,53 @@ import { StyleSheet, View } from 'react-native';
 import { useAuth } from '@/auth/auth-provider';
 import { useUserData } from '@/data/queries';
 import { Screen } from '@/features/screen';
-import { env } from '@/lib/env';
-import { Button, Card, space, Text, useTheme } from '@/ui';
 import { t } from '@/i18n';
+import { env } from '@/lib/env';
+import { Card, ListRow, SectionHeader, size, space, Text, useTheme } from '@/ui';
 
 export default function ProfileScreen() {
   const { email, isDemo, signOut } = useAuth();
   const user = useUserData();
   const { colors } = useTheme();
-  const initial = (user.data?.live_screen_name || email || '?').slice(0, 1).toUpperCase();
+  const name = user.data?.live_screen_name;
+  const initial = (name || email || '?').slice(0, 1).toUpperCase();
 
   return (
     <Screen>
-      <Card style={styles.hero}>
+      <View style={styles.hero}>
         <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-          <Text variant="title" tone="onAccent" rounded weight="900">
+          <Text variant="title1" tone="onAccent" rounded weight="black">
             {initial}
           </Text>
         </View>
-        <Text variant="title2">{user.data?.live_screen_name || 'Trainer'}</Text>
-        <Text variant="subhead" tone="secondary">
-          {email}
+        <Text variant="title2" align="center">
+          {name || 'Trainer'}
         </Text>
-        {isDemo ? (
-          <Text variant="footnote" tone="accent" weight="700">
-            DEMO MODE · sample data
-          </Text>
-        ) : null}
-      </Card>
-      <Card style={styles.list}>
-        <Text variant="overline" tone="secondary">
-          PTCGL username
+        <Text variant="subhead" tone="secondary" align="center">
+          {isDemo ? 'Demo mode · sample data' : email}
         </Text>
-        <Text variant="body">{user.data?.live_screen_name || 'Set when you import your first log'}</Text>
-      </Card>
-      <View style={styles.actions}>
-        <Button title="Open trainingcourt.app" variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} />
-        <Button title={isDemo ? 'Exit demo' : t('auth.logOut', 'Sign out')} variant="destructive" onPress={() => void signOut()} />
       </View>
-      <Text variant="caption" tone="tertiary" style={styles.version}>
-        Training Court {Constants.expoConfig?.version ?? ''}
+
+      <SectionHeader title="Account" />
+      <Card padded={false}>
+        <ListRow label="PTCGL username" value={name || 'Not set'} />
+        <ListRow label="trainingcourt.app" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} last />
+      </Card>
+
+      <Card padded={false} style={styles.signOut}>
+        <ListRow label={isDemo ? 'Exit demo' : t('auth.logOut', 'Sign out')} destructive onPress={() => void signOut()} last />
+      </Card>
+
+      <Text variant="caption" tone="tertiary" align="center" style={styles.version}>
+        Training Court {Constants.expoConfig?.version ?? ''} ({Constants.expoConfig?.ios?.buildNumber ?? ''})
       </Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: space.xs, paddingVertical: space.xl },
-  avatar: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
-  list: { gap: space.xs },
-  actions: { gap: space.sm, marginTop: space.md },
-  version: { textAlign: 'center', marginTop: space.lg },
+  hero: { alignItems: 'center', gap: space.xs, paddingTop: space.lg },
+  avatar: { width: size.avatar.lg, height: size.avatar.lg, borderRadius: size.avatar.lg / 2, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
+  signOut: { marginTop: space.xxl },
+  version: { marginTop: space.lg },
 });

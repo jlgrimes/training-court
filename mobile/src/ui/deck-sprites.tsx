@@ -1,7 +1,7 @@
 import { capitalizeName } from '@training-court/core';
-import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
+import { PixelSprite } from './pixel-sprite';
 import { Text } from './text';
 import { useTheme } from './theme';
 
@@ -26,8 +26,14 @@ export function archetypeLabel(archetype: string | null | undefined, unknown = '
   return parts.length ? capitalizeName(parts.join(',')) : unknown;
 }
 
-/** One or two Pokémon sprites for an archetype ("dragapult,dusknoir"), overlapped. */
-export function DeckSprites({ archetype, size = 40 }: { archetype: string | null | undefined; size?: number }) {
+/** Archetype as separate Pokémon names (["Raging Bolt", "Ogerpon"]) so lists can put each on its own line. */
+export const archetypeNames = (archetype: string | null | undefined) => archetypeParts(archetype).map((p) => capitalizeName(p));
+
+/** Overlap between the two sprites of a two-Pokémon deck, as a fraction of the sprite size. */
+const OVERLAP = 0.3;
+
+/** One or two crisp pixel sprites for an archetype ("dragapult,dusknoir"), overlapped. */
+export function DeckSprites({ archetype, size }: { archetype: string | null | undefined; size: number }) {
   const { colors } = useTheme();
   const parts = archetypeParts(archetype).slice(0, 2);
   if (parts.length === 0) {
@@ -42,14 +48,7 @@ export function DeckSprites({ archetype, size = 40 }: { archetype: string | null
   return (
     <View accessibilityLabel={archetypeLabel(archetype)} style={[styles.row, { height: size, minWidth: size }]}>
       {parts.map((p, i) => (
-        <Image
-          key={p}
-          source={{ uri: spriteUrl(p) }}
-          contentFit="contain"
-          transition={150}
-          recyclingKey={p}
-          style={{ width: size, height: size, marginLeft: i === 0 ? 0 : -size * 0.32 }}
-        />
+        <PixelSprite key={p} uri={spriteUrl(p)} size={size} style={i === 0 ? undefined : { marginLeft: -size * OVERLAP }} />
       ))}
     </View>
   );

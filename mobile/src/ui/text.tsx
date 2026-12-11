@@ -1,28 +1,25 @@
 import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
 
-import { fonts, useTheme, type Palette } from './theme';
+import { fonts, fontWeight, typeScale, useTheme, type Palette, type TypeRole } from './theme';
 
-export type TextVariant =
-  | 'largeTitle' | 'title' | 'title2' | 'headline' | 'body' | 'callout'
-  | 'subhead' | 'footnote' | 'caption' | 'overline' | 'stat' | 'statSmall' | 'mono';
-
+export type TextVariant = TypeRole;
 export type TextTone = 'primary' | 'secondary' | 'tertiary' | 'accent' | 'win' | 'loss' | 'tie' | 'onAccent';
+export type TextWeight = keyof typeof fontWeight;
 
-const variants: Record<TextVariant, TextStyle> = {
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '800', letterSpacing: 0.2 },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
-  body: { fontSize: 17, lineHeight: 22 },
-  callout: { fontSize: 16, lineHeight: 21 },
-  subhead: { fontSize: 15, lineHeight: 20 },
-  footnote: { fontSize: 13, lineHeight: 18 },
-  caption: { fontSize: 12, lineHeight: 16 },
-  overline: { fontSize: 11, lineHeight: 13, fontWeight: '700', letterSpacing: 1.1, textTransform: 'uppercase' },
-  stat: { fontSize: 34, lineHeight: 38, fontWeight: '800', fontFamily: fonts.rounded, fontVariant: ['tabular-nums'] },
-  statSmall: { fontSize: 20, lineHeight: 24, fontWeight: '700', fontFamily: fonts.rounded, fontVariant: ['tabular-nums'] },
-  mono: { fontSize: 13, lineHeight: 18, fontFamily: fonts.mono },
+const toStyle = (role: TypeRole): TextStyle => {
+  const t = typeScale[role] as (typeof typeScale)[TypeRole] & { letterSpacing?: number; uppercase?: boolean; tabular?: boolean };
+  return {
+    fontSize: t.fontSize,
+    lineHeight: t.lineHeight,
+    fontWeight: t.fontWeight,
+    letterSpacing: t.letterSpacing,
+    fontFamily: fonts[t.family],
+    textTransform: t.uppercase ? 'uppercase' : undefined,
+    fontVariant: t.tabular ? ['tabular-nums'] : undefined,
+  };
 };
+
+const variants = Object.fromEntries((Object.keys(typeScale) as TypeRole[]).map((r) => [r, toStyle(r)])) as Record<TypeRole, TextStyle>;
 
 const toneColor = (tone: TextTone, c: Palette) =>
   ({
@@ -36,9 +33,10 @@ const toneColor = (tone: TextTone, c: Palette) =>
     onAccent: c.onAccent,
   })[tone];
 
-export type TextProps = RNTextProps & { variant?: TextVariant; tone?: TextTone; rounded?: boolean; weight?: TextStyle['fontWeight'] };
+export type TextProps = RNTextProps & { variant?: TextVariant; tone?: TextTone; rounded?: boolean; weight?: TextWeight; align?: 'left' | 'center' | 'right' };
 
-export function Text({ variant = 'body', tone = 'primary', rounded, weight, style, ...rest }: TextProps) {
+/** The only text primitive: every string in the app is one of the type roles from the tokens. */
+export function Text({ variant = 'body', tone = 'primary', rounded, weight, align, style, ...rest }: TextProps) {
   const { colors } = useTheme();
   return (
     <RNText
@@ -47,7 +45,8 @@ export function Text({ variant = 'body', tone = 'primary', rounded, weight, styl
         variants[variant],
         { color: toneColor(tone, colors) },
         rounded && { fontFamily: fonts.rounded },
-        weight && { fontWeight: weight },
+        weight && { fontWeight: fontWeight[weight] },
+        align && { textAlign: align },
         style,
       ]}
     />

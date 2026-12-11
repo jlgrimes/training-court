@@ -3,25 +3,20 @@ import { StyleSheet, View } from 'react-native';
 
 import type { LogListItem } from '@/data/types';
 import { timeLabel } from '@/lib/dates';
-import { archetypeLabel, DeckSprites, PressableCard, ResultBadge, space, Text } from '@/ui';
+import { archetypeLabel, DeckSprites, PressableCard, ResultBadge, size, space, Text } from '@/ui';
 
 export const turnOrderLabel = (t: string | null | undefined) => (t === '1' ? 'Went first' : t === '2' ? 'Went second' : null);
 
+/** One game: who you played (sprites + name), when, and the result. Your own deck lives on the detail screen. */
 export function LogCard({ log }: { log: LogListItem }) {
-  const meta = [turnOrderLabel(log.turn_order), log.format, timeLabel(log.created_at)].filter(Boolean).join(' · ');
+  const meta = [turnOrderLabel(log.turn_order), timeLabel(log.created_at)].filter(Boolean).join(' · ');
   return (
     <PressableCard
       accessibilityRole="button"
       accessibilityLabel={`${archetypeLabel(log.archetype)} versus ${archetypeLabel(log.opp_archetype)}`}
       onPress={() => router.push({ pathname: '/logs/[id]', params: { id: log.id } })}
       style={styles.card}>
-      <View style={styles.sprites}>
-        <DeckSprites archetype={log.archetype} size={38} />
-        <Text variant="caption" tone="tertiary" weight="700">
-          VS
-        </Text>
-        <DeckSprites archetype={log.opp_archetype} size={38} />
-      </View>
+      <DeckSprites archetype={log.opp_archetype} size={size.sprite.md} />
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
           {archetypeLabel(log.opp_archetype)}
@@ -37,6 +32,5 @@ export function LogCard({ log }: { log: LogListItem }) {
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  sprites: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  text: { flex: 1, gap: 2 },
+  text: { flex: 1, gap: space.xxs },
 });

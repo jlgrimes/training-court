@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
@@ -10,7 +9,7 @@ import { resolveDeckPicker } from '@/features/deck-picker/store';
 import { normalizeQuery, usePokedex } from '@/features/deck-picker/pokedex';
 import { SheetHeader } from '@/features/sheet-header';
 import { t } from '@/i18n';
-import { archetypeLabel, archetypeParts, DeckSprites, haptics, Icon, radius, space, spriteUrl, Text, TextField, useTheme } from '@/ui';
+import { archetypeLabel, archetypeParts, Card, DeckSprites, haptics, Icon, layout, ListRow, PixelSprite, radius, SectionHeader, size, space, spriteUrl, Text, TextField, useTheme } from '@/ui';
 
 const MAX_SPRITES = 2;
 
@@ -82,17 +81,17 @@ export default function DeckPickerScreen() {
                     {name ? (
                       <Pressable accessibilityLabel={`Remove ${name}`} onPress={() => toggle(name)} style={styles.slotInner}>
                         <Animated.View entering={FadeIn} exiting={FadeOut}>
-                          <Image source={{ uri: spriteUrl(name) }} style={styles.slotSprite} contentFit="contain" />
+                          <PixelSprite uri={spriteUrl(name)} size={size.sprite.lg} />
                         </Animated.View>
-                        <Text variant="caption" weight="600" numberOfLines={1}>
+                        <Text variant="caption" weight="semibold" numberOfLines={1}>
                           {archetypeLabel(name)}
                         </Text>
                         <View style={[styles.remove, { backgroundColor: colors.surface }]}>
-                          <Icon sf="xmark" md="close" size={10} color={colors.textSecondary} />
+                          <Icon sf="xmark" md="close" size={size.icon.xs} color={colors.textSecondary} />
                         </View>
                       </Pressable>
                     ) : (
-                      <Icon sf="plus" md="add" size={22} color={colors.textSecondary} />
+                      <Icon sf="plus" md="add" size={size.icon.lg} color={colors.textSecondary} />
                     )}
                   </Animated.View>
                 );
@@ -100,19 +99,13 @@ export default function DeckPickerScreen() {
             </View>
             <TextField value={query} onChangeText={setQuery} placeholder="Search Pokémon (e.g. Dragapult)" autoCapitalize="none" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />
             {!query && recent.length ? (
-              <View style={styles.recent}>
-                <Text variant="overline" tone="secondary">
-                  Your recent decks
-                </Text>
-                {recent.map((a) => (
-                  <Pressable key={a} onPress={() => done(a)} style={({ pressed }) => [styles.recentRow, { backgroundColor: pressed ? colors.surfaceMuted : colors.surface }]}>
-                    <DeckSprites archetype={a} size={36} />
-                    <Text variant="body" weight="600" style={styles.flex} numberOfLines={1}>
-                      {archetypeLabel(a)}
-                    </Text>
-                    <Icon sf="chevron.right" md="chevron_right" size={14} color={colors.textSecondary} />
-                  </Pressable>
-                ))}
+              <View>
+                <SectionHeader title="Your recent decks" />
+                <Card padded={false}>
+                  {recent.map((a, i) => (
+                    <ListRow key={a} leading={<DeckSprites archetype={a} size={size.sprite.sm} />} label={archetypeLabel(a)} onPress={() => done(a)} last={i === recent.length - 1} />
+                  ))}
+                </Card>
               </View>
             ) : null}
             {query && pokedex.isError ? (
@@ -135,8 +128,8 @@ export default function DeckPickerScreen() {
               accessibilityState={{ selected }}
               onPress={() => toggle(item)}
               style={[styles.cell, { backgroundColor: selected ? colors.accentSoft : colors.surface, borderColor: selected ? colors.accent : 'transparent' }]}>
-              <Image source={{ uri: spriteUrl(item) }} style={styles.cellSprite} contentFit="contain" recyclingKey={item} transition={120} />
-              <Text variant="caption" numberOfLines={1} style={styles.center}>
+              <PixelSprite uri={spriteUrl(item)} size={size.deckCell} />
+              <Text variant="caption" numberOfLines={1} align="center">
                 {archetypeLabel(item)}
               </Text>
             </Pressable>
@@ -150,17 +143,12 @@ export default function DeckPickerScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  list: { paddingHorizontal: space.lg, paddingBottom: 60, gap: space.sm },
+  list: { paddingHorizontal: layout.gutter, paddingBottom: layout.sheetBottomClearance, gap: space.sm },
   header: { gap: space.md, paddingBottom: space.sm },
   slots: { flexDirection: 'row', gap: space.md, justifyContent: 'center', paddingTop: space.sm },
-  slot: { width: 110, height: 110, borderRadius: radius.lg, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  slot: { width: size.deckSlot, height: size.deckSlot, borderRadius: radius.lg, borderWidth: size.borderSelected, alignItems: 'center', justifyContent: 'center' },
   slotInner: { alignItems: 'center', gap: space.xs, width: '100%', height: '100%', justifyContent: 'center' },
-  slotSprite: { width: 64, height: 64 },
-  remove: { position: 'absolute', top: 8, right: 8, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  recent: { gap: space.xs },
-  recentRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.sm, borderRadius: radius.md },
+  remove: { position: 'absolute', top: space.sm, right: space.sm, width: size.badge.chip, height: size.badge.chip, borderRadius: size.badge.chip / 2, alignItems: 'center', justifyContent: 'center' },
   row: { gap: space.sm },
-  cell: { flex: 1, maxWidth: '25%', aspectRatio: 0.85, borderRadius: radius.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', padding: space.xs, gap: 2 },
-  cellSprite: { width: 48, height: 48 },
-  center: { textAlign: 'center' },
+  cell: { flex: 1, maxWidth: '25%', aspectRatio: 0.85, borderRadius: radius.md, borderWidth: size.borderSelected, alignItems: 'center', justifyContent: 'center', padding: space.xs, gap: space.xxs },
 });

@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { GlassSurface } from './glass-surface';
 import { haptics } from './haptics';
 import { Text } from './text';
-import { space, useTheme } from './theme';
+import { radius, space, useTheme } from './theme';
 
+/** Android/web segmented control (iOS uses the native SwiftUI picker). */
 export function Segmented<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   const { colors } = useTheme();
   return (
@@ -21,7 +22,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
               onChange(o.value);
             }}
             style={[styles.option, selected && { backgroundColor: colors.surface }]}>
-            <Text variant="subhead" weight={selected ? '700' : '500'} tone={selected ? 'primary' : 'secondary'}>
+            <Text variant="subhead" weight={selected ? 'semibold' : 'medium'} tone={selected ? 'primary' : 'secondary'}>
               {o.label}
             </Text>
           </Pressable>
@@ -32,8 +33,6 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', borderRadius: 999, padding: 3 },
-  option: { flex: 1, alignItems: 'center', paddingVertical: space.sm, borderRadius: 999 },
+  track: { flexDirection: 'row', borderRadius: radius.pill, padding: space.xxs },
+  option: { flex: 1, alignItems: 'center', paddingVertical: space.sm, borderRadius: radius.pill },
 });
-
-export const SegmentedSpacer = () => <View style={{ height: space.md }} />;

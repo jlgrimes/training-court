@@ -10,7 +10,7 @@ import { useAuth } from '@/auth/auth-provider';
 import { DEMO_LOG } from '@/data/demo-log';
 import { useImportLog, useUserData } from '@/data/queries';
 import { t } from '@/i18n';
-import { archetypeLabel, Button, DeckSprites, GlassSurface, haptics, Icon, radius, ResultBadge, space, Text, useTheme } from '@/ui';
+import { archetypeLabel, Button, DeckSprites, GlassSurface, hairline, haptics, Icon, radius, ResultBadge, size, space, Text, useTheme } from '@/ui';
 
 export const FORMAT_KEY = 'tc.lastLogFormat';
 
@@ -79,7 +79,7 @@ export function useQuickImport() {
 }
 
 /** The one import button. On iOS it's the system paste control, so there's no "Allow Paste" prompt. */
-export function ImportButton({ quick }: { quick: ReturnType<typeof useQuickImport> }) {
+export function ImportButton({ quick, hint }: { quick: ReturnType<typeof useQuickImport>; hint?: boolean }) {
   const { colors } = useTheme();
   if (quick.pending) {
     return (
@@ -97,22 +97,26 @@ export function ImportButton({ quick }: { quick: ReturnType<typeof useQuickImpor
           displayMode="iconAndLabel"
           cornerStyle="capsule"
           backgroundColor={colors.accent as string}
-          foregroundColor="#FFFFFF"
+          foregroundColor={colors.onAccent as string}
           style={styles.paste}
           onPress={(data) => void quick.run(data.type === 'text' ? data.text : null)}
         />
-        <Text variant="caption" tone="secondary" style={styles.center}>
-          Export a game in PTCG Live, then tap Paste. It's saved instantly.
-        </Text>
+        {hint ? (
+          <Text variant="footnote" tone="secondary" align="center">
+            Export a game in PTCG Live, then tap Paste. It's saved instantly.
+          </Text>
+        ) : null}
       </View>
     );
   }
   return (
     <View style={styles.wrap}>
-      <Button title="Import from clipboard" size="lg" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={18} color={colors.onAccent} />} onPress={() => void quick.fromClipboard()} />
-      <Text variant="caption" tone="secondary" style={styles.center}>
-        Export a game in PTCG Live, then tap import. It's saved instantly.
-      </Text>
+      <Button title="Import from clipboard" size="lg" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onAccent} />} onPress={() => void quick.fromClipboard()} />
+      {hint ? (
+        <Text variant="footnote" tone="secondary" align="center">
+          Export a game in PTCG Live, then tap import. It's saved instantly.
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -140,15 +144,15 @@ export function SavedToast({ quick }: { quick: ReturnType<typeof useQuickImport>
         }}>
         <GlassSurface style={[styles.toast, { borderColor: colors.win }]}>
           <Animated.View entering={ZoomIn.delay(120).springify()}>
-            <Icon sf="checkmark.circle.fill" md="check_circle" size={26} color={colors.win} />
+            <Icon sf="checkmark.circle.fill" md="check_circle" size={size.icon.xl} color={colors.win} />
           </Animated.View>
           <View style={styles.flex}>
             <Text variant="headline">{t('battleLogs.input.importSuccess', 'Battle log imported.')}</Text>
             <Text variant="footnote" tone="secondary" numberOfLines={1}>
-              vs {archetypeLabel(saved.oppArchetype, 'Unknown deck')} · tap to view or edit
+              vs {archetypeLabel(saved.oppArchetype, 'Unknown deck')} · Tap to view
             </Text>
           </View>
-          <DeckSprites archetype={saved.oppArchetype} size={32} />
+          <DeckSprites archetype={saved.oppArchetype} size={size.sprite.sm} />
           <ResultBadge result={saved.result} />
         </GlassSurface>
       </Pressable>
@@ -157,10 +161,9 @@ export function SavedToast({ quick }: { quick: ReturnType<typeof useQuickImport>
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.xs },
-  paste: { height: 52, width: '100%' },
-  center: { textAlign: 'center' },
-  pending: { height: 52, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
-  toast: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, borderWidth: 1 },
-  flex: { flex: 1, gap: 2 },
+  wrap: { gap: space.sm },
+  paste: { height: size.control.lg, width: '100%' },
+  pending: { height: size.control.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, borderWidth: hairline },
+  flex: { flex: 1, gap: space.xxs },
 });

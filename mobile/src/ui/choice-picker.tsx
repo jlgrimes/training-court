@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { ChoicePickerProps } from './choice-picker.types';
 import { haptics } from './haptics';
 import { Text } from './text';
-import { space, useTheme } from './theme';
+import { radius, space, useTheme } from './theme';
 
 /** Android + web: a row of chips (tap the selected chip again to clear). iOS uses a native menu. */
 export function ChoicePicker({ label, options, value, onChange }: ChoicePickerProps) {
@@ -26,7 +26,7 @@ export function ChoicePicker({ label, options, value, onChange }: ChoicePickerPr
                 onChange(selected ? null : o.value);
               }}
               style={[styles.chip, { backgroundColor: selected ? colors.accent : colors.surfaceMuted }]}>
-              <Text variant="footnote" weight="600" tone={selected ? 'onAccent' : 'primary'}>
+              <Text variant="footnote" weight="semibold" tone={selected ? 'onAccent' : 'primary'}>
                 {o.label}
               </Text>
             </Pressable>
@@ -40,5 +40,5 @@ export function ChoicePicker({ label, options, value, onChange }: ChoicePickerPr
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   chips: { gap: space.xs },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
+  chip: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.pill },
 });

@@ -19,5 +19,5 @@ export function SectionHeader({ title, trailing }: { title: string; trailing?: s
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: space.xs, paddingTop: space.xl, paddingBottom: space.sm },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: space.xs, paddingTop: space.xxl, paddingBottom: space.xs },
 });

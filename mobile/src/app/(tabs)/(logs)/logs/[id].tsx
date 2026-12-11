@@ -32,22 +32,16 @@ export default function LogDetailScreen() {
   else if (!parsed || 'error' in parsed) body = <ErrorState message={parsed && 'error' in parsed ? parsed.error : 'Could not read this log.'} />;
   else {
     const row = log.data;
-    const meta = [turnOrderLabel(row.turn_order), row.format, `${dayLabel(row.created_at)} at ${timeLabel(row.created_at)}`].filter(Boolean);
+    const turns = Math.max(0, parsed.log.sections.length - 1);
+    const meta = [turnOrderLabel(row.turn_order), row.format, turns ? turns + ' turns' : null, `${dayLabel(row.created_at)} at ${timeLabel(row.created_at)}`].filter(Boolean);
     body = (
       <>
         <MatchupCard log={parsed.log} myDeck={row.archetype} oppDeck={row.opp_archetype} />
-        <Card muted style={styles.meta}>
-          {meta.map((m) => (
-            <Text key={m} variant="subhead" tone="secondary">
-              {m}
-            </Text>
-          ))}
-          <Text variant="subhead" tone="secondary">
-            {Math.max(0, parsed.log.sections.length - 1)} turns
-          </Text>
-        </Card>
+        <Text variant="footnote" tone="secondary" align="center" style={styles.meta}>
+          {meta.join(' · ')}
+        </Text>
         {row.notes ? (
-          <Card>
+          <Card style={styles.notes}>
             <Text variant="overline" tone="secondary">
               Notes
             </Text>
@@ -73,5 +67,6 @@ export default function LogDetailScreen() {
 
 const styles = StyleSheet.create({
   gap: { gap: space.sm },
-  meta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.xs, paddingVertical: space.md },
+  meta: { paddingHorizontal: space.lg, paddingVertical: space.xs },
+  notes: { gap: space.xs },
 });

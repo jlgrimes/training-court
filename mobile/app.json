@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "icon": "./assets/training-court.icon",
       "appleTeamId": "MR26CCZ496",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -33,14 +33,14 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#4F5BFF",
+        "backgroundColor": "#5462FF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.trainingcourt.mobile",
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "output": "single",
@@ -52,11 +52,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#4F5BFF",
+          "backgroundColor": "#5462FF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 96,
+          "imageWidth": 88,
           "dark": {
-            "backgroundColor": "#1B1F5E",
+            "backgroundColor": "#14163F",
             "image": "./assets/images/splash-icon.png"
           }
         }

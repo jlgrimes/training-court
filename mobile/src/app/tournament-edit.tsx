@@ -10,7 +10,7 @@ import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
 import { categoryLabel, placementLabel, TOURNAMENT_CATEGORIES, TOURNAMENT_PLACEMENTS } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
-import { archetypeLabel, Button, Card, ChoicePicker, DateField, DeckSprites, haptics, Icon, PressableCard, space, Text, TextField, useTheme } from '@/ui';
+import { archetypeLabel, Button, Card, ChoicePicker, DateField, DeckSprites, haptics, Icon, PressableCard, size, space, Text, TextField, useTheme } from '@/ui';
 
 /** Stored dates are the picked calendar day at 12:00 UTC; show that same day locally. */
 export const storedDay = (iso: string) => {
@@ -100,14 +100,14 @@ export default function TournamentEditScreen() {
         </Card>
 
         <PressableCard onPress={() => openDeckPicker(deck ?? '', 'Your deck', (v) => setDeck(v || null))} style={styles.deck}>
-          {deck ? <DeckSprites archetype={deck} size={44} /> : <Icon sf="plus.circle.fill" md="add_circle" size={30} color={colors.accent} />}
+          {deck ? <DeckSprites archetype={deck} size={size.sprite.md} /> : <Icon sf="plus.circle.fill" md="add_circle" size={size.icon.xl} color={colors.accent} />}
           <View style={styles.flex}>
             <Text variant="overline" tone="secondary">
               {t('battleLogs.input.yourDeck', 'Your deck')}
             </Text>
-            <Text variant="headline">{deck ? archetypeLabel(deck) : 'Pick your deck'}</Text>
+            <Text variant="headline" numberOfLines={1}>{deck ? archetypeLabel(deck) : 'Pick your deck'}</Text>
           </View>
-          <Icon sf="chevron.right" md="chevron_right" size={14} color={colors.textSecondary} />
+          <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} />
         </PressableCard>
 
         {save.isError ? (

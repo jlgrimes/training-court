@@ -23,7 +23,7 @@ export default function LogsScreen() {
         md="content_paste"
         title="No battle logs yet"
         message="Copy a game log from Pokémon TCG Live and import it here."
-        action={<ImportButton quick={quick} />}
+        action={<ImportButton quick={quick} hint />}
       />
     );
   else
