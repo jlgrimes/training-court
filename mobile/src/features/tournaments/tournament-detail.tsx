@@ -9,7 +9,7 @@ import { Screen } from '@/features/screen';
 import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { dateRangeLabel } from '@/lib/dates';
-import { archetypeLabel, Button, Card, PressableCard, DeckSprites, EmptyState, ErrorState, GameResults, LoadingState, ResultBadge, SectionHeader, space, StatTile, Text, useTheme } from '@/ui';
+import { archetypeLabel, Button, Card, PressableCard, DeckSprites, EmptyState, ErrorState, GameColumns, LoadingState, ResultBadge, SectionHeader, space, StatTile, Text, useTheme } from '@/ui';
 
 function Chip({ label }: { label: string }) {
   const { colors } = useTheme();
@@ -22,8 +22,9 @@ function Chip({ label }: { label: string }) {
   );
 }
 
-function RoundRow({ round, onPress }: { round: Round; onPress: () => void }) {
+function RoundRow({ round, onPress, showGames }: { round: Round; onPress: () => void; showGames: boolean }) {
   const { colors } = useTheme();
+  const title = round.match_end_reason && !round.deck ? round.match_end_reason : archetypeLabel(round.deck);
   return (
     <PressableCard onPress={onPress} style={styles.round}>
       <View style={[styles.roundNum, { backgroundColor: colors.surfaceMuted }]}>
@@ -31,18 +32,19 @@ function RoundRow({ round, onPress }: { round: Round; onPress: () => void }) {
           R{round.round_num}
         </Text>
       </View>
-      <DeckSprites archetype={round.deck} size={36} />
+      <DeckSprites archetype={round.deck} size={32} />
       <View style={styles.flex}>
-        <Text variant="headline" numberOfLines={1}>
-          {round.match_end_reason && !round.deck ? round.match_end_reason : archetypeLabel(round.deck)}
+        <Text variant="headline" numberOfLines={2}>
+          {title}
         </Text>
-        {round.result.length > 1 ? <GameResults results={round.result} /> : null}
+        {round.match_end_reason && round.deck ? (
+          <Text variant="caption" weight="700" tone="secondary" numberOfLines={1}>
+            {round.match_end_reason}
+          </Text>
+        ) : null}
       </View>
-      {round.match_end_reason ? (
-        <Text variant="footnote" weight="700" tone="secondary">
-          {round.match_end_reason}
-        </Text>
-      ) : null}
+      {/* Fixed-width right-hand columns: game 1/2/3 chips, then the round result pill. */}
+      {showGames ? <GameColumns results={round.result ?? []} /> : null}
       <ResultBadge result={convertGameResultsToRoundResult(round.result ?? [])} size="lg" />
     </PressableCard>
   );
@@ -84,7 +86,7 @@ export function TournamentDetail({ id, game }: { id: string; game: Game }) {
         </Card>
         <SectionHeader title="Rounds" trailing={rounds.length ? `${rounds.length}` : undefined} />
         {rounds.map((r) => (
-          <RoundRow key={r.id} round={r} onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } })} />
+          <RoundRow key={r.id} round={r} showGames={rounds.some((x) => (x.result?.length ?? 0) > 1)} onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } })} />
         ))}
         {!rounds.length ? <EmptyState sf="list.number" md="format_list_numbered" title="No rounds yet" message="Log each round as you play." /> : null}
         <Button title={'Add round ' + (rounds.length + 1)} variant="glass" onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundNum: String(rounds.length + 1) } })} />
@@ -108,7 +110,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs },
   chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   stats: { flexDirection: 'row', gap: space.md, marginTop: space.md, alignSelf: 'stretch', paddingHorizontal: space.sm },
-  round: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  roundNum: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  round: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.md },
+  roundNum: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, gap: 4 },
 });

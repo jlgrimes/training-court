@@ -1,9 +1,15 @@
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { space, useTheme } from '@/ui';
 
-/** Scrolling page that sits under the (Liquid Glass) large-title header and caps width on desktop. */
+/**
+ * Scrolling page that sits under the (Liquid Glass) large-title header and caps width on desktop.
+ * Content is wrapped in a native SafeAreaView for the left/right edges, so devices with side
+ * sensor strips, landscape notches or a side tab bar never draw content underneath them. Top and
+ * bottom are handled by the navigation header / tab bar via contentInsetAdjustmentBehavior.
+ */
 export function Screen({
   children,
   refreshing,
@@ -30,7 +36,9 @@ export function Screen({
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
       contentContainerStyle={sheet ? styles.sheetContainer : styles.container}>
-      <View style={[styles.inner, sheet && styles.sheetInner, contentStyle]}>{children}</View>
+      <SafeAreaView edges={['left', 'right']} style={[styles.inner, sheet && styles.sheetInner, contentStyle]}>
+        {children}
+      </SafeAreaView>
     </ScrollView>
   );
   if (!sheet) return scroll;

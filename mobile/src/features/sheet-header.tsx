@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptics, space, Text, useTheme } from '@/ui';
 
@@ -6,7 +7,7 @@ import { haptics, space, Text, useTheme } from '@/ui';
 export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel', actionLabel, onAction, actionDisabled }: { title: string; onCancel: () => void; cancelLabel?: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.bar, { borderBottomColor: colors.border }]}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.bar, { borderBottomColor: colors.border }]}>
       <Pressable accessibilityRole="button" hitSlop={12} onPress={onCancel} style={styles.side}>
         <Text variant="body" style={{ color: colors.accent }}>
           {cancelLabel}
@@ -31,7 +32,7 @@ export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel', actionLab
           </Pressable>
         ) : null}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

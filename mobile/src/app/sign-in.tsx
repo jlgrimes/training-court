@@ -42,7 +42,7 @@ export default function SignInScreen() {
         style={StyleSheet.absoluteFill}
       />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24, paddingLeft: insets.left + space.xl, paddingRight: insets.right + space.xl }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.inner}>
             <View style={styles.spriteRow}>
               <DeckSprites archetype="dragapult" size={72} />
@@ -106,7 +106,7 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingHorizontal: space.xl },
+  scroll: { flexGrow: 1 },
   inner: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: space.md },
   spriteRow: { flexDirection: 'row', justifyContent: 'center', gap: space.xs, marginBottom: space.sm },
   center: { textAlign: 'center' },

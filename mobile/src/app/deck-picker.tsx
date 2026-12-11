@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { useLogs } from '@/data/queries';
@@ -61,6 +62,7 @@ export default function DeckPickerScreen() {
       <View collapsable={false} style={{ backgroundColor: colors.background }}>
         <SheetHeader title={params.title ?? t('battleLogs.input.yourDeck', 'Your deck')} onCancel={() => router.back()} actionLabel="Done" onAction={() => done()} />
       </View>
+      <SafeAreaView edges={['left', 'right']} style={styles.flex}>
       <FlatList
         data={results}
         keyExtractor={(n) => n}
@@ -141,6 +143,7 @@ export default function DeckPickerScreen() {
           );
         }}
       />
+      </SafeAreaView>
     </>
   );
 }

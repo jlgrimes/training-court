@@ -3,7 +3,7 @@
     "name": "Training Court",
     "slug": "training-court",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "trainingcourt",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "icon": "./assets/training-court.icon",
       "appleTeamId": "MR26CCZ496",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -40,7 +40,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.trainingcourt.mobile",
-      "versionCode": 1
+      "versionCode": 2
     },
     "web": {
       "output": "single",
