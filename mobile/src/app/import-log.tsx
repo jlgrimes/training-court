@@ -158,7 +158,7 @@ export default function ImportLogScreen() {
         actionDisabled={!meta?.result || mutation.isPending}
         onAction={save}
       />
-      <Screen contentStyle={styles.content}>
+      <Screen sheet contentStyle={styles.content}>
         {!log ? (
           <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.section}>
             <View style={styles.hero}>

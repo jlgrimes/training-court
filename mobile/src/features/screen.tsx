@@ -9,17 +9,20 @@ export function Screen({
   refreshing,
   onRefresh,
   contentStyle,
+  sheet,
 }: {
   children: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Inside a formSheet under a SheetHeader: no automatic inset (it would slide content under the header). */
+  sheet?: boolean;
 }) {
   const { colors } = useTheme();
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentInsetAdjustmentBehavior="automatic"
+      contentInsetAdjustmentBehavior={sheet ? 'never' : 'automatic'}
       keyboardDismissMode="interactive"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
       contentContainerStyle={styles.container}>

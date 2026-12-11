@@ -65,6 +65,7 @@ export default function DeckPickerScreen() {
         numColumns={4}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        contentInsetAdjustmentBehavior="never"
         contentContainerStyle={styles.list}
         columnWrapperStyle={styles.row}
         ListHeaderComponent={
