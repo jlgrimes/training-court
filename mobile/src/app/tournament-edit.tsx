@@ -79,8 +79,7 @@ export default function TournamentEditScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <SheetHeader title={title} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />
-      <Screen sheet contentStyle={styles.content}>
+      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={title} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />}>
         <Card style={styles.section}>
           <TextField value={name} onChangeText={setName} placeholder={t('tournaments.create.namePlaceholder', 'Tournament name')} autoFocus={!editing} returnKeyType="done" />
           <DateField

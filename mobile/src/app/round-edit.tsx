@@ -125,8 +125,7 @@ export default function RoundEditScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <SheetHeader title={`${t('tournaments.rounds.round', 'Round')} ${roundNum}`} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />
-      <Screen sheet contentStyle={styles.content}>
+      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={`${t('tournaments.rounds.round', 'Round')} ${roundNum}`} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />}>
         <Card style={styles.section}>
           <Text variant="overline" tone="secondary">
             Match ended early?

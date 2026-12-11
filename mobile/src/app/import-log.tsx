@@ -150,15 +150,14 @@ export default function ImportLogScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <SheetHeader
+      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader
         title={log ? t('battleLogs.input.reviewTitle', 'Review battle log') : t('battleLogs.input.addLog', 'Add log')}
         onCancel={() => router.back()}
         cancelLabel={t('common.cancel', 'Cancel')}
         actionLabel={log ? 'Save' : undefined}
         actionDisabled={!meta?.result || mutation.isPending}
         onAction={save}
-      />
-      <Screen sheet contentStyle={styles.content}>
+      />}>
         {!log ? (
           <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.section}>
             <View style={styles.hero}>

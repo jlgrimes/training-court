@@ -58,7 +58,6 @@ export default function DeckPickerScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <SheetHeader title={params.title ?? t('battleLogs.input.yourDeck', 'Your deck')} onCancel={() => router.back()} actionLabel="Done" onAction={() => done()} />
       <FlatList
         data={results}
         keyExtractor={(n) => n}
@@ -70,6 +69,7 @@ export default function DeckPickerScreen() {
         columnWrapperStyle={styles.row}
         ListHeaderComponent={
           <View style={styles.header}>
+            <View style={styles.bleed}><SheetHeader title={params.title ?? t('battleLogs.input.yourDeck', 'Your deck')} onCancel={() => router.back()} actionLabel="Done" onAction={() => done()} /></View>
             <View style={styles.slots}>
               {Array.from({ length: MAX_SPRITES }, (_, i) => {
                 const name = picked[i];
@@ -147,6 +147,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { paddingHorizontal: space.lg, paddingBottom: 60, gap: space.sm },
   header: { gap: space.md, paddingBottom: space.sm },
+  bleed: { marginHorizontal: -space.lg },
   slots: { flexDirection: 'row', gap: space.md, justifyContent: 'center', paddingTop: space.sm },
   slot: { width: 110, height: 110, borderRadius: radius.lg, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   slotInner: { alignItems: 'center', gap: space.xs, width: '100%', height: '100%', justifyContent: 'center' },
