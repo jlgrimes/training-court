@@ -20,7 +20,7 @@ export default function ProfileScreen() {
     <Screen>
       <View style={styles.hero}>
         <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-          <Text variant="title1" tone="onAccent" rounded weight="black">
+          <Text variant="title1" tone="onAccent" weight="black">
             {initial}
           </Text>
         </View>

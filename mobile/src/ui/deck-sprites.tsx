@@ -45,7 +45,7 @@ export function DeckSprites({ archetype, size, fixed }: { archetype: string | nu
   if (parts.length === 0) {
     const dot = (
       <View style={[styles.unknown, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceMuted }]}>
-        <Text variant="headline" tone="tertiary" rounded>
+        <Text variant="headline" tone="tertiary">
           ?
         </Text>
       </View>

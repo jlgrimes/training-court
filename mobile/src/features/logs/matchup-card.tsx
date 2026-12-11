@@ -55,7 +55,7 @@ export function MatchupCard({ log, myDeck, oppDeck }: { log: BattleLog; myDeck: 
       <View style={styles.row}>
         <Side label="You" name={me.name} archetype={myDeck ?? me.deck} result={me.result} taken={taken(me.name)} />
         <View style={styles.vs}>
-          <Text variant="footnote" tone="tertiary" rounded weight="black">
+          <Text variant="footnote" tone="tertiary" weight="black">
             VS
           </Text>
         </View>

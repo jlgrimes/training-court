@@ -28,7 +28,7 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
             {index === 0 ? 'Setup' : turn.turnTitle}
           </Text>
           {prizes.length === 2 ? (
-            <Text variant="footnote" tone="secondary" rounded>
+            <Text variant="footnote" tone="secondary">
               Prizes left {prizes.map(([name, n]) => `${samePtcglUsername(name, me) ? 'You' : 'Opp'} ${n}`).join(' · ')}
             </Text>
           ) : null}

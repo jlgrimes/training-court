@@ -13,15 +13,34 @@ export const { brand, palette, typeScale, fontWeight, space, radius, size, opaci
 /** One physical pixel, for separators and card outlines. */
 export const hairline = StyleSheet.hairlineWidth;
 
-export const fonts = Platform.select({
-  ios: { sans: undefined, rounded: 'ui-rounded', mono: 'ui-monospace' },
-  web: {
-    sans: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
-    rounded: 'ui-rounded, SF Pro Rounded, system-ui, sans-serif',
-    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  },
-  default: { sans: undefined, rounded: undefined, mono: 'monospace' },
-}) as { sans?: string; rounded?: string; mono: string };
+/**
+ * Geist Sans, the website's typeface. Each weight is its own font file, so text picks the file for
+ * its weight (see fontForWeight) instead of relying on synthetic bolding.
+ */
+export const fonts = {
+  sans: 'Geist-Regular',
+  medium: 'Geist-Medium',
+  semibold: 'Geist-SemiBold',
+  bold: 'Geist-Bold',
+  mono: Platform.select({ ios: 'ui-monospace', default: 'monospace' }) as string,
+};
+
+/** Font files to load at startup (expo-font). */
+export const fontAssets = {
+  'Geist-Regular': require('../../assets/fonts/Geist-Regular.ttf'),
+  'Geist-Medium': require('../../assets/fonts/Geist-Medium.ttf'),
+  'Geist-SemiBold': require('../../assets/fonts/Geist-SemiBold.ttf'),
+  'Geist-Bold': require('../../assets/fonts/Geist-Bold.ttf'),
+};
+
+export function fontForWeight(weight: string | undefined, mono = false) {
+  if (mono) return fonts.mono;
+  const w = Number(weight ?? 400);
+  if (w >= 700) return fonts.bold;
+  if (w >= 600) return fonts.semibold;
+  if (w >= 500) return fonts.medium;
+  return fonts.sans;
+}
 
 export function useTheme() {
   const dark = useColorScheme() === 'dark';

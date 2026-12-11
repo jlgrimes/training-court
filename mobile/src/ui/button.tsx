@@ -21,7 +21,7 @@ export type ButtonProps = {
 export function Button({ title, onPress, variant = 'primary', size: s = 'md', icon, loading, disabled, style, testID }: ButtonProps) {
   const { colors } = useTheme();
   const height = size.control[s];
-  const fg = variant === 'primary' ? colors.onAccent : variant === 'destructive' ? colors.loss : variant === 'ghost' ? colors.accent : colors.text;
+  const fg = variant === 'primary' ? colors.onButtonPrimary : variant === 'destructive' ? colors.loss : variant === 'ghost' ? colors.accent : colors.text;
   const content = (
     <View style={[styles.content, { height }]}>
       {loading ? <ActivityIndicator color={fg} /> : icon}
@@ -50,7 +50,7 @@ export function Button({ title, onPress, variant = 'primary', size: s = 'md', ic
         <View
           style={[
             styles.shape,
-            variant === 'primary' && { backgroundColor: colors.accent },
+            variant === 'primary' && { backgroundColor: colors.buttonPrimary },
             (variant === 'secondary' || variant === 'destructive') && { backgroundColor: colors.surfaceMuted },
           ]}>
           {content}

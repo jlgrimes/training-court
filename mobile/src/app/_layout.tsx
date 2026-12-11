@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
-import { radius, useTheme } from '@/ui';
+import { fontAssets, radius, useTheme } from '@/ui';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -14,12 +15,14 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30
 function RootNavigator() {
   const { ready, userId } = useAuth();
   const { dark, colors } = useTheme();
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  const fontsReady = fontsLoaded || !!fontError;
 
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+    if (ready && fontsReady) void SplashScreen.hideAsync();
+  }, [ready, fontsReady]);
 
-  if (!ready) return null;
+  if (!ready || !fontsReady) return null;
 
   const base = dark ? DarkTheme : DefaultTheme;
   const navTheme = { ...base, colors: { ...base.colors, primary: colors.accent, background: colors.background, card: colors.background, text: colors.text, border: colors.border } };

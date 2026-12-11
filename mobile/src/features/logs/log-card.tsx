@@ -3,18 +3,19 @@ import { StyleSheet, View } from 'react-native';
 
 import type { LogListItem } from '@/data/types';
 import { timeLabel } from '@/lib/dates';
-import { archetypeLabel, DeckSprites, PressableCard, ResultBadge, size, space, Text } from '@/ui';
+import { archetypeLabel, DeckSprites, PressableCard, size, space, Text } from '@/ui';
 
 export const turnOrderLabel = (t: string | null | undefined) => (t === '1' ? 'Went first' : t === '2' ? 'Went second' : null);
 
-/** One game: who you played (sprites + name), when, and the result. Your own deck lives on the detail screen. */
+/** One game, styled like a website battle row: result-tinted fill (no badge), opponent sprites + name, turn order and time. */
 export function LogCard({ log }: { log: LogListItem }) {
   const meta = [turnOrderLabel(log.turn_order), timeLabel(log.created_at)].filter(Boolean).join(' · ');
   return (
     <PressableCard
       accessibilityRole="button"
-      accessibilityLabel={`${archetypeLabel(log.archetype)} versus ${archetypeLabel(log.opp_archetype)}`}
+      accessibilityLabel={`${archetypeLabel(log.archetype)} versus ${archetypeLabel(log.opp_archetype)}, ${log.result === 'W' ? 'win' : log.result === 'L' ? 'loss' : log.result === 'T' ? 'tie' : 'no result'}`}
       onPress={() => router.push({ pathname: '/logs/[id]', params: { id: log.id } })}
+      result={log.result}
       style={styles.card}>
       <DeckSprites archetype={log.opp_archetype} size={size.sprite.md} fixed />
       <View style={styles.text}>
@@ -25,7 +26,6 @@ export function LogCard({ log }: { log: LogListItem }) {
           {meta}
         </Text>
       </View>
-      <ResultBadge result={log.result} />
     </PressableCard>
   );
 }

@@ -187,8 +187,8 @@ export default function ImportLogScreen() {
                 acceptedContentTypes={['plain-text']}
                 displayMode="iconAndLabel"
                 cornerStyle="capsule"
-                backgroundColor={colors.accent as string}
-                foregroundColor={colors.onAccent as string}
+                backgroundColor={colors.buttonPrimary as string}
+                foregroundColor={colors.onButtonPrimary as string}
                 style={styles.pasteButton}
                 onPress={(data) => {
                   haptics.tap();
@@ -196,7 +196,7 @@ export default function ImportLogScreen() {
                 }}
               />
             ) : (
-              <Button title="Paste from clipboard" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onAccent} />} size="lg" onPress={pasteFallback} />
+              <Button title="Paste from clipboard" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} size="lg" onPress={pasteFallback} />
             )}
             {pasteError ? (
               <Text variant="footnote" tone="loss" align="center">

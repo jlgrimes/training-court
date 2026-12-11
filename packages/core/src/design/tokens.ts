@@ -45,7 +45,7 @@ export const neutral = {
 /* ------------------------------------------------------------------ color */
 
 export interface Palette {
-  /** Page background (grouped-list gray in light, true black in dark like iOS). */
+  /** Page background: white in light, slate-950 in dark, like the website. */
   background: string;
   /** Raised content: cards, rows, sheets. */
   surface: string;
@@ -67,24 +67,42 @@ export interface Palette {
   tie: string;
   tieSoft: string;
   prize: string;
+  /** Row fills, same as the website's result-tinted rows (logs list, tournament rounds). */
+  rowWin: string;
+  rowLoss: string;
+  rowTie: string;
+  /** Result text on tinted log rows (emerald-700 / red-700 light; emerald-300 / red-300 dark). */
+  rowWinText: string;
+  rowLossText: string;
+  rowTieText: string;
+  /** Result text on tinted round rows (emerald-600 / red-600 / yellow-600 light). */
+  rowWinTextStrong: string;
+  rowLossTextStrong: string;
+  rowTieTextStrong: string;
+  /** Website primary button: dark navy (slate-900) in light, near-white in dark. */
+  buttonPrimary: string;
+  onButtonPrimary: string;
   /** Brand hero gradient (sign-in, splash). */
   heroFrom: string;
   heroTo: string;
 }
 
 export const palette: { light: Palette; dark: Palette } = {
+  // Neutrals follow the website's shadcn theme (app/globals.css): white / slate backgrounds,
+  // slate muted text and borders. Result fills are the website's row colors (Tailwind
+  // emerald / red / yellow 100 in light, 900 in dark).
   light: {
-    background: '#F2F2F7',
-    surface: neutral[0],
-    surfaceMuted: '#EEEEF3',
+    background: '#FFFFFF',
+    surface: '#FFFFFF',
+    surfaceMuted: '#F1F5F9',
     surfaceGlass: 'rgba(255,255,255,0.72)',
-    border: 'rgba(9,9,11,0.07)',
-    text: neutral[950],
-    textSecondary: neutral[600],
-    textTertiary: neutral[400],
+    border: '#E2E8F0',
+    text: '#020817',
+    textSecondary: '#64748B',
+    textTertiary: '#94A3B8',
     accent: brand[500],
     accentSoft: 'rgba(84,98,255,0.11)',
-    onAccent: neutral[0],
+    onAccent: '#FFFFFF',
     win: '#16A34A',
     winSoft: 'rgba(22,163,74,0.12)',
     loss: '#E5484D',
@@ -93,20 +111,31 @@ export const palette: { light: Palette; dark: Palette } = {
     tieSoft: 'rgba(142,142,147,0.16)',
     prize: '#F5B517',
     heroFrom: brand[200],
-    heroTo: '#F2F2F7',
+    heroTo: '#FFFFFF',
+    rowWin: '#D1FAE5',
+    rowLoss: '#FEE2E2',
+    rowTie: '#FEF9C3',
+    rowWinText: '#047857',
+    rowLossText: '#B91C1C',
+    rowTieText: '#A16207',
+    rowWinTextStrong: '#059669',
+    rowLossTextStrong: '#DC2626',
+    rowTieTextStrong: '#CA8A04',
+    buttonPrimary: '#0F172A',
+    onButtonPrimary: '#F8FAFC',
   },
   dark: {
-    background: neutral[1000],
-    surface: '#151518',
-    surfaceMuted: '#222227',
-    surfaceGlass: 'rgba(28,28,32,0.72)',
-    border: 'rgba(255,255,255,0.08)',
-    text: neutral[50],
-    textSecondary: neutral[400],
-    textTertiary: '#63636E',
+    background: '#020817',
+    surface: '#020817',
+    surfaceMuted: '#1E293B',
+    surfaceGlass: 'rgba(15,23,42,0.72)',
+    border: '#1E293B',
+    text: '#F8FAFC',
+    textSecondary: '#94A3B8',
+    textTertiary: '#64748B',
     accent: brand[400],
     accentSoft: 'rgba(128,137,255,0.18)',
-    onAccent: neutral[0],
+    onAccent: '#FFFFFF',
     win: '#30D17C',
     winSoft: 'rgba(48,209,124,0.16)',
     loss: '#FF5C63',
@@ -115,15 +144,26 @@ export const palette: { light: Palette; dark: Palette } = {
     tieSoft: 'rgba(142,142,147,0.22)',
     prize: '#FFC93D',
     heroFrom: brand[900],
-    heroTo: neutral[1000],
+    heroTo: '#020817',
+    rowWin: '#064E3B',
+    rowLoss: '#7F1D1D',
+    rowTie: '#713F12',
+    rowWinText: '#6EE7B7',
+    rowLossText: '#FCA5A5',
+    rowTieText: '#FDE047',
+    rowWinTextStrong: '#6EE7B7',
+    rowLossTextStrong: '#FCA5A5',
+    rowTieTextStrong: '#FDE047',
+    buttonPrimary: '#F8FAFC',
+    onButtonPrimary: '#0F172A',
   },
 };
 
 /* ------------------------------------------------------------------ type */
 
 /**
- * Type pairing: SF Pro (system sans) for UI text, SF Pro Rounded for numbers, badges and the
- * wordmark. Sizes follow the iOS Dynamic Type "Large" defaults.
+ * Type: Geist Sans, the website's font (app/layout.tsx), for every role. Sizes follow the iOS
+ * Dynamic Type "Large" defaults.
  */
 export type FontFamilyRole = 'sans' | 'rounded' | 'mono';
 export type FontWeight = '400' | '500' | '600' | '700' | '800' | '900';
@@ -142,7 +182,7 @@ export interface TypeStyle {
 
 export const typeScale = {
   /** Brand wordmark / hero titles. */
-  display: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.4, family: 'rounded' },
+  display: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.4, family: 'sans' },
   title1: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.3, family: 'sans' },
   title2: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.2, family: 'sans' },
   title3: { fontSize: 20, lineHeight: 25, fontWeight: '600', family: 'sans' },
@@ -155,10 +195,10 @@ export const typeScale = {
   /** Section labels: small caps-style, tracked. */
   overline: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6, family: 'sans', uppercase: true },
   /** Big numbers (record, win rate). */
-  stat: { fontSize: 32, lineHeight: 36, fontWeight: '800', letterSpacing: -0.5, family: 'rounded', tabular: true },
-  statSmall: { fontSize: 20, lineHeight: 24, fontWeight: '700', family: 'rounded', tabular: true },
+  stat: { fontSize: 32, lineHeight: 36, fontWeight: '800', letterSpacing: -0.5, family: 'sans', tabular: true },
+  statSmall: { fontSize: 20, lineHeight: 24, fontWeight: '700', family: 'sans', tabular: true },
   /** W / L / T chips and WIN / LOSS / TIE pills. */
-  badge: { fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0.4, family: 'rounded', tabular: true },
+  badge: { fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0.4, family: 'sans', tabular: true },
   mono: { fontSize: 13, lineHeight: 18, fontWeight: '400', family: 'mono' },
 } as const satisfies Record<string, TypeStyle>;
 
@@ -196,6 +236,9 @@ export const size = {
   formRowMinHeight: 44,
   /** Fixed-width YYYY-MM-DD input on web/desktop. */
   dateInputWidth: 160,
+  /** Original logo wordmark widths (hero = sign-in, like the website landing page at 240px). */
+  logoWidth: 150,
+  logoWidthHero: 240,
   /** Leading label column in form rows ("Game 1"). */
   formLabelWidth: 64,
   editorMinHeight: 140,

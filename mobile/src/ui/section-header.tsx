@@ -10,7 +10,7 @@ export function SectionHeader({ title, trailing }: { title: string; trailing?: s
         {title}
       </Text>
       {trailing ? (
-        <Text variant="footnote" tone="tertiary" rounded>
+        <Text variant="footnote" tone="tertiary">
           {trailing}
         </Text>
       ) : null}

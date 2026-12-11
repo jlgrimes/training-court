@@ -96,8 +96,8 @@ export function ImportButton({ quick, hint }: { quick: ReturnType<typeof useQuic
           acceptedContentTypes={['plain-text']}
           displayMode="iconAndLabel"
           cornerStyle="capsule"
-          backgroundColor={colors.accent as string}
-          foregroundColor={colors.onAccent as string}
+          backgroundColor={colors.buttonPrimary as string}
+          foregroundColor={colors.onButtonPrimary as string}
           style={styles.paste}
           onPress={(data) => void quick.run(data.type === 'text' ? data.text : null)}
         />
@@ -111,7 +111,7 @@ export function ImportButton({ quick, hint }: { quick: ReturnType<typeof useQuic
   }
   return (
     <View style={styles.wrap}>
-      <Button title="Import from clipboard" size="lg" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onAccent} />} onPress={() => void quick.fromClipboard()} />
+      <Button title="Import from clipboard" size="lg" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} onPress={() => void quick.fromClipboard()} />
       {hint ? (
         <Text variant="footnote" tone="secondary" align="center">
           Export a game in PTCG Live, then tap import. It's saved instantly.

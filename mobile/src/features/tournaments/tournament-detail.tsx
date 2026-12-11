@@ -9,7 +9,7 @@ import { Screen } from '@/features/screen';
 import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { dateRangeLabel } from '@/lib/dates';
-import { archetypeLabel, archetypeNames, Button, Card, DeckSprites, EmptyState, ErrorState, GameColumns, hairline, LoadingState, PressableCard, radius, ResultBadge, SectionHeader, size, space, StatTile, Text, useTheme } from '@/ui';
+import { archetypeLabel, archetypeNames, Button, Card, DeckSprites, EmptyState, ErrorState, GameColumns, hairline, LoadingState, normalizeResult, PressableCard, radius, ResultBadge, SectionHeader, size, space, StatTile, Text, useTheme } from '@/ui';
 
 function Chip({ label }: { label: string }) {
   const { colors } = useTheme();
@@ -29,10 +29,13 @@ function RoundRow({ round, onPress, showGames }: { round: Round; onPress: () => 
   const { colors } = useTheme();
   const compact = useWindowDimensions().width < COMPACT_WIDTH;
   const names = archetypeNames(round.deck).slice(0, 2);
+  // Website round rows: tinted by the round result, with the result letters in the matching color.
+  const rr = normalizeResult(convertGameResultsToRoundResult(round.result ?? []));
+  const resultColor = rr === 'W' ? colors.rowWinTextStrong : rr === 'L' ? colors.rowLossTextStrong : rr === 'T' ? colors.rowTieTextStrong : undefined;
   return (
-    <PressableCard onPress={onPress} style={styles.round}>
-      <View style={[styles.roundNum, { backgroundColor: colors.surfaceMuted }]}>
-        <Text variant="footnote" weight="heavy" rounded>
+    <PressableCard onPress={onPress} result={rr} style={styles.round}>
+      <View style={styles.roundNum}>
+        <Text variant="subhead" weight="bold" style={resultColor ? { color: resultColor } : undefined}>
           {round.round_num}
         </Text>
       </View>

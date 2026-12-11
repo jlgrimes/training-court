@@ -1,17 +1,7 @@
 {
-  "fill-specializations": [
-    {
-      "value": {
-        "automatic-gradient": "extended-srgb:0.32941,0.38431,1.00000,1.00000"
-      }
-    },
-    {
-      "appearance": "dark",
-      "value": {
-        "automatic-gradient": "extended-srgb:0.14118,0.15686,0.47843,1.00000"
-      }
-    }
-  ],
+  "fill": {
+    "automatic-gradient": "extended-srgb:0.30980,0.35686,1.00000,1.00000"
+  },
   "groups": [
     {
       "layers": [
