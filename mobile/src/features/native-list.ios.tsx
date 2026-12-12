@@ -3,13 +3,14 @@ import { font, foregroundStyle, listRowBackground, listRowInsets, listRowSeparat
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fonts, haptics, layout, normalizeResult, space, useTheme } from '@/ui';
+import { fonts, haptics, hairline, layout, normalizeResult, radius, space, useTheme } from '@/ui';
 
 import type { NativeListProps } from './native-list.types';
 
 export type { NativeListProps, NativeListSection } from './native-list.types';
 
 const ROW_INSETS = { top: 0, bottom: 0, leading: layout.cardPadding, trailing: layout.cardPadding };
+const CARD_INSETS = { top: 4, bottom: 4, leading: 0, trailing: 0 };
 
 /**
  * iOS: a real SwiftUI List hosted full screen. Rows are React Native content inside RNHostView,
@@ -21,6 +22,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
   const [pending, setPending] = useState<T | null>(null);
 
   const fill = (item: T, selected: boolean) => {
+    if (p.cardRows) return 'transparent';
     if (selected) return colors.accentSoft;
     const r = normalizeResult(p.resultOf?.(item));
     return r === 'W' ? colors.rowWin : r === 'L' ? colors.rowLoss : r === 'T' ? colors.rowTie : colors.surface;
@@ -71,7 +73,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
                       key={id}
                       modifiers={[
                         listRowBackground(fill(item, p.selectedId === id)),
-                        listRowInsets(ROW_INSETS),
+                        listRowInsets(p.cardRows ? CARD_INSETS : ROW_INSETS),
                         listRowSeparator('hidden'),
                         onTapGesture(() => {
                           haptics.tap();
@@ -80,7 +82,11 @@ export function NativeList<T>(p: NativeListProps<T>) {
                         }),
                       ]}>
                       <RNHostView matchContents={{ vertical: true }}>
-                        <View style={styles.row} accessible accessibilityRole="button" accessibilityLabel={p.labelOf(item)}>
+                        <View
+                          style={p.cardRows ? [styles.card, { backgroundColor: p.selectedId === id ? colors.accentSoft : colors.surface, borderColor: p.selectedId === id ? colors.accent : colors.border }] : styles.row}
+                          accessible
+                          accessibilityRole="button"
+                          accessibilityLabel={p.labelOf(item)}>
                           {p.renderRow(item)}
                         </View>
                       </RNHostView>
@@ -134,4 +140,5 @@ const styles = StyleSheet.create({
   header: { gap: layout.rowGap, paddingBottom: space.xs },
   block: { gap: layout.rowGap },
   row: { paddingVertical: space.md },
+  card: { padding: layout.cardPadding, borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: hairline, overflow: 'hidden' },
 });

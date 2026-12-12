@@ -48,6 +48,7 @@ export default function TournamentsScreen() {
     list = (
       <NativeList<TournamentWithRecord>
         edges={edges}
+        cardRows
         sections={years.map((y) => {
           const data = q.data.filter((x) => year(x) === y);
           return { key: y, title: y, trailing: String(data.length), data };

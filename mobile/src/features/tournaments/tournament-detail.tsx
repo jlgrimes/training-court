@@ -1,6 +1,6 @@
 import { convertGameResultsToRoundResult, getRecordObj } from '@training-court/core';
 import { router } from 'expo-router';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useDeleteRound, useTournament } from '@/data/queries';
 import type { Game, Round } from '@/data/types';
@@ -8,7 +8,7 @@ import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
 import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { dateRangeLabel } from '@/lib/dates';
-import { archetypeLabel, archetypeNames, Button, Card, DeckSprites, EmptyState, ErrorState, GameColumns, hairline, LoadingState, normalizeResult, radius, ResultBadge, size, space, StatTile, Text, useTheme } from '@/ui';
+import { archetypeLabel, archetypeParts, Button, Card, DeckSprites, EmptyState, ErrorState, hairline, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, StatTile, Text, useTheme } from '@/ui';
 
 function Chip({ label }: { label: string }) {
   const { colors } = useTheme();
@@ -21,14 +21,17 @@ function Chip({ label }: { label: string }) {
   );
 }
 
-/** Below this width (iPhone Duo, split view) round rows drop the reserved sprite-pair width to keep names readable. */
-const COMPACT_WIDTH = 380;
+/** Game record of one round, e.g. 2-1 (or 1-1-1 with a tie). */
+const roundRecord = (results: string[]) => {
+  const w = results.filter((g) => g === 'W').length;
+  const l = results.filter((g) => g === 'L').length;
+  const t = results.filter((g) => g === 'T').length;
+  return t ? w + '-' + l + '-' + t : w + '-' + l;
+};
 
-/** Round row content: number (in the result color), deck sprites + names, game 1/2/3 chips and the round result pill. */
-function RoundRowBody({ round, showGames }: { round: Round; showGames: boolean }) {
+/** Round row content, space-between: number + opponent deck sprites (no names) on the left, game record on the right. */
+function RoundRowBody({ round }: { round: Round }) {
   const { colors } = useTheme();
-  const compact = useWindowDimensions().width < COMPACT_WIDTH;
-  const names = archetypeNames(round.deck).slice(0, 2);
   const rr = normalizeResult(convertGameResultsToRoundResult(round.result ?? []));
   const resultColor = rr === 'W' ? colors.rowWinTextStrong : rr === 'L' ? colors.rowLossTextStrong : rr === 'T' ? colors.rowTieTextStrong : undefined;
   return (
@@ -38,27 +41,16 @@ function RoundRowBody({ round, showGames }: { round: Round; showGames: boolean }
           {round.round_num}
         </Text>
       </View>
-      <DeckSprites archetype={round.deck} size={size.sprite.sm} fixed={!compact} />
-      <View style={styles.flex}>
-        {names.length ? (
-          names.map((n) => (
-            <Text key={n} variant="subhead" weight="semibold" numberOfLines={1}>
-              {n}
-            </Text>
-          ))
+      <View style={styles.roundLeft}>
+        {archetypeParts(round.deck).length ? (
+          <DeckSprites archetype={round.deck} size={ROW_SPRITE} />
         ) : (
           <Text variant="subhead" weight="semibold" tone={round.match_end_reason ? 'primary' : 'tertiary'} numberOfLines={1}>
             {round.match_end_reason ?? 'Unknown deck'}
           </Text>
         )}
-        {round.match_end_reason && names.length ? (
-          <Text variant="caption" tone="secondary" numberOfLines={1}>
-            {round.match_end_reason}
-          </Text>
-        ) : null}
       </View>
-      {showGames ? <GameColumns results={round.result ?? []} /> : null}
-      <ResultBadge result={convertGameResultsToRoundResult(round.result ?? [])} size="lg" />
+      <Text variant="statSmall">{round.result?.length ? roundRecord(round.result) : '–'}</Text>
     </View>
   );
 }
@@ -80,7 +72,6 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   const rec = getRecordObj(rounds);
   const games = rounds.flatMap((r) => r.result ?? []);
   const gameWins = games.filter((g) => g === 'W').length;
-  const showGames = rounds.some((x) => (x.result?.length ?? 0) > 1);
   const editRound = (r: Round) => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } });
   const addRound = () => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundNum: String(rounds.length + 1) } });
 
@@ -97,14 +88,19 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
         {dateRangeLabel(tournament.date_from, tournament.date_to)}
       </Text>
       <View style={styles.chips}>
-        {[placementLabel(tournament.placement), tournament.format, categoryLabel(tournament.category)].filter(Boolean).map((c) => (
+        {[tournament.format, categoryLabel(tournament.category)].filter(Boolean).map((c) => (
           <Chip key={c as string} label={c as string} />
         ))}
       </View>
       <View style={[styles.stats, { borderTopColor: colors.border }]}>
         <StatTile label="Record" value={rec.ties ? `${rec.wins}-${rec.losses}-${rec.ties}` : `${rec.wins}-${rec.losses}`} />
-        <StatTile label="Game wins" value={games.length ? `${Math.round((gameWins / games.length) * 100)}%` : '–'} tone="accent" />
+        <StatTile label="Placement" value={placementLabel(tournament.placement) ?? '–'} tone="accent" />
       </View>
+      {games.length ? (
+        <Text variant="caption" tone="tertiary" align="center">
+          {Math.round((gameWins / games.length) * 100) + '% game win rate'}
+        </Text>
+      ) : null}
     </Card>
   );
 
@@ -116,7 +112,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
       keyOf={(r) => r.id}
       labelOf={(r) => `Round ${r.round_num}, ${archetypeLabel(r.deck, r.match_end_reason ?? 'unknown deck')}, ${(r.result ?? []).join(' ')}`}
       resultOf={(r) => convertGameResultsToRoundResult(r.result ?? [])}
-      renderRow={(r) => <RoundRowBody round={r} showGames={showGames} />}
+      renderRow={(r) => <RoundRowBody round={r} />}
       onPress={editRound}
       onEdit={editRound}
       onDelete={(r) => delRound.mutate(r.id)}
@@ -140,6 +136,6 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill },
   stats: { flexDirection: 'row', gap: space.lg, marginTop: space.lg, paddingTop: space.lg, alignSelf: 'stretch', borderTopWidth: hairline },
   round: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  roundLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   roundNum: { width: size.roundNumber, height: size.roundNumber, borderRadius: size.roundNumber / 2, alignItems: 'center', justifyContent: 'center' },
-  flex: { flex: 1, gap: space.xxs },
 });

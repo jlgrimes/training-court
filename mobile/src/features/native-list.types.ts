@@ -28,5 +28,7 @@ export interface NativeListProps<T> {
   refreshing?: boolean;
   onRefresh?: () => Promise<unknown>;
   selectedId?: string | null;
+  /** Rows are outlined cards (border, radius, surface fill) instead of full-width result fills. */
+  cardRows?: boolean;
   edges?: ('left' | 'right')[];
 }

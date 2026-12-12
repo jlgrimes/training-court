@@ -8,8 +8,7 @@ import type { LogListItem } from '@/data/types';
 import { importRequests } from '@/features/logs/import-events';
 import { logA11yLabel, LogRowBody, logTitle } from '@/features/logs/log-card';
 import { LogDetailContent, openLogDecks } from '@/features/logs/log-detail';
-import { ImportButton, SavedToast, useQuickImport } from '@/features/logs/quick-import';
-import { RecordSummary } from '@/features/logs/record-summary';
+import { SavedToast, useQuickImport } from '@/features/logs/quick-import';
 import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
 import { useIsSplit } from '@/features/split';
@@ -57,7 +56,7 @@ export default function LogsScreen() {
         ) : logs.isError ? (
           <ErrorState message={logs.error.message} onRetry={() => logs.refetch()} />
         ) : (
-          <EmptyState sf="doc.on.clipboard" md="content_paste" title="No battle logs yet" message="Copy a game log from Pokémon TCG Live and import it here." action={<ImportButton quick={quick} hint />} />
+          <EmptyState sf="doc.on.clipboard" md="content_paste" title="No battle logs yet" message="Copy a game log from Pokémon TCG Live, then tap + to import it." />
         )}
       </Screen>
     );
@@ -65,13 +64,7 @@ export default function LogsScreen() {
     list = (
       <NativeList<LogListItem>
         edges={edges}
-        header={
-          <>
-            {notices}
-            <ImportButton quick={quick} />
-            {split ? null : <RecordSummary logs={logs.data} />}
-          </>
-        }
+        header={quick.saved || quick.error ? notices : undefined}
         sections={groupByDay(logs.data, (l) => l.created_at).map((g) => ({ key: g.title, title: g.title, trailing: `${g.data.length} ${g.data.length === 1 ? 'game' : 'games'}`, data: g.data }))}
         keyOf={(l) => l.id}
         labelOf={logA11yLabel}
@@ -79,7 +72,7 @@ export default function LogsScreen() {
         renderRow={(l) => <LogRowBody log={l} compact={split} />}
         selectedId={split ? current : null}
         onPressIn={(l) => void prefetch.log(l.id)}
-        onPress={(l) => (split ? setSelectedId(l.id) : router.push({ pathname: '/logs/[id]', params: { id: l.id, title: logTitle(l.opp_archetype) } }))}
+        onPress={(l) => (split ? setSelectedId(l.id) : router.push({ pathname: '/logs/[id]', params: { id: l.id } }))}
         onEdit={(l) => openLogDecks(l.id)}
         editLabel="Edit decks"
         onDelete={(l) => del.mutate(l.id)}

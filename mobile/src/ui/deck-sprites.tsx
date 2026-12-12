@@ -29,6 +29,9 @@ export function archetypeLabel(archetype: string | null | undefined, unknown = '
 /** Archetype as separate Pokémon names (["Raging Bolt", "Ogerpon"]) so lists can put each on its own line. */
 export const archetypeNames = (archetype: string | null | undefined) => archetypeParts(archetype).map((p) => capitalizeName(p));
 
+/** One sprite size for every list row (logs, tournaments, rounds) so icons match everywhere. */
+export const ROW_SPRITE = 56;
+
 /** Overlap between the two sprites of a two-Pokémon deck, as a fraction of the sprite size. */
 const OVERLAP = 0.3;
 

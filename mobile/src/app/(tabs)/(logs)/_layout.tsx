@@ -13,7 +13,7 @@ export default function LogsLayout() {
   return (
     <Stack screenOptions={tabStackOptions(colors)}>
       <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), headerRight: () => <HeaderButton sf="plus" md="add" label="Import battle log" onPress={importRequests.emit} /> }} />
-      <Stack.Screen name="logs/[id]" options={({ route }) => ({ title: (route.params as { title?: string } | undefined)?.title ?? '', headerLargeTitleEnabled: false })} />
+      <Stack.Screen name="logs/[id]" options={() => ({ title: '', headerLargeTitleEnabled: false })} />
     </Stack>
   );
 }

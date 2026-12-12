@@ -2,14 +2,14 @@ import { StyleSheet, View } from 'react-native';
 
 import type { TournamentWithRecord } from '@/data/types';
 import { dateRangeLabel } from '@/lib/dates';
-import { DeckSprites, size, space, Text } from '@/ui';
+import { DeckSprites, ROW_SPRITE, space, Text } from '@/ui';
 import { placementLabel } from './labels';
 
 /** Row content: deck sprites, name, dates, then the record and placement. */
 export function TournamentRowBody({ tournament, compact }: { tournament: TournamentWithRecord; compact?: boolean }) {
   return (
     <View style={styles.row}>
-      <DeckSprites archetype={tournament.deck} size={size.sprite.md} fixed={!compact} />
+      <DeckSprites archetype={tournament.deck} size={ROW_SPRITE} fixed={!compact} />
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
           {tournament.name}
