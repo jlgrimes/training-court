@@ -1,9 +1,15 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-/** Wide layouts (iPhone Duo unfolded, landscape Pro Max) split list | detail; regular iPhones keep the stack. */
-export const SPLIT_MIN_WIDTH = 460;
-export const useIsSplit = () => useWindowDimensions().width >= SPLIT_MIN_WIDTH;
+/**
+ * Like NavigationSplitView on iPhone: two columns only when the window is landscape AND tall enough
+ * to be a large display (iPhone Duo unfolded in landscape is about 678 x 466 pt). Portrait Duo and
+ * every regular iPhone (18 Pro landscape is 874 x 402, Pro Max 956 x 440) keep the normal stack.
+ */
+export const useIsSplit = () => {
+  const { width, height } = useWindowDimensions();
+  return width > height && width >= 600 && height >= 450;
+};
 
 type Selection = { selectedId: string | null; select: (id: string) => void };
 const SplitContext = createContext<Selection | null>(null);
@@ -12,5 +18,4 @@ export function SplitProvider({ value, children }: { value: Selection; children:
   return <SplitContext.Provider value={value}>{children}</SplitContext.Provider>;
 }
 
-/** Non-null only inside the left pane of a split layout: rows select instead of pushing. */
 export const useSplitSelection = () => useContext(SplitContext);

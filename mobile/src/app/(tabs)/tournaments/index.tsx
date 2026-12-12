@@ -1,15 +1,16 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { usePrefetch, useTournaments } from '@/data/queries';
+import { useDeleteTournament, usePrefetch, useTournaments } from '@/data/queries';
+import type { TournamentWithRecord } from '@/data/types';
 import { t } from '@/i18n';
+import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
-import { SplitProvider, useIsSplit } from '@/features/split';
-import { TournamentCard } from '@/features/tournaments/tournament-card';
+import { useIsSplit } from '@/features/split';
+import { TournamentRowBody } from '@/features/tournaments/tournament-card';
 import { TournamentDetail } from '@/features/tournaments/tournament-detail';
-import { Button, EmptyState, ErrorState, layout, LoadingState, SectionHeader, space, useTheme } from '@/ui';
+import { archetypeLabel, Button, EmptyState, ErrorState, LoadingState, useTheme } from '@/ui';
 
 const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
 
@@ -17,6 +18,7 @@ export default function TournamentsScreen() {
   const q = useTournaments('ptcg');
   const split = useIsSplit();
   const prefetch = usePrefetch();
+  const del = useDeleteTournament('ptcg');
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -25,37 +27,52 @@ export default function TournamentsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.data]);
   const current = selectedId && q.data?.some((x) => x.id === selectedId) ? selectedId : (q.data?.[0]?.id ?? null);
+  const edges: ('left' | 'right')[] | undefined = split ? ['left'] : undefined;
 
-  let body;
-  if (q.isPending) body = <LoadingState />;
-  else if (q.isError) body = <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;
-  else if (q.data.length === 0) body = <EmptyState sf="trophy" md="emoji_events" title="No tournaments yet" message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />;
-  else {
-    const year = (t: { date_from: string }) => t.date_from.slice(0, 4);
+  let list;
+  if (q.isPending || q.isError || q.data.length === 0) {
+    list = (
+      <Screen edges={edges} refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
+        {q.isPending ? (
+          <LoadingState />
+        ) : q.isError ? (
+          <ErrorState message={q.error.message} onRetry={() => q.refetch()} />
+        ) : (
+          <EmptyState sf="trophy" md="emoji_events" title="No tournaments yet" message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />
+        )}
+      </Screen>
+    );
+  } else {
+    const year = (x: { date_from: string }) => x.date_from.slice(0, 4);
     const years = [...new Set(q.data.map(year))];
-    body = years.map((y) => {
-      const list = q.data.filter((t) => year(t) === y);
-      return [
-        <SectionHeader key={`h-${y}`} title={y} trailing={`${list.length}`} />,
-        ...list.map((t) => <TournamentCard key={t.id} tournament={t} game="ptcg" />),
-      ];
-    });
+    list = (
+      <NativeList<TournamentWithRecord>
+        edges={edges}
+        sections={years.map((y) => {
+          const data = q.data.filter((x) => year(x) === y);
+          return { key: y, title: y, trailing: String(data.length), data };
+        })}
+        keyOf={(x) => x.id}
+        labelOf={(x) => `${x.name}, ${archetypeLabel(x.deck, 'no deck')}, ${x.roundCount ? x.record : 'no rounds'}`}
+        renderRow={(x) => <TournamentRowBody tournament={x} compact={split} />}
+        selectedId={split ? current : null}
+        onPressIn={(x) => void prefetch.tournament(x.id, 'ptcg')}
+        onPress={(x) => (split ? setSelectedId(x.id) : router.push({ pathname: '/tournaments/[id]', params: { id: x.id, title: x.name } }))}
+        onEdit={(x) => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: x.id } })}
+        onDelete={(x) => del.mutate(x.id)}
+        deleteTitle={(x) => `Delete ${x.name}?`}
+        deleteMessage={() => "The tournament and all of its rounds will be deleted. This can't be undone."}
+        refreshing={q.isRefetching}
+        onRefresh={() => q.refetch()}
+      />
+    );
   }
-  const list = (
-    <Screen edges={split ? ['left'] : undefined} refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
-      {body}
-    </Screen>
-  );
   if (!split) return list;
   return (
-    <SplitProvider value={{ selectedId: current, select: setSelectedId }}>
-      <View style={styles.split}>
-        <View style={[styles.sidebar, { width: Math.round(width * 0.46), borderRightColor: colors.border }]}>{list}</View>
-        <ScrollView style={styles.detail} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.detailContent}>
-          <SafeAreaView edges={['right']} style={styles.detailInner}>{current ? <TournamentDetail key={current} id={current} game="ptcg" /> : null}</SafeAreaView>
-        </ScrollView>
-      </View>
-    </SplitProvider>
+    <View style={styles.split}>
+      <View style={[styles.sidebar, { width: Math.round(width * 0.42), borderRightColor: colors.border }]}>{list}</View>
+      <View style={styles.detail}>{current ? <TournamentDetail key={current} id={current} game="ptcg" edges={['right']} /> : null}</View>
+    </View>
   );
 }
 
@@ -63,6 +80,4 @@ const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: 'row' },
   sidebar: { borderRightWidth: StyleSheet.hairlineWidth },
   detail: { flex: 1 },
-  detailInner: { gap: layout.rowGap },
-  detailContent: { paddingHorizontal: layout.gutter, paddingTop: space.sm, paddingBottom: layout.tabBarClearance, gap: layout.rowGap },
 });

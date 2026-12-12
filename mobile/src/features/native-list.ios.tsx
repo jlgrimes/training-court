@@ -1,0 +1,137 @@
+import { Button, ConfirmationDialog, Host, HStack, List, RNHostView, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
+import { font, foregroundStyle, listRowBackground, listRowInsets, listRowSeparator, listSectionSpacing, listStyle, onTapGesture, refreshable, scrollContentBackground, tint } from '@expo/ui/swift-ui/modifiers';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { fonts, haptics, layout, normalizeResult, space, useTheme } from '@/ui';
+
+import type { NativeListProps } from './native-list.types';
+
+export type { NativeListProps, NativeListSection } from './native-list.types';
+
+const ROW_INSETS = { top: 0, bottom: 0, leading: layout.cardPadding, trailing: layout.cardPadding };
+
+/**
+ * iOS: a real SwiftUI List hosted full screen. Rows are React Native content inside RNHostView,
+ * drawn on SwiftUI row backgrounds (the website's result fills), with native .swipeActions
+ * (Edit, destructive Delete), a native .confirmationDialog before deleting, and .refreshable.
+ */
+export function NativeList<T>(p: NativeListProps<T>) {
+  const { colors, dark } = useTheme();
+  const [pending, setPending] = useState<T | null>(null);
+
+  const fill = (item: T, selected: boolean) => {
+    if (selected) return colors.accentSoft;
+    const r = normalizeResult(p.resultOf?.(item));
+    return r === 'W' ? colors.rowWin : r === 'L' ? colors.rowLoss : r === 'T' ? colors.rowTie : colors.surface;
+  };
+
+  const blank = (content: React.ReactNode, key: string) => (
+    <Section key={key} modifiers={[listRowBackground('transparent'), listRowInsets({ top: 0, bottom: 0, leading: 0, trailing: 0 }), listRowSeparator('hidden')]}>
+      <RNHostView matchContents={{ vertical: true }}>
+        <View style={styles.block}>{content}</View>
+      </RNHostView>
+    </Section>
+  );
+
+  return (
+    <Host style={styles.flex} colorScheme={dark ? 'dark' : 'light'} seedColor={colors.accent}>
+      <ConfirmationDialog
+        title={pending ? p.deleteTitle(pending) : ''}
+        titleVisibility="visible"
+        isPresented={pending !== null}
+        onIsPresentedChange={(v) => {
+          if (!v) setPending(null);
+        }}>
+        <ConfirmationDialog.Trigger>
+          <List modifiers={[listStyle('insetGrouped'), scrollContentBackground('hidden'), listSectionSpacing('compact'), ...(p.onRefresh ? [refreshable(async () => void (await p.onRefresh?.()))] : [])]}>
+            {p.header ? (
+              <Section modifiers={[listRowBackground('transparent'), listRowInsets({ top: 0, bottom: 0, leading: 0, trailing: 0 }), listRowSeparator('hidden')]}>
+                <RNHostView matchContents={{ vertical: true }}>
+                  <View style={styles.header}>{p.header}</View>
+                </RNHostView>
+              </Section>
+            ) : null}
+            {p.sections.map((s) => (
+              <Section
+                key={s.key}
+                header={
+                  s.title ? (
+                    <HStack>
+                      <Text modifiers={[font({ family: fonts.semibold, size: 13 })]}>{s.title.toUpperCase()}</Text>
+                      <Spacer />
+                      {s.trailing ? <Text modifiers={[font({ family: fonts.sans, size: 13 }), foregroundStyle(colors.textTertiary)]}>{s.trailing}</Text> : null}
+                    </HStack>
+                  ) : undefined
+                }>
+                {s.data.map((item) => {
+                  const id = p.keyOf(item);
+                  return (
+                    <SwipeActions
+                      key={id}
+                      modifiers={[
+                        listRowBackground(fill(item, p.selectedId === id)),
+                        listRowInsets(ROW_INSETS),
+                        listRowSeparator('hidden'),
+                        onTapGesture(() => {
+                          haptics.tap();
+                          p.onPressIn?.(item);
+                          p.onPress(item);
+                        }),
+                      ]}>
+                      <RNHostView matchContents={{ vertical: true }}>
+                        <View style={styles.row} accessible accessibilityRole="button" accessibilityLabel={p.labelOf(item)}>
+                          {p.renderRow(item)}
+                        </View>
+                      </RNHostView>
+                      <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
+                        {p.onDelete ? (
+                          <Button
+                            label="Delete"
+                            systemImage="trash"
+                            modifiers={[tint(colors.loss)]}
+                            onPress={() => {
+                              haptics.warning();
+                              setPending(item);
+                            }}
+                          />
+                        ) : null}
+                        {p.onEdit ? <Button label={p.editLabel ?? 'Edit'} systemImage="pencil" modifiers={[tint(colors.accent)]} onPress={() => p.onEdit?.(item)} /> : null}
+                      </SwipeActions.Actions>
+                    </SwipeActions>
+                  );
+                })}
+              </Section>
+            ))}
+            {p.footer ? blank(p.footer, 'footer') : null}
+          </List>
+        </ConfirmationDialog.Trigger>
+        <ConfirmationDialog.Actions>
+          <Button
+            role="destructive"
+            label="Delete"
+            onPress={() => {
+              const item = pending;
+              setPending(null);
+              if (item !== null) {
+                haptics.success();
+                p.onDelete?.(item);
+              }
+            }}
+          />
+          <Button role="cancel" label="Cancel" onPress={() => setPending(null)} />
+        </ConfirmationDialog.Actions>
+        <ConfirmationDialog.Message>
+          <Text>{pending ? p.deleteMessage(pending) : ''}</Text>
+        </ConfirmationDialog.Message>
+      </ConfirmationDialog>
+    </Host>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  header: { gap: layout.rowGap, paddingBottom: space.xs },
+  block: { gap: layout.rowGap },
+  row: { paddingVertical: space.md },
+});
