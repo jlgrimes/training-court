@@ -8,7 +8,7 @@ import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
 import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { dateRangeLabel } from '@/lib/dates';
-import { archetypeLabel, archetypeParts, Button, Card, DeckSprites, EmptyState, ErrorState, hairline, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, StatTile, Text, useTheme } from '@/ui';
+import { archetypeLabel, archetypeParts, Button, DeckSprites, EmptyState, ErrorState, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, Text, useTheme } from '@/ui';
 
 function Chip({ label }: { label: string }) {
   const { colors } = useTheme();
@@ -52,7 +52,6 @@ function RoundRowBody({ round }: { round: Round }) {
 
 /** Tournament detail as a native list: hero card on top, one row per round (swipe Edit / Delete), Add round below. */
 export function TournamentDetail({ id, game, edges }: { id: string; game: Game; edges?: ('left' | 'right')[] }) {
-  const { colors } = useTheme();
   const query = useTournament(id, game);
   const delRound = useDeleteRound(game, id);
 
@@ -65,38 +64,36 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   }
   const { tournament, rounds } = query.data;
   const rec = getRecordObj(rounds);
-  const games = rounds.flatMap((r) => r.result ?? []);
-  const gameWins = games.filter((g) => g === 'W').length;
   const editRound = (r: Round) => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } });
   const addRound = () => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundNum: String(rounds.length + 1) } });
 
+  // Compact header arranged like the website's tournament page: name, date and chips on the left,
+  // the record with the deck sprite under it on the right. No card, so the rounds start higher.
+  const chips = [categoryLabel(tournament.category), placementLabel(tournament.placement), tournament.format].filter(Boolean) as string[];
   const hero = (
-    <Card style={styles.hero}>
-      <DeckSprites archetype={tournament.deck} size={size.sprite.xl} />
-      <Text variant="title2" align="center">
-        {tournament.name}
-      </Text>
-      <Text variant="subhead" tone="secondary" align="center" numberOfLines={1}>
-        {archetypeLabel(tournament.deck, 'Deck hidden')}
-      </Text>
-      <Text variant="footnote" tone="tertiary" align="center">
-        {dateRangeLabel(tournament.date_from, tournament.date_to)}
-      </Text>
-      <View style={styles.chips}>
-        {[tournament.format, categoryLabel(tournament.category)].filter(Boolean).map((c) => (
-          <Chip key={c as string} label={c as string} />
-        ))}
-      </View>
-      <View style={[styles.stats, { borderTopColor: colors.border }]}>
-        <StatTile label="Record" value={rec.ties ? `${rec.wins}-${rec.losses}-${rec.ties}` : `${rec.wins}-${rec.losses}`} />
-        <StatTile label="Placement" value={placementLabel(tournament.placement) ?? '–'} tone="accent" />
-      </View>
-      {games.length ? (
-        <Text variant="caption" tone="tertiary" align="center">
-          {Math.round((gameWins / games.length) * 100) + '% game win rate'}
+    <View style={styles.hero}>
+      <View style={styles.heroLeft}>
+        <Text variant="title2" numberOfLines={2}>
+          {tournament.name}
         </Text>
-      ) : null}
-    </Card>
+        <Text variant="footnote" tone="secondary">
+          {dateRangeLabel(tournament.date_from, tournament.date_to)}
+        </Text>
+        {chips.length ? (
+          <View style={styles.chips}>
+            {chips.map((c) => (
+              <Chip key={c} label={c} />
+            ))}
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.heroRight}>
+        <Text variant="title2" style={styles.heroRecord}>
+          {rec.ties ? rec.wins + '-' + rec.losses + '-' + rec.ties : rec.wins + '-' + rec.losses}
+        </Text>
+        <DeckSprites archetype={tournament.deck} size={size.sprite.md} overlap={0.5} />
+      </View>
+    </View>
   );
 
   return (
@@ -127,10 +124,12 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: space.xs, paddingVertical: space.xl },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs, marginTop: space.sm },
+  hero: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingTop: space.xs, paddingBottom: space.sm },
+  heroLeft: { flex: 1, minWidth: 0, gap: space.xxs },
+  heroRight: { alignItems: 'flex-end', flexShrink: 0, gap: space.xs },
+  heroRecord: { fontVariant: ['tabular-nums'] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: space.xs },
   chip: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill },
-  stats: { flexDirection: 'row', gap: space.lg, marginTop: space.lg, paddingTop: space.lg, alignSelf: 'stretch', borderTopWidth: hairline },
   round: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   roundGames: { fontSize: 16, lineHeight: 16, letterSpacing: 0.8 },
   roundLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
