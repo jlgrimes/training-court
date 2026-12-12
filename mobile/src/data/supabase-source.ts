@@ -1,0 +1,185 @@
+import {
+  attachTournamentDecks,
+  getRecord,
+  TOURNAMENT_COLUMNS,
+} from '@training-court/core';
+
+import { env } from '@/lib/env';
+import { supabase } from '@/lib/supabase';
+
+import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type Round, type Tournament, type UserData } from './types';
+
+/** Same as the website: store the picked calendar day at 12:00 UTC so it never shifts across time zones. */
+export function toUtcNoon(date: Date) {
+  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0)).toISOString();
+}
+
+const LOG_LIST_COLUMNS = 'id,created_at,user,archetype,opp_archetype,result,turn_order,format,decklist_id,notes';
+const ROUND_COLUMNS = 'id,created_at,tournament,round_num,result,deck,turn_orders,match_end_reason';
+
+const tables = {
+  ptcg: { tournaments: 'tournaments', rounds: 'tournament rounds', columns: TOURNAMENT_COLUMNS },
+} as const;
+
+function check<T>(res: { data: T | null; error: { message: string } | null }): T {
+  if (res.error) throw new Error(res.error.message);
+  return res.data as T;
+}
+
+async function withDecks<T extends { id: string }>(game: Game, rows: T[]): Promise<(T & { deck: string | null })[]> {
+  void game;
+  return attachTournamentDecks(supabase, rows);
+}
+
+export const supabaseSource: DataSource = {
+  async listLogs(userId) {
+    return check(await supabase.from('logs').select(LOG_LIST_COLUMNS).eq('user', userId).order('created_at', { ascending: false }).limit(500)) as unknown as LogListItem[];
+  },
+
+  async getLog(id) {
+    return check(await supabase.from('logs').select('*').eq('id', id).maybeSingle()) as LogRow | null;
+  },
+
+  async getUserData(userId) {
+    return check(await supabase.from('user data').select('id,live_screen_name,avatar').eq('id', userId).maybeSingle()) as UserData | null;
+  },
+
+  async importLog(userId, input) {
+    // Same insert as the website's AddBattleLogInput.
+    const saved = check(
+      await supabase
+        .from('logs')
+        .insert({
+          user: userId,
+          archetype: input.archetype,
+          opp_archetype: input.oppArchetype,
+          decklist_id: null,
+          log: input.log,
+          turn_order: input.turnOrder,
+          result: input.result,
+          format: input.format || 'Standard',
+        })
+        .select('id')
+        .single(),
+    ) as { id: string };
+
+    const name = input.playerName.trim();
+    const { error } = await supabase.from('user data').update({ live_screen_name: name }).eq('id', userId);
+    return { id: saved.id, usernameSaved: !error };
+  },
+
+  async listTournaments(userId, game) {
+    const t = tables[game];
+    const [rows, rounds] = await Promise.all([
+      supabase.from(t.tournaments).select(t.columns).eq('user', userId).order('date_from', { ascending: false }).then(check),
+      supabase.from(t.rounds).select('tournament,result').eq('user', userId).then(check),
+    ]);
+    const byTournament = new Map<string, { result: string[] }[]>();
+    for (const r of (rounds ?? []) as unknown as { tournament: string; result: string[] }[]) {
+      const list = byTournament.get(r.tournament) ?? [];
+      list.push({ result: r.result ?? [] });
+      byTournament.set(r.tournament, list);
+    }
+    const withDeck = await withDecks(game, (rows ?? []) as unknown as Omit<Tournament, 'deck'>[]);
+    return withDeck.map((row) => {
+      const list = byTournament.get(row.id) ?? [];
+      return { ...row, record: getRecord(list), roundCount: list.length };
+    });
+  },
+
+  async getTournament(id, game) {
+    const t = tables[game];
+    const [row, rounds] = await Promise.all([
+      supabase.from(t.tournaments).select(t.columns).eq('id', id).maybeSingle().then(check),
+      supabase.from(t.rounds).select(ROUND_COLUMNS).eq('tournament', id).order('round_num', { ascending: true }).then(check),
+    ]);
+    if (!row) return null;
+    const [tournament] = await withDecks(game, [row as unknown as Omit<Tournament, 'deck'>]);
+    return { tournament, rounds: (rounds ?? []) as unknown as Round[] };
+  },
+
+
+  async saveTournament(userId, game, input) {
+    // Mirrors TournamentCreate / TournamentEditDialog on the website.
+    const t = tables[game];
+    const details = {
+      name: input.name.trim(),
+      date_from: toUtcNoon(input.dateFrom),
+      date_to: toUtcNoon(input.dateTo),
+      category: input.category,
+      placement: input.placement,
+      format: input.format,
+    };
+    let id = input.id;
+    if (id) {
+      check(await supabase.from(t.tournaments).update(details).eq('id', id));
+    } else {
+      const rows = check(await supabase.from(t.tournaments).insert({ ...details, user: userId }).select('id')) as { id: string }[];
+      id = rows[0].id;
+    }
+    if (input.deck !== undefined) {
+      // Same write as AddTournamentArchetype (no select: deck columns aren't client-readable).
+      check(await supabase.from(t.tournaments).update({ deck: input.deck }).eq('id', id));
+    }
+    return { id };
+  },
+
+  async saveRound(userId, game, tournamentId, input) {
+    // Mirrors TournamentRoundEdit on the website.
+    const t = tables[game];
+    const details = { result: input.result, deck: input.deck, match_end_reason: input.matchEndReason, turn_orders: input.turnOrders };
+    if (input.id) {
+      check(await supabase.from(t.rounds).update(details).eq('id', input.id).eq('tournament', tournamentId));
+      return;
+    }
+    const { error } = await supabase.from(t.rounds).insert({ ...details, id: input.newId, tournament: tournamentId, round_num: input.roundNum, user: userId });
+    if (error?.code === '23505') {
+      const current = check(await supabase.from(t.rounds).select('id').eq('tournament', tournamentId)) as { id: string }[];
+      // A retry can arrive after the first request saved but lost its response.
+      throw new RoundConflictError(current.some((r) => r.id === input.newId));
+    }
+    if (error) throw new Error(error.message);
+  },
+
+  async updateLogDecks(id, archetype, oppArchetype) {
+    check(await supabase.from('logs').update({ archetype: archetype ?? '', opp_archetype: oppArchetype ?? '' }).eq('id', id));
+  },
+
+  async deleteLog(id) {
+    check(await supabase.from('logs').delete().eq('id', id));
+  },
+
+  async deleteTournament(id, game) {
+    const t = tables[game];
+    check(await supabase.from(t.rounds).delete().eq('tournament', id));
+    check(await supabase.from(t.tournaments).delete().eq('id', id));
+  },
+
+  async deleteRound(tournamentId, roundId, game) {
+    check(await supabase.from(tables[game].rounds).delete().eq('id', roundId).eq('tournament', tournamentId));
+  },
+
+  async deleteAccount() {
+    // The website route reads the Supabase session from @supabase/ssr cookies, so send this
+    // session in the same cookie format (base64url, chunked at 3180) instead of changing the route.
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw new Error('You are signed out.');
+    const ref = new URL(env.supabaseUrl).hostname.split('.')[0];
+    const key = 'sb-' + ref + '-auth-token';
+    const value = 'base64-' + base64url(JSON.stringify(data.session));
+    const chunks: string[] = [];
+    for (let i = 0; i < value.length; i += 3180) chunks.push(value.slice(i, i + 3180));
+    const cookie = chunks.length === 1 ? key + '=' + chunks[0] : chunks.map((c, i) => key + '.' + i + '=' + c).join('; ');
+    const res = await fetch(env.webUrl.replace(/\/$/, '') + '/api/account/delete', { method: 'POST', headers: { Cookie: cookie, Authorization: 'Bearer ' + data.session.access_token } });
+    const body = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
+    if (!res.ok || !body?.success) throw new Error(body?.error ?? 'Account deletion failed (' + res.status + ').');
+    await supabase.auth.signOut().catch(() => undefined);
+  },
+};
+
+function base64url(text: string) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}

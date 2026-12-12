@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "Training Court",
+    "slug": "training-court",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "scheme": "trainingcourt",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "app.trainingcourt.mobile",
+      "supportsTablet": false,
+      "icon": "./assets/training-court.icon",
+      "appleTeamId": "MR26CCZ496",
+      "buildNumber": "7",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "fr",
+          "es",
+          "de",
+          "ja",
+          "ko",
+          "pt",
+          "zh-Hans",
+          "it",
+          "id",
+          "th"
+        ],
+        "CFBundleDevelopmentRegion": "en"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#4F5BFF",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.trainingcourt.mobile",
+      "versionCode": 7
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#4F5BFF",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96,
+          "dark": {
+            "backgroundColor": "#1B1F5E",
+            "image": "./assets/images/splash-icon.png"
+          }
+        }
+      ],
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
