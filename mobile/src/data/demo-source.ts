@@ -48,7 +48,7 @@ const tournaments: Record<Game, Tournament[]> = {
 const oppDecks = ['gardevoir', 'raging-bolt,ogerpon', 'charizard,pidgeot', 'gholdengo', 'dragapult', 'lugia,archeops', 'terapagos,dusknoir', 'joltik,pikachu', 'iron-hands'];
 const roundResults: string[][] = [['W', 'W'], ['W', 'L', 'W'], ['L', 'L'], ['W', 'L', 'W'], ['W', 'W'], ['L', 'W', 'T'], ['W', 'L', 'W'], ['W', 'W'], ['L', 'W', 'L']];
 
-const rounds: Round[] = tournaments.ptcg.flatMap((t, ti) =>
+let rounds: Round[] = tournaments.ptcg.flatMap((t, ti) =>
   roundResults.slice(0, ti === 0 ? 9 : 5).map((result, i) => ({
     id: `${t.id}-r${i + 1}`,
     created_at: t.created_at,
@@ -67,7 +67,7 @@ const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => reso
 export const demoSource: DataSource = {
   listLogs: () => wait(logs.map(({ log: _log, ...rest }): LogListItem => rest)),
   getLog: (id) => wait(logs.find((l) => l.id === id) ?? null),
-  getUserData: () => wait({ id: DEMO_USER_ID, live_screen_name: 'Bassoonboy135' }),
+  getUserData: () => wait({ id: DEMO_USER_ID, live_screen_name: 'Bassoonboy135', avatar: 'cynthia.png' }),
   async importLog(userId, input) {
     const row: LogRow = {
       id: `demo-log-${logs.length + 1}`,
@@ -120,6 +120,26 @@ export const demoSource: DataSource = {
     const existing = input.id ? rounds.find((r) => r.id === input.id) : undefined;
     if (existing) Object.assign(existing, details);
     else rounds.push({ id: input.newId ?? 'r-' + Date.now(), created_at: new Date().toISOString(), tournament: tournamentId, round_num: input.roundNum, ...details });
+    await wait(null);
+  },
+  async updateLogDecks(id, archetype, oppArchetype) {
+    logs = logs.map((l) => (l.id === id ? { ...l, archetype, opp_archetype: oppArchetype } : l));
+    await wait(null);
+  },
+  async deleteLog(id) {
+    logs = logs.filter((l) => l.id !== id);
+    await wait(null);
+  },
+  async deleteTournament(id, game) {
+    rounds = rounds.filter((r) => r.tournament !== id);
+    tournaments[game] = tournaments[game].filter((t) => t.id !== id);
+    await wait(null);
+  },
+  async deleteRound(_tournamentId, roundId) {
+    rounds = rounds.filter((r) => r.id !== roundId);
+    await wait(null);
+  },
+  async deleteAccount() {
     await wait(null);
   },
 };

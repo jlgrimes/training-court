@@ -8,6 +8,8 @@ export type LogListItem = Omit<LogRow, 'log'>;
 export interface UserData {
   id: string;
   live_screen_name: string | null;
+  /** Trainer avatar file name (website: public/assets/trainers/<file>), null until picked. */
+  avatar?: string | null;
 }
 
 export interface Tournament {
@@ -101,4 +103,12 @@ export interface DataSource {
   getTournament(id: string, game: Game): Promise<{ tournament: Tournament; rounds: Round[] } | null>;
   saveTournament(userId: string, game: Game, input: SaveTournamentInput): Promise<{ id: string }>;
   saveRound(userId: string, game: Game, tournamentId: string, input: SaveRoundInput): Promise<void>;
+  /** Same update as the website's BattleLogEditButton (archetype + opp_archetype). */
+  updateLogDecks(id: string, archetype: string | null, oppArchetype: string | null): Promise<void>;
+  deleteLog(id: string): Promise<void>;
+  /** Rounds first, then the tournament (website TournamentDeleteDialog). */
+  deleteTournament(id: string, game: Game): Promise<void>;
+  deleteRound(tournamentId: string, roundId: string, game: Game): Promise<void>;
+  /** Calls the website's /api/account/delete with this session. */
+  deleteAccount(): Promise<void>;
 }

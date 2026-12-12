@@ -9,10 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "app.trainingcourt.mobile",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "icon": "./assets/training-court.icon",
       "appleTeamId": "MR26CCZ496",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -40,7 +40,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.trainingcourt.mobile",
-      "versionCode": 3
+      "versionCode": 4
     },
     "web": {
       "output": "single",

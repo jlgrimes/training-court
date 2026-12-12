@@ -1,29 +1,72 @@
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-provider';
 import { useUserData } from '@/data/queries';
 import { Screen } from '@/features/screen';
 import { t } from '@/i18n';
 import { env } from '@/lib/env';
-import { Card, ListRow, SectionHeader, size, space, Text, useTheme } from '@/ui';
+import { Card, haptics, ListRow, PixelSprite, SectionHeader, size, space, Text, useTheme } from '@/ui';
+
+const web = (path: string) => env.webUrl.replace(/\/$/, '') + path;
+const open = (url: string) => void WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
+
+/** Same path rule as the website's getAvatarSrc (public/assets/trainers/<file>). */
+export function avatarUrl(file: string) {
+  const src = file.replace(/\\/g, '/');
+  if (/^https?:\/\//i.test(src)) return src;
+  return web(src.startsWith('/') ? src : '/assets/trainers/' + src);
+}
 
 export default function ProfileScreen() {
-  const { email, isDemo, signOut } = useAuth();
+  const { email, isDemo, signOut, source } = useAuth();
   const user = useUserData();
   const { colors } = useTheme();
+  const [deleting, setDeleting] = useState(false);
   const name = user.data?.live_screen_name;
+  const avatar = user.data?.avatar;
   const initial = (name || email || '?').slice(0, 1).toUpperCase();
+
+  const deleteAccount = () => {
+    haptics.tap();
+    Alert.alert('Delete your account?', 'This removes your sign-in and profile from Training Court and signs you out on every device. This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete account',
+        style: 'destructive',
+        onPress: async () => {
+          setDeleting(true);
+          try {
+            await source.deleteAccount();
+            haptics.success();
+            await signOut();
+          } catch (e) {
+            haptics.error();
+            Alert.alert('Could not delete your account', e instanceof Error ? e.message : String(e));
+          } finally {
+            setDeleting(false);
+          }
+        },
+      },
+    ]);
+  };
 
   return (
     <Screen>
       <View style={styles.hero}>
-        <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-          <Text variant="title1" tone="onAccent" weight="black">
-            {initial}
-          </Text>
-        </View>
+        {avatar ? (
+          <View style={[styles.avatar, { backgroundColor: colors.surfaceMuted }]} accessibilityLabel="Your trainer avatar">
+            <PixelSprite uri={avatarUrl(avatar)} size={size.avatar.lg} />
+          </View>
+        ) : (
+          <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+            <Text variant="title1" tone="onAccent" weight="black">
+              {initial}
+            </Text>
+          </View>
+        )}
         <Text variant="title2" align="center">
           {name || 'Trainer'}
         </Text>
@@ -35,11 +78,18 @@ export default function ProfileScreen() {
       <SectionHeader title="Account" />
       <Card padded={false}>
         <ListRow label="PTCGL username" value={name || 'Not set'} />
-        <ListRow label="trainingcourt.app" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} last />
+        <ListRow label="trainingcourt.app" onPress={() => open(env.webUrl)} last />
+      </Card>
+
+      <SectionHeader title="About" />
+      <Card padded={false}>
+        <ListRow label="Privacy Policy" onPress={() => open(web('/privacy'))} />
+        <ListRow label="Support" onPress={() => open(web('/support'))} last />
       </Card>
 
       <Card padded={false} style={styles.signOut}>
-        <ListRow label={isDemo ? 'Exit demo' : t('auth.logOut', 'Sign out')} destructive onPress={() => void signOut()} last />
+        <ListRow label={isDemo ? 'Exit demo' : t('auth.logOut', 'Sign out')} destructive onPress={() => void signOut()} last={isDemo} />
+        {isDemo ? null : <ListRow label={deleting ? 'Deleting account…' : 'Delete account'} destructive onPress={deleting ? undefined : deleteAccount} last />}
       </Card>
 
       <Text variant="caption" tone="tertiary" align="center" style={styles.version}>
@@ -51,7 +101,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.xs, paddingTop: space.lg },
-  avatar: { width: size.avatar.lg, height: size.avatar.lg, borderRadius: size.avatar.lg / 2, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
+  avatar: { width: size.avatar.lg, height: size.avatar.lg, borderRadius: size.avatar.lg / 2, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm, overflow: 'hidden' },
   signOut: { marginTop: space.xxl },
   version: { marginTop: space.lg },
 });

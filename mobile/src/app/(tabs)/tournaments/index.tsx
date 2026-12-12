@@ -1,16 +1,29 @@
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { useTournaments } from '@/data/queries';
-import { HeaderButton } from '@/features/header-button';
+import { usePrefetch, useTournaments } from '@/data/queries';
 import { t } from '@/i18n';
 import { Screen } from '@/features/screen';
+import { SplitProvider, useIsSplit } from '@/features/split';
 import { TournamentCard } from '@/features/tournaments/tournament-card';
-import { Button, EmptyState, ErrorState, LoadingState, SectionHeader } from '@/ui';
+import { TournamentDetail } from '@/features/tournaments/tournament-detail';
+import { Button, EmptyState, ErrorState, layout, LoadingState, SectionHeader, space, useTheme } from '@/ui';
 
 const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
 
 export default function TournamentsScreen() {
   const q = useTournaments('ptcg');
+  const split = useIsSplit();
+  const prefetch = usePrefetch();
+  const { colors } = useTheme();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  useEffect(() => {
+    for (const x of (q.data ?? []).slice(0, 10)) void prefetch.tournament(x.id, 'ptcg');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q.data]);
+  const current = selectedId && q.data?.some((x) => x.id === selectedId) ? selectedId : (q.data?.[0]?.id ?? null);
+
   let body;
   if (q.isPending) body = <LoadingState />;
   else if (q.isError) body = <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;
@@ -26,12 +39,27 @@ export default function TournamentsScreen() {
       ];
     });
   }
-  return (
-    <>
-    <Stack.Screen options={{ headerRight: () => <HeaderButton sf="plus" md="add" label={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} /> }} />
+  const list = (
     <Screen refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
       {body}
     </Screen>
-    </>
+  );
+  if (!split) return list;
+  return (
+    <SplitProvider value={{ selectedId: current, select: setSelectedId }}>
+      <View style={styles.split}>
+        <View style={[styles.sidebar, { borderRightColor: colors.border }]}>{list}</View>
+        <ScrollView style={styles.detail} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.detailContent}>
+          {current ? <TournamentDetail key={current} id={current} game="ptcg" /> : null}
+        </ScrollView>
+      </View>
+    </SplitProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  split: { flex: 1, flexDirection: 'row' },
+  sidebar: { width: '44%', borderRightWidth: StyleSheet.hairlineWidth },
+  detail: { flex: 1 },
+  detailContent: { paddingHorizontal: layout.gutter, paddingTop: space.sm, paddingBottom: layout.tabBarClearance, gap: layout.rowGap },
+});

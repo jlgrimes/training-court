@@ -1,13 +1,11 @@
 import { convertGameResultsToRoundResult, getRecordObj } from '@training-court/core';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { useTournament } from '@/data/queries';
+import { useDeleteRound, useTournament } from '@/data/queries';
 import type { Game, Round } from '@/data/types';
-import { HeaderButton } from '@/features/header-button';
-import { Screen } from '@/features/screen';
+import { SwipeRow } from '@/features/row-actions';
 import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
-import { t } from '@/i18n';
 import { dateRangeLabel } from '@/lib/dates';
 import { archetypeLabel, archetypeNames, Button, Card, DeckSprites, EmptyState, ErrorState, GameColumns, hairline, LoadingState, normalizeResult, PressableCard, radius, ResultBadge, SectionHeader, size, space, StatTile, Text, useTheme } from '@/ui';
 
@@ -69,7 +67,7 @@ function RoundRow({ round, onPress, showGames }: { round: Round; onPress: () => 
 export function TournamentDetail({ id, game }: { id: string; game: Game }) {
   const { colors } = useTheme();
   const query = useTournament(id, game);
-  const title = query.data?.tournament.name ?? '';
+  const delRound = useDeleteRound(game, id);
 
   let body;
   if (query.isPending) body = <LoadingState />;
@@ -105,7 +103,9 @@ export function TournamentDetail({ id, game }: { id: string; game: Game }) {
         </Card>
         <SectionHeader title="Rounds" trailing={rounds.length ? `${rounds.length}` : undefined} />
         {rounds.map((r) => (
-          <RoundRow key={r.id} round={r} showGames={rounds.some((x) => (x.result?.length ?? 0) > 1)} onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } })} />
+          <SwipeRow key={r.id} onEdit={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } })} onDelete={() => delRound.mutate(r.id)} deleteTitle={'Delete round ' + r.round_num + '?'} deleteMessage="This round's result and deck will be removed.">
+            <RoundRow round={r} showGames={rounds.some((x) => (x.result?.length ?? 0) > 1)} onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } })} />
+          </SwipeRow>
         ))}
         {!rounds.length ? <EmptyState sf="list.number" md="format_list_numbered" title="No rounds yet" message="Log each round as you play." /> : null}
         <Button title={'Add round ' + (rounds.length + 1)} variant="glass" onPress={() => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundNum: String(rounds.length + 1) } })} />
@@ -113,14 +113,8 @@ export function TournamentDetail({ id, game }: { id: string; game: Game }) {
     );
   }
 
-  return (
-    <>
-      <Stack.Screen options={{ title, headerLargeTitleEnabled: false, headerRight: query.data ? () => <HeaderButton sf="pencil" md="edit" label="Edit tournament" onPress={() => router.push({ pathname: '/tournament-edit', params: { game, id } })} /> : undefined }} />
-      <Screen refreshing={query.isRefetching} onRefresh={() => query.refetch()}>
-        {body}
-      </Screen>
-    </>
-  );
+  // Body only: the pushed screen and the split view's detail pane own the scroll view and header.
+  return <>{body}</>;
 }
 
 const styles = StyleSheet.create({

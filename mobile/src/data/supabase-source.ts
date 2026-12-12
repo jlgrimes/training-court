@@ -4,6 +4,7 @@ import {
   TOURNAMENT_COLUMNS,
 } from '@training-court/core';
 
+import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
 
 import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type Round, type Tournament, type UserData } from './types';
@@ -40,7 +41,7 @@ export const supabaseSource: DataSource = {
   },
 
   async getUserData(userId) {
-    return check(await supabase.from('user data').select('id,live_screen_name').eq('id', userId).maybeSingle()) as UserData | null;
+    return check(await supabase.from('user data').select('id,live_screen_name,avatar').eq('id', userId).maybeSingle()) as UserData | null;
   },
 
   async importLog(userId, input) {
@@ -139,4 +140,46 @@ export const supabaseSource: DataSource = {
     }
     if (error) throw new Error(error.message);
   },
+
+  async updateLogDecks(id, archetype, oppArchetype) {
+    check(await supabase.from('logs').update({ archetype: archetype ?? '', opp_archetype: oppArchetype ?? '' }).eq('id', id));
+  },
+
+  async deleteLog(id) {
+    check(await supabase.from('logs').delete().eq('id', id));
+  },
+
+  async deleteTournament(id, game) {
+    const t = tables[game];
+    check(await supabase.from(t.rounds).delete().eq('tournament', id));
+    check(await supabase.from(t.tournaments).delete().eq('id', id));
+  },
+
+  async deleteRound(tournamentId, roundId, game) {
+    check(await supabase.from(tables[game].rounds).delete().eq('id', roundId).eq('tournament', tournamentId));
+  },
+
+  async deleteAccount() {
+    // The website route reads the Supabase session from @supabase/ssr cookies, so send this
+    // session in the same cookie format (base64url, chunked at 3180) instead of changing the route.
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw new Error('You are signed out.');
+    const ref = new URL(env.supabaseUrl).hostname.split('.')[0];
+    const key = 'sb-' + ref + '-auth-token';
+    const value = 'base64-' + base64url(JSON.stringify(data.session));
+    const chunks: string[] = [];
+    for (let i = 0; i < value.length; i += 3180) chunks.push(value.slice(i, i + 3180));
+    const cookie = chunks.length === 1 ? key + '=' + chunks[0] : chunks.map((c, i) => key + '.' + i + '=' + c).join('; ');
+    const res = await fetch(env.webUrl.replace(/\/$/, '') + '/api/account/delete', { method: 'POST', headers: { Cookie: cookie, Authorization: 'Bearer ' + data.session.access_token } });
+    const body = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
+    if (!res.ok || !body?.success) throw new Error(body?.error ?? 'Account deletion failed (' + res.status + ').');
+    await supabase.auth.signOut().catch(() => undefined);
+  },
 };
+
+function base64url(text: string) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
