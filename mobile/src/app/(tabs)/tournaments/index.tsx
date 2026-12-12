@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { usePrefetch, useTournaments } from '@/data/queries';
 import { t } from '@/i18n';
@@ -17,6 +18,7 @@ export default function TournamentsScreen() {
   const split = useIsSplit();
   const prefetch = usePrefetch();
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   useEffect(() => {
     for (const x of (q.data ?? []).slice(0, 10)) void prefetch.tournament(x.id, 'ptcg');
@@ -40,7 +42,7 @@ export default function TournamentsScreen() {
     });
   }
   const list = (
-    <Screen refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
+    <Screen edges={split ? ['left'] : undefined} refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
       {body}
     </Screen>
   );
@@ -48,9 +50,9 @@ export default function TournamentsScreen() {
   return (
     <SplitProvider value={{ selectedId: current, select: setSelectedId }}>
       <View style={styles.split}>
-        <View style={[styles.sidebar, { borderRightColor: colors.border }]}>{list}</View>
+        <View style={[styles.sidebar, { width: Math.round(width * 0.46), borderRightColor: colors.border }]}>{list}</View>
         <ScrollView style={styles.detail} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.detailContent}>
-          {current ? <TournamentDetail key={current} id={current} game="ptcg" /> : null}
+          <SafeAreaView edges={['right']} style={styles.detailInner}>{current ? <TournamentDetail key={current} id={current} game="ptcg" /> : null}</SafeAreaView>
         </ScrollView>
       </View>
     </SplitProvider>
@@ -59,7 +61,8 @@ export default function TournamentsScreen() {
 
 const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: 'row' },
-  sidebar: { width: '44%', borderRightWidth: StyleSheet.hairlineWidth },
+  sidebar: { borderRightWidth: StyleSheet.hairlineWidth },
   detail: { flex: 1 },
+  detailInner: { gap: layout.rowGap },
   detailContent: { paddingHorizontal: layout.gutter, paddingTop: space.sm, paddingBottom: layout.tabBarClearance, gap: layout.rowGap },
 });

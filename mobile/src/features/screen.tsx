@@ -16,7 +16,10 @@ export function Screen({
   onRefresh,
   contentStyle,
   sheetHeader,
+  edges = ['left', 'right'],
 }: {
+  /** Horizontal safe-area edges to inset (the split view's left pane only touches the left edge). */
+  edges?: ('left' | 'right')[];
   children: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -36,7 +39,7 @@ export function Screen({
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
       contentContainerStyle={sheet ? styles.sheetContainer : styles.container}>
-      <SafeAreaView edges={['left', 'right']} style={[styles.inner, sheet && styles.sheetInner, contentStyle]}>
+      <SafeAreaView edges={edges} style={[styles.inner, sheet && styles.sheetInner, contentStyle]}>
         {children}
       </SafeAreaView>
     </ScrollView>

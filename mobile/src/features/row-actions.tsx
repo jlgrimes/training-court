@@ -51,7 +51,7 @@ export function SwipeRow({ children, onEdit, onDelete, deleteTitle, deleteMessag
 }
 
 const styles = StyleSheet.create({
-  container: { borderRadius: radius.lg, borderCurve: 'continuous', overflow: 'hidden' },
+  container: { alignSelf: 'stretch', borderRadius: radius.lg, borderCurve: 'continuous', overflow: 'hidden' },
   actions: { flexDirection: 'row', marginLeft: space.sm, gap: space.xs },
   action: { width: 76, alignItems: 'center', justifyContent: 'center', gap: space.xxs, borderRadius: radius.lg, borderCurve: 'continuous' },
   label: { color: '#FFFFFF' },

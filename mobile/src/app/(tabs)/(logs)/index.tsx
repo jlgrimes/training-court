@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useLogs, usePrefetch } from '@/data/queries';
 import { importRequests } from '@/features/logs/import-events';
@@ -18,6 +19,7 @@ export default function LogsScreen() {
   const split = useIsSplit();
   const prefetch = usePrefetch();
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => importRequests.subscribe(() => void quick.fromClipboard()), [quick]);
@@ -58,7 +60,7 @@ export default function LogsScreen() {
     );
 
   const list = (
-    <Screen refreshing={logs.isRefetching} onRefresh={() => logs.refetch()}>
+    <Screen edges={split ? ['left'] : undefined} refreshing={logs.isRefetching} onRefresh={() => logs.refetch()}>
       <SavedToast quick={quick} />
       {quick.error ? (
         <Text variant="footnote" tone="loss">
@@ -73,9 +75,9 @@ export default function LogsScreen() {
   return (
     <SplitProvider value={{ selectedId: current, select: setSelectedId }}>
       <View style={styles.split}>
-        <View style={[styles.sidebar, { borderRightColor: colors.border }]}>{list}</View>
+        <View style={[styles.sidebar, { width: Math.round(width * 0.46), borderRightColor: colors.border }]}>{list}</View>
         <ScrollView style={styles.detail} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.detailContent}>
-          {current ? <LogDetailContent key={current} id={current} /> : null}
+          <SafeAreaView edges={['right']} style={styles.detailInner}>{current ? <LogDetailContent key={current} id={current} /> : null}</SafeAreaView>
         </ScrollView>
       </View>
     </SplitProvider>
@@ -93,7 +95,8 @@ function Fragment({ title, count, children }: { title: string; count: number; ch
 
 const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: 'row' },
-  sidebar: { width: '44%', borderRightWidth: StyleSheet.hairlineWidth },
+  sidebar: { borderRightWidth: StyleSheet.hairlineWidth },
   detail: { flex: 1 },
+  detailInner: { gap: layout.rowGap },
   detailContent: { paddingHorizontal: layout.gutter, paddingTop: space.sm, paddingBottom: layout.tabBarClearance },
 });
