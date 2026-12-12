@@ -201,6 +201,10 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
             : <TranslatedText id="auth.resendConfirmation">Resend confirmation email</TranslatedText>}
         </Button>
       )}
+      <p className="mt-4 text-xs text-center text-muted-foreground">
+        <Link href="/privacy" className="underline">Privacy Policy</Link>{" · "}
+        <Link href="/support" className="underline">Support</Link>
+      </p>
     </div>
   );
 }
