@@ -21,15 +21,7 @@ function Chip({ label }: { label: string }) {
   );
 }
 
-/** Game record of one round, e.g. 2-1 (or 1-1-1 with a tie). */
-const roundRecord = (results: string[]) => {
-  const w = results.filter((g) => g === 'W').length;
-  const l = results.filter((g) => g === 'L').length;
-  const t = results.filter((g) => g === 'T').length;
-  return t ? w + '-' + l + '-' + t : w + '-' + l;
-};
-
-/** Round row content, space-between: number + opponent deck sprites (no names) on the left, game record on the right. */
+/** Round row content, space-between: number + opponent deck sprites (no names) on the left, the per-game letters as on the website (e.g. WLW) on the right. */
 function RoundRowBody({ round }: { round: Round }) {
   const { colors } = useTheme();
   const rr = normalizeResult(convertGameResultsToRoundResult(round.result ?? []));
@@ -50,7 +42,10 @@ function RoundRowBody({ round }: { round: Round }) {
           </Text>
         )}
       </View>
-      <Text variant="statSmall">{round.result?.length ? roundRecord(round.result) : '–'}</Text>
+      {/* Same as the website TournamentRound: result letters joined, bold, tracking-wider (0.05em), 16px, in the row result color. */}
+      <Text weight="bold" style={[styles.roundGames, resultColor ? { color: resultColor } : undefined]}>
+        {(round.result ?? []).join('')}
+      </Text>
     </View>
   );
 }
@@ -137,6 +132,7 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill },
   stats: { flexDirection: 'row', gap: space.lg, marginTop: space.lg, paddingTop: space.lg, alignSelf: 'stretch', borderTopWidth: hairline },
   round: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  roundGames: { fontSize: 16, lineHeight: 16, letterSpacing: 0.8 },
   roundLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   roundNum: { width: size.roundNumber, height: size.roundNumber, borderRadius: size.roundNumber / 2, alignItems: 'center', justifyContent: 'center' },
 });
