@@ -9,7 +9,7 @@ import { placementLabel } from './labels';
 export function TournamentRowBody({ tournament, compact }: { tournament: TournamentWithRecord; compact?: boolean }) {
   return (
     <View style={styles.row}>
-      <DeckSprites archetype={tournament.deck} size={ROW_SPRITE} fixed={!compact} />
+      <DeckSprites archetype={tournament.deck} size={ROW_SPRITE} overlap={0.5} />
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
           {tournament.name}

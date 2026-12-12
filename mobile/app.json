@@ -12,7 +12,7 @@
       "supportsTablet": false,
       "icon": "./assets/training-court.icon",
       "appleTeamId": "MR26CCZ496",
-      "buildNumber": "6",
+      "buildNumber": "7",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -40,7 +40,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.trainingcourt.mobile",
-      "versionCode": 6
+      "versionCode": 7
     },
     "web": {
       "output": "single",

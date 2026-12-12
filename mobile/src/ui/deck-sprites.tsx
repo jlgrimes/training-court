@@ -30,7 +30,7 @@ export function archetypeLabel(archetype: string | null | undefined, unknown = '
 export const archetypeNames = (archetype: string | null | undefined) => archetypeParts(archetype).map((p) => capitalizeName(p));
 
 /** One sprite size for every list row (logs, tournaments, rounds) so icons match everywhere. */
-export const ROW_SPRITE = 56;
+export const ROW_SPRITE = 44;
 
 /** Overlap between the two sprites of a two-Pokémon deck, as a fraction of the sprite size. */
 const OVERLAP = 0.3;
@@ -42,7 +42,7 @@ export const deckSpritesWidth = (size: number) => size * (2 - OVERLAP);
  * One or two crisp pixel sprites for an archetype ("dragapult,dusknoir"), overlapped.
  * 'fixed' reserves the width of a pair and centers what's there, for aligned list rows.
  */
-export function DeckSprites({ archetype, size, fixed }: { archetype: string | null | undefined; size: number; fixed?: boolean }) {
+export function DeckSprites({ archetype, size, fixed, overlap = OVERLAP }: { archetype: string | null | undefined; size: number; fixed?: boolean; /** Overlap between the two sprites, as a fraction of the size (default 0.3). */ overlap?: number }) {
   const { colors } = useTheme();
   const parts = archetypeParts(archetype).slice(0, 2);
   if (parts.length === 0) {
@@ -58,7 +58,7 @@ export function DeckSprites({ archetype, size, fixed }: { archetype: string | nu
   return (
     <View accessibilityLabel={archetypeLabel(archetype)} style={[styles.row, { height: size, minWidth: size }, fixed && [styles.center, { width: deckSpritesWidth(size) }]]}>
       {parts.map((p, i) => (
-        <PixelSprite key={p} uri={spriteUrl(p)} size={size} style={i === 0 ? undefined : { marginLeft: -size * OVERLAP }} />
+        <PixelSprite key={p} uri={spriteUrl(p)} size={size} style={i === 0 ? undefined : { marginLeft: -size * overlap }} />
       ))}
     </View>
   );

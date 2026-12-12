@@ -1,8 +1,8 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { SwipeRow } from '@/features/row-actions';
 import { Screen } from '@/features/screen';
-import { PressableCard, SectionHeader, space, useTheme } from '@/ui';
+import { hairline, PressableCard, SectionHeader, space, useTheme } from '@/ui';
 
 import type { NativeListProps } from './native-list.types';
 
@@ -16,9 +16,11 @@ export function NativeList<T>(p: NativeListProps<T>) {
       {p.header}
       {p.sections.map((s) => [
         s.title ? <SectionHeader key={'h-' + s.key} title={s.title} trailing={s.trailing} /> : null,
-        ...s.data.map((item) => {
+        ...s.data.map((item, i) => {
           const selected = p.selectedId === p.keyOf(item);
           return (
+            <View key={p.keyOf(item)}>
+            {p.separators && i > 0 ? <View style={[styles.sep, { backgroundColor: colors.border }]} /> : null}
             <SwipeRow key={p.keyOf(item)} onEdit={p.onEdit ? () => p.onEdit?.(item) : undefined} onDelete={p.onDelete ? () => p.onDelete?.(item) : undefined} deleteTitle={p.deleteTitle(item)} deleteMessage={p.deleteMessage(item)}>
               <PressableCard
                 accessibilityRole="button"
@@ -31,6 +33,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
                 {p.renderRow(item)}
               </PressableCard>
             </SwipeRow>
+            </View>
           );
         }),
       ])}
@@ -39,4 +42,4 @@ export function NativeList<T>(p: NativeListProps<T>) {
   );
 }
 
-const styles = StyleSheet.create({ card: { paddingVertical: space.md } });
+const styles = StyleSheet.create({ card: { paddingVertical: space.sm }, sep: { height: hairline, marginVertical: space.xs } });

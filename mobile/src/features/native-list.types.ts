@@ -30,5 +30,7 @@ export interface NativeListProps<T> {
   selectedId?: string | null;
   /** Rows are outlined cards (border, radius, surface fill) instead of full-width result fills. */
   cardRows?: boolean;
+  /** Show visible dividers between rows (native list separators on iOS). */
+  separators?: boolean;
   edges?: ('left' | 'right')[];
 }

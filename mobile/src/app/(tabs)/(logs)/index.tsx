@@ -64,6 +64,7 @@ export default function LogsScreen() {
     list = (
       <NativeList<LogListItem>
         edges={edges}
+        separators
         header={quick.saved || quick.error ? notices : undefined}
         sections={groupByDay(logs.data, (l) => l.created_at).map((g) => ({ key: g.title, title: g.title, trailing: `${g.data.length} ${g.data.length === 1 ? 'game' : 'games'}`, data: g.data }))}
         keyOf={(l) => l.id}

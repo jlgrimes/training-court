@@ -43,7 +43,7 @@ function RoundRowBody({ round }: { round: Round }) {
       </View>
       <View style={styles.roundLeft}>
         {archetypeParts(round.deck).length ? (
-          <DeckSprites archetype={round.deck} size={ROW_SPRITE} />
+          <DeckSprites archetype={round.deck} size={ROW_SPRITE} overlap={0.5} />
         ) : (
           <Text variant="subhead" weight="semibold" tone={round.match_end_reason ? 'primary' : 'tertiary'} numberOfLines={1}>
             {round.match_end_reason ?? 'Unknown deck'}
@@ -115,6 +115,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
       renderRow={(r) => <RoundRowBody round={r} />}
       onPress={editRound}
       onEdit={editRound}
+      separators
       onDelete={(r) => delRound.mutate(r.id)}
       deleteTitle={(r) => 'Delete round ' + r.round_num + '?'}
       deleteMessage={() => "This round's result and deck will be removed."}
