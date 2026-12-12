@@ -1,5 +1,5 @@
 import { Button, ConfirmationDialog, Host, HStack, List, RNHostView, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, listRowBackground, listRowInsets, listRowSeparator, listRowSeparatorTint, listSectionSpacing, listStyle, onTapGesture, refreshable, scrollContentBackground, tint } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, listRowBackground, listRowInsets, listRowSeparator, listSectionSpacing, listStyle, onTapGesture, refreshable, scrollContentBackground, tint } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -66,16 +66,16 @@ export function NativeList<T>(p: NativeListProps<T>) {
                     </HStack>
                   ) : undefined
                 }>
-                {s.data.map((item) => {
+                {s.data.map((item, i) => {
                   const id = p.keyOf(item);
+                  const sep = !!(p.separators && !p.cardRows);
                   return (
                     <SwipeActions
                       key={id}
                       modifiers={[
                         listRowBackground(fill(item, p.selectedId === id)),
                         listRowInsets(p.cardRows ? CARD_INSETS : ROW_INSETS),
-                        p.separators && !p.cardRows ? listRowSeparator('visible') : listRowSeparator('hidden'),
-                        ...(p.separators && !p.cardRows ? [listRowSeparatorTint(dark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.22)')] : []),
+                        listRowSeparator('hidden'),
                         onTapGesture(() => {
                           haptics.tap();
                           p.onPressIn?.(item);
@@ -89,6 +89,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
                           accessibilityRole="button"
                           accessibilityLabel={p.labelOf(item)}>
                           {p.renderRow(item)}
+                          {sep && i < s.data.length - 1 ? <View pointerEvents="none" style={[styles.divider, { backgroundColor: dark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.22)' }]} /> : null}
                         </View>
                       </RNHostView>
                       <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
@@ -141,5 +142,6 @@ const styles = StyleSheet.create({
   header: { gap: layout.rowGap, paddingBottom: space.xs },
   block: { gap: layout.rowGap },
   row: { paddingVertical: space.xs },
+  divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: hairline },
   card: { padding: layout.cardPadding, borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: hairline, overflow: 'hidden' },
 });
