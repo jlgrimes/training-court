@@ -21,5 +21,4 @@ CI: `.github/workflows/mobile-tests.yml`.
 
 Maestro on the Mac (needs a dev build on the simulator; starts its own Metro on port 8091):
 
-    mobile/scripts/e2e-ios.sh <simulator-udid>     # tournament create, round add/edit, deck edit
-    TC_E2E_ALL=1 mobile/scripts/e2e-ios.sh <udid>  # also the battle-log import flows (not passing yet)
+    mobile/scripts/e2e-ios.sh <simulator-udid>     # all three flows: review-sheet import, one-tap import, tournaments/rounds/deck edit

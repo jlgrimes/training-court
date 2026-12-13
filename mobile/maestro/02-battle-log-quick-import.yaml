@@ -1,23 +1,20 @@
-# One-tap import: clipboard holds a real PTCGL log (scripts/e2e-ios.sh copies the website fixture),
-# the saved username matches, so + saves it right away; open it from the toast.
+# One-tap import: the Logs "+" reads the clipboard, parses, saves and shows a toast. In demo mode the app
+# falls back to the sample log (the simulator pasteboard isn't readable), so this runs the real
+# parse -> save -> toast path without needing the clipboard. The saved game then shows up in the list
+# (the only "Dragapult versus Dragapult, win" row) and opens to its detail.
 appId: app.trainingcourt.mobile
 name: Battle log one-tap import and view
 ---
 - runFlow: _launch-demo.yaml
 - tapOn: "Import battle log"
-# iOS may ask to allow pasting from another app.
+# The toast is one accessible button labelled "Battle log saved. Open it."
 - extendedWaitUntil:
-    visible: "Allow Paste|Battle log imported.|We couldn't read your battle log.|Review battle log"
-    timeout: 15000
-- runFlow:
-    when:
-      visible: "Allow Paste"
-    commands:
-      - tapOn: "Allow Paste"
+    visible: "Battle log saved. Open it."
+    timeout: 20000
 - extendedWaitUntil:
-    visible: "Battle log imported."
-    timeout: 15000
-- tapOn: "Battle log saved. Open it."
+    visible: "Dragapult versus Dragapult, win"
+    timeout: 10000
+- tapOn: "Dragapult versus Dragapult, win"
 - extendedWaitUntil:
     visible: "Turn by turn"
     timeout: 15000

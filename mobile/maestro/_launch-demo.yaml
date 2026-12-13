@@ -13,3 +13,7 @@ appId: app.trainingcourt.mobile
 - extendedWaitUntil:
     visible: "Battle Logs"
     timeout: 60000
+# The + button only listens once the list screen has mounted and loaded its data.
+- extendedWaitUntil:
+    visible: "TODAY"
+    timeout: 30000

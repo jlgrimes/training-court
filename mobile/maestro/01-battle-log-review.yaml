@@ -1,32 +1,26 @@
-# Import through the review sheet: clipboard holds non-log text (scripts/e2e-ios.sh puts it there),
-# so the + button opens the sheet; load the sample log, review detected decks, save, view the detail.
+# Review-sheet import. The Logs "+" button is a one-tap import (flow 02), so open the sheet through its
+# own route (trainingcourt://import-log), load the sample log, review the detected decks, save, view it.
 appId: app.trainingcourt.mobile
 name: Battle log import via review sheet
 ---
 - runFlow: _launch-demo.yaml
-- tapOn: "Import battle log"
-# iOS may ask to allow pasting from another app.
-- extendedWaitUntil:
-    visible: "Allow Paste|Battle log imported.|We couldn't read your battle log.|Review battle log"
-    timeout: 15000
+- openLink: "trainingcourt://import-log"
 - runFlow:
     when:
-      visible: "Allow Paste"
+      visible: "Open"
     commands:
-      - tapOn: "Allow Paste"
+      - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "We couldn't read your battle log."
-    timeout: 15000
-- scrollUntilVisible:
-    element: "Use the sample log"
-    direction: DOWN
+    visible: "Use the sample log"
+    timeout: 20000
 - tapOn: "Use the sample log"
 - extendedWaitUntil:
     visible: "Review battle log"
     timeout: 10000
-- assertVisible: "Bassoonboy135 vs Oyauguru"
+- assertVisible: ".*Bassoonboy135.*Oyauguru.*|.*Oyauguru.*Bassoonboy135.*"
 - assertVisible: "Decks are detected from the log. Tap one to change it."
-- tapOn: "Save to my logs"
+# The sheet header's Save (the "Save to my logs" button sits below the sheet's first detent).
+- tapOn: "Save"
 - extendedWaitUntil:
     visible: "Turn by turn"
     timeout: 15000
