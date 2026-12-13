@@ -14,3 +14,12 @@
 Suites: `battle-logs`, `tournaments` (incl. rounds and deck edit), `auth-profile` (sign in/out, account
 deletion keeps data), `website-parity` (record math, stored dates/enums, the website's log fixtures).
 CI: `.github/workflows/mobile-tests.yml`.
+
+## Before every build (required)
+
+    cd mobile && npm ci && npm test        # Jest integration suite, must be green before archiving
+
+Maestro on the Mac (needs a dev build on the simulator; starts its own Metro on port 8091):
+
+    mobile/scripts/e2e-ios.sh <simulator-udid>     # tournament create, round add/edit, deck edit
+    TC_E2E_ALL=1 mobile/scripts/e2e-ios.sh <udid>  # also the battle-log import flows (not passing yet)

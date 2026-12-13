@@ -5,14 +5,21 @@ name: Battle log import via review sheet
 ---
 - runFlow: _launch-demo.yaml
 - tapOn: "Import battle log"
+# iOS may ask to allow pasting from another app.
+- extendedWaitUntil:
+    visible: "Allow Paste|Battle log imported.|We couldn't read your battle log.|Review battle log"
+    timeout: 15000
 - runFlow:
     when:
       visible: "Allow Paste"
     commands:
       - tapOn: "Allow Paste"
 - extendedWaitUntil:
-    visible: "Use the sample log"
+    visible: "We couldn't read your battle log."
     timeout: 15000
+- scrollUntilVisible:
+    element: "Use the sample log"
+    direction: DOWN
 - tapOn: "Use the sample log"
 - extendedWaitUntil:
     visible: "Review battle log"

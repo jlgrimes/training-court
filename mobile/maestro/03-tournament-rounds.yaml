@@ -13,7 +13,8 @@ name: Tournament create, round add/edit, deck edit
     timeout: 10000
 - tapOn: "Tournament name"
 - inputText: "Maestro Cup"
-- tapOn: "Add tournament"
+- hideKeyboard
+- tapOn: "Save"
 - extendedWaitUntil:
     visible: "No rounds yet"
     timeout: 15000
@@ -45,7 +46,7 @@ name: Tournament create, round add/edit, deck edit
 - extendedWaitUntil:
     visible: "Edit tournament"
     timeout: 10000
-- tapOn: "Pick your deck"
+- tapOn: ".*Pick your deck.*"
 - tapOn: "Search Pokémon.*"
 - inputText: "dragapult"
 - tapOn:
