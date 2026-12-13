@@ -47,11 +47,18 @@ export function NativeList<T>(p: NativeListProps<T>) {
         }}>
         <ConfirmationDialog.Trigger>
           <List modifiers={[listStyle('insetGrouped'), scrollContentBackground('hidden'), listSectionSpacing('compact'), ...(p.onRefresh ? [refreshable(async () => void (await p.onRefresh?.()))] : [])]}>
+            {/* The header goes in the section's header slot, not in a row: inset-grouped rows are clipped to
+                the section's rounded corners, which cut the top-left of the first glyph (the "L" of a
+                tournament name) because the header sits flush at the row's top-leading corner. */}
             {p.header ? (
-              <Section modifiers={[listRowBackground('transparent'), listRowInsets({ top: 0, bottom: 0, leading: 0, trailing: 0 }), listRowSeparator('hidden')]}>
-                <RNHostView matchContents={{ vertical: true }}>
-                  <View style={styles.header}>{p.header}</View>
-                </RNHostView>
+              <Section
+                modifiers={[listRowBackground('transparent'), listRowInsets({ top: 0, bottom: 0, leading: 0, trailing: 0 }), listRowSeparator('hidden')]}
+                header={
+                  <RNHostView matchContents={{ vertical: true }}>
+                    <View style={styles.header}>{p.header}</View>
+                  </RNHostView>
+                }>
+                {null}
               </Section>
             ) : null}
             {p.sections.map((s) => (
