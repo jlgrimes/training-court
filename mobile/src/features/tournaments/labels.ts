@@ -28,3 +28,6 @@ export function placementLabel(p: string | null | undefined): string | null {
 
 export const MATCH_END_REASONS = ['ID', 'No show', 'Bye'] as const;
 export type MatchEndReason = (typeof MATCH_END_REASONS)[number];
+
+/** Same as the website's TournamentContainerClient: one past the highest round number, so a deleted round never makes the next one collide. */
+export const nextRoundNumber = (rounds: { round_num: number }[]) => rounds.reduce((largest, r) => Math.max(largest, r.round_num), 0) + 1;

@@ -1,0 +1,208 @@
+/**
+ * In-memory stand-in for the Supabase client the app uses (lib/supabase.ts).
+ * Supports the PostgREST builder calls the data layer makes (select/insert/update/delete,
+ * eq/order/limit/single/maybeSingle), the get_tournament_decks RPC, and the auth calls.
+ * It enforces the same server rules the real database does where the app depends on them:
+ *  - tournaments.deck is not client-selectable (locked column; reads go through the RPC)
+ *  - "tournament rounds" is unique on (tournament, round_num) -> error code 23505
+ * Every write is recorded in fake.writes so tests can assert the exact stored shape.
+ */
+type Row = Record<string, any>;
+type Filter = [string, unknown];
+type Write = { table: string; op: 'insert' | 'update' | 'delete'; values?: Row; filters: Filter[] };
+
+const LOCKED: Record<string, string[]> = { tournaments: ['deck', 'statler_code'] };
+
+let seq = 0;
+const uid = () => 'id-' + (++seq).toString().padStart(4, '0');
+
+export class FakeSupabase {
+  tables: Record<string, Row[]> = {};
+  writes: Write[] = [];
+  users: { id: string; email: string; password: string }[] = [];
+  session: any = null;
+  listeners = new Set<(event: string, session: any) => void>();
+  /** Force the next matching operation to fail: e.g. failNext = { table: 'logs', op: 'insert', message: 'boom' }. */
+  failNext: { table: string; op: string; message: string; code?: string } | null = null;
+
+  reset() {
+    this.tables = { logs: [], tournaments: [], 'tournament rounds': [], 'user data': [] };
+    this.writes = [];
+    this.users = [];
+    this.session = null;
+    this.failNext = null;
+    this.listeners.clear();
+  }
+
+  rows(table: string) {
+    return (this.tables[table] ??= []);
+  }
+
+  seed(table: string, rows: Row[]) {
+    this.rows(table).push(...rows.map((r) => ({ id: r.id ?? uid(), created_at: r.created_at ?? new Date().toISOString(), ...r })));
+  }
+
+  signInAs(user: { id: string; email: string }) {
+    this.session = { access_token: 'token-' + user.id, user: { id: user.id, email: user.email } };
+  }
+
+  from(table: string) {
+    return new Query(this, table);
+  }
+
+  async rpc(fn: string, args: { ids: string[] }) {
+    if (fn !== 'get_tournament_decks') return { data: null, error: { message: 'unknown rpc ' + fn, code: 'PGRST202' } };
+    const owner = this.session?.user.id;
+    const data = this.rows('tournaments')
+      .filter((t) => args.ids.includes(t.id))
+      .map((t) => ({ id: t.id, deck: t.user === owner ? (t.deck ?? null) : null, statler_code: t.statler_code ?? null }));
+    return { data, error: null };
+  }
+
+  auth = {
+    getSession: async () => ({ data: { session: this.session }, error: null }),
+    onAuthStateChange: (cb: (event: string, session: any) => void) => {
+      this.listeners.add(cb);
+      return { data: { subscription: { unsubscribe: () => this.listeners.delete(cb) } } };
+    },
+    signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
+      const u = this.users.find((x) => x.email === email && x.password === password);
+      if (!u) return { data: { session: null }, error: { message: 'Invalid login credentials' } };
+      this.signInAs(u);
+      this.listeners.forEach((l) => l('SIGNED_IN', this.session));
+      return { data: { session: this.session }, error: null };
+    },
+    signOut: async () => {
+      this.session = null;
+      this.listeners.forEach((l) => l('SIGNED_OUT', null));
+      return { error: null };
+    },
+    startAutoRefresh: () => undefined,
+    stopAutoRefresh: () => undefined,
+  };
+}
+
+class Query implements PromiseLike<any> {
+  private op: 'select' | 'insert' | 'update' | 'delete' = 'select';
+  private columns: string | null = null;
+  private returning = false;
+  private values: Row[] = [];
+  private patch: Row = {};
+  private filters: Filter[] = [];
+  private orderBy: { col: string; asc: boolean } | null = null;
+  private max: number | null = null;
+  private mode: 'many' | 'single' | 'maybe' = 'many';
+
+  constructor(private db: FakeSupabase, private table: string) {}
+
+  select(columns = '*') {
+    if (this.op === 'select') this.columns = columns;
+    else this.returning = true;
+    this.columns = columns;
+    return this;
+  }
+  insert(values: Row | Row[]) {
+    this.op = 'insert';
+    this.values = Array.isArray(values) ? values : [values];
+    return this;
+  }
+  update(patch: Row) {
+    this.op = 'update';
+    this.patch = patch;
+    return this;
+  }
+  delete() {
+    this.op = 'delete';
+    return this;
+  }
+  eq(col: string, value: unknown) {
+    this.filters.push([col, value]);
+    return this;
+  }
+  order(col: string, opts?: { ascending?: boolean }) {
+    this.orderBy = { col, asc: opts?.ascending !== false };
+    return this;
+  }
+  limit(n: number) {
+    this.max = n;
+    return this;
+  }
+  single() {
+    this.mode = 'single';
+    return this;
+  }
+  maybeSingle() {
+    this.mode = 'maybe';
+    return this;
+  }
+  returns() {
+    return this;
+  }
+
+  private match(r: Row) {
+    return this.filters.every(([c, v]) => r[c] === v);
+  }
+
+  private project(r: Row) {
+    if (!this.columns || this.columns.trim() === '*') {
+      const out = { ...r };
+      for (const c of LOCKED[this.table] ?? []) delete out[c];
+      return out;
+    }
+    const out: Row = {};
+    for (const c of this.columns.split(',').map((s) => s.trim())) out[c] = r[c] ?? null;
+    return out;
+  }
+
+  private run(): { data: any; error: any } {
+    const db = this.db;
+    const fail = db.failNext;
+    if (fail && fail.table === this.table && fail.op === this.op) {
+      db.failNext = null;
+      return { data: null, error: { message: fail.message, code: fail.code } };
+    }
+    const rows = db.rows(this.table);
+    if (this.columns && this.columns !== '*') {
+      const locked = (LOCKED[this.table] ?? []).filter((c) => this.columns!.split(',').map((s) => s.trim()).includes(c));
+      if (locked.length) return { data: null, error: { message: 'permission denied for column ' + locked[0], code: '42501' } };
+    }
+    let result: Row[] = [];
+    if (this.op === 'insert') {
+      for (const v of this.values) {
+        if (this.table === 'tournament rounds' && rows.some((r) => r.tournament === v.tournament && r.round_num === v.round_num)) {
+          return { data: null, error: { message: 'duplicate key value violates unique constraint', code: '23505' } };
+        }
+      }
+      result = this.values.map((v) => ({ id: v.id ?? uid(), created_at: new Date().toISOString(), ...v }));
+      rows.push(...result);
+      for (const v of this.values) db.writes.push({ table: this.table, op: 'insert', values: v, filters: [] });
+    } else if (this.op === 'update') {
+      result = rows.filter((r) => this.match(r));
+      result.forEach((r) => Object.assign(r, this.patch));
+      db.writes.push({ table: this.table, op: 'update', values: this.patch, filters: this.filters });
+    } else if (this.op === 'delete') {
+      result = rows.filter((r) => this.match(r));
+      db.tables[this.table] = rows.filter((r) => !this.match(r));
+      db.writes.push({ table: this.table, op: 'delete', filters: this.filters });
+    } else {
+      result = rows.filter((r) => this.match(r));
+      if (this.orderBy) {
+        const { col, asc } = this.orderBy;
+        result = [...result].sort((a, b) => (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (asc ? 1 : -1));
+      }
+      if (this.max != null) result = result.slice(0, this.max);
+    }
+    if (this.op !== 'select' && !this.returning) return { data: null, error: null };
+    const data = result.map((r) => this.project(r));
+    if (this.mode === 'single') return data.length === 1 ? { data: data[0], error: null } : { data: null, error: { message: 'JSON object requested, multiple (or no) rows returned', code: 'PGRST116' } };
+    if (this.mode === 'maybe') return { data: data[0] ?? null, error: null };
+    return { data, error: null };
+  }
+
+  then<A = any, B = never>(onfulfilled?: ((value: any) => A | PromiseLike<A>) | null, onrejected?: ((reason: any) => B | PromiseLike<B>) | null): PromiseLike<A | B> {
+    return Promise.resolve().then(() => this.run()).then(onfulfilled, onrejected);
+  }
+}
+
+export const fake = new FakeSupabase();
+fake.reset();

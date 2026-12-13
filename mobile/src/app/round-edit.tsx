@@ -9,7 +9,7 @@ import { RoundConflictError, type Game } from '@/data/types';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
-import { MATCH_END_REASONS } from '@/features/tournaments/labels';
+import { MATCH_END_REASONS, nextRoundNumber } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { archetypeLabel, Button, Card, DeckSprites, haptics, Icon, NativeSegmented, opacity, PressableCard, radius, ResultBadge, size, space, Text, useTheme } from '@/ui';
 
@@ -52,7 +52,7 @@ export default function RoundEditScreen() {
   const q = useTournament(params.tournamentId, game);
   const save = useSaveRound(game, params.tournamentId);
   const existing = useMemo(() => q.data?.rounds.find((r) => r.id === params.roundId), [q.data, params.roundId]);
-  const roundNum = existing?.round_num ?? Number(params.roundNum ?? (q.data ? q.data.rounds.length + 1 : 1));
+  const roundNum = existing?.round_num ?? Number(params.roundNum ?? (q.data ? nextRoundNumber(q.data.rounds) : 1));
 
   const [deck, setDeck] = useState<string | null>(null);
   const [result, setResult] = useState<string[]>([]);
@@ -132,7 +132,12 @@ export default function RoundEditScreen() {
           </Text>
           <NativeSegmented<string>
             value={matchEnd ?? 'none'}
-            onChange={(v) => setMatchEnd(v === 'none' ? null : v)}
+            onChange={(v) => {
+              // Same as the website's TournamentRoundEdit: an ID is a tie, a no show or bye is a win, back to Played clears it.
+              const next = v === 'none' ? null : v;
+              setMatchEnd(next);
+              setResult(next === 'ID' ? ['T'] : next ? ['W'] : []);
+            }}
             options={[{ value: 'none', label: 'Played' }, ...MATCH_END_REASONS.map((r) => ({ value: r, label: r }))]}
           />
         </Card>

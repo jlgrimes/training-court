@@ -6,7 +6,7 @@ import { useDeleteRound, useTournament } from '@/data/queries';
 import type { Game, Round } from '@/data/types';
 import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
-import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
+import { categoryLabel, nextRoundNumber, placementLabel } from '@/features/tournaments/labels';
 import { dateRangeLabel } from '@/lib/dates';
 import { archetypeLabel, archetypeParts, Button, DeckSprites, EmptyState, ErrorState, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, Text, useTheme } from '@/ui';
 
@@ -65,7 +65,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   const { tournament, rounds } = query.data;
   const rec = getRecordObj(rounds);
   const editRound = (r: Round) => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundId: r.id } });
-  const addRound = () => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundNum: String(rounds.length + 1) } });
+  const addRound = () => router.push({ pathname: '/round-edit', params: { game, tournamentId: id, roundNum: String(nextRoundNumber(rounds)) } });
 
   // Compact header arranged like the website's tournament page: name, date and chips on the left,
   // the record with the deck sprite under it on the right. No card, so the rounds start higher.
@@ -116,7 +116,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
       footer={
         <>
           {!rounds.length ? <EmptyState sf="list.number" md="format_list_numbered" title="No rounds yet" message="Log each round as you play." /> : null}
-          <Button title={'Add round ' + (rounds.length + 1)} variant="glass" onPress={addRound} />
+          <Button title={'Add round ' + nextRoundNumber(rounds)} variant="glass" onPress={addRound} />
         </>
       }
     />
