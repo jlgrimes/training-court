@@ -1,14 +1,19 @@
 import { convertGameResultsToRoundResult, getRecordObj } from '@training-court/core';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useDeleteRound, useTournament } from '@/data/queries';
 import type { Game, Round } from '@/data/types';
 import { NativeList } from '@/features/native-list';
+import { useIsSplit } from '@/features/split';
 import { Screen } from '@/features/screen';
 import { categoryLabel, nextRoundNumber, placementLabel } from '@/features/tournaments/labels';
 import { dateRangeLabel } from '@/lib/dates';
 import { archetypeLabel, archetypeParts, Button, DeckSprites, EmptyState, ErrorState, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, Text, useTheme } from '@/ui';
+
+/** Inset-grouped list side margin on iOS (pt). */
+const LIST_MARGIN = 16;
 
 function Chip({ label }: { label: string }) {
   const { colors } = useTheme();
@@ -52,6 +57,16 @@ function RoundRowBody({ round }: { round: Round }) {
 
 /** Tournament detail as a native list: hero card on top, one row per round (swipe Edit / Delete), Add round below. */
 export function TournamentDetail({ id, game, edges }: { id: string; game: Game; edges?: ('left' | 'right')[] }) {
+  const { width: windowWidth } = useWindowDimensions();
+  const split = useIsSplit();
+  const ins = useSafeAreaInsets();
+  // The SwiftUI list lays this hosted header out at its content width, so a long name stays on one
+  // line and pushes the record and sprite off screen. Size the header to the visible width instead:
+  // window (or the 58% split detail pane) minus the list margins on both sides.
+  const pane = split ? windowWidth - Math.round(windowWidth * 0.42) : windowWidth;
+  // iPhone Duo portrait puts the tab bar in a rail on the right edge, reported as a right safe-area
+  // inset (84pt); subtract the side insets or the header runs under the rail and gets clipped.
+  const heroWidth = pane - (split ? 0 : ins.left) - ins.right - 2 * LIST_MARGIN;
   const query = useTournament(id, game);
   const delRound = useDeleteRound(game, id);
 
@@ -71,9 +86,9 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   // the record with the deck sprite under it on the right. No card, so the rounds start higher.
   const chips = [categoryLabel(tournament.category), placementLabel(tournament.placement), tournament.format].filter(Boolean) as string[];
   const hero = (
-    <View style={styles.hero}>
+    <View style={[styles.hero, { width: heroWidth }]}>
       <View style={styles.heroLeft}>
-        <Text variant="title2" numberOfLines={2}>
+        <Text variant="title2">
           {tournament.name}
         </Text>
         <Text variant="footnote" tone="secondary">
