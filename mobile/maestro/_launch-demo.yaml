@@ -1,0 +1,15 @@
+# Fresh launch into demo data (in-memory, dev builds only): no account, no database writes.
+appId: app.trainingcourt.mobile
+---
+- launchApp:
+    stopApp: true
+- openLink: "trainingcourt://?demo=1"
+# iOS asks before a link opens the app.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Battle Logs"
+    timeout: 60000

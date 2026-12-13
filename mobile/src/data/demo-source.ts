@@ -108,7 +108,9 @@ export const demoSource: DataSource = {
       format: input.format,
     };
     if (existing) {
-      Object.assign(existing, details, input.deck !== undefined ? { deck: input.deck } : {});
+      // Replace, don't mutate: React Query keeps the previous objects, and mutating them in place
+      // makes the refetch look unchanged (stale record / header after an edit).
+      tournaments[game] = list.map((t) => (t.id === existing.id ? { ...t, ...details, ...(input.deck !== undefined ? { deck: input.deck } : {}) } : t));
       return wait({ id: existing.id });
     }
     const id = 'demo-' + game + '-' + Date.now();
@@ -118,7 +120,7 @@ export const demoSource: DataSource = {
   async saveRound(_userId, _game, tournamentId, input) {
     const details = { result: input.result, deck: input.deck, match_end_reason: input.matchEndReason, turn_orders: input.turnOrders };
     const existing = input.id ? rounds.find((r) => r.id === input.id) : undefined;
-    if (existing) Object.assign(existing, details);
+    if (existing) rounds = rounds.map((r) => (r.id === existing.id ? { ...r, ...details } : r));
     else rounds.push({ id: input.newId ?? 'r-' + Date.now(), created_at: new Date().toISOString(), tournament: tournamentId, round_num: input.roundNum, ...details });
     await wait(null);
   },

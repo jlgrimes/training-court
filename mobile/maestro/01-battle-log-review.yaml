@@ -1,0 +1,26 @@
+# Import through the review sheet: clipboard holds non-log text (scripts/e2e-ios.sh puts it there),
+# so the + button opens the sheet; load the sample log, review detected decks, save, view the detail.
+appId: app.trainingcourt.mobile
+name: Battle log import via review sheet
+---
+- runFlow: _launch-demo.yaml
+- tapOn: "Import battle log"
+- runFlow:
+    when:
+      visible: "Allow Paste"
+    commands:
+      - tapOn: "Allow Paste"
+- extendedWaitUntil:
+    visible: "Use the sample log"
+    timeout: 15000
+- tapOn: "Use the sample log"
+- extendedWaitUntil:
+    visible: "Review battle log"
+    timeout: 10000
+- assertVisible: "Bassoonboy135 vs Oyauguru"
+- assertVisible: "Decks are detected from the log. Tap one to change it."
+- tapOn: "Save to my logs"
+- extendedWaitUntil:
+    visible: "Turn by turn"
+    timeout: 15000
+- assertVisible: "Edit decks"
