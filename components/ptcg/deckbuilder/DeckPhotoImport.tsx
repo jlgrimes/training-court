@@ -109,7 +109,7 @@ export function DeckPhotoImport({ disabled, replacing, onApply }: Props) {
   useEffect(() => {
     if (disabled || open) return;
     function paste(event: ClipboardEvent) {
-      if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
+      if (event.defaultPrevented || document.querySelector('[role="dialog"][data-state="open"]')) return;
       const file = pastedImage(event);
       if (!file) return;
       event.preventDefault();
@@ -247,7 +247,11 @@ function PhotoReview({ initialImage, replacing, onApply }: Omit<Props, 'disabled
                 <T id="deckPhoto.paste">Or paste an image with Ctrl+V or ⌘V</T>
               </span>
               <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" disabled={busy}
-                onChange={event => { const next = event.target.files?.[0]; if (next) setFile(next); event.target.value = ''; }} />
+                onChange={event => {
+                  const next = event.target.files?.[0];
+                  if (next) setFile(next);
+                  event.target.value = '';
+                }} />
             </label>
           )}
         </div>

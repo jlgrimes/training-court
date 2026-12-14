@@ -3,6 +3,7 @@ on:
   push:
     branches: [feat/deck-photo-import]
     paths:
+      - __tests__/ptcg/deckbuilder/deck-photo-paste.test.tsx
       - lib/ptcg/deck-photo.ts
       - .github/workflows/deck-photo-index.yml
       - components/ptcg/deckbuilder/DeckPhotoImport.tsx
