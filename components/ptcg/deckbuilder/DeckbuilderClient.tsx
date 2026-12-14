@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
 import { Download, Save, Search, Trash2, Upload, XCircle } from 'lucide-react';
 
+import { DeckPhotoImport } from './DeckPhotoImport';
 import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { Button } from '@/components/ui/button';
 import { Card as UICard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -539,6 +540,53 @@ const getRuleViolation = (card: CatalogCard, deckState: Record<string, DeckEntry
 
   return null;
 };
+
+function buildImportedDeck(importEntries: DeckEntry[]) {
+  const importDeckMap: Record<string, DeckEntry> = {};
+  const importViolations: string[] = [];
+
+  for (const entry of importEntries) {
+    const asCard: CatalogCard = {
+      id: entry.id,
+      localId: entry.localId,
+      name: entry.name,
+      imageUrlHiRes: entry.imageUrlHiRes,
+      imageUrl: entry.imageUrl,
+      category: entry.category ?? 'Unknown',
+      metadata: {
+        ...(entry.metadata ?? {
+          cardText: [],
+          weakness: [],
+          resistance: [],
+          retreatCost: [],
+          rulebox: [],
+        }),
+      },
+    };
+
+    for (let i = 0; i < entry.qty; i += 1) {
+      const violation = getRuleViolation(asCard, importDeckMap);
+      if (violation) {
+        importViolations.push(`${entry.name}: ${violation}`);
+        break;
+      }
+
+      const existing = importDeckMap[entry.id];
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        const nextOrder = getNextDeckOrder(importDeckMap);
+        importDeckMap[entry.id] = {
+          ...entry,
+          qty: 1,
+          order: nextOrder,
+        };
+      }
+    }
+  }
+
+  return { importDeckMap, importViolations };
+}
 
 export function DeckbuilderClient(props: DeckbuilderClientProps) {
   const router = useRouter();
@@ -1189,48 +1237,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       }
 
       const importEntries = payload.entries ?? [];
-      const importDeckMap: Record<string, DeckEntry> = {};
-      const importViolations: string[] = [];
-
-      for (const entry of importEntries) {
-        const asCard: CatalogCard = {
-          id: entry.id,
-          localId: entry.localId,
-          name: entry.name,
-          imageUrlHiRes: entry.imageUrlHiRes,
-          imageUrl: entry.imageUrl,
-          category: entry.category ?? 'Unknown',
-          metadata: {
-            ...(entry.metadata ?? {
-              cardText: [],
-              weakness: [],
-              resistance: [],
-              retreatCost: [],
-              rulebox: [],
-            }),
-          },
-        };
-
-        for (let i = 0; i < entry.qty; i += 1) {
-          const violation = getRuleViolation(asCard, importDeckMap);
-          if (violation) {
-            importViolations.push(`${entry.name}: ${violation}`);
-            break;
-          }
-
-          const existing = importDeckMap[entry.id];
-          if (existing) {
-            existing.qty += 1;
-          } else {
-            const nextOrder = getNextDeckOrder(importDeckMap);
-            importDeckMap[entry.id] = {
-              ...entry,
-              qty: 1,
-              order: nextOrder,
-            };
-          }
-        }
-      }
+      const { importDeckMap, importViolations } = buildImportedDeck(importEntries);
 
       // Import is authoritative: replace current deck contents entirely.
       setDeck({});
@@ -1531,10 +1538,21 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
             </div>
           </TooltipProvider>
 
-          <div className="text-sm text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
             <div className={isOverLimit ? 'text-red-400 font-semibold' : undefined}>
               Cards: {totalCards}/{MAX_DECK_SIZE}
             </div>
+            <DeckPhotoImport
+              disabled={isImporting || isSavingDeck}
+              replacing={deckEntries.length > 0}
+              onApply={entries => {
+                const { importDeckMap, importViolations } = buildImportedDeck(entries);
+                if (importViolations.length) return false;
+                setDeck(importDeckMap);
+                setSelectedSavedDeckId('');
+                return true;
+              }}
+            />
           </div>
 
           <div className="pr-1">
