@@ -7,7 +7,7 @@ import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import type { PhotoRow } from '@/lib/ptcg/deck-photo';
+import { scanDeckPhoto, type PhotoRow } from './scanDeckPhoto';
 import type { DeckbuilderCatalogCard } from '@/lib/server/ptcg-card-catalog';
 
 type Entries = Array<DeckbuilderCatalogCard & { qty: number }>;
@@ -19,7 +19,6 @@ type Props = {
 };
 
 async function prepareImage(file: File) {
-  // Re-encode to remove photo metadata and stay under the upload limit.
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement('canvas');
   try {
@@ -32,11 +31,12 @@ async function prepareImage(file: File) {
   } finally {
     bitmap.close();
   }
-  for (const quality of [0.93, 0.8, 0.65]) {
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (blob && blob.size <= 3 * 1024 * 1024) return blob;
-  }
-  throw new Error();
+  return canvas;
+}
+
+function pastedImage(event: ClipboardEvent) {
+  const files = Array.from(event.clipboardData?.files ?? []);
+  return files.find(file => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type));
 }
 
 function CardLabel({ card }: { card: DeckbuilderCatalogCard }) {
@@ -105,17 +105,36 @@ function CardPicker({ initial, select }: { initial: string; select: (card: Deckb
 
 export function DeckPhotoImport({ disabled, replacing, onApply }: Props) {
   const [open, setOpen] = useState(false);
+  const [initialImage, setInitialImage] = useState<File>();
+  useEffect(() => {
+    if (disabled || open) return;
+    function paste(event: ClipboardEvent) {
+      if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
+      const file = pastedImage(event);
+      if (!file) return;
+      event.preventDefault();
+      setInitialImage(file);
+      setOpen(true);
+    }
+    document.addEventListener('paste', paste);
+    return () => document.removeEventListener('paste', paste);
+  }, [disabled, open]);
+
+  function changeOpen(next: boolean) {
+    if (!next) setInitialImage(undefined);
+    setOpen(next);
+  }
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm" className="gap-2" disabled={disabled}>
           <Camera className="h-4 w-4" /><T id="deckPhoto.title">Scan photo</T>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[94dvh] w-[96vw] max-w-4xl overflow-y-auto rounded-lg p-4 sm:p-6">
-        {open && <PhotoReview replacing={replacing} onApply={entries => {
+        {open && <PhotoReview initialImage={initialImage} replacing={replacing} onApply={entries => {
           const applied = onApply(entries);
-          if (applied) setOpen(false);
+          if (applied) changeOpen(false);
           return applied;
         }} />}
       </DialogContent>
@@ -123,9 +142,10 @@ export function DeckPhotoImport({ disabled, replacing, onApply }: Props) {
   );
 }
 
-function PhotoReview({ replacing, onApply }: Omit<Props, 'disabled'>) {
+function PhotoReview({ initialImage, replacing, onApply }: Omit<Props, 'disabled'> & { initialImage?: File }) {
   const gt = useGT();
-  const [photo, setPhoto] = useState<Blob>();
+  const [file, setFile] = useState(initialImage);
+  const [photo, setPhoto] = useState<HTMLCanvasElement>();
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -134,30 +154,47 @@ function PhotoReview({ replacing, onApply }: Omit<Props, 'disabled'>) {
   const [editing, setEditing] = useState<number | null>(null);
   const request = useRef<AbortController>();
   useEffect(() => () => request.current?.abort(), []);
+  const invalid = gt('Choose a JPG, PNG or WebP up to 25 MB.', { $id: 'deckPhoto.invalid' });
   useEffect(() => {
-    if (!photo) return;
-    const src = URL.createObjectURL(photo);
-    setUrl(src);
-    return () => URL.revokeObjectURL(src);
-  }, [photo]);
-
-  async function choose(file?: File) {
     if (!file) return;
-    setBusy(true);
-    setError('');
-    setRows([]);
-    setEditing(null);
-    setPhoto(undefined);
+    let active = true;
+    const src = URL.createObjectURL(file);
     setUrl('');
-    try {
-      if (file.size > 25 * 1024 * 1024) throw new Error();
-      setPhoto(await prepareImage(file));
-    } catch {
-      setError(gt('Choose a JPG, PNG or WebP up to 25 MB.', { $id: 'deckPhoto.invalid' }));
-    } finally {
-      setBusy(false);
+    setPhoto(undefined);
+    setError('');
+    setBusy(true);
+    async function prepare() {
+      try {
+        if (!file || file.size > 25 * 1024 * 1024) throw new Error();
+        const canvas = await prepareImage(file);
+        if (active) {
+          setPhoto(canvas);
+          setUrl(src);
+        }
+      } catch {
+        if (active) setError(invalid);
+      } finally {
+        if (active) setBusy(false);
+      }
     }
-  }
+    void prepare();
+    return () => {
+      active = false;
+      URL.revokeObjectURL(src);
+    };
+  }, [file, invalid]);
+
+  useEffect(() => {
+    if (busy || rows.length) return;
+    function paste(event: ClipboardEvent) {
+      const image = pastedImage(event);
+      if (!image || event.defaultPrevented) return;
+      event.preventDefault();
+      setFile(image);
+    }
+    document.addEventListener('paste', paste);
+    return () => document.removeEventListener('paste', paste);
+  }, [busy, rows.length]);
 
   async function scan() {
     if (!photo || busy) return;
@@ -165,20 +202,9 @@ function PhotoReview({ replacing, onApply }: Omit<Props, 'disabled'>) {
     setError('');
     request.current = new AbortController();
     try {
-      const response = await fetch('/api/ptcg/cards/photo', {
-        method: 'POST', body: photo, signal: request.current.signal,
-      });
-      if (response.status === 422) {
-        setError(gt('No cards found. Try a closer photo.', { $id: 'deckPhoto.none' }));
-      } else if (response.status === 429) {
-        setError(gt('Please try again in a minute.', { $id: 'deckPhoto.wait' }));
-      } else if (response.status === 503) {
-        setError(gt('Photo scanning is unavailable.', { $id: 'deckPhoto.unavailable' }));
-      } else if (!response.ok) {
-        throw new Error();
-      } else {
-        setRows((await response.json()).rows);
-      }
+      const results = await scanDeckPhoto(photo, request.current.signal);
+      if (results.length) setRows(results);
+      else setError(gt('No cards found. Try a closer photo.', { $id: 'deckPhoto.none' }));
     } catch {
       setError(gt('Couldn’t load results. Try again.', { $id: 'deckPhoto.failed' }));
     } finally {
@@ -204,7 +230,7 @@ function PhotoReview({ replacing, onApply }: Omit<Props, 'disabled'>) {
         <DialogTitle><T id="deckPhoto.title">Scan photo</T></DialogTitle>
         <DialogDescription>
           {review ? <T id="deckPhoto.review">Check counts and printings. Tap a card to change it.</T>
-            : <T id="deckPhoto.help">Lay cards face up with each copy visible. Avoid glare. The scanner detects the language.</T>}
+            : <T id="deckPhoto.help">Use a plain, contrasting surface. Leave gaps between upright cards and photograph from above.</T>}
         </DialogDescription>
       </DialogHeader>
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
@@ -217,15 +243,18 @@ function PhotoReview({ replacing, onApply }: Omit<Props, 'disabled'>) {
           {!review && (
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-5 text-sm hover:bg-muted focus-within:ring-2">
               <Camera className="h-6 w-6" />{chooseLabel}
+              <span className="text-center text-xs text-muted-foreground">
+                <T id="deckPhoto.paste">Or paste an image with Ctrl+V or ⌘V</T>
+              </span>
               <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" disabled={busy}
-                onChange={event => { void choose(event.target.files?.[0]); event.target.value = ''; }} />
+                onChange={event => { const next = event.target.files?.[0]; if (next) setFile(next); event.target.value = ''; }} />
             </label>
           )}
         </div>
         {!review ? (
           <div className="flex flex-col justify-center gap-3">
             <p className="text-sm text-muted-foreground">
-              <T id="deckPhoto.notice">Scanning sends this photo to OpenAI through Vercel AI Gateway. Crop out personal details first.</T>
+              <T id="deckPhoto.notice">Your photo stays on this device. Matches use artwork from Scarlet & Violet and Mega Evolution sets.</T>
             </p>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <Button type="button" onClick={scan} disabled={!photo || busy}>
@@ -245,6 +274,7 @@ function PhotoReview({ replacing, onApply }: Omit<Props, 'disabled'>) {
               {rows.map((row, i) => (
                 <div key={i} className="space-y-1 py-2">
                   <div className="flex items-center gap-1">
+                    {row.preview && <img src={row.preview} alt="" className="w-10 rounded-sm" />}
                     <button type="button" className="flex min-w-0 flex-1 items-center gap-2 rounded p-1 hover:bg-muted"
                       aria-expanded={editing === i} onClick={() => setEditing(editing === i ? null : i)}>
                       {row.card ? <CardLabel card={row.card} /> : <span className="text-sm underline">{pickLabel}</span>}
@@ -266,17 +296,14 @@ function PhotoReview({ replacing, onApply }: Omit<Props, 'disabled'>) {
                         setRows(rows.filter((_, index) => index !== i));
                       }}><Trash2 className="h-4 w-4" /></Button>
                   </div>
-                  <p className="break-words text-xs text-muted-foreground" dir="auto">
-                    {row.source || row.englishName}
-                  </p>
-                  {editing === i && <CardPicker initial={row.card?.name || row.englishName}
+                  {editing === i && <CardPicker initial={row.card?.name || ''}
                     select={card => { patch(i, { card, needsReview: false }); setEditing(null); }} />}
                 </div>
               ))}
             </div>
             <Button type="button" variant="ghost" size="sm" disabled={rows.length >= 60 || editing !== null} onClick={() => {
               setEditing(0);
-              setRows([{ source: '', englishName: '', card: null, qty: 1, needsReview: true }, ...rows]);
+              setRows([{ card: null, qty: 1, needsReview: true }, ...rows]);
             }}><Plus className="mr-1 h-4 w-4" /><T id="deckPhoto.add">Add card</T></Button>
             {invalidRows === rows && <p role="alert" className="text-sm text-destructive">
               <T id="deckPhoto.limit">Check the four-copy limit across printings.</T>
