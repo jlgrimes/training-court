@@ -1,0 +1,21 @@
+name: Build deck photo reference data
+on:
+  push:
+    branches: [feat/deck-photo-import]
+    paths: [scripts/build-deck-art.py]
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow
+      - run: python scripts/build-deck-art.py
+      - name: Save reference index on the feature branch
+        run: |
+          git add public/deck-art.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Index recent deckbuilder artwork'
+          git push origin HEAD:refs/heads/feat/deck-photo-import
