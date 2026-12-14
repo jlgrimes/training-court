@@ -40,7 +40,12 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.trainingcourt.mobile",
-      "versionCode": 9
+      "versionCode": 9,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "output": "single",
@@ -61,7 +66,8 @@
           }
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "./plugins/with-android-upload-signing"
     ],
     "experiments": {
       "typedRoutes": true,

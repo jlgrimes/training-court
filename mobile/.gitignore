@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Android upload signing (kept outside the repo; never commit)
+*.keystore
+upload.properties
