@@ -1,49 +1,39 @@
-import { matchPhotoRows } from '../../../lib/ptcg/deck-photo';
-import type { DeckbuilderCatalogCard } from '../../../lib/server/ptcg-card-catalog';
+import { decodeIndex, findCards, identifyCard } from '../../../lib/ptcg/deck-photo';
 
-const catalog: DeckbuilderCatalogCard[] = [
-  ['Pikachu', 'SVI', '1'],
-  ['Charizard ex', 'MEW', '6'],
-  ['Charizard ex', 'OBF', '125'],
-  ['Basic Fire Energy', 'SVE', '2'],
-].map(([name, setCode, number]) => ({
-  name, id: setCode + '-' + number, localId: number, category: 'Pokemon',
-  metadata: { setCode, number, cardText: [], weakness: [], resistance: [], retreatCost: [], rulebox: [] },
-}));
+function mat() {
+  const width = 500;
+  const height = 350;
+  const data = new Uint8ClampedArray(width * height * 4);
+  return { width, height, data };
+}
 
-describe('Deck photo matching', () => {
-  it('matches a named printing, normalizing full-width text and collector numbers', () => {
-    const [row] = matchPhotoRows([{
-      printedName: 'Charizard ex', setCode: 'ＯＢＦ', number: '１２５/１９７', qty: 2, uncertain: false,
-    }], catalog);
-    expect(row.card?.id).toBe('OBF-125');
-    expect(row.needsReview).toBe(false);
-    expect(row.qty).toBe(2);
+function placeCard(photo: ReturnType<typeof mat>, offset: number, turn: boolean) {
+  for (let y = 0; y < 280; y++) {
+    for (let x = 0; x < 200; x++) {
+      const px = offset + (turn ? 199 - x : x);
+      const py = 30 + (turn ? 279 - y : y);
+      const color = y < 81 ? [210, 60, 100] : [55, 200, 120];
+      photo.data.set(color, (py * photo.width + px) * 4);
+    }
+  }
+}
+
+describe('Deck photo artwork', () => {
+  it('finds both copies, including a rotated card, on a plain background', () => {
+    const photo = mat();
+    placeCard(photo, 25, false);
+    placeCard(photo, 265, true);
+    const art = String.fromCharCode(210, 60, 100).repeat(35) + String.fromCharCode(55, 200, 120).repeat(35);
+    const index = decodeIndex({ match: btoa(art), other: btoa('a'.repeat(210)) });
+    const areas = findCards(photo);
+    expect(areas).toHaveLength(2);
+    for (const area of areas) {
+      expect(identifyCard(photo, area, index).id).toBe('match');
+      expect(identifyCard(photo, area, index.slice(1)).id).toBeNull();
+    }
   });
 
-  it.each(['リザードンex', '리자몽 ex', 'Dracaufeu-ex', 'Glurak-ex', '喷火龙ex'])(
-    'keeps %s and requires review of its proposed English counterpart', printedName => {
-      const [row] = matchPhotoRows([{
-        printedName, englishName: 'Charizard ex', setCode: 'SVI', number: '001', qty: 3, uncertain: false,
-      }], catalog);
-      expect(row.card?.name).toBe('Charizard ex');
-      expect(row.needsReview).toBe(true);
-      expect(row.source).toContain(printedName);
-    }
-  );
-
-  it('retains unknown cards and unreadable counts and flags ambiguous printings', () => {
-    const rows = matchPhotoRows([
-      { printedName: '？', qty: 0, setCode: 'SVI', number: '1' },
-      { printedName: 'Charizard ex', qty: 4, uncertain: false },
-      { printedName: 'Pikachu', qty: 1, setCode: 'SVI', number: '1', uncertain: true },
-      { printedName: '基本炎エネルギー', englishName: 'Fire Energy', qty: 12 },
-    ], catalog);
-    expect(rows).toHaveLength(4);
-    expect(rows[0].card).toBeNull();
-    expect(rows[0].qty).toBeNull();
-    expect(rows.every(row => row.needsReview)).toBe(true);
-    expect(rows[3].card?.id).toBe('SVE-2');
-    expect(rows[3].qty).toBe(12);
+  it('ignores an empty table', () => {
+    expect(findCards(mat())).toHaveLength(0);
   });
 });

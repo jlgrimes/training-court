@@ -1,21 +1,61 @@
-name: Build deck photo reference data
+name: Check deck photo matches
 on:
   push:
     branches: [feat/deck-photo-import]
-    paths: [scripts/build-deck-art.py]
-
+    paths:
+      - lib/ptcg/deck-photo.ts
+      - .github/workflows/deck-photo-index.yml
+      - components/ptcg/deckbuilder/DeckPhotoImport.tsx
+permissions:
+  contents: read
 jobs:
-  index:
+  scans:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: python -m pip install Pillow
-      - run: python scripts/build-deck-art.py
-      - name: Save reference index on the feature branch
+      - name: Compose a test photo from CardCorpus scans of MEG 001 in six languages
         run: |
-          git add public/deck-art.json
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Index recent deckbuilder artwork'
-          git push origin HEAD:refs/heads/feat/deck-photo-import
+          python - <<'PY'
+          import io, pathlib, urllib.request
+          from PIL import Image
+          image = Image.new('RGBA', (720, 660), (30, 30, 32, 255))
+          scans = ["73bdf10ab6035059e0cf161cd655dbf2","b03dbd3ce7a16de343b99429cfebbc1f","680f3d14b782ac5d1d5f156425eec833","8d1dadabd245e32bc8926d4b4b091580","b1bd227f458a584946c695e8a7748bdd","2ef4201242e8dc5cce61cd0c350c9810"]
+          for i, scan in enumerate(scans):
+              url = 'https://img.cardcorpus.com/s1/960/' + scan + '.avif'
+              card = Image.open(io.BytesIO(urllib.request.urlopen(url, timeout=20).read())).convert('RGBA')
+              card = card.resize((200, 280)).rotate([0, 180, 3, 0, -4, 2][i], expand=True)
+              image.alpha_composite(card, (240*(i%3)+8, 330*(i//3)+12))
+          pathlib.Path('photo.rgba').write_bytes(image.tobytes())
+          PY
+      - name: Check Japanese, English, German, Korean, French and Spanish
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { strict as assert } from 'node:assert';
+          import { decodeIndex, identifyCard, findCards } from './lib/ptcg/deck-photo.ts';
+          const index = decodeIndex(JSON.parse(readFileSync('public/deck-art.json')));
+          const photo = { data: readFileSync('photo.rgba'), width: 720, height: 660 };
+          const areas = findCards(photo);
+          const ids = areas.map(area => identifyCard(photo, area, index).id);
+          console.log(ids);
+          assert.deepEqual(ids, Array(6).fill('Mega Evolution-001'));
+          JS
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test -- --runInBand __tests__/ptcg/deckbuilder
