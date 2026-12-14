@@ -20,21 +20,27 @@ jobs:
         with:
           node-version: 22
       - run: python -m pip install Pillow
-      - name: Compose a test photo from CardCorpus scans of MEG 001 in six languages
+      - name: Compose a test photo from English and Japanese scans of three cards
         run: |
           python - <<'PY'
-          import io, pathlib, urllib.request
+          import io, pathlib, urllib.request, re
           from PIL import Image
           image = Image.new('RGBA', (720, 660), (30, 30, 32, 255))
-          scans = ["73bdf10ab6035059e0cf161cd655dbf2","b03dbd3ce7a16de343b99429cfebbc1f","680f3d14b782ac5d1d5f156425eec833","8d1dadabd245e32bc8926d4b4b091580","b1bd227f458a584946c695e8a7748bdd","2ef4201242e8dc5cce61cd0c350c9810"]
+          scans = ['jp/M1L/1', 'MEG/1', 'jp/M1L/2', 'MEG/2', 'jp/M1L/3', 'MEG/3']
           for i, scan in enumerate(scans):
-              url = 'https://img.cardcorpus.com/s1/960/' + scan + '.avif'
+              page = urllib.request.urlopen('https://limitlesstcg.com/cards/' + scan, timeout=20).read().decode()
+              url = re.search(r'<img[^>]*src="(https://[^"]+_LG\.(?:png|jpg|webp))"', page)
+              if not url:
+                  print(re.findall(r'<img[^>]{0,280}', page)[:5])
+                  raise RuntimeError('Missing card image')
+              url = url[1]
+              print(url)
               card = Image.open(io.BytesIO(urllib.request.urlopen(url, timeout=20).read())).convert('RGBA')
               card = card.resize((200, 280)).rotate([0, 180, 3, 0, -4, 2][i], expand=True)
               image.alpha_composite(card, (240*(i%3)+8, 330*(i//3)+12))
           pathlib.Path('photo.rgba').write_bytes(image.tobytes())
           PY
-      - name: Check Japanese, English, German, Korean, French and Spanish
+      - name: Check Japanese and English MEG counterparts
         run: |
           node --experimental-strip-types --input-type=module <<'JS'
           import { readFileSync } from 'node:fs';
@@ -45,7 +51,7 @@ jobs:
           const areas = findCards(photo);
           const ids = areas.map(area => identifyCard(photo, area, index).id);
           console.log(ids);
-          assert.deepEqual(ids, Array(6).fill('Mega Evolution-001'));
+          assert.deepEqual(ids.sort(), [1,1,2,2,3,3].map(n => 'Mega Evolution-00' + n));
           JS
   unit:
     runs-on: ubuntu-latest

@@ -18,10 +18,14 @@ export function findCards({ width, height, data }: Pixels): CardArea[] {
   }
   const [red, green, blue] = border.map(channel => channel.sort((a, b) => a - b)[200]);
   const mask = new Uint8Array(width * height);
+  let foreground = 0;
   for (let i = 0; i < mask.length; i++) {
     const difference = Math.max(Math.abs(data[4 * i] - red),
       Math.abs(data[4 * i + 1] - green), Math.abs(data[4 * i + 2] - blue));
-    if (difference > 38) mask[i] = 1;
+    if (difference > 38) {
+      mask[i] = 1;
+      foreground++;
+    }
   }
 
   const queue = new Int32Array(mask.length);
@@ -62,7 +66,7 @@ export function findCards({ width, height, data }: Pixels): CardArea[] {
 
   // A cropped scan pasted from the clipboard may have no visible mat.
   const aspect = Math.min(width, height) / Math.max(width, height);
-  if (aspect > .68 && aspect < .75 && areas.length <= 1 &&
+  if (foreground > mask.length * .15 && aspect > .68 && aspect < .75 && areas.length <= 1 &&
     (!areas.length || distance(areas[0][0], areas[0][2]) < Math.hypot(width, height) * .55)) {
     const corners: CardArea = [{ x: 0, y: 0 }, { x: width - 1, y: 0 },
       { x: width - 1, y: height - 1 }, { x: 0, y: height - 1 }];
@@ -112,6 +116,11 @@ export function identifyCard(photo: Pixels, area: CardArea, index: ReturnType<ty
   let id: string | null = null;
   for (const corners of orientations) {
     const sample = signature(sampleArt(photo, corners));
+    // The reverse orientation often points at a nearly solid rules box.
+    // Skip flat patches that would give unrelated solid colors a low error.
+    let variation = 0;
+    for (let i = 3; i < sample.length; i++) variation += (sample[i] - sample[i - 3]) ** 2;
+    if (variation < 210 * 8 ** 2) continue;
     for (const reference of index) {
       let error = 0;
       for (let i = 0; i < 210 && error < second; i++) {
