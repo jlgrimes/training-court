@@ -39,13 +39,15 @@ def main():
         code = card["set"].get("ptcgoCode")
         if code and card.get("imageUrlHiRes"):
             sets.setdefault(code, []).append(card)
-    recent = sorted((key for key in sets if len(sets[key]) >= 75),
-                    key=lambda key: sets[key][0]["set"].get("releaseDate") or "", reverse=True)
-    selected = set(recent[:5]) | {"MEG", "SVE"}
+    # Scarlet & Violet and Mega Evolution era (including basic Energy).
+    selected = {key for key in sets if (sets[key][0]["set"].get("releaseDate") or "") >= "2023-03-31"}
     targets = [card for key in sorted(selected) for card in sets.get(key, [])]
+    previous = json.loads(OUTPUT.read_text(encoding="utf8")) if OUTPUT.exists() else {}
+    missing = [card for card in targets if card["id"] not in previous]
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = pool.map(fingerprint, targets)
-        index = {card["id"]: value for card, value in zip(targets, results) if value}
+        results = pool.map(fingerprint, missing)
+        previous.update({card["id"]: value for card, value in zip(missing, results) if value})
+    index = {card["id"]: previous[card["id"]] for card in targets if card["id"] in previous}
     print(sorted(selected), len(index), "of", len(targets))
     if len(index) < max(100, len(targets) * .85):
         raise RuntimeError("Insufficient scan coverage")
