@@ -1,0 +1,35 @@
+# Notes on a battle log and a tournament: read the demo note, edit it, save, see the new text.
+appId: app.trainingcourt.mobile
+name: Battle log and tournament notes
+---
+- runFlow: _launch-demo.yaml
+- openLink: "trainingcourt://logs/demo-log-1"
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Open notes: Opp benched Fezandipiti.*"
+    timeout: 20000
+- tapOn: "Open notes: Opp benched Fezandipiti.*"
+- extendedWaitUntil:
+    visible: ".* / 500"
+    timeout: 10000
+- eraseText: 200
+- inputText: "Maestro note"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Open notes: Maestro note"
+    timeout: 10000
+- takeScreenshot: notes-log
+- openLink: "trainingcourt://tournaments/demo-t-1"
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Open notes: Day 2 was all Gardevoir.*"
+    timeout: 20000
+- takeScreenshot: notes-tournament

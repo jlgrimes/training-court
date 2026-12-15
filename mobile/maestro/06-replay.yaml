@@ -1,0 +1,26 @@
+# Native replay viewer on a battle log: board renders, step and scrub, switch to the text log.
+appId: app.trainingcourt.mobile
+name: Battle log replay viewer
+---
+- runFlow: _launch-demo.yaml
+- openLink: "trainingcourt://logs/demo-log-1"
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Replay board"
+    timeout: 30000
+- assertVisible: "Frame 1/.*"
+- takeScreenshot: replay-start
+- tapOn: "Next"
+- assertVisible: "Frame 2/.*"
+- tapOn: "End"
+- takeScreenshot: replay-end
+- tapOn: "Start"
+- assertVisible: "Frame 1/.*"
+- tapOn: "Log"
+- extendedWaitUntil:
+    visible: "Setup"
+    timeout: 10000

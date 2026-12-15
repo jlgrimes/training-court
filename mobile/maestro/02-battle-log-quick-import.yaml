@@ -16,6 +16,6 @@ name: Battle log one-tap import and view
     timeout: 10000
 - tapOn: "Dragapult versus Dragapult, win"
 - extendedWaitUntil:
-    visible: "Turn by turn"
+    visible: "Replay board"
     timeout: 15000
 - assertVisible: "Edit decks"

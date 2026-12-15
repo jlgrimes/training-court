@@ -22,6 +22,6 @@ name: Battle log import via review sheet
 # The sheet header's Save (the "Save to my logs" button sits below the sheet's first detent).
 - tapOn: "Save"
 - extendedWaitUntil:
-    visible: "Turn by turn"
+    visible: "Replay board"
     timeout: 15000
 - assertVisible: "Edit decks"
