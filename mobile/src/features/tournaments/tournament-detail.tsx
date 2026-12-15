@@ -8,6 +8,7 @@ import type { Game, Round } from '@/data/types';
 import { NativeList } from '@/features/native-list';
 import { useIsSplit } from '@/features/split';
 import { Screen } from '@/features/screen';
+import { NotesCard } from '@/features/notes/notes-card';
 import { categoryLabel, nextRoundNumber, placementLabel } from '@/features/tournaments/labels';
 import { dateRangeLabel } from '@/lib/dates';
 import { archetypeLabel, archetypeParts, Button, DeckSprites, EmptyState, ErrorState, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, Text, useTheme } from '@/ui';
@@ -86,7 +87,8 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   // the record with the deck sprite under it on the right. No card, so the rounds start higher.
   const chips = [categoryLabel(tournament.category), placementLabel(tournament.placement), tournament.format].filter(Boolean) as string[];
   const hero = (
-    <View style={[styles.hero, { width: heroWidth }]}>
+    <View style={[styles.heroWrap, { width: heroWidth }]}>
+    <View style={styles.hero}>
       <View style={styles.heroLeft}>
         <Text variant="title2">
           {tournament.name}
@@ -108,6 +110,8 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
         </Text>
         <DeckSprites archetype={tournament.deck} size={size.sprite.md} overlap={0.5} />
       </View>
+    </View>
+    <NotesCard notes={tournament.notes} target={{ kind: 'tournament', id: tournament.id }} />
     </View>
   );
 
@@ -139,7 +143,8 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
 }
 
 const styles = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingTop: space.xs, paddingBottom: space.sm },
+  heroWrap: { gap: space.sm, paddingBottom: space.sm },
+  hero: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingTop: space.xs },
   heroLeft: { flex: 1, minWidth: 0, gap: space.xxs },
   heroRight: { alignItems: 'flex-end', flexShrink: 0, gap: space.xs },
   heroRecord: { fontVariant: ['tabular-nums'] },

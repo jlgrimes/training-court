@@ -93,6 +93,7 @@ function RootNavigator() {
           <Stack.Screen name="log-decks" options={sheet([0.5, 1])} />
           <Stack.Screen name="tournament-edit" options={sheet([1])} />
           <Stack.Screen name="round-edit" options={sheet([0.7, 1])} />
+          <Stack.Screen name="notes-edit" options={sheet([0.6, 1])} />
         </Stack.Protected>
         <Stack.Protected guard={!userId}>
           <Stack.Screen name="sign-in" />
