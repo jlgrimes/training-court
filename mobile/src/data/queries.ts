@@ -1,8 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import { useAuth } from '@/auth/auth-provider';
 
-import type { Game, ImportLogInput, SaveRoundInput, SaveTournamentInput } from './types';
+import { usesPagedLogs } from './paging';
+import type { DataSource, Game, ImportLogInput, LogListItem, LogPage, SaveRoundInput, SaveTournamentInput } from './types';
+
+/** Decided once at startup: hooks below pick their implementation per platform, never per render. */
+const PAGED_LOGS = usesPagedLogs();
 
 const useScope = () => {
   const { userId, isDemo, source } = useAuth();
@@ -12,6 +17,63 @@ const useScope = () => {
 export function useLogs() {
   const { userId, source, scope } = useScope();
   return useQuery({ queryKey: [...scope, 'logs'], queryFn: () => source.listLogs(userId!), enabled: !!userId });
+}
+
+/**
+ * Android's paged history. The key sits under [...scope, 'logs'], so every existing
+ * invalidateQueries([...scope, 'logs']) also refreshes it.
+ */
+export const logPagesQuery = (scope: readonly unknown[], source: DataSource, userId: string | null) =>
+  infiniteQueryOptions({
+    queryKey: [...scope, 'logs', 'pages'],
+    queryFn: ({ pageParam }) => source.listLogsPage(userId!, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last: LogPage) => last.next,
+    enabled: !!userId,
+  });
+
+/** What the battle log list screen reads: the whole history (iOS) or the pages loaded so far (Android). */
+export interface LogList {
+  data: LogListItem[] | undefined;
+  isPending: boolean;
+  isError: boolean;
+  error: Error | null;
+  isRefetching: boolean;
+  refetch: () => Promise<unknown>;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  fetchNextPage: () => void;
+}
+
+function useAllLogs(): LogList {
+  const q = useLogs();
+  return { data: q.data, isPending: q.isPending, isError: q.isError, error: q.error, isRefetching: q.isRefetching, refetch: q.refetch, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: () => undefined };
+}
+
+function usePagedLogs(): LogList {
+  const { userId, source, scope } = useScope();
+  const q = useInfiniteQuery(logPagesQuery(scope, source, userId));
+  const data = useMemo(() => q.data?.pages.flatMap((p) => p.logs), [q.data]);
+  return {
+    data,
+    isPending: q.isPending,
+    isError: q.isError,
+    error: q.error,
+    isRefetching: q.isRefetching && !q.isFetchingNextPage,
+    refetch: q.refetch,
+    hasNextPage: q.hasNextPage,
+    isFetchingNextPage: q.isFetchingNextPage,
+    fetchNextPage: () => {
+      if (q.hasNextPage && !q.isFetching) void q.fetchNextPage();
+    },
+  };
+}
+
+export const useLogList: () => LogList = PAGED_LOGS ? usePagedLogs : useAllLogs;
+
+/** Apply an edit to every loaded page of the Android history (no-op when it isn't cached). */
+function updateLogPages(client: QueryClient, scope: readonly unknown[], edit: (logs: LogListItem[]) => LogListItem[]) {
+  client.setQueryData<InfiniteData<LogPage, string | null>>([...scope, 'logs', 'pages'], (old) => (old ? { ...old, pages: old.pages.map((p) => ({ ...p, logs: edit(p.logs) })) } : old));
 }
 
 export function useLog(id: string) {
@@ -79,6 +141,7 @@ export function useUpdateLogDecks() {
     onSuccess: (_r, input) => {
       // Update caches in place so the list and detail show the new decks immediately, then resync.
       client.setQueryData([...scope, 'logs'], (old: { id: string }[] | undefined) => old?.map((l) => (l.id === input.id ? { ...l, archetype: input.archetype, opp_archetype: input.oppArchetype } : l)));
+      updateLogPages(client, scope, (logs) => logs.map((l) => (l.id === input.id ? { ...l, archetype: input.archetype, opp_archetype: input.oppArchetype } : l)));
       client.setQueryData([...scope, 'log', input.id], (old: object | null | undefined) => (old ? { ...old, archetype: input.archetype, opp_archetype: input.oppArchetype } : old));
       void client.invalidateQueries({ queryKey: [...scope, 'logs'] });
       void client.invalidateQueries({ queryKey: [...scope, 'log', input.id] });
@@ -93,6 +156,7 @@ export function useDeleteLog() {
     mutationFn: (id: string) => source.deleteLog(id),
     onSuccess: (_r, id) => {
       client.setQueryData([...scope, 'logs'], (old: { id: string }[] | undefined) => old?.filter((l) => l.id !== id));
+      updateLogPages(client, scope, (logs) => logs.filter((l) => l.id !== id));
       client.removeQueries({ queryKey: [...scope, 'log', id] });
       void client.invalidateQueries({ queryKey: [...scope, 'logs'] });
     },

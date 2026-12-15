@@ -66,6 +66,7 @@ const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => reso
 
 export const demoSource: DataSource = {
   listLogs: () => wait(logs.map(({ log: _log, ...rest }): LogListItem => rest)),
+  listLogsPage: (_userId, before) => wait({ logs: logs.filter((l) => !before || l.created_at < before).map(({ log: _log, ...rest }): LogListItem => rest), next: null }),
   getLog: (id) => wait(logs.find((l) => l.id === id) ?? null),
   getUserData: () => wait({ id: DEMO_USER_ID, live_screen_name: 'Bassoonboy135', avatar: 'cynthia.png' }),
   async importLog(userId, input) {

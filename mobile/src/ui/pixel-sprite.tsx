@@ -6,5 +6,5 @@ import type { StyleProp, ViewStyle } from 'react-native';
  * scales by whole numbers with nearest-neighbor filtering.
  */
 export function PixelSprite({ uri, size, style }: { uri: string; size: number; style?: StyleProp<ViewStyle> }) {
-  return <Image source={{ uri }} contentFit="contain" recyclingKey={uri} style={[{ width: size, height: size }, style as object]} />;
+  return <Image source={{ uri }} contentFit="contain" cachePolicy="memory-disk" recyclingKey={uri} style={[{ width: size, height: size }, style as object]} />;
 }

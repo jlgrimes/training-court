@@ -89,6 +89,12 @@ export class RoundConflictError extends Error {
   }
 }
 
+/** One page of battle log history, newest first. 'next' is the cursor for the following page (null at the end). */
+export interface LogPage {
+  logs: LogListItem[];
+  next: string | null;
+}
+
 /**
  * Everything the screens read or write. Screens never talk to Supabase directly, so the
  * same screens can run against the demo source (dev previews, screenshots) or, later,
@@ -96,6 +102,11 @@ export class RoundConflictError extends Error {
  */
 export interface DataSource {
   listLogs(userId: string): Promise<LogListItem[]>;
+  /**
+   * Android paging: up to LOG_PAGE_SIZE logs older than 'before' (an ISO time, null for the newest),
+   * plus the rest of the oldest day on the page, so per-day groups and their counts are always complete.
+   */
+  listLogsPage(userId: string, before: string | null): Promise<LogPage>;
   getLog(id: string): Promise<LogRow | null>;
   getUserData(userId: string): Promise<UserData | null>;
   importLog(userId: string, input: ImportLogInput): Promise<{ id: string; usernameSaved: boolean }>;

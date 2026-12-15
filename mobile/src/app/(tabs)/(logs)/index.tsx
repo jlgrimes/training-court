@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useDeleteLog, useLogs, usePrefetch } from '@/data/queries';
+import { useDeleteLog, useLogList, usePrefetch } from '@/data/queries';
 import type { LogListItem } from '@/data/types';
 import { importRequests } from '@/features/logs/import-events';
 import { logA11yLabel, LogRowBody, logTitle } from '@/features/logs/log-card';
@@ -16,7 +16,7 @@ import { groupByDay } from '@/lib/dates';
 import { EmptyState, ErrorState, layout, LoadingState, space, Text, useTheme } from '@/ui';
 
 export default function LogsScreen() {
-  const logs = useLogs();
+  const logs = useLogList();
   const quick = useQuickImport();
   const split = useIsSplit();
   const prefetch = usePrefetch();
@@ -26,8 +26,10 @@ export default function LogsScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => importRequests.subscribe(() => void quick.fromClipboard()), [quick]);
-  // Warm the newest games' details so opening one shows content on the first frame.
+  // Warm the newest games' details so opening one shows content on the first frame. Not on
+  // Android, where it competed with the first list render (rows still prefetch on press-in).
   useEffect(() => {
+    if (Platform.OS === 'android') return;
     for (const l of (logs.data ?? []).slice(0, 15)) void prefetch.log(l.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [logs.data]);
@@ -47,14 +49,14 @@ export default function LogsScreen() {
   );
 
   let list;
-  if (logs.isPending || logs.isError || logs.data.length === 0) {
+  if (logs.isPending || logs.isError || !logs.data || logs.data.length === 0) {
     list = (
       <Screen edges={edges} refreshing={logs.isRefetching} onRefresh={() => logs.refetch()}>
         {notices}
         {logs.isPending ? (
           <LoadingState />
         ) : logs.isError ? (
-          <ErrorState message={logs.error.message} onRetry={() => logs.refetch()} />
+          <ErrorState message={logs.error?.message ?? 'Could not load battle logs.'} onRetry={() => logs.refetch()} />
         ) : (
           <EmptyState sf="doc.on.clipboard" md="content_paste" title="No battle logs yet" message="Copy a game log from Pokémon TCG Live, then tap + to import it." />
         )}
@@ -81,6 +83,8 @@ export default function LogsScreen() {
         deleteMessage={(l) => `${logTitle(l.opp_archetype)} will be removed from Training Court on every device.`}
         refreshing={logs.isRefetching}
         onRefresh={() => logs.refetch()}
+        onEndReached={logs.hasNextPage ? logs.fetchNextPage : undefined}
+        loadingMore={logs.isFetchingNextPage}
       />
     );
   }

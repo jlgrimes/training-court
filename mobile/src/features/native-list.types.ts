@@ -33,4 +33,8 @@ export interface NativeListProps<T> {
   /** Show visible dividers between rows (native list separators on iOS). */
   separators?: boolean;
   edges?: ('left' | 'right')[];
+  /** Android: called near the end of the list to load the next page (the iOS list ignores it). */
+  onEndReached?: () => void;
+  /** Android: spinner below the last row while the next page loads (the iOS list ignores it). */
+  loadingMore?: boolean;
 }

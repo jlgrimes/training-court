@@ -79,6 +79,8 @@ export function NativeList<T>(p: NativeListProps<T>) {
           })}
         </View>
       ))}
+      {p.loadingMore ? <Text>Loading more</Text> : null}
+      {p.onEndReached ? <Pressable accessibilityRole="button" accessibilityLabel="End of list" onPress={() => p.onEndReached?.()} /> : null}
       {p.footer}
     </View>
   );

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useDeleteTournament, usePrefetch, useTournaments } from '@/data/queries';
 import type { TournamentWithRecord } from '@/data/types';
@@ -22,7 +22,9 @@ export default function TournamentsScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Warm the newest tournaments' details (not on Android: rows still prefetch on press-in).
   useEffect(() => {
+    if (Platform.OS === 'android') return;
     for (const x of (q.data ?? []).slice(0, 10)) void prefetch.tournament(x.id, 'ptcg');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.data]);

@@ -89,6 +89,8 @@ class Query implements PromiseLike<any> {
   private values: Row[] = [];
   private patch: Row = {};
   private filters: Filter[] = [];
+  /** Range filters (lt / lte / gte) on selects; kept out of 'filters' so recorded writes stay the same. */
+  private ranges: [string, 'lt' | 'lte' | 'gte', string][] = [];
   private orderBy: { col: string; asc: boolean } | null = null;
   private max: number | null = null;
   private mode: 'many' | 'single' | 'maybe' = 'many';
@@ -119,6 +121,18 @@ class Query implements PromiseLike<any> {
     this.filters.push([col, value]);
     return this;
   }
+  lt(col: string, value: string) {
+    this.ranges.push([col, 'lt', value]);
+    return this;
+  }
+  lte(col: string, value: string) {
+    this.ranges.push([col, 'lte', value]);
+    return this;
+  }
+  gte(col: string, value: string) {
+    this.ranges.push([col, 'gte', value]);
+    return this;
+  }
   order(col: string, opts?: { ascending?: boolean }) {
     this.orderBy = { col, asc: opts?.ascending !== false };
     return this;
@@ -140,7 +154,12 @@ class Query implements PromiseLike<any> {
   }
 
   private match(r: Row) {
-    return this.filters.every(([c, v]) => r[c] === v);
+    // Compare times as instants (ISO strings with different offsets/precision sort wrong as text).
+    const at = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? Date.parse(v) : (v as number));
+    return (
+      this.filters.every(([c, v]) => r[c] === v) &&
+      this.ranges.every(([c, op, v]) => (op === 'lt' ? at(r[c]) < at(v) : op === 'lte' ? at(r[c]) <= at(v) : at(r[c]) >= at(v)))
+    );
   }
 
   private project(r: Row) {

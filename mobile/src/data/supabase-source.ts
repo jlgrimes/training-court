@@ -7,11 +7,18 @@ import {
 import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
 
+import { LOG_PAGE_SIZE } from './paging';
 import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type Round, type Tournament, type UserData } from './types';
 
 /** Same as the website: store the picked calendar day at 12:00 UTC so it never shifts across time zones. */
 export function toUtcNoon(date: Date) {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0)).toISOString();
+}
+
+/** Midnight (device time zone) of the day an ISO time falls on, as ISO: the same days the list groups by. */
+export function startOfLocalDay(iso: string) {
+  const d = new Date(iso);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString();
 }
 
 const LOG_LIST_COLUMNS = 'id,created_at,user,archetype,opp_archetype,result,turn_order,format,decklist_id,notes';
@@ -34,6 +41,21 @@ async function withDecks<T extends { id: string }>(game: Game, rows: T[]): Promi
 export const supabaseSource: DataSource = {
   async listLogs(userId) {
     return check(await supabase.from('logs').select(LOG_LIST_COLUMNS).eq('user', userId).order('created_at', { ascending: false }).limit(500)) as unknown as LogListItem[];
+  },
+
+  async listLogsPage(userId, before) {
+    let page = supabase.from('logs').select(LOG_LIST_COLUMNS).eq('user', userId);
+    if (before) page = page.lt('created_at', before);
+    const rows = check(await page.order('created_at', { ascending: false }).limit(LOG_PAGE_SIZE)) as unknown as LogListItem[];
+    if (rows.length < LOG_PAGE_SIZE) return { logs: rows, next: null };
+    // Finish the oldest (local) day on this page, so the list's day groups and their game counts are complete.
+    const oldest = rows[rows.length - 1].created_at;
+    const dayStart = startOfLocalDay(oldest);
+    const rest = check(
+      await supabase.from('logs').select(LOG_LIST_COLUMNS).eq('user', userId).lte('created_at', oldest).gte('created_at', dayStart).order('created_at', { ascending: false }),
+    ) as unknown as LogListItem[];
+    const seen = new Set(rows.map((r) => r.id));
+    return { logs: [...rows, ...rest.filter((r) => !seen.has(r.id))], next: dayStart };
   },
 
   async getLog(id) {

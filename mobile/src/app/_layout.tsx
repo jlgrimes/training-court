@@ -7,9 +7,12 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
+import { usesPagedLogs } from '@/data/paging';
+import { logPagesQuery } from '@/data/queries';
 import { fontAssets, radius, useTheme } from '@/ui';
 
 void SplashScreen.preventAutoHideAsync();
@@ -20,6 +23,13 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'tc.query-cache.v1', throttleTime: 1000 });
 /** Longest the splash waits for the first screen's data on a cold start with no cache. */
 const FIRST_DATA_TIMEOUT = 2500;
+const PAGED_LOGS = usesPagedLogs();
+/**
+ * Android: once the splash has hidden, keep the navigator mounted. A sign-in then lands on the
+ * logs screen's loading view while data loads, instead of an empty window (RootNavigator used to
+ * return null until the new user's logs arrived). iOS keeps its current behavior.
+ */
+const KEEP_MOUNTED_AFTER_LAUNCH = Platform.OS === 'android';
 
 /**
  * Keeps the splash up until the first screen (Battle Logs) has data: restored from the persisted
@@ -31,13 +41,13 @@ function useFirstScreenReady() {
   const client = useQueryClient();
   const [fetched, setDone] = useState(false);
   const scope = [isDemo ? 'demo' : 'live', userId] as const;
-  const cached = !restoring && !!userId && client.getQueryData([...scope, 'logs']) !== undefined;
+  const logsKey = PAGED_LOGS ? logPagesQuery(scope, source, userId).queryKey : [...scope, 'logs'];
+  const cached = !restoring && !!userId && client.getQueryData(logsKey) !== undefined;
   const done = fetched || (ready && !restoring && (!userId || cached));
   useEffect(() => {
     if (!ready || restoring || !userId) return;
-    const logsKey = [...scope, 'logs'];
-    // Start the first screens' fetches during the splash.
-    const first = client.prefetchQuery({ queryKey: logsKey, queryFn: () => source.listLogs(userId) });
+    // Start the first screens' fetches during the splash (Android: just the first page of logs).
+    const first = PAGED_LOGS ? client.prefetchInfiniteQuery(logPagesQuery(scope, source, userId)) : client.prefetchQuery({ queryKey: [...scope, 'logs'], queryFn: () => source.listLogs(userId) });
     void client.prefetchQuery({ queryKey: [...scope, 'user-data'], queryFn: () => source.getUserData(userId) });
     void client.prefetchQuery({ queryKey: [...scope, 'tournaments', 'ptcg'], queryFn: () => source.listTournaments(userId, 'ptcg') });
     const timer = setTimeout(() => setDone(true), FIRST_DATA_TIMEOUT);
@@ -57,12 +67,17 @@ function RootNavigator() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const fontsReady = fontsLoaded || !!fontError;
   const dataReady = useFirstScreenReady();
+  const [launched, setLaunched] = useState(false);
+  const firstScreenReady = ready && fontsReady && dataReady;
+
+  // Latch "launched" during render (React's adjust-state-on-change pattern), not in an effect.
+  if (KEEP_MOUNTED_AFTER_LAUNCH && firstScreenReady && !launched) setLaunched(true);
 
   useEffect(() => {
-    if (ready && fontsReady && dataReady) void SplashScreen.hideAsync();
-  }, [ready, fontsReady, dataReady]);
+    if (firstScreenReady) void SplashScreen.hideAsync();
+  }, [firstScreenReady]);
 
-  if (!ready || !fontsReady || !dataReady) return null;
+  if (!firstScreenReady && !launched) return null;
 
   const base = dark ? DarkTheme : DefaultTheme;
   const navTheme = { ...base, colors: { ...base.colors, primary: colors.accent, background: colors.background, card: colors.background, text: colors.text, border: colors.border } };
