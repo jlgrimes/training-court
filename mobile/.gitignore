@@ -45,3 +45,7 @@ example
 # Android upload signing (kept outside the repo; never commit)
 *.keystore
 upload.properties
+
+# Expo Updates code signing: the public certificate ships in the app. The private key lives
+# outside the repo (see updates-server/README.md); never commit it.
+!certs/certificate.pem

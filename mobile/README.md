@@ -66,3 +66,17 @@ Tournament decks are read only through the `get_tournament_decks` / `get_pocket_
 - `features/app-tabs.web.tsx`: floating nav bar on web instead of the phone tab bar
 
 Screens read data only through `DataSource`, so they don't depend on the platform. To ship desktop, either wrap the web build (`npm run export:web`) in a desktop shell, or add react-native-macos / react-native-windows targets and move `src/ui` into `packages/ui`.
+
+## Over-the-air updates
+
+JS-only changes (screens, copy, styling, bug fixes) can ship without a store review via our self-hosted
+update server at `updates.trainingcourt.app` (code in `../updates-server`, setup and commands in its README).
+The app checks for an update on launch in the background and runs it on the next launch. Updates are
+signed with a key kept outside the repo, and the app checks them against `certs/certificate.pem`.
+Anything native (new modules, SDK upgrades, permissions, the PixelSprite module) still needs a store build.
+
+```sh
+node scripts/publish-update.mjs --channel preview --message "..."
+node scripts/publish-update.mjs --channel production --yes --message "..."
+```
+
