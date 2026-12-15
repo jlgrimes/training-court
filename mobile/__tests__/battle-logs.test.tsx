@@ -72,7 +72,8 @@ describe('import a battle log', () => {
     expect(nav.top.params.id).toBe(fake.rows('logs')[0].id);
 
     // Detail page shows the saved game.
-    expect(await screen.findByText('Turn by turn')).toBeTruthy();
+    // The saved log opens on the website's Replay (Beta) tab.
+    expect(await screen.findByLabelText('segment Replay (Beta)')).toBeTruthy();
     expect(screen.getByText(new RegExp(logFormats[0] + ' · ' + (parsed.sections.length - 1) + ' turns'))).toBeTruthy();
   });
 
@@ -138,7 +139,7 @@ describe('battle log list, detail, edit, delete', () => {
     expect(screen.getByText(/2 games/)).toBeTruthy();
     expect(screen.getByText(/Went first/)).toBeTruthy();
     // The list never downloads the raw log bodies (same as the website list).
-    expect(screen.queryByText('Turn by turn')).toBeNull();
+    expect(screen.queryByLabelText('segment Replay (Beta)')).toBeNull();
   });
 
   test('open a log: matchup, meta, notes and turn timeline', async () => {
@@ -149,7 +150,9 @@ describe('battle log list, detail, edit, delete', () => {
     expect(nav.top.params.id).toBe('log-b');
     expect(await screen.findByText('misplayed T2')).toBeTruthy();
     expect(screen.getByText(/Went second · Standard/)).toBeTruthy();
-    expect(screen.getByText('Turn by turn')).toBeTruthy();
+    // Log tab: the turn-by-turn timeline.
+    await pressLabel('segment Log');
+    expect(await screen.findByText('Setup')).toBeTruthy();
   });
 
   test('edit decks: same update as the website BattleLogEditButton, list updates', async () => {

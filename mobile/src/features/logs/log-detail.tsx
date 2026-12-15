@@ -1,14 +1,19 @@
 import { parseStoredBattleLog, type BattleLog } from '@training-court/core';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useLog, useUserData } from '@/data/queries';
 import { turnOrderLabel } from '@/features/logs/log-card';
 import { MatchupCard } from '@/features/logs/matchup-card';
 import { TurnTimeline } from '@/features/logs/turn-timeline';
+import { NotesCard } from '@/features/notes/notes-card';
+import { ReplayViewer } from '@/features/replay/replay-viewer';
+import { t } from '@/i18n';
 import { dayLabel, timeLabel } from '@/lib/dates';
-import { Button, Card, EmptyState, ErrorState, LoadingState, SectionHeader, space, Text } from '@/ui';
+import { Button, EmptyState, ErrorState, LoadingState, NativeSegmented, space, Text } from '@/ui';
+
+type View_ = 'replay' | 'log';
 
 export const openLogDecks = (id: string) => router.push({ pathname: '/log-decks', params: { id } });
 
@@ -16,6 +21,8 @@ export const openLogDecks = (id: string) => router.push({ pathname: '/log-decks'
 export function LogDetailContent({ id }: { id: string }) {
   const log = useLog(id);
   const user = useUserData();
+  // Same tabs as the website's log page; Replay (Beta) first.
+  const [view, setView] = useState<View_>('replay');
 
   const parsed = useMemo((): { log: BattleLog } | { error: string } | null => {
     if (!log.data) return null;
@@ -40,16 +47,18 @@ export function LogDetailContent({ id }: { id: string }) {
         {meta.join(' · ')}
       </Text>
       <Button title="Edit decks" variant="glass" onPress={() => openLogDecks(row.id)} />
-      {row.notes ? (
-        <Card style={styles.notes}>
-          <Text variant="overline" tone="secondary">
-            Notes
-          </Text>
-          <Text variant="body">{row.notes}</Text>
-        </Card>
-      ) : null}
-      <SectionHeader title="Turn by turn" />
-      <TurnTimeline turns={parsed.log.sections} me={parsed.log.players[0].name} />
+      <NotesCard notes={row.notes} target={{ kind: 'log', id: row.id }} />
+      <View style={styles.tabs}>
+        <NativeSegmented<View_>
+          options={[
+            { value: 'replay', label: t('battleLogs.replay.title', 'Replay (Beta)') },
+            { value: 'log', label: t('battleLogs.replay.logView', 'Log') },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      </View>
+      {view === 'replay' ? <ReplayViewer log={parsed.log} perspective={parsed.log.players[0].name} /> : <TurnTimeline turns={parsed.log.sections} me={parsed.log.players[0].name} />}
     </View>
   );
 }
@@ -57,5 +66,5 @@ export function LogDetailContent({ id }: { id: string }) {
 const styles = StyleSheet.create({
   gap: { gap: space.sm },
   meta: { paddingHorizontal: space.lg, paddingVertical: space.xs },
-  notes: { gap: space.xs },
+  tabs: { paddingTop: space.md },
 });
