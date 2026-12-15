@@ -16,6 +16,8 @@ name: Battle log and tournament notes
 - extendedWaitUntil:
     visible: ".* / 500"
     timeout: 10000
+# An existing note opens unfocused (reading first, like the website); tap into it to edit.
+- tapOn: "Opp benched Fezandipiti.*"
 - eraseText: 200
 - inputText: "Maestro note"
 - tapOn: "Save"

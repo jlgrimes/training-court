@@ -6,7 +6,7 @@ import { useLog, useTournament, useUpdateLogNotes, useUpdateTournamentNotes } fr
 import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
 import { t } from '@/i18n';
-import { haptics, LoadingState, size, space, Text, TextField } from '@/ui';
+import { fonts, haptics, LoadingState, size, space, Text, TextField, typeScale } from '@/ui';
 
 /** Website Notes dialog: battle log notes are capped at 500 characters. */
 export const LOG_NOTES_MAX = 500;
@@ -85,5 +85,6 @@ export default function NotesEditScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: space.sm },
-  editor: { minHeight: size.editorMinHeight * 1.5 },
+  // Notes are prose, not a pasted log: use the body font (Geist) rather than the multiline mono default.
+  editor: { minHeight: size.editorMinHeight * 1.5, fontFamily: fonts.sans, fontSize: typeScale.body.fontSize, lineHeight: typeScale.body.lineHeight },
 });

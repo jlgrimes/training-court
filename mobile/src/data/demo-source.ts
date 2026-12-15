@@ -71,7 +71,9 @@ export const demoSource: DataSource = {
   getUserData: () => wait({ id: DEMO_USER_ID, live_screen_name: 'Bassoonboy135', avatar: 'cynthia.png' }),
   async importLog(userId, input) {
     const row: LogRow = {
-      id: `demo-log-${logs.length + 1}`,
+      // Unique per import: the persisted query cache outlives the in-memory demo data, so a reused id
+      // could resolve to a stale cached "not found" from an earlier session.
+      id: `demo-log-${logs.length + 1}-${Date.now().toString(36)}`,
       created_at: new Date().toISOString(),
       user: userId,
       archetype: input.archetype,

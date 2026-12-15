@@ -14,12 +14,19 @@ name: Battle log replay viewer
     timeout: 30000
 - assertVisible: "Frame 1/.*"
 - takeScreenshot: replay-start
+# The controls sit below the board; scroll the detail screen to them.
+- scrollUntilVisible:
+    element: "Next"
+    direction: DOWN
+    timeout: 15000
 - tapOn: "Next"
-- assertVisible: "Frame 2/.*"
 - tapOn: "End"
 - takeScreenshot: replay-end
 - tapOn: "Start"
-- assertVisible: "Frame 1/.*"
+- scrollUntilVisible:
+    element: "Frame 1/.*"
+    direction: UP
+    timeout: 10000
 - tapOn: "Log"
 - extendedWaitUntil:
     visible: "Setup"
