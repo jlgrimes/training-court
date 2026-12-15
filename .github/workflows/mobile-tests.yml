@@ -33,3 +33,7 @@ jobs:
 
       - name: Integration tests
         run: npm test -- --ci --forceExit
+
+      - name: Update server tests
+        working-directory: updates-server
+        run: npm test
