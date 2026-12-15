@@ -1,0 +1,355 @@
+import {
+  aggregatesToMatchups,
+  combineMatchupResults,
+  deckSummaries,
+  filterMatchupRows,
+  formatWinRate,
+  gamesPlayed,
+  MATCHUP_SOURCES,
+  matchupRecord,
+  matchupWinRate,
+  sortMatchupResults,
+  tournamentFormats,
+  winRateFavorability,
+  type MatchupAggregateRow,
+  type MatchupResult,
+  type MatchupsSortBy,
+  type ResultTriple,
+} from '@training-court/core';
+import { router } from 'expo-router';
+import { useMemo, useSyncExternalStore } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { useMatchups } from '@/data/queries';
+import { t } from '@/i18n';
+import { dayLabel } from '@/lib/dates';
+import {
+  archetypeLabel,
+  Card,
+  ChoicePicker,
+  DeckSprites,
+  EmptyState,
+  ErrorState,
+  haptics,
+  hairline,
+  Icon,
+  LoadingState,
+  NativeSegmented,
+  opacity,
+  radius,
+  ROW_SPRITE,
+  SectionHeader,
+  size,
+  space,
+  StatTile,
+  Text,
+  useTheme,
+} from '@/ui';
+
+/* ---------- Filters: shared by the Stats tab and its deck detail screen (website recoil atoms). ---------- */
+
+export type StatsFilter = { sources: string[]; format: string | null; sort: MatchupsSortBy };
+
+const DEFAULT_FILTER: StatsFilter = { sources: [...MATCHUP_SOURCES], format: null, sort: 'amount-played' };
+let filter = DEFAULT_FILTER;
+const listeners = new Set<() => void>();
+
+export const statsFilter = {
+  get: () => filter,
+  set(next: Partial<StatsFilter>) {
+    filter = { ...filter, ...next };
+    listeners.forEach((l) => l());
+  },
+  reset() {
+    filter = DEFAULT_FILTER;
+    listeners.forEach((l) => l());
+  },
+  subscribe(l: () => void) {
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  },
+};
+
+export const useStatsFilter = () => useSyncExternalStore(statsFilter.subscribe, statsFilter.get, statsFilter.get);
+
+/** Website labels for the source toggles (MatchupsOverview). */
+const sourceLabel = (s: string) => (s === 'Battle Logs' ? t('breadcrumbs.logs', 'Logs') : t('sidebar.tournaments', 'Tournaments'));
+
+export const sortOptions = (): { value: MatchupsSortBy; label: string }[] => [
+  { value: 'amount-played', label: t('mobile.stats.sort.played', 'Most played') },
+  { value: 'win-rate', label: t('mobile.stats.sort.winRate', 'Win rate') },
+  { value: 'last-played', label: t('mobile.stats.sort.recent', 'Recent') },
+];
+
+/** Rows → matchups for the current filters (the website's transformedMatchupsSelector). */
+export function useFilteredMatchups() {
+  const q = useMatchups();
+  const f = useStatsFilter();
+  const matchups = useMemo(() => (q.data ? aggregatesToMatchups(filterMatchupRows(q.data, { sources: f.sources, format: f.format })) : null), [q.data, f.sources, f.format]);
+  return { q, f, matchups };
+}
+
+/** Formats that appear in the user's history, in the website's format order. */
+export const formatsIn = (rows: MatchupAggregateRow[]) => {
+  const present = new Set(rows.map((r) => r.format));
+  const known: string[] = tournamentFormats.filter((x) => present.has(x));
+  const other = [...present].filter((x) => x && !known.includes(x)).sort();
+  return [...known, ...other];
+};
+
+/* ---------- Pieces ---------- */
+
+const pct = (r: ResultTriple) => formatWinRate(r) ?? '–';
+
+function Trend({ result }: { result: ResultTriple }) {
+  const { colors } = useTheme();
+  if (!gamesPlayed(result)) return null;
+  const fav = winRateFavorability(matchupWinRate(result));
+  if (fav === 'even') return null;
+  const up = fav === 'favorable' || fav === 'highly-favorable';
+  const strong = fav === 'highly-favorable' || fav === 'highly-unfavorable';
+  return (
+    <Icon
+      sf={up ? (strong ? 'chevron.up.2' : 'chevron.up') : strong ? 'chevron.down.2' : 'chevron.down'}
+      md={up ? (strong ? 'keyboard_double_arrow_up' : 'keyboard_arrow_up') : strong ? 'keyboard_double_arrow_down' : 'keyboard_arrow_down'}
+      size={size.icon.xs}
+      color={up ? colors.rowWinTextStrong : colors.rowLossTextStrong}
+    />
+  );
+}
+
+/** "Highly favorable" etc., for screen readers (the chevrons are visual only). */
+export function favorabilityLabel(result: ResultTriple) {
+  if (!gamesPlayed(result)) return '';
+  switch (winRateFavorability(matchupWinRate(result))) {
+    case 'highly-favorable':
+      return t('mobile.stats.fav.highlyFavorable', 'Highly favorable');
+    case 'favorable':
+      return t('mobile.stats.fav.favorable', 'Favorable');
+    case 'unfavorable':
+      return t('mobile.stats.fav.unfavorable', 'Unfavorable');
+    case 'highly-unfavorable':
+      return t('mobile.stats.fav.highlyUnfavorable', 'Highly unfavorable');
+    default:
+      return t('mobile.stats.fav.even', 'Even');
+  }
+}
+
+/** One deck's line in the matchups table: sprites, name, last played, record, win rate (+1st/2nd). */
+export function MatchupRow({ deck, result, onPress, last }: { deck: string; result: MatchupResult; onPress?: () => void; last?: boolean }) {
+  const { colors } = useTheme();
+  const name = archetypeLabel(deck);
+  const firstSecond = t('mobile.stats.firstSecond', '1st {first} · 2nd {second}', { first: pct(result.goingFirst), second: pct(result.goingSecond) });
+  const label = [name, t('mobile.stats.recordA11y', 'record {record}', { record: matchupRecord(result.total) }), pct(result.total), favorabilityLabel(result.total), firstSecond].filter(Boolean).join(', ');
+  const body = (
+    <View style={[styles.row, !last && { borderBottomColor: colors.border, borderBottomWidth: hairline }]}>
+      <DeckSprites archetype={deck} size={ROW_SPRITE} fixed />
+      <View style={styles.rowText}>
+        <Text variant="headline" numberOfLines={1}>
+          {name}
+        </Text>
+        <Text variant="footnote" tone="secondary" numberOfLines={1}>
+          {firstSecond}
+        </Text>
+      </View>
+      <View style={styles.rowNumbers}>
+        <Text variant="mono" weight="semibold" numberOfLines={1}>
+          {matchupRecord(result.total)}
+        </Text>
+        <View style={styles.rate}>
+          <Text variant="footnote" tone="secondary" numberOfLines={1} style={styles.tabular}>
+            {pct(result.total)}
+          </Text>
+          <View style={styles.trendSlot}>
+            <Trend result={result.total} />
+          </View>
+        </View>
+        <Text variant="caption" tone="tertiary" numberOfLines={1}>
+          {result.lastPlayed.getTime() > 0 ? dayLabel(result.lastPlayed.toISOString()) : ''}
+        </Text>
+      </View>
+      {onPress ? <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} /> : null}
+    </View>
+  );
+  if (!onPress) return <View accessible accessibilityLabel={label}>{body}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : 1 })}>
+      {body}
+    </Pressable>
+  );
+}
+
+/** Overall record, win rate and first/second split for a set of results. */
+export function StatsSummary({ result }: { result: MatchupResult }) {
+  const { colors } = useTheme();
+  return (
+    <Card style={styles.summary}>
+      <View style={styles.summaryRow}>
+        <StatTile label={t('mobile.stats.record', 'Record')} value={matchupRecord(result.total)} />
+        <StatTile label={t('mobile.stats.winRate', 'Win rate')} value={pct(result.total)} tone="accent" />
+      </View>
+      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+      <View style={styles.summaryRow}>
+        <StatTile small label={t('mobile.stats.goingFirst', 'Going first')} value={pct(result.goingFirst)} />
+        <StatTile small label={t('mobile.stats.goingSecond', 'Going second')} value={pct(result.goingSecond)} />
+      </View>
+    </Card>
+  );
+}
+
+function Filters({ rows }: { rows: MatchupAggregateRow[] }) {
+  const f = useStatsFilter();
+  const { colors } = useTheme();
+  const formats = formatsIn(rows);
+  return (
+    <View style={styles.filters}>
+      <View style={styles.chips} accessibilityRole="toolbar">
+        {MATCHUP_SOURCES.map((s) => {
+          const on = f.sources.includes(s);
+          return (
+            <Pressable
+              key={s}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: on }}
+              accessibilityLabel={sourceLabel(s)}
+              onPress={() => {
+                haptics.tap();
+                statsFilter.set({ sources: on ? f.sources.filter((x) => x !== s) : [...f.sources, s] });
+              }}
+              style={[styles.chip, { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accentSoft : 'transparent' }]}>
+              <Text variant="footnote" weight="semibold" tone={on ? 'accent' : 'secondary'}>
+                {sourceLabel(s)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {formats.length > 1 ? (
+        <ChoicePicker
+          label={t('common.selectFormat', 'Select format')}
+          placeholder={t('mobile.stats.allFormats', 'All formats')}
+          options={formats.map((x) => ({ value: x, label: x }))}
+          value={f.format}
+          onChange={(format) => statsFilter.set({ format })}
+        />
+      ) : null}
+      <NativeSegmented<MatchupsSortBy> options={sortOptions()} value={f.sort} onChange={(sort) => statsFilter.set({ sort })} />
+    </View>
+  );
+}
+
+export function FavorabilityGuide() {
+  return (
+    <View style={styles.guide} accessibilityLabel={t('matchups.favorabilityGuide.ariaLabel', 'Matchup favorability guide')}>
+      <Text variant="footnote" weight="semibold" tone="secondary">
+        {t('matchups.favorabilityGuide.title', 'Matchup ratings')}
+      </Text>
+      {[
+        t('matchups.favorabilityGuide.highlyFavorable', 'Highly favorable: 70% or higher'),
+        t('matchups.favorabilityGuide.favorable', 'Favorable: 55% to 69.99%'),
+        t('matchups.favorabilityGuide.even', 'Even: 45.01% to 54.99%'),
+        t('matchups.favorabilityGuide.unfavorable', 'Unfavorable: 30.01% to 45%'),
+        t('matchups.favorabilityGuide.highlyUnfavorable', 'Highly unfavorable: 30% or lower'),
+      ].map((line) => (
+        <Text key={line} variant="caption" tone="tertiary">
+          {line}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+const sorted = (entries: [string, MatchupResult][], by: MatchupsSortBy) => entries.slice().sort(sortMatchupResults(by, 'desc'));
+
+export const openDeckStats = (deck: string) => router.push({ pathname: '/stats/[deck]', params: { deck } });
+
+/** The Stats tab (website /ptcg/stats "Matchups"): filters, overall numbers, one row per deck. */
+export function StatsContent() {
+  const { q, f, matchups } = useFilteredMatchups();
+  if (q.isPending) return <LoadingState />;
+  if (q.isError) return <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;
+  if (q.data.length === 0)
+    return <EmptyState sf="chart.bar" md="bar_chart" title={t('mobile.stats.empty.title', 'No stats yet')} message={t('mobile.stats.empty.message', 'Import battle logs or add tournament rounds with decks to see your matchups.')} />;
+  const decks = sorted(deckSummaries(matchups ?? {}), f.sort);
+  return (
+    <>
+      <Filters rows={q.data} />
+      {decks.length === 0 ? (
+        <Text variant="subhead" tone="secondary" style={styles.none}>
+          {t('mobile.stats.noData', 'No matchup data for this filter.')}
+        </Text>
+      ) : (
+        <>
+          <StatsSummary result={combineMatchupResults(decks.map(([, r]) => r))} />
+          <SectionHeader title={t('mobile.stats.yourDecks', 'Your decks')} trailing={String(decks.length)} />
+          <Card padded={false}>
+            {decks.map(([deck, r], i) => (
+              <MatchupRow key={deck} deck={deck} result={r} last={i === decks.length - 1} onPress={() => openDeckStats(deck)} />
+            ))}
+          </Card>
+          <FavorabilityGuide />
+        </>
+      )}
+    </>
+  );
+}
+
+/** One deck's matchups (website DeckMatchupsDetail): the same table over opponent decks. */
+export function DeckStatsContent({ deck }: { deck: string }) {
+  const { q, f, matchups } = useFilteredMatchups();
+  if (q.isPending) return <LoadingState />;
+  if (q.isError) return <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;
+  const opps = sorted(Object.entries(matchups?.[deck] ?? {}), f.sort);
+  return (
+    <>
+      <View style={styles.hero}>
+        <DeckSprites archetype={deck} size={size.sprite.lg} />
+        <Text variant="title2" align="center">
+          {archetypeLabel(deck)}
+        </Text>
+      </View>
+      {opps.length === 0 ? (
+        <Text variant="subhead" tone="secondary" style={styles.none}>
+          {t('mobile.stats.noData', 'No matchup data for this filter.')}
+        </Text>
+      ) : (
+        <>
+          <StatsSummary result={combineMatchupResults(opps.map(([, r]) => r))} />
+          <NativeSegmented<MatchupsSortBy> options={sortOptions()} value={f.sort} onChange={(sort) => statsFilter.set({ sort })} />
+          <SectionHeader title={t('mobile.stats.opponents', 'Opponent decks')} trailing={String(opps.length)} />
+          <Card padded={false}>
+            {opps.map(([opp, r], i) => (
+              <MatchupRow key={opp} deck={opp} result={r} last={i === opps.length - 1} />
+            ))}
+          </Card>
+          <FavorabilityGuide />
+        </>
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  filters: { gap: space.md },
+  chips: { flexDirection: 'row', gap: space.xs },
+  chip: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.pill, borderWidth: 1 },
+  summary: { gap: space.lg },
+  summaryRow: { flexDirection: 'row', gap: space.lg },
+  divider: { height: hairline },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, marginHorizontal: space.lg },
+  rowText: { flex: 1, gap: space.xxs },
+  rowNumbers: { alignItems: 'flex-end', gap: space.xxs },
+  rate: { flexDirection: 'row', alignItems: 'center', gap: space.xxs },
+  trendSlot: { width: size.icon.xs, alignItems: 'center' },
+  tabular: { fontVariant: ['tabular-nums'] },
+  guide: { gap: space.xxs, paddingHorizontal: space.xs, paddingTop: space.md },
+  none: { paddingVertical: space.lg, paddingHorizontal: space.xs },
+  hero: { alignItems: 'center', gap: space.sm, paddingVertical: space.md },
+});

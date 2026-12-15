@@ -1,0 +1,180 @@
+/**
+ * Stats tab: the website's /ptcg/stats Matchups page. Numbers come from the same aggregates RPC the
+ * website's /api/stats/user-matchups route calls (the fake computes it like the SQL function), and the
+ * math is packages/core/src/stats (website Matchups.utils / CombinedMatchups.utils).
+ */
+import {
+  aggregateMatchupRows,
+  aggregatesToMatchups,
+  deckSummaries,
+  filterMatchupRows,
+  formatWinRate,
+  matchupRecord,
+  matchupRowsFromHistory,
+  matchupWinRate,
+  sortMatchupResults,
+  tournamentFormats,
+  winRateFavorability,
+} from '@training-court/core';
+import { screen, within } from '@testing-library/react-native';
+
+import { demoSource } from '@/data/demo-source';
+import { statsFilter } from '@/features/stats/stats-view';
+import { archetypeLabel } from '@/ui';
+
+import { renderApp, USER } from '../test/app';
+import { fake } from '../test/fake-supabase';
+import { press, pressLabel, waitForRoute } from '../test/helpers';
+import { nav } from '../test/nav';
+
+beforeEach(() => {
+  fake.reset();
+  statsFilter.reset();
+});
+
+const log = (id: string, archetype: string, opp: string, result: string, turn: string, user = USER.id) => ({
+  id, user, archetype, opp_archetype: opp, result, turn_order: turn, format: 'SVI-MEG', decklist_id: null, notes: null, log: '', created_at: '2026-03-0' + id.slice(-1) + 'T10:00:00.000Z',
+});
+
+function seed() {
+  fake.seed('logs', [
+    log('l-1', 'dragapult', 'gardevoir', 'W', '1'),
+    log('l-2', 'dragapult', 'gardevoir', 'L', '2'),
+    log('l-3', 'dragapult', 'charizard,pidgeot', 'W', '2'),
+    log('l-4', 'gardevoir', 'dragapult', 'W', '1'),
+    log('l-5', 'gholdengo', 'gardevoir', 'W', '1', 'someone-else'),
+  ]);
+  fake.seed('tournaments', [{ id: 't-1', user: USER.id, name: 'Vegas', date_from: '2026-03-14', date_to: '2026-03-15', category: 'regional', placement: null, format: tournamentFormats[0], notes: null, deck: 'dragapult' }]);
+  fake.seed('tournament rounds', [
+    { id: 'r-1', tournament: 't-1', user: USER.id, round_num: 1, result: ['W', 'L', 'W'], deck: 'gardevoir', turn_orders: ['1', '2', '1'], match_end_reason: null },
+    { id: 'r-2', tournament: 't-1', user: USER.id, round_num: 2, result: ['T'], deck: null, turn_orders: [], match_end_reason: 'ID' },
+    { id: 'r-3', tournament: 't-1', user: USER.id, round_num: 3, result: ['L', 'L'], deck: 'raging-bolt', turn_orders: ['1', '1'], match_end_reason: null },
+  ]);
+}
+
+const deckRow = (deck: string) => screen.findByLabelText(new RegExp('^' + archetypeLabel(deck) + ', record '));
+
+describe('matchup math (website Matchups.utils)', () => {
+  test('win rate counts a tie as a third of a win; record drops ties only when there are none', () => {
+    expect(matchupWinRate([2, 1, 0])).toBeCloseTo(2 / 3);
+    expect(matchupWinRate([1, 1, 1])).toBeCloseTo((1 + 1 / 3) / 3);
+    expect(formatWinRate([0, 0, 0])).toBeNull();
+    expect(formatWinRate([1, 2, 0])).toBe('33.33%');
+    expect(matchupRecord([3, 2, 0])).toBe('3-2');
+    expect(matchupRecord([3, 2, 1])).toBe('3-2-1');
+  });
+
+  test.each([
+    [0.7, 'highly-favorable'],
+    [0.55, 'favorable'],
+    [0.5, 'even'],
+    [0.45, 'unfavorable'],
+    [0.3, 'highly-unfavorable'],
+  ] as const)('favorability thresholds: %s -> %s', (rate, fav) => expect(winRateFavorability(rate)).toBe(fav));
+
+  test('IDs, no-shows and byes never count; tournament games use the tournament deck, date and format', () => {
+    const rows = aggregateMatchupRows(
+      matchupRowsFromHistory(
+        [{ archetype: 'dragapult', opp_archetype: 'gardevoir', result: 'W', turn_order: '1', created_at: '2026-01-01T00:00:00Z', format: 'SVI-MEG' }],
+        [{ id: 't', deck: 'dragapult', date_from: '2026-02-01', format: 'GLC' }],
+        [
+          { tournament: 't', deck: 'gardevoir', result: ['L', 'W'], turn_orders: ['2', '1'] },
+          { tournament: 't', deck: null, result: ['W'], match_end_reason: 'Bye' },
+        ],
+      ),
+    );
+    expect(rows).toHaveLength(2);
+    const m = aggregatesToMatchups(rows);
+    expect(m.dragapult.gardevoir.total).toEqual([2, 1, 0]);
+    expect(m.dragapult.gardevoir.goingFirst).toEqual([2, 0, 0]);
+    expect(m.dragapult.gardevoir.goingSecond).toEqual([0, 1, 0]);
+    expect(m.dragapult.gardevoir.lastPlayed.toISOString().slice(0, 10)).toBe('2026-02-01');
+    expect(aggregatesToMatchups(filterMatchupRows(rows, { sources: ['Battle Logs'], format: null })).dragapult.gardevoir.total).toEqual([1, 0, 0]);
+    expect(filterMatchupRows(rows, { sources: ['Battle Logs', 'Tournament Rounds'], format: 'GLC' })).toHaveLength(1);
+    expect(filterMatchupRows(rows, { sources: [], format: null })).toEqual([]);
+  });
+
+  test('default sort is most played first', () => {
+    const decks = deckSummaries({
+      a: { x: { total: [1, 0, 0], goingFirst: [0, 0, 0], goingSecond: [0, 0, 0], lastPlayed: new Date(1) } },
+      b: { x: { total: [1, 2, 0], goingFirst: [0, 0, 0], goingSecond: [0, 0, 0], lastPlayed: new Date(2) } },
+    });
+    expect(decks.slice().sort(sortMatchupResults('amount-played', 'desc')).map(([d]) => d)).toEqual(['b', 'a']);
+    expect(decks.slice().sort(sortMatchupResults('win-rate', 'desc')).map(([d]) => d)).toEqual(['a', 'b']);
+    expect(decks.slice().sort(sortMatchupResults('last-played', 'desc')).map(([d]) => d)).toEqual(['b', 'a']);
+  });
+});
+
+describe('Stats tab', () => {
+  test('overall numbers and one row per deck, only my games, most played first', async () => {
+    seed();
+    await renderApp('/stats');
+    const dragapult = await deckRow('dragapult');
+    // Logs W L W + tournament W L W, L L (the ID round is skipped).
+    expect(dragapult.props.accessibilityLabel).toBe(archetypeLabel('dragapult') + ', record 4-4, 50.00%, Even, 1st 60.00% · 2nd 33.33%');
+    expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 1-0, 100\.00%, Highly favorable/);
+    expect(screen.queryByLabelText(new RegExp('^' + archetypeLabel('gholdengo') + ', record'))).toBeNull();
+    // Summary card: 5-4 overall.
+    expect(screen.getByText('5-4')).toBeTruthy();
+    expect(screen.getByText('55.56%')).toBeTruthy();
+    const rows = screen.getAllByLabelText(/, record /).map((r) => r.props.accessibilityLabel as string);
+    expect(rows[0].startsWith(archetypeLabel('dragapult'))).toBe(true);
+    // Website favorability guide.
+    expect(screen.getByText('Highly favorable: 70% or higher')).toBeTruthy();
+  });
+
+  test('source and format filters (website toggle group + format select)', async () => {
+    seed();
+    await renderApp('/stats');
+    await deckRow('dragapult');
+    await pressLabel('Logs');
+    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 2-3, 40\.00%, Unfavorable/);
+    expect(screen.queryByLabelText(new RegExp('^' + archetypeLabel('gardevoir') + ', record'))).toBeNull();
+    await pressLabel('Logs');
+    await pressLabel('Select format -> SVI-MEG');
+    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 2-1, 66\.67%, Favorable/);
+    await pressLabel('Tournaments');
+    await pressLabel('Logs');
+    expect(await screen.findByText('No matchup data for this filter.')).toBeTruthy();
+  });
+
+  test('sort by win rate', async () => {
+    seed();
+    await renderApp('/stats');
+    await deckRow('dragapult');
+    await pressLabel('segment Win rate');
+    const rows = screen.getAllByLabelText(/, record /).map((r) => r.props.accessibilityLabel as string);
+    expect(rows[0].startsWith(archetypeLabel('gardevoir'))).toBe(true);
+  });
+
+  test('tap a deck: its matchups against each opponent deck (website DeckMatchupsDetail)', async () => {
+    seed();
+    await renderApp('/stats');
+    await press(await deckRow('dragapult'));
+    await waitForRoute('/stats/[deck]');
+    expect(nav.top.params.deck).toBe('dragapult');
+    expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 3-2, 60\.00%, Favorable/);
+    expect((await deckRow('raging-bolt')).props.accessibilityLabel).toMatch(/record 0-2, 0\.00%, Highly unfavorable/);
+    expect((await deckRow('charizard,pidgeot')).props.accessibilityLabel).toMatch(/record 1-0/);
+    expect(screen.getByText('Opponent decks')).toBeTruthy();
+  });
+
+  test('empty history explains how to get stats', async () => {
+    await renderApp('/stats');
+    expect(await screen.findByText('No stats yet')).toBeTruthy();
+  });
+
+  test('demo data has stats for the screenshots', async () => {
+    const rows = await demoSource.getMatchups('demo-user');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(Object.keys(aggregatesToMatchups(rows))).toEqual(expect.arrayContaining(['dragapult', 'gardevoir']));
+  });
+
+  test('within a deck row the numbers are visible text too', async () => {
+    seed();
+    await renderApp('/stats');
+    const row = await deckRow('dragapult');
+    expect(within(row).getByText('4-4')).toBeTruthy();
+    expect(within(row).getByText('50.00%')).toBeTruthy();
+  });
+});

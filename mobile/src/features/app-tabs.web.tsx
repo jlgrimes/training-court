@@ -18,6 +18,9 @@ export default function AppTabs() {
           <TabTrigger name="tournaments" href="/tournaments" asChild>
             <NavButton>{t('sidebar.tournaments', 'Tournaments')}</NavButton>
           </TabTrigger>
+          <TabTrigger name="stats" href="/stats" asChild>
+            <NavButton>{t('sidebar.tcg.stats', 'Stats')}</NavButton>
+          </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
             <NavButton>Profile</NavButton>
           </TabTrigger>

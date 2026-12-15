@@ -11,11 +11,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import LogsScreen from '@/app/(tabs)/(logs)/index';
 import LogDetailScreen from '@/app/(tabs)/(logs)/logs/[id]';
 import ProfileScreen from '@/app/(tabs)/profile/index';
+import DeckStatsScreen from '@/app/(tabs)/stats/[deck]';
+import StatsScreen from '@/app/(tabs)/stats/index';
 import TournamentsScreen from '@/app/(tabs)/tournaments/index';
 import TournamentScreen from '@/app/(tabs)/tournaments/[id]';
 import DeckPickerScreen from '@/app/deck-picker';
 import ImportLogScreen from '@/app/import-log';
 import LogDecksScreen from '@/app/log-decks';
+import NotesEditScreen from '@/app/notes-edit';
 import RoundEditScreen from '@/app/round-edit';
 import SignInScreen from '@/app/sign-in';
 import TournamentEditScreen from '@/app/tournament-edit';
@@ -31,6 +34,9 @@ export const routes: Record<string, ComponentType> = {
   '/tournaments': TournamentsScreen,
   '/tournaments/[id]': TournamentScreen,
   '/profile': ProfileScreen,
+  '/stats': StatsScreen,
+  '/stats/[deck]': DeckStatsScreen,
+  '/notes-edit': NotesEditScreen,
   '/import-log': ImportLogScreen,
   '/deck-picker': DeckPickerScreen,
   '/log-decks': LogDecksScreen,
