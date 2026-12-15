@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
-import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/auth-provider';
@@ -18,6 +18,18 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const passwordRef = useRef<TextFieldHandle>(null);
+  const scrollEnd = useRef<() => void>(undefined);
+
+  // Keep the Sign in button visible: when the keyboard opens or an error line appears below the
+  // fields, scroll to the bottom of the form (Android's edge-to-edge window doesn't resize for the IME).
+  const scrollToEnd = () => setTimeout(() => scrollEnd.current?.(), 60);
+  useEffect(() => {
+    const sub = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', scrollToEnd);
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    if (error) scrollToEnd();
+  }, [error]);
 
   const submit = async () => {
     if (!email || !password) return;
@@ -41,8 +53,8 @@ export default function SignInScreen() {
         locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
       />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + space.huge, paddingBottom: insets.bottom + space.xxl, paddingLeft: insets.left + space.xl, paddingRight: insets.right + space.xl }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <ScrollView ref={(node) => { scrollEnd.current = () => node?.scrollToEnd({ animated: true }); }} contentContainerStyle={[styles.scroll, { paddingTop: insets.top + space.huge, paddingBottom: insets.bottom + space.xxl, paddingLeft: insets.left + space.xl, paddingRight: insets.right + space.xl }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.inner}>
             <Wordmark hero />
             <Text variant="body" tone="secondary" align="center">

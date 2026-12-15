@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet } from 'react-native';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { haptics, Icon, radius, size, space, Text, useTheme } from '@/ui';
 
@@ -29,8 +30,8 @@ export function SwipeRow({ children, onEdit, onDelete, deleteTitle, deleteMessag
       overshootRight={false}
       containerStyle={styles.container}
       onSwipeableWillOpen={() => haptics.tap()}
-      renderRightActions={() => (
-        <View style={styles.actions}>
+      renderRightActions={(progress) => (
+        <RevealOnSwipe progress={progress}>
           {onEdit ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Edit" onPress={() => { close(); onEdit(); }} style={[styles.action, { backgroundColor: colors.accent }]}>
               <Icon sf="pencil" md="edit" size={size.icon.md} color="#FFFFFF" />
@@ -43,11 +44,21 @@ export function SwipeRow({ children, onEdit, onDelete, deleteTitle, deleteMessag
               <Text variant="caption" weight="semibold" style={styles.label}>Delete</Text>
             </Pressable>
           ) : null}
-        </View>
+        </RevealOnSwipe>
       )}>
       {children}
     </ReanimatedSwipeable>
   );
+}
+
+/**
+ * The action buttons sit underneath the row. Antialiased rounded edges (and sub-pixel offsets) let
+ * their blue / red fills bleed past a closed row on Android, so they are fully transparent until
+ * the row actually moves.
+ */
+function RevealOnSwipe({ progress, children }: { progress: SharedValue<number>; children: ReactNode }) {
+  const style = useAnimatedStyle(() => ({ opacity: progress.value > 0.001 ? 1 : 0 }));
+  return <Animated.View style={[styles.actions, style]}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({

@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 
 import { HeaderButton } from '@/features/header-button';
 import { importRequests } from '@/features/logs/import-events';
-import { tabStackOptions } from '@/features/stack-options';
+import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { useTheme } from '@/ui';
 import { t } from '@/i18n';
 
@@ -13,7 +13,7 @@ export default function LogsLayout() {
   return (
     <Stack screenOptions={tabStackOptions(colors)}>
       <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), headerRight: () => <HeaderButton sf="plus" md="add" label="Import battle log" onPress={importRequests.emit} /> }} />
-      <Stack.Screen name="logs/[id]" options={() => ({ title: '', headerLargeTitleEnabled: false })} />
+      <Stack.Screen name="logs/[id]" options={detailScreenOptions('Battle log')} />
     </Stack>
   );
 }

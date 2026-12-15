@@ -15,3 +15,15 @@ export const tabStackOptions = (colors: Palette) =>
     headerStyle: Platform.OS === 'ios' ? undefined : { backgroundColor: colors.background },
     contentStyle: { backgroundColor: colors.background },
   }) as const;
+
+/**
+ * Detail screens (log detail, tournament detail). On Android the bar shows a title and a bottom
+ * shadow so the back arrow reads as a real header and scrolled content never looks like it runs
+ * under a floating button. iOS keeps its untitled Liquid Glass bar.
+ */
+export const detailScreenOptions = (title: string) =>
+  ({
+    title: Platform.OS === 'android' ? title : '',
+    headerLargeTitleEnabled: false,
+    ...(Platform.OS === 'android' ? { headerShadowVisible: true } : null),
+  }) as const;

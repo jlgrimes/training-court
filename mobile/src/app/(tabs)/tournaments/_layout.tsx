@@ -1,7 +1,8 @@
 import { router, Stack } from 'expo-router';
+import { Platform } from 'react-native';
 
 import { HeaderButton } from '@/features/header-button';
-import { tabStackOptions } from '@/features/stack-options';
+import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { useTheme } from '@/ui';
 import { t } from '@/i18n';
 
@@ -18,8 +19,8 @@ export default function TournamentsLayout() {
         options={({ route }) => {
           const p = (route.params ?? {}) as { id?: string; title?: string };
           return {
-            title: p.title ?? '',
-            headerLargeTitleEnabled: false,
+            ...detailScreenOptions('Tournament'),
+            ...(Platform.OS === 'ios' ? { title: p.title ?? '' } : null),
             headerRight: () => <HeaderButton sf="pencil" md="edit" label="Edit tournament" onPress={() => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } })} />,
           };
         }}
