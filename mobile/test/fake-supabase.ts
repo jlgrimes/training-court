@@ -1,12 +1,14 @@
 /**
  * In-memory stand-in for the Supabase client the app uses (lib/supabase.ts).
  * Supports the PostgREST builder calls the data layer makes (select/insert/update/delete,
- * eq/order/limit/single/maybeSingle), the get_tournament_decks RPC, and the auth calls.
+ * eq/order/limit/single/maybeSingle), the get_tournament_decks and matchup aggregates RPCs, and the auth calls.
  * It enforces the same server rules the real database does where the app depends on them:
  *  - tournaments.deck is not client-selectable (locked column; reads go through the RPC)
  *  - "tournament rounds" is unique on (tournament, round_num) -> error code 23505
  * Every write is recorded in fake.writes so tests can assert the exact stored shape.
  */
+import { aggregateMatchupRows, matchupRowsFromHistory } from '@training-court/core';
+
 type Row = Record<string, any>;
 type Filter = [string, unknown];
 type Write = { table: string; op: 'insert' | 'update' | 'delete'; values?: Row; filters: Filter[] };
@@ -50,7 +52,20 @@ export class FakeSupabase {
     return new Query(this, table);
   }
 
-  async rpc(fn: string, args: { ids: string[] }) {
+  async rpc(fn: string, args: { ids: string[] } = { ids: [] }) {
+    if (fn === 'get_authenticated_user_matchup_aggregates_v1') {
+      // Same rows as the SQL function: the signed-in user's logs + every game of their tournament rounds.
+      const owner = this.session?.user.id;
+      if (!owner) return { data: [], error: null };
+      const tournaments = this.rows('tournaments').filter((t) => t.user === owner);
+      const ids = new Set(tournaments.map((t) => t.id));
+      const rows = matchupRowsFromHistory(
+        this.rows('logs').filter((l) => l.user === owner) as any,
+        tournaments as any,
+        this.rows('tournament rounds').filter((r) => ids.has(r.tournament)) as any,
+      );
+      return { data: aggregateMatchupRows(rows), error: null };
+    }
     if (fn !== 'get_tournament_decks') return { data: null, error: { message: 'unknown rpc ' + fn, code: 'PGRST202' } };
     const owner = this.session?.user.id;
     const data = this.rows('tournaments')

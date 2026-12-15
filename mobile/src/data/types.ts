@@ -1,6 +1,6 @@
-import type { LogRow } from '@training-court/core';
+import type { LogRow, MatchupAggregateRow } from '@training-court/core';
 
-export type { LogRow };
+export type { LogRow, MatchupAggregateRow };
 
 /** History rows skip the raw log body (same as the website's list views). */
 export type LogListItem = Omit<LogRow, 'log'>;
@@ -120,6 +120,12 @@ export interface DataSource {
   /** Rounds first, then the tournament (website TournamentDeleteDialog). */
   deleteTournament(id: string, game: Game): Promise<void>;
   deleteRound(tournamentId: string, roundId: string, game: Game): Promise<void>;
+  /** Same update as the website's Notes dialog (logs.notes, up to 500 characters). */
+  updateLogNotes(id: string, notes: string): Promise<void>;
+  /** Same update as the website's TournamentNotesDialog (tournaments.notes). */
+  updateTournamentNotes(id: string, game: Game, notes: string): Promise<void>;
+  /** Stats tab: the website's get_authenticated_user_matchup_aggregates_v1 RPC (/ptcg/stats). */
+  getMatchups(userId: string): Promise<MatchupAggregateRow[]>;
   /** Calls the website's /api/account/delete with this session. */
   deleteAccount(): Promise<void>;
 }

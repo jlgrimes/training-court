@@ -97,12 +97,51 @@ export function useTournament(id: string, game: Game) {
 }
 
 
+/** Stats tab: matchup aggregates (website /ptcg/stats). Any edit to logs, tournaments or rounds marks it stale. */
+export function useMatchups() {
+  const { userId, source, scope } = useScope();
+  return useQuery({ queryKey: [...scope, 'matchups'], queryFn: () => source.getMatchups(userId!), enabled: !!userId });
+}
+
+const staleStats = (client: QueryClient, scope: readonly unknown[]) => void client.invalidateQueries({ queryKey: [...scope, 'matchups'] });
+
+/** Website Notes dialog: save logs.notes, then show it everywhere at once. */
+export function useUpdateLogNotes() {
+  const { source, scope } = useScope();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: string; notes: string }) => source.updateLogNotes(input.id, input.notes),
+    onSuccess: (_r, input) => {
+      const edit = (l: LogListItem) => (l.id === input.id ? { ...l, notes: input.notes } : l);
+      client.setQueryData([...scope, 'logs'], (old: LogListItem[] | undefined) => old?.map(edit));
+      updateLogPages(client, scope, (logs) => logs.map(edit));
+      client.setQueryData([...scope, 'log', input.id], (old: object | null | undefined) => (old ? { ...old, notes: input.notes } : old));
+      void client.invalidateQueries({ queryKey: [...scope, 'log', input.id] });
+    },
+  });
+}
+
+/** Website TournamentNotesDialog: save tournaments.notes. */
+export function useUpdateTournamentNotes(game: Game, tournamentId: string) {
+  const { source, scope } = useScope();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (notes: string) => source.updateTournamentNotes(tournamentId, game, notes),
+    onSuccess: (_r, notes) => {
+      client.setQueryData([...scope, 'tournament', game, tournamentId], (old: { tournament: object } | null | undefined) => (old ? { ...old, tournament: { ...old.tournament, notes } } : old));
+      void client.invalidateQueries({ queryKey: [...scope, 'tournament', game, tournamentId] });
+      void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
+    },
+  });
+}
+
 export function useImportLog() {
   const { userId, source, scope } = useScope();
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: ImportLogInput) => source.importLog(userId!, input),
     onSuccess: () => {
+      staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'logs'] });
       void client.invalidateQueries({ queryKey: [...scope, 'user-data'] });
     },
@@ -115,6 +154,7 @@ export function useSaveTournament(game: Game) {
   return useMutation({
     mutationFn: (input: SaveTournamentInput) => source.saveTournament(userId!, game, input),
     onSuccess: ({ id }) => {
+      staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
       void client.invalidateQueries({ queryKey: [...scope, 'tournament', game, id] });
     },
@@ -127,6 +167,7 @@ export function useSaveRound(game: Game, tournamentId: string) {
   return useMutation({
     mutationFn: (input: SaveRoundInput) => source.saveRound(userId!, game, tournamentId, input),
     onSettled: () => {
+      staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
       void client.invalidateQueries({ queryKey: [...scope, 'tournament', game, tournamentId] });
     },
@@ -139,6 +180,7 @@ export function useUpdateLogDecks() {
   return useMutation({
     mutationFn: (input: { id: string; archetype: string | null; oppArchetype: string | null }) => source.updateLogDecks(input.id, input.archetype, input.oppArchetype),
     onSuccess: (_r, input) => {
+      staleStats(client, scope);
       // Update caches in place so the list and detail show the new decks immediately, then resync.
       client.setQueryData([...scope, 'logs'], (old: { id: string }[] | undefined) => old?.map((l) => (l.id === input.id ? { ...l, archetype: input.archetype, opp_archetype: input.oppArchetype } : l)));
       updateLogPages(client, scope, (logs) => logs.map((l) => (l.id === input.id ? { ...l, archetype: input.archetype, opp_archetype: input.oppArchetype } : l)));
@@ -155,6 +197,7 @@ export function useDeleteLog() {
   return useMutation({
     mutationFn: (id: string) => source.deleteLog(id),
     onSuccess: (_r, id) => {
+      staleStats(client, scope);
       client.setQueryData([...scope, 'logs'], (old: { id: string }[] | undefined) => old?.filter((l) => l.id !== id));
       updateLogPages(client, scope, (logs) => logs.filter((l) => l.id !== id));
       client.removeQueries({ queryKey: [...scope, 'log', id] });
@@ -169,6 +212,7 @@ export function useDeleteTournament(game: Game) {
   return useMutation({
     mutationFn: (id: string) => source.deleteTournament(id, game),
     onSuccess: (_r, id) => {
+      staleStats(client, scope);
       client.setQueryData([...scope, 'tournaments', game], (old: { id: string }[] | undefined) => old?.filter((t) => t.id !== id));
       client.removeQueries({ queryKey: [...scope, 'tournament', game, id] });
       void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
@@ -182,6 +226,7 @@ export function useDeleteRound(game: Game, tournamentId: string) {
   return useMutation({
     mutationFn: (roundId: string) => source.deleteRound(tournamentId, roundId, game),
     onSettled: () => {
+      staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
       void client.invalidateQueries({ queryKey: [...scope, 'tournament', game, tournamentId] });
     },

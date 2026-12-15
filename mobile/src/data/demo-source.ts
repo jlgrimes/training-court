@@ -1,4 +1,4 @@
-import { getRecord } from '@training-court/core';
+import { aggregateMatchupRows, getRecord, matchupRowsFromHistory } from '@training-court/core';
 
 import { DEMO_LOG } from './demo-log';
 import type { DataSource, Game, LogListItem, LogRow, Round, Tournament } from './types';
@@ -33,13 +33,13 @@ let logs: LogRow[] = logSeed.map(([archetype, opp, result, turn, d, h], i) => ({
   turn_order: turn,
   format: 'SVI-MEG',
   decklist_id: null,
-  notes: null,
+  notes: i === 0 ? 'Opp benched Fezandipiti early. Save Counter Catcher for the Pecharunt turn.' : null,
   log: DEMO_LOG,
 }));
 
 const tournaments: Record<Game, Tournament[]> = {
   ptcg: [
-    { id: 'demo-t-1', created_at: ago(2), user: DEMO_USER_ID, name: 'Las Vegas Regionals', date_from: day(3), date_to: day(2), category: 'regional', placement: 't32', format: 'SVI-MEG', notes: null, deck: 'dragapult' },
+    { id: 'demo-t-1', created_at: ago(2), user: DEMO_USER_ID, name: 'Las Vegas Regionals', date_from: day(3), date_to: day(2), category: 'regional', placement: 't32', format: 'SVI-MEG', notes: 'Day 2 was all Gardevoir. Practice the mirror and tech a second Budew.', deck: 'dragapult' },
     { id: 'demo-t-2', created_at: ago(20), user: DEMO_USER_ID, name: 'League Cup – Card Shop', date_from: day(20), date_to: day(20), category: 'cup', placement: 't4', format: 'SVI-MEG', notes: null, deck: 'gardevoir' },
     { id: 'demo-t-3', created_at: ago(45), user: DEMO_USER_ID, name: 'Portland Regionals', date_from: day(46), date_to: day(45), category: 'regional', placement: null, format: 'SVI-DRI', notes: null, deck: 'charizard,pidgeot' },
   ],
@@ -129,6 +129,15 @@ export const demoSource: DataSource = {
     logs = logs.map((l) => (l.id === id ? { ...l, archetype, opp_archetype: oppArchetype } : l));
     await wait(null);
   },
+  async updateLogNotes(id, notes) {
+    logs = logs.map((l) => (l.id === id ? { ...l, notes } : l));
+    await wait(null);
+  },
+  async updateTournamentNotes(id, game, notes) {
+    tournaments[game] = tournaments[game].map((t) => (t.id === id ? { ...t, notes } : t));
+    await wait(null);
+  },
+  getMatchups: () => wait(aggregateMatchupRows(matchupRowsFromHistory(logs, tournaments.ptcg, rounds))),
   async deleteLog(id) {
     logs = logs.filter((l) => l.id !== id);
     await wait(null);

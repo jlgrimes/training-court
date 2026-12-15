@@ -8,7 +8,7 @@ import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
 
 import { LOG_PAGE_SIZE } from './paging';
-import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type Round, type Tournament, type UserData } from './types';
+import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type MatchupAggregateRow, type Round, type Tournament, type UserData } from './types';
 
 /** Same as the website: store the picked calendar day at 12:00 UTC so it never shifts across time zones. */
 export function toUtcNoon(date: Date) {
@@ -165,6 +165,19 @@ export const supabaseSource: DataSource = {
 
   async updateLogDecks(id, archetype, oppArchetype) {
     check(await supabase.from('logs').update({ archetype: archetype ?? '', opp_archetype: oppArchetype ?? '' }).eq('id', id));
+  },
+
+  async updateLogNotes(id, notes) {
+    check(await supabase.from('logs').update({ notes }).eq('id', id));
+  },
+
+  async updateTournamentNotes(id, game, notes) {
+    check(await supabase.from(tables[game].tournaments).update({ notes }).eq('id', id));
+  },
+
+  async getMatchups() {
+    // Same RPC as the website's /api/stats/user-matchups route (scoped to the signed-in user by auth.uid()).
+    return (check(await supabase.rpc('get_authenticated_user_matchup_aggregates_v1')) ?? []) as MatchupAggregateRow[];
   },
 
   async deleteLog(id) {
