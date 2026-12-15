@@ -59,7 +59,7 @@ export default function DeckPickerScreen() {
   return (
     <>
       <View collapsable={false} style={{ backgroundColor: colors.background }}>
-        <SheetHeader title={params.title ?? t('battleLogs.input.yourDeck', 'Your deck')} onCancel={() => router.back()} actionLabel="Done" onAction={() => done()} />
+        <SheetHeader title={params.title ?? t('battleLogs.input.yourDeck', 'Your deck')} onCancel={() => router.back()} actionLabel={t('mobile.common.done', 'Done')} onAction={() => done()} />
       </View>
       <SafeAreaView edges={['left', 'right']} style={styles.flex}>
       <FlatList
@@ -97,10 +97,10 @@ export default function DeckPickerScreen() {
                 );
               })}
             </View>
-            <TextField value={query} onChangeText={setQuery} placeholder="Search Pokémon (e.g. Dragapult)" autoCapitalize="none" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />
+            <TextField value={query} onChangeText={setQuery} placeholder={t('mobile.deck.search', 'Search Pokémon (e.g. Dragapult)')} autoCapitalize="none" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />
             {!query && recent.length ? (
               <View>
-                <SectionHeader title="Your recent decks" />
+                <SectionHeader title={t('mobile.deck.recent', 'Your recent decks')} />
                 <Card padded={false}>
                   {recent.map((a, i) => (
                     <ListRow key={a} leading={<DeckSprites archetype={a} size={size.sprite.sm} fixed />} label={archetypeLabel(a)} onPress={() => done(a)} last={i === recent.length - 1} />
@@ -110,12 +110,12 @@ export default function DeckPickerScreen() {
             ) : null}
             {query && pokedex.isError ? (
               <Text variant="footnote" tone="loss">
-                Couldn't load the Pokémon list. Check your connection.
+                {t('mobile.deck.pokedexError', "Couldn't load the Pokémon list. Check your connection.")}
               </Text>
             ) : null}
             {query && pokedex.data && !results.length ? (
               <Text variant="footnote" tone="secondary">
-                No Pokémon match "{query}".
+                {t('mobile.deck.noMatch', 'No Pokémon match "{query}".', { query })}
               </Text>
             ) : null}
           </View>

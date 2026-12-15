@@ -5,6 +5,7 @@ import { confirmDelete, showRowActions } from '@/features/row-actions';
 import { hairline, layout, PressableCard, SectionHeader, size, space, useTheme } from '@/ui';
 
 import type { NativeListProps, NativeListSection } from './native-list.types';
+import { t } from '@/i18n';
 
 export type { NativeListProps, NativeListSection } from './native-list.types';
 
@@ -49,7 +50,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
           const onEdit = p.onEdit ? () => p.onEdit?.(item) : undefined;
           const onDelete = p.onDelete ? () => p.onDelete?.(item) : undefined;
           const hasActions = !!(onEdit || onDelete);
-          const editLabel = p.editLabel ?? 'Edit';
+          const editLabel = p.editLabel ?? t('mobile.common.edit', 'Edit');
           return (
             <View style={isFirstChild(section.key, !!section.title, index) ? undefined : styles.gapBefore}>
               {p.separators && index > 0 ? <View style={[styles.sep, { backgroundColor: colors.border }]} /> : null}
@@ -57,8 +58,8 @@ export function NativeList<T>(p: NativeListProps<T>) {
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 accessibilityLabel={p.labelOf(item)}
-                accessibilityHint={hasActions ? 'Long press for more actions' : undefined}
-                accessibilityActions={[...(onEdit ? [{ name: 'edit', label: editLabel }] : []), ...(onDelete ? [{ name: 'delete', label: 'Delete' }] : [])]}
+                accessibilityHint={hasActions ? t('mobile.list.longPressHint', 'Long press for more actions') : undefined}
+                accessibilityActions={[...(onEdit ? [{ name: 'edit', label: editLabel }] : []), ...(onDelete ? [{ name: 'delete', label: t('mobile.common.delete', 'Delete') }] : [])]}
                 onAccessibilityAction={(e) => {
                   if (e.nativeEvent.actionName === 'edit') onEdit?.();
                   if (e.nativeEvent.actionName === 'delete' && onDelete) confirmDelete(p.deleteTitle(item), p.deleteMessage(item), onDelete);
@@ -76,7 +77,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
         ListFooterComponent={
           p.loadingMore || p.footer ? (
             <View style={[styles.block, styles.gapBefore]}>
-              {p.loadingMore ? <ActivityIndicator accessibilityLabel="Loading more" color={colors.accent} style={styles.more} /> : null}
+              {p.loadingMore ? <ActivityIndicator accessibilityLabel={t('mobile.list.loadingMore', 'Loading more')} color={colors.accent} style={styles.more} /> : null}
               {p.footer}
             </View>
           ) : undefined

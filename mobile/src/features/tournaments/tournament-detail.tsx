@@ -9,9 +9,10 @@ import { NativeList } from '@/features/native-list';
 import { useIsSplit } from '@/features/split';
 import { Screen } from '@/features/screen';
 import { NotesCard } from '@/features/notes/notes-card';
-import { categoryLabel, nextRoundNumber, placementLabel } from '@/features/tournaments/labels';
+import { categoryLabel, matchEndLabel, nextRoundNumber, placementLabel } from '@/features/tournaments/labels';
 import { dateRangeLabel } from '@/lib/dates';
 import { archetypeLabel, archetypeParts, Button, DeckSprites, EmptyState, ErrorState, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, Text, useTheme } from '@/ui';
+import { t } from '@/i18n';
 
 /** Inset-grouped list side margin on iOS (pt). */
 const LIST_MARGIN = 16;
@@ -44,7 +45,7 @@ function RoundRowBody({ round }: { round: Round }) {
           <DeckSprites archetype={round.deck} size={ROW_SPRITE} overlap={0.5} />
         ) : (
           <Text variant="subhead" weight="semibold" tone={round.match_end_reason ? 'primary' : 'tertiary'} numberOfLines={1}>
-            {round.match_end_reason ?? 'Unknown deck'}
+            {matchEndLabel(round.match_end_reason) ?? t('mobile.deck.unknown', 'Unknown deck')}
           </Text>
         )}
       </View>
@@ -74,7 +75,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   if (query.isPending || query.isError || !query.data) {
     return (
       <Screen edges={edges}>
-        {query.isPending ? <LoadingState /> : query.isError ? <ErrorState message={String(query.error.message)} onRetry={() => query.refetch()} /> : <EmptyState sf="trophy" md="emoji_events" title="Tournament not found" />}
+        {query.isPending ? <LoadingState /> : query.isError ? <ErrorState message={String(query.error.message)} onRetry={() => query.refetch()} /> : <EmptyState sf="trophy" md="emoji_events" title={t('mobile.tournaments.notFound', 'Tournament not found')} />}
       </Screen>
     );
   }
@@ -119,23 +120,23 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
     <NativeList
       edges={edges}
       header={hero}
-      sections={[{ key: 'rounds', title: 'Rounds', trailing: rounds.length ? String(rounds.length) : undefined, data: rounds }]}
+      sections={[{ key: 'rounds', title: t('mobile.tournaments.rounds', 'Rounds'), trailing: rounds.length ? String(rounds.length) : undefined, data: rounds }]}
       keyOf={(r) => r.id}
-      labelOf={(r) => `Round ${r.round_num}, ${archetypeLabel(r.deck, r.match_end_reason ?? 'unknown deck')}, ${(r.result ?? []).join(' ')}`}
+      labelOf={(r) => `${t('tournaments.rounds.round', 'Round')} ${r.round_num}, ${archetypeLabel(r.deck, matchEndLabel(r.match_end_reason) ?? t('mobile.deck.unknownLower', 'unknown deck'))}, ${(r.result ?? []).join(' ')}`}
       resultOf={(r) => convertGameResultsToRoundResult(r.result ?? [])}
       renderRow={(r) => <RoundRowBody round={r} />}
       onPress={editRound}
       onEdit={editRound}
       separators
       onDelete={(r) => delRound.mutate(r.id)}
-      deleteTitle={(r) => 'Delete round ' + r.round_num + '?'}
-      deleteMessage={() => "This round's result and deck will be removed."}
+      deleteTitle={(r) => t('mobile.round.deleteTitle', 'Delete round {n}?', { n: r.round_num })}
+      deleteMessage={() => t('mobile.round.deleteMessage', "This round's result and deck will be removed.")}
       refreshing={query.isRefetching}
       onRefresh={() => query.refetch()}
       footer={
         <>
-          {!rounds.length ? <EmptyState sf="list.number" md="format_list_numbered" title="No rounds yet" message="Log each round as you play." /> : null}
-          <Button title={'Add round ' + nextRoundNumber(rounds)} variant="glass" onPress={addRound} />
+          {!rounds.length ? <EmptyState sf="list.number" md="format_list_numbered" title={t('mobile.tournaments.noRounds', 'No rounds yet')} message={t('mobile.tournaments.noRoundsMessage', 'Log each round as you play.')} /> : null}
+          <Button title={t('mobile.round.addN', 'Add round {n}', { n: nextRoundNumber(rounds) })} variant="glass" onPress={addRound} />
         </>
       }
     />

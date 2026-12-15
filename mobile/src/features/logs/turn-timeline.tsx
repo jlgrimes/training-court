@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card, haptics, hitSlop, size, space, Text, useTheme } from '@/ui';
+import { t } from '@/i18n';
 
 const PREVIEW = 3;
 
@@ -25,11 +26,11 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
         <View style={[styles.marker, { backgroundColor: !turn.player ? colors.tie : mine ? colors.accent : colors.textTertiary }]} />
         <View style={styles.flex}>
           <Text variant="headline" numberOfLines={1}>
-            {index === 0 ? 'Setup' : turn.turnTitle}
+            {index === 0 ? t('mobile.replay.setup', 'Setup') : turn.turnTitle}
           </Text>
           {prizes.length === 2 ? (
             <Text variant="footnote" tone="secondary">
-              Prizes left {prizes.map(([name, n]) => `${samePtcglUsername(name, me) ? 'You' : 'Opp'} ${n}`).join(' · ')}
+              {t('mobile.logs.prizesLeft', 'Prizes left {list}', { list: prizes.map(([name, n]) => `${samePtcglUsername(name, me) ? t('mobile.common.you', 'You') : t('mobile.common.oppShort', 'Opp')} ${n}`).join(' · ') })}
             </Text>
           ) : null}
         </View>
@@ -57,7 +58,7 @@ function TurnCard({ turn, index, me }: { turn: BattleLogTurn; index: number; me:
           }}
           hitSlop={hitSlop.sm}>
           <Text variant="subhead" tone="accent" weight="semibold">
-            {open ? 'Show less' : hidden > 0 ? `Show all ${actions.length} actions` : 'Show details'}
+            {open ? t('mobile.logs.showLess', 'Show less') : hidden > 0 ? t('mobile.logs.showAll', 'Show all {count} actions', { count: actions.length }) : t('mobile.logs.showDetails', 'Show details')}
           </Text>
         </Pressable>
       ) : null}

@@ -9,7 +9,7 @@ import { RoundConflictError, type Game } from '@/data/types';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
-import { MATCH_END_REASONS, nextRoundNumber } from '@/features/tournaments/labels';
+import { MATCH_END_REASONS, matchEndLabel, nextRoundNumber } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { archetypeLabel, Button, Card, DeckSprites, haptics, Icon, NativeSegmented, opacity, PressableCard, radius, ResultBadge, size, space, Text, useTheme } from '@/ui';
 
@@ -125,10 +125,10 @@ export default function RoundEditScreen() {
 
   return (
     <>
-      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={`${t('tournaments.rounds.round', 'Round')} ${roundNum}`} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />}>
+      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={`${t('tournaments.rounds.round', 'Round')} ${roundNum}`} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel={t('battleLogs.notes.save', 'Save')} actionDisabled={!canSave} onAction={submit} />}>
         <Card style={styles.section}>
           <Text variant="overline" tone="secondary">
-            Match ended early?
+            {t('mobile.round.endedEarly', 'Match ended early?')}
           </Text>
           <NativeSegmented<string>
             value={matchEnd ?? 'none'}
@@ -138,7 +138,7 @@ export default function RoundEditScreen() {
               setMatchEnd(next);
               setResult(next === 'ID' ? ['T'] : next ? ['W'] : []);
             }}
-            options={[{ value: 'none', label: 'Played' }, ...MATCH_END_REASONS.map((r) => ({ value: r, label: r }))]}
+            options={[{ value: 'none', label: t('mobile.round.played', 'Played') }, ...MATCH_END_REASONS.map((r) => ({ value: r, label: matchEndLabel(r) ?? r }))]}
           />
         </Card>
 
@@ -151,7 +151,7 @@ export default function RoundEditScreen() {
                   {t('battleLogs.input.opponentsDeck', "Opponent's deck")}
                 </Text>
                 <Text variant="headline" numberOfLines={1}>
-                  {deck ? archetypeLabel(deck) : 'Pick their deck'}
+                  {deck ? archetypeLabel(deck) : t('mobile.round.pickTheirDeck', 'Pick their deck')}
                 </Text>
               </View>
               <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} />
@@ -173,7 +173,7 @@ export default function RoundEditScreen() {
               return (
                 <Animated.View key={pos} entering={FadeIn} exiting={FadeOut} style={styles.game}>
                   <Text variant="subhead" weight="semibold" style={styles.gameLabel}>
-                    Game {pos + 1}
+                    {t('mobile.round.game', 'Game {n}', { n: pos + 1 })}
                   </Text>
                   <Toggle
                     value={result[pos]}
@@ -204,7 +204,7 @@ export default function RoundEditScreen() {
             {t('common.errorTitle', 'Uh oh! Something went wrong.')} {save.error.message}
           </Text>
         ) : null}
-        <Button title={existing ? 'Save round' : 'Add round'} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
+        <Button title={existing ? t('mobile.round.save', 'Save round') : t('mobile.round.add', 'Add round')} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
       </Screen>
     </>
   );

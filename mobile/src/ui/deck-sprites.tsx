@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { PixelSprite } from './pixel-sprite';
 import { Text } from './text';
 import { useTheme } from './theme';
+import { t } from '@/i18n';
 
 const CUSTOM_SPRITES: Record<string, string> = {
   'crushing-hammer': 'https://www.trainingcourt.app/assets/sprites/crushing-hammer.png',
@@ -21,7 +22,7 @@ export const archetypeParts = (archetype: string | null | undefined) =>
     .map((p) => p.trim())
     .filter(Boolean);
 
-export function archetypeLabel(archetype: string | null | undefined, unknown = 'Unknown deck') {
+export function archetypeLabel(archetype: string | null | undefined, unknown = t('mobile.deck.unknown', 'Unknown deck')) {
   const parts = archetypeParts(archetype);
   return parts.length ? capitalizeName(parts.join(',')) : unknown;
 }

@@ -22,7 +22,7 @@ export default function AppTabs() {
             <NavButton>{t('sidebar.tcg.stats', 'Stats')}</NavButton>
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
-            <NavButton>Profile</NavButton>
+            <NavButton>{t('mobile.tabs.profile', 'Profile')}</NavButton>
           </TabTrigger>
         </NavBar>
       </TabList>

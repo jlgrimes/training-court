@@ -1,3 +1,5 @@
+import { locale, t } from '@/i18n';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -6,13 +8,13 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 export function dayLabel(iso: string, now = new Date()) {
   const d = new Date(iso);
   const diff = Math.round((startOfDay(now) - startOfDay(d)) / DAY);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Yesterday';
-  if (diff > 1 && diff < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  if (diff === 0) return t('mobile.date.today', 'Today');
+  if (diff === 1) return t('mobile.date.yesterday', 'Yesterday');
+  if (diff > 1 && diff < 7) return d.toLocaleDateString(locale(), { weekday: 'long' });
+  return d.toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 }
 
-export const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+export const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
 
 /** Dates in tournaments are plain YYYY-MM-DD; parse them as local days, not UTC midnight. */
 const parseDay = (value: string) => {
@@ -24,8 +26,8 @@ const parseDay = (value: string) => {
 export function dateRangeLabel(from: string, to: string) {
   const a = parseDay(from);
   const b = parseDay(to);
-  const md = (d: Date) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  if (a.toDateString() === b.toDateString()) return a.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const md = (d: Date) => d.toLocaleDateString(locale(), { month: 'short', day: 'numeric' });
+  if (a.toDateString() === b.toDateString()) return a.toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: 'numeric' });
   if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return `${md(a)}–${b.getDate()}, ${b.getFullYear()}`;
   return `${md(a)} – ${md(b)}, ${b.getFullYear()}`;
 }

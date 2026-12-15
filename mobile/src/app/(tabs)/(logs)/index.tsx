@@ -14,6 +14,7 @@ import { Screen } from '@/features/screen';
 import { useIsSplit } from '@/features/split';
 import { groupByDay } from '@/lib/dates';
 import { EmptyState, ErrorState, layout, LoadingState, space, Text, useTheme } from '@/ui';
+import { t } from '@/i18n';
 
 export default function LogsScreen() {
   const logs = useLogList();
@@ -56,9 +57,9 @@ export default function LogsScreen() {
         {logs.isPending ? (
           <LoadingState />
         ) : logs.isError ? (
-          <ErrorState message={logs.error?.message ?? 'Could not load battle logs.'} onRetry={() => logs.refetch()} />
+          <ErrorState message={logs.error?.message ?? t('mobile.logs.loadError', 'Could not load battle logs.')} onRetry={() => logs.refetch()} />
         ) : (
-          <EmptyState sf="doc.on.clipboard" md="content_paste" title="No battle logs yet" message="Copy a game log from Pokémon TCG Live, then tap + to import it." />
+          <EmptyState sf="doc.on.clipboard" md="content_paste" title={t('mobile.logs.empty', 'No battle logs yet')} message={t('mobile.logs.emptyMessage', 'Copy a game log from Pokémon TCG Live, then tap + to import it.')} />
         )}
       </Screen>
     );
@@ -68,7 +69,7 @@ export default function LogsScreen() {
         edges={edges}
         separators
         header={quick.saved || quick.error ? notices : undefined}
-        sections={groupByDay(logs.data, (l) => l.created_at).map((g) => ({ key: g.title, title: g.title, trailing: `${g.data.length} ${g.data.length === 1 ? 'game' : 'games'}`, data: g.data }))}
+        sections={groupByDay(logs.data, (l) => l.created_at).map((g) => ({ key: g.title, title: g.title, trailing: g.data.length === 1 ? t('mobile.logs.oneGame', '1 game') : t('mobile.logs.games', '{count} games', { count: g.data.length }), data: g.data }))}
         keyOf={(l) => l.id}
         labelOf={logA11yLabel}
         resultOf={(l) => l.result}
@@ -77,10 +78,10 @@ export default function LogsScreen() {
         onPressIn={(l) => void prefetch.log(l.id)}
         onPress={(l) => (split ? setSelectedId(l.id) : router.push({ pathname: '/logs/[id]', params: { id: l.id } }))}
         onEdit={(l) => openLogDecks(l.id)}
-        editLabel="Edit decks"
+        editLabel={t('mobile.logs.editDecks', 'Edit decks')}
         onDelete={(l) => del.mutate(l.id)}
-        deleteTitle={() => 'Delete this battle log?'}
-        deleteMessage={(l) => `${logTitle(l.opp_archetype)} will be removed from Training Court on every device.`}
+        deleteTitle={() => t('mobile.logs.deleteTitle', 'Delete this battle log?')}
+        deleteMessage={(l) => t('mobile.logs.deleteMessage', '{title} will be removed from Training Court on every device.', { title: logTitle(l.opp_archetype) })}
         refreshing={logs.isRefetching}
         onRefresh={() => logs.refetch()}
         onEndReached={logs.hasNextPage ? logs.fetchNextPage : undefined}

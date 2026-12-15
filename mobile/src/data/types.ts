@@ -1,4 +1,5 @@
 import type { LogRow, MatchupAggregateRow } from '@training-court/core';
+import { t } from '@/i18n';
 
 export type { LogRow, MatchupAggregateRow };
 
@@ -85,7 +86,7 @@ export interface SaveRoundInput {
 /** Another device saved this round number first (unique tournament+round_num). */
 export class RoundConflictError extends Error {
   constructor(public alreadySavedByUs: boolean) {
-    super('Round already saved');
+    super(t('mobile.round.alreadySaved', 'Round already saved'));
   }
 }
 

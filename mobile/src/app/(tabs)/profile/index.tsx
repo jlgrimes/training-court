@@ -31,10 +31,10 @@ export default function ProfileScreen() {
 
   const deleteAccount = () => {
     haptics.tap();
-    Alert.alert('Delete your account?', 'This removes your sign-in and profile from Training Court and signs you out on every device. This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('mobile.profile.deleteTitle', 'Delete your account?'), t('mobile.profile.deleteMessage', 'This removes your sign-in and profile from Training Court and signs you out on every device. This cannot be undone.'), [
+      { text: t('common.cancel', 'Cancel'), style: 'cancel' },
       {
-        text: 'Delete account',
+        text: t('mobile.profile.deleteAccount', 'Delete account'),
         style: 'destructive',
         onPress: async () => {
           setDeleting(true);
@@ -44,7 +44,7 @@ export default function ProfileScreen() {
             await signOut();
           } catch (e) {
             haptics.error();
-            Alert.alert('Could not delete your account', e instanceof Error ? e.message : String(e));
+            Alert.alert(t('mobile.profile.deleteError', 'Could not delete your account'), e instanceof Error ? e.message : String(e));
           } finally {
             setDeleting(false);
           }
@@ -57,7 +57,7 @@ export default function ProfileScreen() {
     <Screen>
       <View style={styles.hero}>
         {avatar ? (
-          <View style={[styles.avatar, { backgroundColor: colors.surfaceMuted }]} accessibilityLabel="Your trainer avatar">
+          <View style={[styles.avatar, { backgroundColor: colors.surfaceMuted }]} accessibilityLabel={t('mobile.profile.avatar', 'Your trainer avatar')}>
             <PixelSprite uri={avatarUrl(avatar)} size={size.avatar.lg} />
           </View>
         ) : (
@@ -68,28 +68,28 @@ export default function ProfileScreen() {
           </View>
         )}
         <Text variant="title2" align="center">
-          {name || 'Trainer'}
+          {name || t('mobile.profile.trainer', 'Trainer')}
         </Text>
         <Text variant="subhead" tone="secondary" align="center">
-          {isDemo ? 'Demo mode · sample data' : email}
+          {isDemo ? t('mobile.profile.demoMode', 'Demo mode · sample data') : email}
         </Text>
       </View>
 
-      <SectionHeader title="Account" />
+      <SectionHeader title={t('preferences.tabs.account', 'Account')} />
       <Card padded={false}>
-        <ListRow label="PTCGL username" value={name || 'Not set'} />
+        <ListRow label={t('mobile.profile.username', 'PTCGL username')} value={name || t('mobile.profile.notSet', 'Not set')} />
         <ListRow label="trainingcourt.app" onPress={() => open(env.webUrl)} last />
       </Card>
 
-      <SectionHeader title="About" />
+      <SectionHeader title={t('sidebar.about', 'About')} />
       <Card padded={false}>
-        <ListRow label="Privacy Policy" onPress={() => open(web('/privacy'))} />
-        <ListRow label="Support" onPress={() => open(web('/support'))} last />
+        <ListRow label={t('mobile.profile.privacy', 'Privacy Policy')} onPress={() => open(web('/privacy'))} />
+        <ListRow label={t('mobile.profile.support', 'Support')} onPress={() => open(web('/support'))} last />
       </Card>
 
       <Card padded={false} style={styles.signOut}>
-        <ListRow label={isDemo ? 'Exit demo' : t('auth.logOut', 'Sign out')} destructive onPress={() => void signOut()} last={isDemo} />
-        {isDemo ? null : <ListRow label={deleting ? 'Deleting account…' : 'Delete account'} destructive onPress={deleting ? undefined : deleteAccount} last />}
+        <ListRow label={isDemo ? t('mobile.profile.exitDemo', 'Exit demo') : t('auth.logOut', 'Sign out')} destructive onPress={() => void signOut()} last={isDemo} />
+        {isDemo ? null : <ListRow label={deleting ? t('mobile.profile.deleting', 'Deleting account…') : t('mobile.profile.deleteAccount', 'Delete account')} destructive onPress={deleting ? undefined : deleteAccount} last />}
       </Card>
 
       <Text variant="caption" tone="tertiary" align="center" style={styles.version}>

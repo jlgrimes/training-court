@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { fonts, haptics, hairline, layout, normalizeResult, radius, space, useTheme } from '@/ui';
 
 import type { NativeListProps } from './native-list.types';
+import { t } from '@/i18n';
 
 export type { NativeListProps, NativeListSection } from './native-list.types';
 
@@ -102,7 +103,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
                       <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
                         {p.onDelete ? (
                           <Button
-                            label="Delete"
+                            label={t('mobile.common.delete', 'Delete')}
                             systemImage="trash"
                             modifiers={[tint(colors.loss)]}
                             onPress={() => {
@@ -111,7 +112,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
                             }}
                           />
                         ) : null}
-                        {p.onEdit ? <Button label={p.editLabel ?? 'Edit'} systemImage="pencil" modifiers={[tint(colors.accent)]} onPress={() => p.onEdit?.(item)} /> : null}
+                        {p.onEdit ? <Button label={p.editLabel ?? t('mobile.common.edit', 'Edit')} systemImage="pencil" modifiers={[tint(colors.accent)]} onPress={() => p.onEdit?.(item)} /> : null}
                       </SwipeActions.Actions>
                     </SwipeActions>
                   );
@@ -124,7 +125,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
         <ConfirmationDialog.Actions>
           <Button
             role="destructive"
-            label="Delete"
+            label={t('mobile.common.delete', 'Delete')}
             onPress={() => {
               const item = pending;
               setPending(null);
@@ -134,7 +135,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
               }
             }}
           />
-          <Button role="cancel" label="Cancel" onPress={() => setPending(null)} />
+          <Button role="cancel" label={t('common.cancel', 'Cancel')} onPress={() => setPending(null)} />
         </ConfirmationDialog.Actions>
         <ConfirmationDialog.Message>
           <Text>{pending ? p.deleteMessage(pending) : ''}</Text>

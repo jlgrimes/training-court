@@ -6,6 +6,7 @@ import { Button } from './button';
 import { Icon } from './icon';
 import { Text } from './text';
 import { radius, size, space, useTheme } from './theme';
+import { t } from '@/i18n';
 
 /** Brand icon tile: the same rounded-square motif as the app icon, used by empty states and the import sheet. */
 export function IconTile({ sf, md }: { sf: SFSymbol; md: AndroidSymbol }) {
@@ -50,13 +51,13 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <IconTile sf="exclamationmark.triangle" md="warning" />
       <View style={styles.copy}>
         <Text variant="title3" align="center">
-          Something went wrong
+          {t('mobile.error.title', 'Something went wrong')}
         </Text>
         <Text variant="subhead" tone="secondary" align="center">
           {message}
         </Text>
       </View>
-      {onRetry ? <Button title="Try again" variant="secondary" onPress={onRetry} /> : null}
+      {onRetry ? <Button title={t('mobile.error.retry', 'Try again')} variant="secondary" onPress={onRetry} /> : null}
     </View>
   );
 }

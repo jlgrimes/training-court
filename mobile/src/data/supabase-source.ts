@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 
 import { LOG_PAGE_SIZE } from './paging';
 import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type MatchupAggregateRow, type Round, type Tournament, type UserData } from './types';
+import { t } from '@/i18n';
 
 /** Same as the website: store the picked calendar day at 12:00 UTC so it never shifts across time zones. */
 export function toUtcNoon(date: Date) {
@@ -198,7 +199,7 @@ export const supabaseSource: DataSource = {
     // The website route reads the Supabase session from @supabase/ssr cookies, so send this
     // session in the same cookie format (base64url, chunked at 3180) instead of changing the route.
     const { data } = await supabase.auth.getSession();
-    if (!data.session) throw new Error('You are signed out.');
+    if (!data.session) throw new Error(t('mobile.auth.signedOut', 'You are signed out.'));
     const ref = new URL(env.supabaseUrl).hostname.split('.')[0];
     const key = 'sb-' + ref + '-auth-token';
     const value = 'base64-' + base64url(JSON.stringify(data.session));
@@ -207,7 +208,7 @@ export const supabaseSource: DataSource = {
     const cookie = chunks.length === 1 ? key + '=' + chunks[0] : chunks.map((c, i) => key + '.' + i + '=' + c).join('; ');
     const res = await fetch(env.webUrl.replace(/\/$/, '') + '/api/account/delete', { method: 'POST', headers: { Cookie: cookie, Authorization: 'Bearer ' + data.session.access_token } });
     const body = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
-    if (!res.ok || !body?.success) throw new Error(body?.error ?? 'Account deletion failed (' + res.status + ').');
+    if (!res.ok || !body?.success) throw new Error(body?.error ?? t('mobile.profile.deleteFailedStatus', 'Account deletion failed ({status}).', { status: res.status }));
     await supabase.auth.signOut().catch(() => undefined);
   },
 };

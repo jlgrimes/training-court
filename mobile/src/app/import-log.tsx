@@ -156,7 +156,7 @@ export default function ImportLogScreen() {
         title={log ? t('battleLogs.input.reviewTitle', 'Review battle log') : t('battleLogs.input.addLog', 'Add log')}
         onCancel={() => router.back()}
         cancelLabel={t('common.cancel', 'Cancel')}
-        actionLabel={log ? 'Save' : undefined}
+        actionLabel={log ? t('battleLogs.notes.save', 'Save') : undefined}
         actionDisabled={!meta?.result || mutation.isPending}
         onAction={save}
       />}>
@@ -168,7 +168,7 @@ export default function ImportLogScreen() {
                 {t('battleLogs.input.copyFirst', 'Copy a battle log first.')}
               </Text>
               <Text variant="subhead" tone="secondary" align="center">
-                In Pokémon TCG Live, open a finished game, tap Export, then come back here.
+                {t('mobile.import.howTo', 'In Pokémon TCG Live, open a finished game, tap Export, then come back here.')}
               </Text>
             </View>
 
@@ -176,7 +176,7 @@ export default function ImportLogScreen() {
               <Animated.View entering={FadeInDown.springify()} style={[styles.ready, { backgroundColor: colors.accentSoft }]}>
                 <Icon sf="sparkles" md="auto_awesome" size={size.icon.sm} color={colors.accent} />
                 <Text variant="footnote" weight="semibold" tone="accent">
-                  There's something on your clipboard
+                  {t('mobile.import.clipboardReady', "There's something on your clipboard")}
                 </Text>
               </Animated.View>
             ) : null}
@@ -196,7 +196,7 @@ export default function ImportLogScreen() {
                 }}
               />
             ) : (
-              <Button title="Paste from clipboard" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} size="lg" onPress={pasteFallback} />
+              <Button title={t('mobile.import.paste', 'Paste from clipboard')} icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} size="lg" onPress={pasteFallback} />
             )}
             {pasteError ? (
               <Text variant="footnote" tone="loss" align="center">
@@ -207,9 +207,9 @@ export default function ImportLogScreen() {
             {manual ? (
               <TextField multiline value={text} onChangeText={setText} placeholder={t('battleLogs.input.placeholder', 'Paste PTCGL log here')} autoCorrect={false} autoCapitalize="none" autoFocus style={styles.editor} />
             ) : (
-              <Button title="Type or edit it instead" variant="ghost" onPress={() => setManual(true)} />
+              <Button title={t('mobile.import.manual', 'Type or edit it instead')} variant="ghost" onPress={() => setManual(true)} />
             )}
-            {isDemo ? <Button title="Use the sample log" variant="ghost" onPress={() => setText(DEMO_LOG)} /> : null}
+            {isDemo ? <Button title={t('mobile.import.sample', 'Use the sample log')} variant="ghost" onPress={() => setText(DEMO_LOG)} /> : null}
           </Animated.View>
         ) : null}
 
@@ -220,10 +220,10 @@ export default function ImportLogScreen() {
               <View style={styles.flex}>
                 <Text variant="headline">{t('battleLogs.input.parseError', "We couldn't read your battle log.")}</Text>
                 <Text variant="footnote" tone="secondary">
-                  {looksLikeBattleLog(text) ? 'It looks cut off. Copy the full log from PTCGL and try again.' : "That doesn't look like a PTCGL battle log."}
+                  {looksLikeBattleLog(text) ? t('mobile.import.cutOff', 'It looks cut off. Copy the full log from PTCGL and try again.') : t('mobile.import.notALog', "That doesn't look like a PTCGL battle log.")}
                 </Text>
               </View>
-              <Button title="Clear" variant="ghost" onPress={clear} />
+              <Button title={t('mobile.common.clear', 'Clear')} variant="ghost" onPress={clear} />
             </Card>
           </Animated.View>
         ) : null}
@@ -235,10 +235,10 @@ export default function ImportLogScreen() {
               <View style={styles.flex}>
                 <Text variant="headline">{names.join(' vs ')}</Text>
                 <Text variant="footnote" tone="secondary">
-                  {turns} turns
+                  {t('mobile.import.turns', '{count} turns', { count: turns })}
                 </Text>
               </View>
-              <Button title="Clear" variant="ghost" onPress={clear} />
+              <Button title={t('mobile.common.clear', 'Clear')} variant="ghost" onPress={clear} />
             </Card>
 
             <Card style={styles.section}>
@@ -261,13 +261,13 @@ export default function ImportLogScreen() {
                     <View style={styles.middle}>
                       <ResultBadge result={meta.result} size="lg" />
                       <Text variant="caption" tone="secondary">
-                        {meta.turn_order === '1' ? 'Went first' : 'Went second'}
+                        {meta.turn_order === '1' ? t('mobile.logs.wentFirst', 'Went first') : t('mobile.logs.wentSecond', 'Went second')}
                       </Text>
                     </View>
                     <DeckSlot label={t('battleLogs.input.opponentsDeck', "Opponent's deck")} archetype={oppDeck} onPress={() => openDeckPicker(oppDeck, t('battleLogs.input.opponentsDeck', "Opponent's deck"), setOppDeck)} />
                   </View>
                   <Text variant="caption" tone="secondary" align="center">
-                    Decks are detected from the log. Tap one to change it.
+                    {t('mobile.import.decksDetected', 'Decks are detected from the log. Tap one to change it.')}
                   </Text>
                 </Card>
               </Animated.View>
@@ -288,7 +288,7 @@ export default function ImportLogScreen() {
                 {t('common.errorTitle', 'Uh oh! Something went wrong.')} {mutation.error.message}
               </Text>
             ) : null}
-            <Button title="Save to my logs" size="lg" disabled={!meta?.result} loading={mutation.isPending} onPress={save} />
+            <Button title={t('mobile.import.save', 'Save to my logs')} size="lg" disabled={!meta?.result} loading={mutation.isPending} onPress={save} />
           </Animated.View>
         ) : null}
       </Screen>
@@ -301,7 +301,7 @@ function DeckSlot({ label, archetype, onPress }: { label: string; archetype: str
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}: ${archetypeLabel(archetype) || 'not set'}. Double tap to change.`}
+      accessibilityLabel={t('mobile.import.deckSlotA11y', '{label}: {deck}. Double tap to change.', { label, deck: archetypeLabel(archetype) || t('mobile.import.notSet', 'not set') })}
       onPress={() => {
         haptics.tap();
         onPress();
@@ -315,7 +315,7 @@ function DeckSlot({ label, archetype, onPress }: { label: string; archetype: str
         </View>
       )}
       <Text variant="footnote" weight="semibold" numberOfLines={1}>
-        {archetype ? archetypeLabel(archetype) : 'Unknown'}
+        {archetype ? archetypeLabel(archetype) : t('mobile.common.unknown', 'Unknown')}
       </Text>
       <View style={styles.edit}>
         <Icon sf="pencil" md="edit" size={size.icon.xs} color={colors.accent} />

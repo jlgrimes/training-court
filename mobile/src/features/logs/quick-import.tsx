@@ -85,7 +85,7 @@ export function ImportButton({ quick, hint }: { quick: ReturnType<typeof useQuic
     return (
       <GlassSurface style={styles.pending}>
         <ActivityIndicator color={colors.accent} />
-        <Text variant="headline">Saving battle log…</Text>
+        <Text variant="headline">{t('mobile.import.saving', 'Saving battle log…')}</Text>
       </GlassSurface>
     );
   }
@@ -103,7 +103,7 @@ export function ImportButton({ quick, hint }: { quick: ReturnType<typeof useQuic
         />
         {hint ? (
           <Text variant="footnote" tone="secondary" align="center">
-            Export a game in PTCG Live, then tap Paste. It's saved instantly.
+            {t('mobile.import.hintPaste', "Export a game in PTCG Live, then tap Paste. It's saved instantly.")}
           </Text>
         ) : null}
       </View>
@@ -111,10 +111,10 @@ export function ImportButton({ quick, hint }: { quick: ReturnType<typeof useQuic
   }
   return (
     <View style={styles.wrap}>
-      <Button title="Import from clipboard" size="lg" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} onPress={() => void quick.fromClipboard()} />
+      <Button title={t('mobile.import.fromClipboard', 'Import from clipboard')} size="lg" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} onPress={() => void quick.fromClipboard()} />
       {hint ? (
         <Text variant="footnote" tone="secondary" align="center">
-          Export a game in PTCG Live, then tap import. It's saved instantly.
+          {t('mobile.import.hintImport', "Export a game in PTCG Live, then tap import. It's saved instantly.")}
         </Text>
       ) : null}
     </View>
@@ -137,7 +137,7 @@ export function SavedToast({ quick }: { quick: ReturnType<typeof useQuickImport>
     <Animated.View key={saved.id} entering={FadeInUp.springify().damping(14)} exiting={FadeOutUp}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Battle log saved. Open it."
+        accessibilityLabel={t('mobile.import.savedA11y', 'Battle log saved. Open it.')}
         onPress={() => {
           dismiss();
           router.push({ pathname: '/logs/[id]', params: { id: saved.id } });
@@ -149,7 +149,7 @@ export function SavedToast({ quick }: { quick: ReturnType<typeof useQuickImport>
           <View style={styles.flex}>
             <Text variant="headline">{t('battleLogs.input.importSuccess', 'Battle log imported.')}</Text>
             <Text variant="footnote" tone="secondary" numberOfLines={1}>
-              vs {archetypeLabel(saved.oppArchetype, 'Unknown deck')} · Tap to view
+              {t('mobile.import.savedSubtitle', 'vs {deck} · Tap to view', { deck: archetypeLabel(saved.oppArchetype) })}
             </Text>
           </View>
           <DeckSprites archetype={saved.oppArchetype} size={size.sprite.sm} />

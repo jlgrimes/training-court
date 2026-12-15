@@ -2,11 +2,12 @@ import type { BattleLog } from '@training-court/core';
 import { StyleSheet, View } from 'react-native';
 
 import { archetypeNames, Card, DeckSprites, ResultBadge, size, space, Text, useTheme } from '@/ui';
+import { t } from '@/i18n';
 
 function PrizeDots({ taken }: { taken: number }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.prizes} accessibilityLabel={`${taken} of 6 prizes taken`}>
+    <View style={styles.prizes} accessibilityLabel={t('mobile.logs.prizesTaken', '{n} of 6 prizes taken', { n: taken })}>
       {Array.from({ length: 6 }).map((_, i) => (
         <View key={i} style={[styles.prize, { backgroundColor: i < taken ? colors.prize : colors.surfaceMuted }]} />
       ))}
@@ -19,7 +20,7 @@ export function DeckName({ archetype, align = 'center' }: { archetype: string | 
   const names = archetypeNames(archetype);
   return (
     <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start', alignSelf: 'stretch' }}>
-      {(names.length ? names : ['Unknown deck']).slice(0, 2).map((n) => (
+      {(names.length ? names : [t('mobile.deck.unknown', 'Unknown deck')]).slice(0, 2).map((n) => (
         <Text key={n} variant="headline" align={align} numberOfLines={1}>
           {n}
         </Text>
@@ -53,13 +54,13 @@ export function MatchupCard({ log, myDeck, oppDeck }: { log: BattleLog; myDeck: 
   return (
     <Card style={styles.card}>
       <View style={styles.row}>
-        <Side label="You" name={me.name} archetype={myDeck ?? me.deck} result={me.result} taken={taken(me.name)} />
+        <Side label={t('mobile.common.you', 'You')} name={me.name} archetype={myDeck ?? me.deck} result={me.result} taken={taken(me.name)} />
         <View style={styles.vs}>
           <Text variant="footnote" tone="tertiary" weight="black">
-            VS
+            {t('mobile.logs.vsCaps', 'VS')}
           </Text>
         </View>
-        <Side label="Opponent" name={opp.name} archetype={oppDeck ?? opp.deck} result={opp.result} taken={taken(opp.name)} />
+        <Side label={t('common.opponent', 'Opponent')} name={opp.name} archetype={oppDeck ?? opp.deck} result={opp.result} taken={taken(opp.name)} />
       </View>
     </Card>
   );

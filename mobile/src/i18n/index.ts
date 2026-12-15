@@ -1,21 +1,6 @@
 import { getLocales } from 'expo-localization';
 
-// The website's gt-react translations (public/_gt/<locale>.json: flat id -> string maps).
-// English is the source language, so it lives inline at each call site as the fallback.
-import de from '../../../public/_gt/de.json';
-import es from '../../../public/_gt/es.json';
-import fr from '../../../public/_gt/fr.json';
-import id from '../../../public/_gt/id.json';
-import it from '../../../public/_gt/it.json';
-import ja from '../../../public/_gt/ja.json';
-import ko from '../../../public/_gt/ko.json';
-import pt from '../../../public/_gt/pt.json';
-import th from '../../../public/_gt/th.json';
-import zhHans from '../../../public/_gt/zh-Hans.json';
-
-type Table = Record<string, string>;
-
-const TABLES: Record<string, Table> = { de, es, fr, id, it, ja, ko, pt, th, 'zh-Hans': zhHans };
+import { TRANSLATIONS as TABLES } from './tables';
 
 /** Same locales as the web app (gt.config.json). */
 export const SUPPORTED_LOCALES = ['en', ...Object.keys(TABLES)] as const;
@@ -44,6 +29,11 @@ try {
 }
 
 export const locale = () => current;
+
+/** Tests only: switch the active locale. */
+export function setLocaleForTests(next: string) {
+  current = next;
+}
 
 /**
  * Translate by the website's message id, falling back to the English source string.

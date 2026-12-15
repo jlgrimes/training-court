@@ -58,7 +58,7 @@ export default function SignInScreen() {
           <View style={styles.inner}>
             <Wordmark hero />
             <Text variant="body" tone="secondary" align="center">
-              Battle logs and tournaments for Pokémon TCG.
+              {t('mobile.auth.tagline', 'Battle logs and tournaments for Pokémon TCG.')}
             </Text>
             <View style={styles.spriteRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {HERO_SPRITES.map((s) => (
@@ -106,7 +106,7 @@ export default function SignInScreen() {
               <Button title={t('auth.signIn', 'Sign in')} size="lg" loading={busy} disabled={!email || !password} onPress={submit} testID="sign-in-submit" />
             </GlassSurface>
 
-            <Button title="New here? Create an account" variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} />
+            <Button title={t('mobile.auth.createAccount', 'New here? Create an account')} variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} />
             {__DEV__ ? <Button title="Explore demo data" variant="glass" onPress={startDemo} testID="sign-in-demo" /> : null}
           </View>
         </ScrollView>

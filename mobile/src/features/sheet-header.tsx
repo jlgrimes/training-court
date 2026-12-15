@@ -2,9 +2,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { hairline, haptics, hitSlop, size, space, Text, useTheme } from '@/ui';
+import { t } from '@/i18n';
 
 /** Title bar for formSheet screens (native sheets don't get a stack header). */
-export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel', actionLabel, onAction, actionDisabled }: { title: string; onCancel: () => void; cancelLabel?: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean }) {
+export function SheetHeader({ title, onCancel, cancelLabel = t('common.cancel', 'Cancel'), actionLabel, onAction, actionDisabled }: { title: string; onCancel: () => void; cancelLabel?: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean }) {
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.bar, { borderBottomColor: colors.border }]}>

@@ -2,13 +2,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text } from './text';
 import { gameColumns, gameColumnsWidth, radius, size, useTheme } from './theme';
+import { t } from '@/i18n';
 
 export type Result = 'W' | 'L' | 'T';
 
 export const normalizeResult = (value: string | null | undefined): Result | null =>
   value === 'W' || value === 'L' || value === 'T' ? value : null;
 
-const LONG: Record<Result, string> = { W: 'WIN', L: 'LOSS', T: 'TIE' };
+const LONG: Record<Result, () => string> = { W: () => t('mobile.result.WIN', 'WIN'), L: () => t('mobile.result.LOSS', 'LOSS'), T: () => t('mobile.result.TIE', 'TIE') };
 
 /**
  * Result marker. 'chip' / 'sm' are square W/L/T tiles; 'lg' is a fixed-width WIN/LOSS/TIE pill.
@@ -21,9 +22,9 @@ export function ResultBadge({ result, size: s = 'sm' }: { result: string | null 
   const lg = s === 'lg';
   const box = lg ? { width: size.badge.pillWidth, height: size.badge.pillHeight, borderRadius: radius.pill } : { width: size.badge[s], height: size.badge[s], borderRadius: radius.xs };
   return (
-    <View accessibilityLabel={r ? LONG[r] : 'No result'} style={[styles.badge, box, { backgroundColor: bg }]}>
-      <Text variant="badge" tone="onAccent" numberOfLines={1}>
-        {r ? (lg ? LONG[r] : r) : '–'}
+    <View accessibilityLabel={r ? LONG[r]() : t('mobile.result.noResult', 'No result')} style={[styles.badge, box, { backgroundColor: bg }]}>
+      <Text variant="badge" tone="onAccent" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+        {r ? (lg ? LONG[r]() : r) : '–'}
       </Text>
     </View>
   );

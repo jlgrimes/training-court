@@ -75,37 +75,37 @@ export default function TournamentEditScreen() {
     }
   };
 
-  const title = editing ? 'Edit tournament' : t('tournaments.create.title', 'Create tournament');
+  const title = editing ? t('mobile.tournaments.edit', 'Edit tournament') : t('tournaments.create.title', 'Create tournament');
 
   return (
     <>
-      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={title} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel="Save" actionDisabled={!canSave} onAction={submit} />}>
+      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={title} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel={t('battleLogs.notes.save', 'Save')} actionDisabled={!canSave} onAction={submit} />}>
         <Card style={styles.section}>
           <TextField value={name} onChangeText={setName} placeholder={t('tournaments.create.namePlaceholder', 'Tournament name')} autoFocus={!editing} returnKeyType="done" />
           <DateField
-            label="Starts"
+            label={t('mobile.tournaments.starts', 'Starts')}
             value={from}
             onChange={(d) => {
               setFrom(d);
               if (to < d) setTo(d);
             }}
           />
-          <DateField label="Ends" value={to < from ? from : to} minimum={from} onChange={setTo} />
+          <DateField label={t('mobile.tournaments.ends', 'Ends')} value={to < from ? from : to} minimum={from} onChange={setTo} />
         </Card>
 
         <Card style={styles.section}>
-          <ChoicePicker label="Category" placeholder={t('tournaments.create.categoryPlaceholder', 'Select tournament category')} value={category} onChange={setCategory} options={TOURNAMENT_CATEGORIES.map((c) => ({ value: c, label: categoryLabel(c)! }))} />
+          <ChoicePicker label={t('mobile.tournaments.category', 'Category')} placeholder={t('tournaments.create.categoryPlaceholder', 'Select tournament category')} value={category} onChange={setCategory} options={TOURNAMENT_CATEGORIES.map((c) => ({ value: c, label: categoryLabel(c)! }))} />
           <ChoicePicker label={t('battleLogs.input.format', 'Format')} placeholder={t('common.selectFormat', 'Select format')} value={format} onChange={setFormat} options={formats.map((f) => ({ value: f, label: f }))} />
-          <ChoicePicker label="Placement" placeholder="No placement yet" value={placement} onChange={setPlacement} options={TOURNAMENT_PLACEMENTS.map((p) => ({ value: p, label: placementLabel(p)! }))} />
+          <ChoicePicker label={t('mobile.tournaments.placement', 'Placement')} placeholder={t('mobile.tournaments.noPlacementYet', 'No placement yet')} value={placement} onChange={setPlacement} options={TOURNAMENT_PLACEMENTS.map((p) => ({ value: p, label: placementLabel(p)! }))} />
         </Card>
 
-        <PressableCard onPress={() => openDeckPicker(deck ?? '', 'Your deck', (v) => setDeck(v || null))} style={styles.deck}>
+        <PressableCard onPress={() => openDeckPicker(deck ?? '', t('battleLogs.input.yourDeck', 'Your deck'), (v) => setDeck(v || null))} style={styles.deck}>
           {deck ? <DeckSprites archetype={deck} size={size.sprite.md} /> : <Icon sf="plus.circle.fill" md="add_circle" size={size.icon.xl} color={colors.accent} />}
           <View style={styles.flex}>
             <Text variant="overline" tone="secondary">
               {t('battleLogs.input.yourDeck', 'Your deck')}
             </Text>
-            <Text variant="headline" numberOfLines={1}>{deck ? archetypeLabel(deck) : 'Pick your deck'}</Text>
+            <Text variant="headline" numberOfLines={1}>{deck ? archetypeLabel(deck) : t('mobile.deck.pickYours', 'Pick your deck')}</Text>
           </View>
           <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} />
         </PressableCard>
@@ -115,7 +115,7 @@ export default function TournamentEditScreen() {
             {t('common.errorTitle', 'Uh oh! Something went wrong.')} {save.error.message}
           </Text>
         ) : null}
-        <Button title={editing ? 'Save changes' : t('tournaments.create.add', 'Add tournament')} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
+        <Button title={editing ? t('mobile.common.saveChanges', 'Save changes') : t('tournaments.create.add', 'Add tournament')} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
       </Screen>
     </>
   );

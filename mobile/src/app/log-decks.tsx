@@ -41,7 +41,7 @@ export default function LogDecksScreen() {
           {label}
         </Text>
         <Text variant="headline" numberOfLines={1}>
-          {value ? archetypeLabel(value) : 'Pick a deck'}
+          {value ? archetypeLabel(value) : t('mobile.deck.pick', 'Pick a deck')}
         </Text>
       </View>
       <Icon sf="chevron.right" md="chevron_right" size={size.icon.sm} color={colors.textTertiary} />
@@ -49,7 +49,7 @@ export default function LogDecksScreen() {
   );
 
   return (
-    <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title="Edit decks" onCancel={() => router.back()} actionLabel={save.isPending ? 'Saving…' : 'Save'} actionDisabled={!changed || save.isPending} onAction={submit} />}>
+    <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={t('mobile.logs.editDecks', 'Edit decks')} onCancel={() => router.back()} actionLabel={save.isPending ? t('mobile.common.saving', 'Saving…') : t('battleLogs.notes.save', 'Save')} actionDisabled={!changed || save.isPending} onAction={submit} />}>
       {field(t('battleLogs.input.yourDeck', 'Your deck'), mine, setMine)}
       {field(t('battleLogs.input.opponentsDeck', "Opponent's deck"), opp, setOpp)}
       {save.isError ? (

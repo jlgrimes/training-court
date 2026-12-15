@@ -19,9 +19,9 @@ export default function TournamentsLayout() {
         options={({ route }) => {
           const p = (route.params ?? {}) as { id?: string; title?: string };
           return {
-            ...detailScreenOptions('Tournament'),
+            ...detailScreenOptions(t('mobile.tournaments.tournament', 'Tournament')),
             ...(Platform.OS === 'ios' ? { title: p.title ?? '' } : null),
-            headerRight: () => <HeaderButton sf="pencil" md="edit" label="Edit tournament" onPress={() => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } })} />,
+            headerRight: () => <HeaderButton sf="pencil" md="edit" label={t('mobile.tournaments.edit', 'Edit tournament')} onPress={() => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } })} />,
           };
         }}
       />

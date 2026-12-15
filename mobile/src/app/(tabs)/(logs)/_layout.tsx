@@ -12,7 +12,7 @@ export default function LogsLayout() {
   const { colors } = useTheme();
   return (
     <Stack screenOptions={tabStackOptions(colors)}>
-      <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), headerRight: () => <HeaderButton sf="plus" md="add" label="Import battle log" onPress={importRequests.emit} /> }} />
+      <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), headerRight: () => <HeaderButton sf="plus" md="add" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} /> }} />
       <Stack.Screen name="logs/[id]" options={detailScreenOptions('Battle log')} />
     </Stack>
   );

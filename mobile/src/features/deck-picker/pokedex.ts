@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { t } from '@/i18n';
 
 const POKEDEX_URL = 'https://www.trainingcourt.app/api/pokedex';
 
@@ -10,7 +11,7 @@ export function usePokedex() {
     gcTime: Infinity,
     queryFn: async () => {
       const res = await fetch(POKEDEX_URL);
-      if (!res.ok) throw new Error('Could not load Pokémon list');
+      if (!res.ok) throw new Error(t('mobile.deck.loadError', 'Could not load Pokémon list'));
       const body = (await res.json()) as { pokedex: string[] };
       return body.pokedex.map((url) => url.split('/').pop()!.replace(/\.png$/, ''));
     },

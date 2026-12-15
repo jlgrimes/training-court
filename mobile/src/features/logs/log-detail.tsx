@@ -35,8 +35,8 @@ export function LogDetailContent({ id }: { id: string }) {
 
   if (log.isPending) return <LoadingState />;
   if (log.isError) return <ErrorState message={log.error.message} onRetry={() => log.refetch()} />;
-  if (!log.data) return <EmptyState sf="questionmark.folder" md="folder_off" title="Log not found" />;
-  if (!parsed || 'error' in parsed) return <ErrorState message={parsed && 'error' in parsed ? parsed.error : 'Could not read this log.'} />;
+  if (!log.data) return <EmptyState sf="questionmark.folder" md="folder_off" title={t('mobile.logs.notFound', 'Log not found')} />;
+  if (!parsed || 'error' in parsed) return <ErrorState message={parsed && 'error' in parsed ? parsed.error : t('mobile.logs.readError', 'Could not read this log.')} />;
   const row = log.data;
   const turns = Math.max(0, parsed.log.sections.length - 1);
   const meta = [turnOrderLabel(row.turn_order), row.format, turns ? turns + ' turns' : null, `${dayLabel(row.created_at)} at ${timeLabel(row.created_at)}`].filter(Boolean);
@@ -46,7 +46,7 @@ export function LogDetailContent({ id }: { id: string }) {
       <Text variant="footnote" tone="secondary" align="center" style={styles.meta}>
         {meta.join(' · ')}
       </Text>
-      <Button title="Edit decks" variant="glass" onPress={() => openLogDecks(row.id)} />
+      <Button title={t('mobile.logs.editDecks', 'Edit decks')} variant="glass" onPress={() => openLogDecks(row.id)} />
       <NotesCard notes={row.notes} target={{ kind: 'log', id: row.id }} />
       <View style={styles.tabs}>
         <NativeSegmented<View_>

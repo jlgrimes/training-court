@@ -40,7 +40,7 @@ export default function TournamentsScreen() {
         ) : q.isError ? (
           <ErrorState message={q.error.message} onRetry={() => q.refetch()} />
         ) : (
-          <EmptyState sf="trophy" md="emoji_events" title="No tournaments yet" message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />
+          <EmptyState sf="trophy" md="emoji_events" title={t('mobile.tournaments.empty', 'No tournaments yet')} message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />
         )}
       </Screen>
     );
@@ -56,15 +56,15 @@ export default function TournamentsScreen() {
           return { key: y, title: y, trailing: String(data.length), data };
         })}
         keyOf={(x) => x.id}
-        labelOf={(x) => `${x.name}, ${archetypeLabel(x.deck, 'no deck')}, ${x.roundCount ? x.record : 'no rounds'}`}
+        labelOf={(x) => `${x.name}, ${archetypeLabel(x.deck, t('mobile.deck.none', 'no deck'))}, ${x.roundCount ? x.record : t('mobile.tournaments.noRoundsA11y', 'no rounds')}`}
         renderRow={(x) => <TournamentRowBody tournament={x} compact={split} />}
         selectedId={split ? current : null}
         onPressIn={(x) => void prefetch.tournament(x.id, 'ptcg')}
         onPress={(x) => (split ? setSelectedId(x.id) : router.push({ pathname: '/tournaments/[id]', params: { id: x.id, title: x.name } }))}
         onEdit={(x) => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: x.id } })}
         onDelete={(x) => del.mutate(x.id)}
-        deleteTitle={(x) => `Delete ${x.name}?`}
-        deleteMessage={() => "The tournament and all of its rounds will be deleted. This can't be undone."}
+        deleteTitle={(x) => t('mobile.common.deleteNamed', 'Delete {name}?', { name: x.name })}
+        deleteMessage={() => t('mobile.tournaments.deleteMessage', "The tournament and all of its rounds will be deleted. This can't be undone.")}
         refreshing={q.isRefetching}
         onRefresh={() => q.refetch()}
       />
