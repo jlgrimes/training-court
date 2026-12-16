@@ -1,6 +1,7 @@
 export type AuthErrorLike = {
   code?: string | null;
   message?: string | null;
+  status?: number | null;
 };
 
 export type AuthSignUpUserLike = {
@@ -24,7 +25,9 @@ export type AuthMessageKey =
   | "invalid-email"
   | "rate-limited"
   | "confirmation-resent"
-  | "confirmation-resend-failed";
+  | "confirmation-resend-failed"
+  | "reset-email-cooldown"
+  | "reset-email-rate-limited";
 
 export const AUTH_SUCCESS_MESSAGES = new Set<string>([
   "confirmation-email-sent",
@@ -138,4 +141,66 @@ export function getResendConfirmationMessageFromError(
 
 export function shouldOfferResendConfirmation(message?: string) {
   return message === "email-not-confirmed";
+}
+
+export type ResetEmailErrorResult = {
+  message: AuthMessageKey;
+  /** Seconds the user should wait before requesting again, when Supabase says so. */
+  retryAfterSeconds?: number;
+};
+
+const COOLDOWN_PATTERN = /after (\d+) seconds?/i;
+
+/**
+ * Maps a failed password reset email request (supabase.auth.resetPasswordForEmail)
+ * to a user-facing message.
+ *
+ * - 429 "For security purposes, you can only request this after N seconds."
+ *   is the per-address cooldown: a reset email was probably sent moments ago.
+ * - Other 429s ("email rate limit exceeded", over_email_send_rate_limit without
+ *   a cooldown) are the project-wide hourly cap.
+ * - 400 "Unable to validate email address: invalid format" is a bad email.
+ */
+export function getResetEmailErrorFromError(
+  error: AuthErrorLike,
+): ResetEmailErrorResult {
+  const code = normalize(error.code);
+  const message = normalize(error.message);
+  const status = error.status ?? undefined;
+
+  const cooldownMatch = message.match(COOLDOWN_PATTERN);
+  if (
+    cooldownMatch &&
+    (status === 429 ||
+      status === undefined ||
+      code === "over_email_send_rate_limit" ||
+      message.includes("for security purposes"))
+  ) {
+    return {
+      message: "reset-email-cooldown",
+      retryAfterSeconds: Number(cooldownMatch[1]),
+    };
+  }
+
+  if (
+    status === 429 ||
+    code === "over_email_send_rate_limit" ||
+    code === "over_request_rate_limit" ||
+    message.includes("email rate limit exceeded") ||
+    message.includes("rate limit")
+  ) {
+    return { message: "reset-email-rate-limited" };
+  }
+
+  if (
+    code === "email_address_invalid" ||
+    code === "validation_failed" ||
+    message.includes("unable to validate email") ||
+    message.includes("invalid format") ||
+    message.includes("invalid email")
+  ) {
+    return { message: "invalid-email" };
+  }
+
+  return { message: "reset-email-failed" };
 }

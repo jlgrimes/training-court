@@ -333,5 +333,7 @@
   "tournaments.hats.saved": "Pilihan topi disimpan",
   "tournaments.hats.choose": "Pilih topi",
   "patreonBanner.link": "Dukung Training Court di Patreon",
-  "patreonBanner.dismiss": "Tutup banner Patreon"
+  "patreonBanner.dismiss": "Tutup banner Patreon",
+  "auth.resetEmailCooldown": "Tunggu sekitar {seconds} detik sebelum mencoba lagi. Email pengaturan ulang mungkin sudah dikirim, jadi periksa kotak masuk dan folder spam Anda.",
+  "auth.resetEmailRateLimited": "Terlalu banyak permintaan pengaturan ulang saat ini. Silakan coba lagi nanti."
 }

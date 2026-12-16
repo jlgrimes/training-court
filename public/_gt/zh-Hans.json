@@ -333,5 +333,7 @@
   "tournaments.hats.saved": "已保存帽子选择",
   "tournaments.hats.choose": "选择帽子",
   "patreonBanner.link": "在 Patreon 上支持 Training Court",
-  "patreonBanner.dismiss": "关闭 Patreon 横幅"
+  "patreonBanner.dismiss": "关闭 Patreon 横幅",
+  "auth.resetEmailCooldown": "请等待约 {seconds} 秒后再试。重置邮件可能已经发出，请查看收件箱和垃圾邮件文件夹。",
+  "auth.resetEmailRateLimited": "当前重置请求过多，请稍后再试。"
 }

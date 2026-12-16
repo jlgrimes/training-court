@@ -333,5 +333,7 @@
   "tournaments.hats.saved": "Selección de gorro guardada",
   "tournaments.hats.choose": "Elegir un gorro",
   "patreonBanner.link": "Apoya a Training Court en Patreon",
-  "patreonBanner.dismiss": "Cerrar el aviso de Patreon"
+  "patreonBanner.dismiss": "Cerrar el aviso de Patreon",
+  "auth.resetEmailCooldown": "Espera unos {seconds} segundos antes de volver a intentarlo. Es posible que ya se haya enviado un correo de restablecimiento; revisa tu bandeja de entrada y la carpeta de spam.",
+  "auth.resetEmailRateLimited": "Demasiadas solicitudes de restablecimiento en este momento. Inténtalo de nuevo más tarde."
 }

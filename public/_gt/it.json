@@ -333,5 +333,7 @@
   "tournaments.hats.saved": "Scelta del cappello salvata",
   "tournaments.hats.choose": "Scegli un cappello",
   "patreonBanner.link": "Sostieni Training Court su Patreon",
-  "patreonBanner.dismiss": "Chiudi il banner di Patreon"
+  "patreonBanner.dismiss": "Chiudi il banner di Patreon",
+  "auth.resetEmailCooldown": "Attendi circa {seconds} secondi prima di riprovare. Un'email di reimpostazione potrebbe essere già in arrivo: controlla la posta in arrivo e lo spam.",
+  "auth.resetEmailRateLimited": "Troppe richieste di reimpostazione al momento. Riprova più tardi."
 }

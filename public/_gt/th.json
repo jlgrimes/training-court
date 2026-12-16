@@ -333,5 +333,7 @@
   "tournaments.hats.saved": "บันทึกหมวกที่เลือกแล้ว",
   "tournaments.hats.choose": "เลือกหมวก",
   "patreonBanner.link": "สนับสนุน Training Court บน Patreon",
-  "patreonBanner.dismiss": "ปิดแบนเนอร์ Patreon"
+  "patreonBanner.dismiss": "ปิดแบนเนอร์ Patreon",
+  "auth.resetEmailCooldown": "โปรดรอประมาณ {seconds} วินาทีแล้วลองอีกครั้ง อีเมลรีเซ็ตรหัสผ่านอาจถูกส่งไปแล้ว โปรดตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
+  "auth.resetEmailRateLimited": "มีคำขอรีเซ็ตรหัสผ่านมากเกินไปในขณะนี้ โปรดลองอีกครั้งในภายหลัง"
 }
