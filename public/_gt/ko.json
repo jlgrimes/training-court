@@ -94,6 +94,7 @@
   "auth.signingIn": "로그인 중...",
   "auth.signingUp": "가입 중...",
   "auth.invalidResetLink": "비밀번호 재설정 링크가 유효하지 않거나 만료되었습니다.",
+  "auth.linkExpired": "이 링크는 유효하지 않거나 만료되었습니다. 새 비밀번호 재설정 링크를 요청해 주세요.",
   "auth.weakPassword": "더 안전한 비밀번호를 설정해 주세요.",
   "auth.invalidCredentials": "이메일 또는 비밀번호가 올바르지 않습니다. 계정이 없다면 회원가입을 해 주세요. 비밀번호를 잊었다면 재설정해 주세요.",
   "auth.emailNotConfirmed": "로그인하기 전에 이메일을 인증해 주세요. 받은 편지함과 스팸 폴더를 확인해 주세요.",

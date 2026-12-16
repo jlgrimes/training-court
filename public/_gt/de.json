@@ -94,6 +94,7 @@
   "auth.signingIn": "Anmeldung...",
   "auth.signingUp": "Registrierung...",
   "auth.invalidResetLink": "Dieser Link zum Zurucksetzen ist ungultig oder abgelaufen.",
+  "auth.linkExpired": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen Link zum Zurücksetzen des Passworts an.",
   "auth.weakPassword": "Bitte wahle ein starkeres Passwort.",
   "auth.invalidCredentials": "E-Mail oder Passwort ungultig. Wenn du noch kein Konto hast, nutze Registrieren. Passwort vergessen? Zurucksetzen.",
   "auth.emailNotConfirmed": "Bestatige deine E-Mail, bevor du dich anmeldest. Prufe Posteingang und Spam-Ordner.",

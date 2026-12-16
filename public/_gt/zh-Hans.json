@@ -94,6 +94,7 @@
   "auth.signingIn": "正在登录……",
   "auth.signingUp": "正在注册……",
   "auth.invalidResetLink": "此密码重置链接无效或已过期。",
+  "auth.linkExpired": "此链接无效或已过期。请重新请求密码重置链接。",
   "auth.weakPassword": "请设置更安全的密码。",
   "auth.invalidCredentials": "邮箱或密码不正确。没有账号？请注册。忘记密码？请重置密码。",
   "auth.emailNotConfirmed": "请先验证邮箱再登录。请查看收件箱和垃圾邮件文件夹。",

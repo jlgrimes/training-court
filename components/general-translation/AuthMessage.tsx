@@ -12,6 +12,8 @@ export function AuthMessage({ message }: { message?: string }) {
       return <TranslatedText id="auth.resetEmailSent">Password reset email sent. Check your inbox.</TranslatedText>;
     case "invalid-reset-link":
       return <TranslatedText id="auth.invalidResetLink">This password reset link is invalid or has expired.</TranslatedText>;
+    case "link-expired":
+      return <TranslatedText id="auth.linkExpired">This link is invalid or has expired. Please request a new password reset link.</TranslatedText>;
     case "passwords-do-not-match":
       return <TranslatedText id="auth.passwordsDoNotMatch">Passwords do not match.</TranslatedText>;
     case "weak-password":

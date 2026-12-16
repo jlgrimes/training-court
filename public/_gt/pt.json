@@ -94,6 +94,7 @@
   "auth.signingIn": "Entrando...",
   "auth.signingUp": "Criando conta...",
   "auth.invalidResetLink": "Este link de redefinição de senha é inválido ou expirou.",
+  "auth.linkExpired": "Este link é inválido ou expirou. Solicite um novo link de redefinição de senha.",
   "auth.weakPassword": "Escolha uma senha mais segura.",
   "auth.invalidCredentials": "E-mail ou senha incorretos. Se não tiver uma conta, use Criar conta. Esqueceu a senha? Redefina-a.",
   "auth.emailNotConfirmed": "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada e a pasta de spam.",

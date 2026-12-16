@@ -48,6 +48,7 @@ export function TranslatedText({ id, children }: TranslatedTextProps) {
     case "auth.resettingPassword": return <T id="auth.resettingPassword">Resetting Password...</T>;
     case "auth.forgotPassword": return <T id="auth.forgotPassword">Forgot Password?</T>;
     case "auth.invalidResetLink": return <T id="auth.invalidResetLink">This password reset link is invalid or has expired.</T>;
+    case "auth.linkExpired": return <T id="auth.linkExpired">This link is invalid or has expired. Please request a new password reset link.</T>;
     case "auth.resetEmailFailed": return <T id="auth.resetEmailFailed">Failed to send reset email.</T>;
     case "auth.resetEmailSent": return <T id="auth.resetEmailSent">Password reset email sent. Check your inbox.</T>;
     case "auth.sendingResetEmail": return <T id="auth.sendingResetEmail">Sending Reset Email...</T>;
