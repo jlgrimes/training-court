@@ -99,6 +99,7 @@
   "auth.signingIn": "Accesso in corso...",
   "auth.signingUp": "Registrazione in corso...",
   "auth.invalidResetLink": "Questo link per reimpostare la password non è valido o è scaduto.",
+  "auth.linkExpired": "Questo link non è valido o è scaduto. Richiedi un nuovo link per reimpostare la password.",
   "auth.weakPassword": "Scegli una password più sicura.",
   "auth.invalidCredentials": "E-mail o password non corrette. Se non hai un account, registrati. Hai dimenticato la password? Reimpostala.",
   "auth.emailNotConfirmed": "Conferma il tuo indirizzo e-mail prima di accedere. Controlla la posta in arrivo e la cartella spam.",
@@ -337,5 +338,7 @@
   "tournaments.hats.saved": "Scelta del cappello salvata",
   "tournaments.hats.choose": "Scegli un cappello",
   "patreonBanner.link": "Sostieni Training Court su Patreon",
-  "patreonBanner.dismiss": "Chiudi il banner di Patreon"
+  "patreonBanner.dismiss": "Chiudi il banner di Patreon",
+  "auth.resetEmailCooldown": "Attendi circa {seconds} secondi prima di riprovare. Un'email di reimpostazione potrebbe essere già in arrivo: controlla la posta in arrivo e lo spam.",
+  "auth.resetEmailRateLimited": "Troppe richieste di reimpostazione al momento. Riprova più tardi."
 }

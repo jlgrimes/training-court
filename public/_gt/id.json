@@ -99,6 +99,7 @@
   "auth.signingIn": "Sedang masuk...",
   "auth.signingUp": "Sedang mendaftar...",
   "auth.invalidResetLink": "Tautan pengaturan ulang kata sandi ini tidak valid atau sudah kedaluwarsa.",
+  "auth.linkExpired": "Tautan ini tidak valid atau sudah kedaluwarsa. Silakan minta tautan reset kata sandi yang baru.",
   "auth.weakPassword": "Pilih kata sandi yang lebih kuat.",
   "auth.invalidCredentials": "Email atau kata sandi salah. Jika belum punya akun, pilih Daftar. Lupa kata sandi? Atur ulang kata sandi Anda.",
   "auth.emailNotConfirmed": "Konfirmasi email Anda sebelum masuk. Periksa kotak masuk dan folder spam.",
@@ -337,5 +338,7 @@
   "tournaments.hats.saved": "Pilihan topi disimpan",
   "tournaments.hats.choose": "Pilih topi",
   "patreonBanner.link": "Dukung Training Court di Patreon",
-  "patreonBanner.dismiss": "Tutup banner Patreon"
+  "patreonBanner.dismiss": "Tutup banner Patreon",
+  "auth.resetEmailCooldown": "Tunggu sekitar {seconds} detik sebelum mencoba lagi. Email pengaturan ulang mungkin sudah dikirim, jadi periksa kotak masuk dan folder spam Anda.",
+  "auth.resetEmailRateLimited": "Terlalu banyak permintaan pengaturan ulang saat ini. Silakan coba lagi nanti."
 }
