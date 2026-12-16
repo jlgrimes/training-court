@@ -94,6 +94,7 @@
   "auth.signingIn": "Anmeldung...",
   "auth.signingUp": "Registrierung...",
   "auth.invalidResetLink": "Dieser Link zum Zurucksetzen ist ungultig oder abgelaufen.",
+  "auth.linkExpired": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen Link zum Zurücksetzen des Passworts an.",
   "auth.weakPassword": "Bitte wahle ein starkeres Passwort.",
   "auth.invalidCredentials": "E-Mail oder Passwort ungultig. Wenn du noch kein Konto hast, nutze Registrieren. Passwort vergessen? Zurucksetzen.",
   "auth.emailNotConfirmed": "Bestatige deine E-Mail, bevor du dich anmeldest. Prufe Posteingang und Spam-Ordner.",
@@ -332,5 +333,7 @@
   "tournaments.hats.saved": "Mützenauswahl gespeichert",
   "tournaments.hats.choose": "Mütze auswählen",
   "patreonBanner.link": "Training Court auf Patreon unterstützen",
-  "patreonBanner.dismiss": "Patreon-Banner schließen"
+  "patreonBanner.dismiss": "Patreon-Banner schließen",
+  "auth.resetEmailCooldown": "Bitte warte etwa {seconds} Sekunden, bevor du es erneut versuchst. Eine E-Mail zum Zurücksetzen ist möglicherweise schon unterwegs. Sieh in deinem Posteingang und im Spam-Ordner nach.",
+  "auth.resetEmailRateLimited": "Im Moment gibt es zu viele Anfragen zum Zurücksetzen. Bitte versuche es später erneut."
 }

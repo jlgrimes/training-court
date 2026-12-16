@@ -94,6 +94,7 @@
   "auth.signingIn": "Iniciando sesion...",
   "auth.signingUp": "Registrando...",
   "auth.invalidResetLink": "Este enlace de restablecimiento no es valido o ha caducado.",
+  "auth.linkExpired": "Este enlace no es válido o ha caducado. Solicita un nuevo enlace para restablecer tu contraseña.",
   "auth.weakPassword": "Elige una contrasena mas segura.",
   "auth.invalidCredentials": "Correo o contrasena incorrectos. Si no tienes cuenta, usa Registrarse. La olvidaste? Restablece la contrasena.",
   "auth.emailNotConfirmed": "Confirma tu correo antes de iniciar sesion. Revisa tu bandeja de entrada y el spam.",
@@ -332,5 +333,7 @@
   "tournaments.hats.saved": "Selección de gorro guardada",
   "tournaments.hats.choose": "Elegir un gorro",
   "patreonBanner.link": "Apoya a Training Court en Patreon",
-  "patreonBanner.dismiss": "Cerrar el aviso de Patreon"
+  "patreonBanner.dismiss": "Cerrar el aviso de Patreon",
+  "auth.resetEmailCooldown": "Espera unos {seconds} segundos antes de volver a intentarlo. Es posible que ya se haya enviado un correo de restablecimiento; revisa tu bandeja de entrada y la carpeta de spam.",
+  "auth.resetEmailRateLimited": "Demasiadas solicitudes de restablecimiento en este momento. Inténtalo de nuevo más tarde."
 }

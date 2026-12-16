@@ -94,6 +94,7 @@
   "auth.signingIn": "Connexion...",
   "auth.signingUp": "Inscription...",
   "auth.invalidResetLink": "Ce lien de reinitialisation est invalide ou a expire.",
+  "auth.linkExpired": "Ce lien est invalide ou a expiré. Veuillez demander un nouveau lien de réinitialisation du mot de passe.",
   "auth.weakPassword": "Veuillez choisir un mot de passe plus robuste.",
   "auth.invalidCredentials": "E-mail ou mot de passe incorrect. Si vous n'avez pas de compte, utilisez S'inscrire. Mot de passe oublie ? Reinitialisez-le.",
   "auth.emailNotConfirmed": "Confirmez votre e-mail avant de vous connecter. Verifiez votre boite de reception et vos spams.",
@@ -332,5 +333,7 @@
   "tournaments.hats.saved": "Choix du bonnet enregistré",
   "tournaments.hats.choose": "Choisir un bonnet",
   "patreonBanner.link": "Soutenir Training Court sur Patreon",
-  "patreonBanner.dismiss": "Fermer la bannière Patreon"
+  "patreonBanner.dismiss": "Fermer la bannière Patreon",
+  "auth.resetEmailCooldown": "Veuillez patienter environ {seconds} secondes avant de réessayer. Un e-mail de réinitialisation est peut-être déjà en route : vérifiez votre boîte de réception et vos courriers indésirables.",
+  "auth.resetEmailRateLimited": "Trop de demandes de réinitialisation pour le moment. Veuillez réessayer plus tard."
 }
