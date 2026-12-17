@@ -2,7 +2,7 @@
   "expo": {
     "name": "Training Court",
     "slug": "training-court",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "trainingcourt",
@@ -29,7 +29,7 @@
       "supportsTablet": false,
       "icon": "./assets/training-court.icon",
       "appleTeamId": "MR26CCZ496",
-      "buildNumber": "11",
+      "buildNumber": "14",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -57,7 +57,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.trainingcourt.mobile",
-      "versionCode": 10,
+      "versionCode": 12,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
