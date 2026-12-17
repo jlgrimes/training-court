@@ -1,5 +1,5 @@
 import { designTokens } from '@training-court/core';
-import { Platform, StyleSheet, useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
 
 /**
  * React Native view of the shared design tokens (packages/core/src/design/tokens.ts).
@@ -8,7 +8,7 @@ import { Platform, StyleSheet, useColorScheme } from 'react-native';
 export type Palette = designTokens.Palette;
 export type TypeRole = designTokens.TypeRole;
 
-export const { brand, palette, typeScale, fontWeight, space, radius, size, opacity, pressScale, hitSlop, layout, gameColumns, gameColumnsWidth } = designTokens;
+export const { brand, palette, replayMat, typeScale, fontWeight, space, radius, size, opacity, pressScale, hitSlop, layout, gameColumns, gameColumnsWidth } = designTokens;
 
 /** One physical pixel, for separators and card outlines. */
 export const hairline = StyleSheet.hairlineWidth;
@@ -22,7 +22,9 @@ export const fonts = {
   medium: 'Geist-Medium',
   semibold: 'Geist-SemiBold',
   bold: 'Geist-Bold',
-  mono: Platform.select({ ios: 'ui-monospace', default: 'monospace' }) as string,
+  /** Geist Mono (the website's mono), bundled so iOS and Android draw the same glyphs. */
+  mono: 'GeistMono-Regular',
+  monoSemibold: 'GeistMono-SemiBold',
 };
 
 /** Font files to load at startup (expo-font). */
@@ -31,11 +33,13 @@ export const fontAssets = {
   'Geist-Medium': require('../../assets/fonts/Geist-Medium.ttf'),
   'Geist-SemiBold': require('../../assets/fonts/Geist-SemiBold.ttf'),
   'Geist-Bold': require('../../assets/fonts/Geist-Bold.ttf'),
+  'GeistMono-Regular': require('../../assets/fonts/GeistMono-Regular.ttf'),
+  'GeistMono-SemiBold': require('../../assets/fonts/GeistMono-SemiBold.ttf'),
 };
 
 export function fontForWeight(weight: string | undefined, mono = false) {
-  if (mono) return fonts.mono;
   const w = Number(weight ?? 400);
+  if (mono) return w >= 600 ? fonts.monoSemibold : fonts.mono;
   if (w >= 700) return fonts.bold;
   if (w >= 600) return fonts.semibold;
   if (w >= 500) return fonts.medium;

@@ -6,32 +6,15 @@ import Animated, { FadeIn, FadeOut, LinearTransition, ZoomIn } from 'react-nativ
 
 import { t } from '@/i18n';
 import { env } from '@/lib/env';
-import { Icon, layout, radius, size, space, Text, useTheme } from '@/ui';
+import { Icon, layout, radius, replayMat, size, space, Text, useTheme } from '@/ui';
 
 import { cardImageUrl, type CardsByKey } from './card-images';
 import { groupHand } from './replay-model';
 
 /** Pokémon TCG card proportions (63 x 88 mm). */
 const ASPECT = 88 / 63;
-/** Card and badge colors from the website's replay (ReplayBoard.module.css). The table itself has no mat: it sits on the app background, so text on it uses theme colors. */
-export const MAT = {
-  border: '#CBD5D1',
-  from: '#E9F1E9',
-  to: '#D7E6DE',
-  ink: '#36534B',
-  line: 'rgba(102,138,117,0.18)',
-  dotMine: '#337B9C',
-  dotOpp: '#5F8074',
-  countBg: '#FAFCF7',
-  countBorder: '#C6D0C3',
-  countInk: '#354B40',
-  damage: '#0F172A',
-  faceBg: '#F8FAF6',
-  faceBorder: '#AABCB0',
-  faceInk: '#324A40',
-  back: '#064576',
-  stadiumBg: '#DFEBE0',
-} as const;
+/** Card and badge colors from the website's replay (ReplayBoard.module.css), from the shared tokens. The table itself has no mat: it sits on the app background, so text on it uses theme colors. */
+export const MAT = replayMat;
 const cardBackUrl = () => env.webUrl.replace(/\/$/, '') + '/images/replay/pokemon-card-back.jpg';
 const MOTION = { enter: ZoomIn.duration(220), exit: FadeOut.duration(160), layout: LinearTransition.duration(220) };
 

@@ -82,6 +82,14 @@ export interface Palette {
   /** Website primary button: dark navy (slate-900) in light, near-white in dark. */
   buttonPrimary: string;
   onButtonPrimary: string;
+  /** 1 pt divider between connected list rows (logs, rounds). Opaque so it reads the same on every row fill and on both platforms. */
+  divider: string;
+  /** Press feedback overlay (Android ripple, pressed rows). */
+  pressOverlay: string;
+  /** Dim behind full-screen overlays (card inspect). */
+  scrim: string;
+  /** Content on saturated fills that stays white in both themes (swipe actions, damage chips). */
+  onFill: string;
   /** Brand hero gradient (sign-in, splash). */
   heroFrom: string;
   heroTo: string;
@@ -123,6 +131,11 @@ export const palette: { light: Palette; dark: Palette } = {
     rowTieTextStrong: '#CA8A04',
     buttonPrimary: '#0F172A',
     onButtonPrimary: '#F8FAFC',
+    // black 22% over white
+    divider: '#C7C7C7',
+    pressOverlay: 'rgba(0,0,0,0.08)',
+    scrim: 'rgba(0,0,0,0.72)',
+    onFill: '#FFFFFF',
   },
   dark: {
     background: '#020817',
@@ -156,8 +169,36 @@ export const palette: { light: Palette; dark: Palette } = {
     rowTieTextStrong: '#FDE047',
     buttonPrimary: '#F8FAFC',
     onButtonPrimary: '#0F172A',
+    // white 28% over #020817
+    divider: '#494D58',
+    pressOverlay: 'rgba(255,255,255,0.12)',
+    scrim: 'rgba(0,0,0,0.72)',
+    onFill: '#FFFFFF',
   },
 };
+
+/**
+ * Replay card and badge colors from the website's replay (ReplayBoard.module.css). Fixed in both
+ * themes: they paint cards and counters, not UI chrome.
+ */
+export const replayMat = {
+  border: '#CBD5D1',
+  from: '#E9F1E9',
+  to: '#D7E6DE',
+  ink: '#36534B',
+  line: 'rgba(102,138,117,0.18)',
+  dotMine: '#337B9C',
+  dotOpp: '#5F8074',
+  countBg: '#FAFCF7',
+  countBorder: '#C6D0C3',
+  countInk: '#354B40',
+  damage: '#0F172A',
+  faceBg: '#F8FAF6',
+  faceBorder: '#AABCB0',
+  faceInk: '#324A40',
+  back: '#064576',
+  stadiumBg: '#DFEBE0',
+} as const;
 
 /* ------------------------------------------------------------------ type */
 
@@ -200,6 +241,10 @@ export const typeScale = {
   /** W / L / T chips and WIN / LOSS / TIE pills. */
   badge: { fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0.4, family: 'sans', tabular: true },
   mono: { fontSize: 13, lineHeight: 18, fontWeight: '400', family: 'mono' },
+  /** Per-game result letters on round rows (WLW): website TournamentRound, 16px bold, tracking-wider. */
+  roundResult: { fontSize: 16, lineHeight: 16, fontWeight: '700', letterSpacing: 0.8, family: 'sans' },
+  /** Tiny labels on replay board cards (status chips). */
+  micro: { fontSize: 9, lineHeight: 11, fontWeight: '600', family: 'sans' },
 } as const satisfies Record<string, TypeStyle>;
 
 export type TypeRole = keyof typeof typeScale;
@@ -209,18 +254,23 @@ export type TypeRole = keyof typeof typeScale;
 /** 4pt spacing scale. */
 export const space = { none: 0, xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;
 
-export const radius = { xs: 6, sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
+export const radius = { xxs: 4, xs: 6, sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
 
 /** Component sizes. Sprite boxes are multiples of 16pt so ~44px Limitless sprites get whole-number scale factors on 2x and 3x screens. */
 export const size = {
   sprite: { sm: 32, md: 48, lg: 64, xl: 80, hero: 96 },
-  icon: { xs: 12, sm: 16, md: 20, lg: 24, xl: 28, hero: 32 },
+  /** Lucide icon display sizes (each has a pre-rendered PNG, see mobile/scripts/gen-icons.mjs). tab = native tab bar. */
+  icon: { xs: 12, sm: 16, md: 20, lg: 24, tab: 25, xl: 28, hero: 32 },
   badge: { chip: 22, sm: 24, pillWidth: 52, pillHeight: 26 },
   control: { sm: 32, md: 44, lg: 52 },
   avatar: { md: 40, lg: 72 },
   iconTile: 64,
   roundNumber: 30,
   hairline: 0.5,
+  /** Divider between connected list rows: a full point on iOS and Android (a hairline rounds to 0 px on some Android rows). */
+  divider: 1,
+  /** Outlines on chips and small boxes. */
+  border: 1,
   /** Outline on selected cells/slots and error cards. */
   borderSelected: 1.5,
   prizeDot: { width: 8, height: 11, radius: 2 },
@@ -256,4 +306,4 @@ export const layout = { tabBarClearance: 120, sheetBottomClearance: 48, gutter: 
 export const gameColumns = { slots: 3, gap: 3 } as const;
 export const gameColumnsWidth = gameColumns.slots * size.badge.chip + (gameColumns.slots - 1) * gameColumns.gap;
 
-export const tokens = { brand, neutral, palette, typeScale, fontWeight, space, radius, size, opacity, pressScale, hitSlop, layout, gameColumns, gameColumnsWidth } as const;
+export const tokens = { brand, neutral, palette, replayMat, typeScale, fontWeight, space, radius, size, opacity, pressScale, hitSlop, layout, gameColumns, gameColumnsWidth } as const;
