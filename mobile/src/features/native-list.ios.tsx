@@ -1,9 +1,9 @@
 import { Button, ConfirmationDialog, Host, HStack, Label, List, RNHostView, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, listRowBackground, listRowInsets, listRowSeparator, listSectionSpacing, listStyle, onTapGesture, refreshable, scrollContentBackground, tint } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, kerning, listRowBackground, listRowInsets, listRowSeparator, listSectionSpacing, listStyle, onTapGesture, refreshable, scrollContentBackground, tint } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fonts, haptics, Icon, hairline, layout, normalizeResult, radius, size, space, useTheme } from '@/ui';
+import { fonts, haptics, Icon, hairline, layout, normalizeResult, radius, size, space, typeScale, useTheme } from '@/ui';
 
 import type { NativeListProps } from './native-list.types';
 import { t } from '@/i18n';
@@ -11,7 +11,7 @@ import { t } from '@/i18n';
 export type { NativeListProps, NativeListSection } from './native-list.types';
 
 const ROW_INSETS = { top: 0, bottom: 0, leading: layout.cardPadding, trailing: layout.cardPadding };
-const CARD_INSETS = { top: 4, bottom: 4, leading: 0, trailing: 0 };
+const CARD_INSETS = { top: space.xs, bottom: space.xs, leading: 0, trailing: 0 };
 const ZERO_INSETS = { top: 0, bottom: 0, leading: 0, trailing: 0 };
 
 /**
@@ -69,9 +69,10 @@ export function NativeList<T>(p: NativeListProps<T>) {
                 header={
                   s.title ? (
                     <HStack>
-                      <Text modifiers={[font({ family: fonts.semibold, size: 13 })]}>{s.title.toUpperCase()}</Text>
+                      {/* Same as the Android SectionHeader: the overline role in the secondary text colour. */}
+                      <Text modifiers={[font({ family: fonts.semibold, size: typeScale.overline.fontSize }), kerning(typeScale.overline.letterSpacing), foregroundStyle(colors.textSecondary)]}>{s.title.toUpperCase()}</Text>
                       <Spacer />
-                      {s.trailing ? <Text modifiers={[font({ family: fonts.sans, size: 13 }), foregroundStyle(colors.textTertiary)]}>{s.trailing}</Text> : null}
+                      {s.trailing ? <Text modifiers={[font({ family: fonts.sans, size: typeScale.footnote.fontSize }), foregroundStyle(colors.textTertiary)]}>{s.trailing}</Text> : null}
                     </HStack>
                   ) : undefined
                 }>
@@ -98,7 +99,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
                           accessibilityRole="button"
                           accessibilityLabel={p.labelOf(item)}>
                           {p.renderRow(item)}
-                          {sep && i < s.data.length - 1 ? <View pointerEvents="none" style={[styles.divider, { backgroundColor: dark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.22)' }]} /> : null}
+                          {sep && i < s.data.length - 1 ? <View pointerEvents="none" style={[styles.divider, { backgroundColor: colors.divider }]} /> : null}
                         </View>
                       </RNHostView>
                       <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
@@ -154,18 +155,19 @@ const styles = StyleSheet.create({
   header: { gap: layout.rowGap, paddingBottom: space.xs },
   block: { gap: layout.rowGap },
   row: { paddingVertical: space.xs },
-  divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: hairline },
+  divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: size.divider },
   card: { padding: layout.cardPadding, borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: hairline, overflow: 'hidden' },
 });
 
 /** Swipe action content: the Lucide icon (white, like the SF Symbol it replaces) above the label. */
 function SwipeActionLabel({ icon, label }: { icon: 'trash' | 'pencil'; label: string }) {
+  const { colors } = useTheme();
   return (
     <Label
       title={label}
       icon={
         <RNHostView matchContents>
-          <Icon name={icon} size={size.icon.lg} color="#FFFFFF" />
+          <Icon name={icon} size={size.icon.lg} color={colors.onFill} />
         </RNHostView>
       }
     />

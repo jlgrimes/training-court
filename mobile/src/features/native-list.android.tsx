@@ -21,14 +21,8 @@ export type { NativeListProps, NativeListSection } from './native-list.types';
  * Web keeps src/features/native-list.tsx.
  */
 export function NativeList<T>(p: NativeListProps<T>) {
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
   const firstKey = p.sections[0]?.key;
-  const ripple = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
-  // Opaque equivalents of the old translucent separator colours blended over the list background
-  // (black 22% on white, white 28% on #020817). The separator now sits on the row fill (its wrapper
-  // carries it to cover a rounding gap), so a translucent colour would pick up the row's tint.
-  const divider = dark ? 'rgb(73,77,88)' : 'rgb(199,199,199)';
-  // Android rounds a hairline down to 0 px at some row offsets, which dropped separators on some rows.
 
   const fill = (item: T, selected: boolean) => {
     if (selected) return colors.accentSoft;
@@ -89,7 +83,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
               onPressIn={() => p.onPressIn?.(item)}
               onPress={() => p.onPress(item)}
               onLongPress={hasActions ? () => showRowActions({ title: p.labelOf(item), editLabel, onEdit, onDelete, deleteTitle: p.deleteTitle(item), deleteMessage: p.deleteMessage(item) }) : undefined}
-              android_ripple={{ color: ripple }}
+              android_ripple={{ color: colors.pressOverlay }}
               style={
                 p.selfStyledRows
                   ? undefined
@@ -108,7 +102,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
             {/* In normal flow below the row (not absolutely positioned at its bottom edge), so the line
                 is never lost to pixel rounding or covered by the next row. */}
             {showSep ? (
-              <View pointerEvents="none" style={[styles.divider, { height: 1, backgroundColor: divider }]} />
+              <View pointerEvents="none" style={[styles.divider, { backgroundColor: colors.divider }]} />
             ) : null}
             </View>
           );
@@ -139,10 +133,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: hairline,
     overflow: 'hidden',
-    marginVertical: 4,
+    marginVertical: space.xs,
   },
   first: { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   last: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
-  divider: { width: '100%' },
+  // The shared opaque divider token (size.divider, colors.divider), the same line as iOS.
+  divider: { width: '100%', height: size.divider },
   more: { paddingVertical: space.md },
 });

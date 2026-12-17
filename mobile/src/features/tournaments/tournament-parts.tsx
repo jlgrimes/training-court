@@ -89,7 +89,7 @@ export function RoundRowBody({ round, share }: { round: Round; share?: boolean }
         )}
       </View>
       {/* Same as the website TournamentRound: result letters joined, bold, tracking-wider (0.05em), 16px, in the row result color. */}
-      <Text weight="bold" {...tp} style={[styles.roundGames, resultColor ? { color: resultColor } : undefined, fp]}>
+      <Text variant="roundResult" {...tp} style={[resultColor ? { color: resultColor } : undefined, fp]}>
         {(round.result ?? []).join('')}
       </Text>
     </View>
@@ -103,21 +103,15 @@ export function roundFill(round: Round, colors: ReturnType<typeof useTheme>['col
 }
 
 /**
- * Divider colour between round rows. Opaque equivalents of the iOS translucent separator blended over the
- * page background (black 22% on white, white 28% on #020817), the same values the Android list used.
- */
-export const roundDividerColor = (dark: boolean) => (dark ? 'rgb(73,77,88)' : 'rgb(199,199,199)');
-
-/**
  * A full round row: result fill, the row body, rounded outer corners on the first and last row of the
  * group, and a 1 pt divider under every row but the last. The list only hosts it (swipe actions, taps).
  */
 export function TournamentRoundRow({ round, first, last, share }: { round: Round; first: boolean; last: boolean; share?: boolean }) {
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
   return (
     <View style={[styles.row, { backgroundColor: roundFill(round, colors) }, first && styles.first, last && styles.last]}>
       <RoundRowBody round={round} share={share} />
-      {!last ? <View pointerEvents="none" style={[styles.divider, { backgroundColor: roundDividerColor(dark) }]} /> : null}
+      {!last ? <View pointerEvents="none" style={[styles.divider, { backgroundColor: colors.divider }]} /> : null}
     </View>
   );
 }
@@ -131,12 +125,11 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: space.xs },
   chip: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill },
   round: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  roundGames: { fontSize: 16, lineHeight: 16, letterSpacing: 0.8 },
   roundLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   roundNum: { width: size.roundNumber, height: size.roundNumber, borderRadius: size.roundNumber / 2, alignItems: 'center', justifyContent: 'center' },
   row: { paddingVertical: space.xs, paddingHorizontal: space.lg },
   first: { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   last: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
   // In normal flow below the content so the line is never lost to pixel rounding.
-  divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 1 },
+  divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: size.divider },
 });
