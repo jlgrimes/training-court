@@ -1,21 +1,23 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { bottomSurfaceSupported, TransportHostContext } from '@/features/replay/replay-transport';
-import { iconSource, useTheme } from '@/ui';
+import { fonts, iconSource, size, typeScale, useTheme } from '@/ui';
 import { t } from '@/i18n';
 
 /**
  * iOS/Android: system tab bar (Liquid Glass on iOS 26, Material 3 on Android). Icons are the website's
  * Lucide set, the same outline image on both platforms and in both the default and selected state
- * (selection only changes the tint), rendered at 25 pt.
+ * (selection only changes the tint), rendered at size.icon.tab. Labels are Geist at the caption size on both
+ * platforms instead of each system font (SF on iOS, Roboto on Android).
  */
-const TAB_ICON = 25;
+const TAB_ICON = size.icon.tab;
+const TAB_LABEL = { fontFamily: fonts.medium, fontSize: typeScale.caption.fontSize };
 
 export default function AppTabs() {
   const { colors } = useTheme();
   return (
     <TransportHostContext.Provider value={bottomSurfaceSupported}>
-      <NativeTabs tintColor={colors.accent} minimizeBehavior="onScrollDown">
+      <NativeTabs tintColor={colors.accent} labelStyle={TAB_LABEL} minimizeBehavior="onScrollDown">
         <NativeTabs.Trigger name="(logs)">
           <NativeTabs.Trigger.Label>{t('breadcrumbs.logs', 'Logs')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon src={iconSource('scroll-text', TAB_ICON)} renderingMode="template" />
