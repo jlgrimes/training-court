@@ -170,5 +170,7 @@
   "mobile.update.ready": "업데이트 준비 완료",
   "mobile.update.restart": "다시 시작",
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
-  "mobile.profile.versionUpdate": "Training Court {version}(업데이트 {update})"
+  "mobile.profile.versionUpdate": "Training Court {version}(업데이트 {update})",
+  "mobile.tournaments.share": "대회 공유",
+  "mobile.tournaments.shareFailed": "이미지를 만들지 못했습니다."
 }

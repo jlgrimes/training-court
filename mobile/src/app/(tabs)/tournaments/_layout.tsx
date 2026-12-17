@@ -1,10 +1,11 @@
 import { router, Stack } from 'expo-router';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { HeaderButton } from '@/features/header-button';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
 import { iconSource, size, useTheme } from '@/ui';
+import { requestTournamentShare } from '@/features/tournaments/share-tournament';
 import { t } from '@/i18n';
 
 // Native header buttons and menu items draw the Lucide image at 20 pt.
@@ -47,6 +48,14 @@ export default function TournamentsLayout() {
               ? {
                   unstable_headerRightItems: () => [
                     {
+                      type: 'button' as const,
+                      label: t('mobile.tournaments.share', 'Share tournament'),
+                      accessibilityLabel: t('mobile.tournaments.share', 'Share tournament'),
+                      icon: { type: 'image' as const, source: iconSource('share', HEADER_ICON) },
+                      tintColor: colors.accent,
+                      onPress: () => requestTournamentShare(p.id ?? ''),
+                    },
+                    {
                       type: 'menu' as const,
                       label: t('mobile.logs.more', 'More options'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
@@ -63,6 +72,8 @@ export default function TournamentsLayout() {
                 }
               : {
                   headerRight: () => (
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <HeaderButton name="share" label={t('mobile.tournaments.share', 'Share tournament')} onPress={() => requestTournamentShare(p.id ?? '')} />
                     <MoreMenuButton
                       id={p.id ?? ''}
                       actions={[
@@ -70,6 +81,7 @@ export default function TournamentsLayout() {
                         { label: t('battleLogs.notes.title', 'Notes'), icon: 'notepad-text', onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
                       ]}
                     />
+                    </View>
                   ),
                 }),
           };

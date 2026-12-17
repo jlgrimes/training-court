@@ -12,6 +12,7 @@ export type { NativeListProps, NativeListSection } from './native-list.types';
 
 const ROW_INSETS = { top: 0, bottom: 0, leading: layout.cardPadding, trailing: layout.cardPadding };
 const CARD_INSETS = { top: 4, bottom: 4, leading: 0, trailing: 0 };
+const ZERO_INSETS = { top: 0, bottom: 0, leading: 0, trailing: 0 };
 
 /**
  * iOS: a real SwiftUI List hosted full screen. Rows are React Native content inside RNHostView,
@@ -81,8 +82,8 @@ export function NativeList<T>(p: NativeListProps<T>) {
                     <SwipeActions
                       key={id}
                       modifiers={[
-                        listRowBackground(fill(item, p.selectedId === id)),
-                        listRowInsets(p.cardRows ? CARD_INSETS : ROW_INSETS),
+                        listRowBackground(p.selfStyledRows ? 'transparent' : fill(item, p.selectedId === id)),
+                        listRowInsets(p.selfStyledRows ? ZERO_INSETS : p.cardRows ? CARD_INSETS : ROW_INSETS),
                         listRowSeparator('hidden'),
                         onTapGesture(() => {
                           haptics.tap();
@@ -92,7 +93,7 @@ export function NativeList<T>(p: NativeListProps<T>) {
                       ]}>
                       <RNHostView matchContents={{ vertical: true }}>
                         <View
-                          style={p.cardRows ? [styles.card, { backgroundColor: p.selectedId === id ? colors.accentSoft : colors.surface, borderColor: p.selectedId === id ? colors.accent : colors.border }] : styles.row}
+                          style={p.selfStyledRows ? undefined : p.cardRows ? [styles.card, { backgroundColor: p.selectedId === id ? colors.accentSoft : colors.surface, borderColor: p.selectedId === id ? colors.accent : colors.border }] : styles.row}
                           accessible
                           accessibilityRole="button"
                           accessibilityLabel={p.labelOf(item)}>

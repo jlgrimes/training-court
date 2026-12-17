@@ -30,6 +30,11 @@ export interface NativeListProps<T> {
   selectedId?: string | null;
   /** Rows are outlined cards (border, radius, surface fill) instead of full-width result fills. */
   cardRows?: boolean;
+  /**
+   * The row content draws its own fill, padding, dividers and first/last rounding (shared tournament round rows),
+   * so the list only hosts it: no fill, padding, separators or corner rounding of its own.
+   */
+  selfStyledRows?: boolean;
   /** Show visible dividers between rows (native list separators on iOS). */
   separators?: boolean;
   edges?: ('left' | 'right')[];

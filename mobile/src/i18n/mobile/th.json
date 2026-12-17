@@ -170,5 +170,7 @@
   "mobile.update.ready": "อัปเดตพร้อมแล้ว",
   "mobile.update.restart": "รีสตาร์ท",
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
-  "mobile.profile.versionUpdate": "Training Court {version} (อัปเดต {update})"
+  "mobile.profile.versionUpdate": "Training Court {version} (อัปเดต {update})",
+  "mobile.tournaments.share": "แชร์ทัวร์นาเมนต์",
+  "mobile.tournaments.shareFailed": "สร้างรูปภาพไม่สำเร็จ"
 }

@@ -170,5 +170,7 @@
   "mobile.update.ready": "アップデートの準備ができました",
   "mobile.update.restart": "再起動",
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
-  "mobile.profile.versionUpdate": "Training Court {version}（アップデート{update}）"
+  "mobile.profile.versionUpdate": "Training Court {version}（アップデート{update}）",
+  "mobile.tournaments.share": "大会を共有",
+  "mobile.tournaments.shareFailed": "画像を作成できませんでした。"
 }

@@ -170,5 +170,7 @@
   "mobile.update.ready": "Update bereit",
   "mobile.update.restart": "Neu starten",
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
-  "mobile.profile.versionUpdate": "Training Court {version} (Update {update})"
+  "mobile.profile.versionUpdate": "Training Court {version} (Update {update})",
+  "mobile.tournaments.share": "Turnier teilen",
+  "mobile.tournaments.shareFailed": "Das Bild konnte nicht erstellt werden."
 }

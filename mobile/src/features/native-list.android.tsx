@@ -71,11 +71,11 @@ export function NativeList<T>(p: NativeListProps<T>) {
           const first = index === 0;
           const last = index === section.data.length - 1;
           const cards = !!p.cardRows;
-          const showSep = !cards && !last && !!p.separators;
+          const showSep = !cards && !p.selfStyledRows && !last && !!p.separators;
           return (
             // The wrapper carries the row's fill: Android can round a fractional row height so a 1 px
             // gap of the list background shows between the row and its separator (a near-white line).
-            <View style={cards ? undefined : { backgroundColor: fill(item, selected) }}>
+            <View style={cards || p.selfStyledRows ? undefined : { backgroundColor: fill(item, selected) }}>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected }}
@@ -91,7 +91,9 @@ export function NativeList<T>(p: NativeListProps<T>) {
               onLongPress={hasActions ? () => showRowActions({ title: p.labelOf(item), editLabel, onEdit, onDelete, deleteTitle: p.deleteTitle(item), deleteMessage: p.deleteMessage(item) }) : undefined}
               android_ripple={{ color: ripple }}
               style={
-                cards
+                p.selfStyledRows
+                  ? undefined
+                  : cards
                   ? [
                       styles.card,
                       {
