@@ -17,7 +17,11 @@ export default function AppTabs() {
   const { colors } = useTheme();
   return (
     <TransportHostContext.Provider value={bottomSurfaceSupported}>
-      <NativeTabs tintColor={colors.accent} labelStyle={TAB_LABEL} minimizeBehavior="onScrollDown">
+      <NativeTabs
+        tintColor={colors.accent}
+        labelStyle={TAB_LABEL}
+        labelVisibilityMode="labeled"
+        minimizeBehavior="onScrollDown">
         <NativeTabs.Trigger name="(logs)">
           <NativeTabs.Trigger.Label>{t('breadcrumbs.logs', 'Logs')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon src={iconSource('scroll-text', TAB_ICON)} renderingMode="template" />
