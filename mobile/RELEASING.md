@@ -1,0 +1,81 @@
+# Releasing Training Court mobile
+
+## Short OTA flow
+
+1. Work on the release branch (`mobile/release-1.0.1`). Commit everything that ships, and tag it locally (`mobile-v1.0.1` for the store build, `mobile-v1.0.1-ota<n>` for each OTA update). Push branches/tags only when Jared agrees.
+2. Visual-only changes: verify with screenshots only (no Jest/Maestro). Run the test suites for logic changes and store builds.
+3. Run ship-ota (below). It checks the branch, clean tree and fingerprint, publishes to preview, verifies, publishes to production, verifies, and prints the rollback command.
+
+```sh
+cd mobile
+node scripts/ship-ota.mjs --check --message "..."            # checks only, publishes nothing
+node scripts/ship-ota.mjs --message "..." --platform all     # checks, then stops before publishing
+node scripts/ship-ota.mjs --message "..." --platform all --yes
+```
+
+Bundling on the Mac, signing on the box (the signing key and Blob token stay on the box):
+
+```sh
+# Mac
+node scripts/ship-ota.mjs --export-only --platform all --out /tmp/tc-ota-export
+# copy /tmp/tc-ota-export to the box, then on the box:
+node scripts/ship-ota.mjs --message "..." --platform all --export-dir /tmp/tc-ota-export --yes
+```
+
+Do not add npm scripts to `package.json`: `package.json` scripts are part of the fingerprint.
+
+
+## Version scheme
+
+- **Store version** (`expo.version` in `app.json`): semver, shared by iOS and Android. `1.0.x` is for fixes, `1.1.0` for a release with features.
+- **Build numbers**: iOS (`ios.buildNumber`) and Android (`android.versionCode`) each have their own number, and each only goes up. They are not kept in sync. Today iOS is on 13 and Android on 11 (both 1.0.1, in review), so the next iOS store build is 14 and the next Android store build is 12.
+- **OTA updates** don't change the store version or build numbers. Each one gets a number within its store version, starting at 1.
+
+## Bumping
+
+```sh
+cd mobile
+node scripts/bump-version.mjs build ios           # 1.0.1 (iOS 13, Android 11) -> 1.0.1 (iOS 14, Android 11)
+node scripts/bump-version.mjs build android       # 1.0.1 (iOS 13, Android 11) -> 1.0.1 (iOS 13, Android 12)
+node scripts/bump-version.mjs build both          # each +1: 1.0.1 (iOS 14, Android 12)
+node scripts/bump-version.mjs version             # fix release: 1.0.2 (iOS 14, Android 12)
+node scripts/bump-version.mjs version minor       # feature release: 1.1.0 (iOS 14, Android 12)
+node scripts/bump-version.mjs version 1.2.0 android   # explicit version, Android build +1 only
+```
+
+`build` needs a platform (`ios`, `android` or `both`). `version` takes an optional release kind or explicit version, then an optional platform (default `both`). Add `--dry-run` to preview without writing `app.json`.
+
+These are plain `node` commands on purpose: `package.json` "scripts" are part of the fingerprint runtime version, so adding `npm run bump:*` entries would change it and stop updates from reaching the 1.0.1 builds already shipped. Always set build numbers in `app.json` through this script. Don't edit Info.plist or Gradle by hand (iOS build 13 was set in Info.plist while `app.json` still said 11).
+
+## Settings label
+
+The bottom of the Profile (Settings) screen shows `Training Court 1.0.1 (13)` while running the store bundle, and `Training Court 1.0.1 (update 2)` while running OTA update 2. The version and build come from the installed binary, not the downloaded update, so each platform shows its own build number.
+
+## Publishing an OTA update
+
+```sh
+node scripts/publish-update.mjs --channel preview --update 2 --message "..."
+node scripts/publish-update.mjs --channel production --yes --update 2 --message "..."
+```
+
+`--update <n>` sets the number shown in Settings (stored in the manifest's `extra.tc.update`). If you leave it out, the script uses one more than the highest number already published for that channel and runtime. Rollbacks keep the number of the update they republish.
+
+## Runtime version
+
+`runtimeVersion` uses the `fingerprint` policy. The update server returns the update stored for the exact runtime version the app sends, so an update only reaches builds with the same native fingerprint. Keep this policy. Current production runtimes: iOS `d5dd9eb302ceacbab7d10ecaf3d8c6d26bafcde2`, Android `5d228821ff160b960dd99e313e09640ad1f8bb68`.
+
+Before publishing, check that the runtime still matches the shipped build:
+
+```sh
+npx expo-updates runtimeversion:resolve --platform ios
+npx expo-updates runtimeversion:resolve --platform android
+```
+
+Things that change the fingerprint include native modules, config plugins, assets like icons, and `package.json` scripts. If it changed, the update can't reach existing builds, and those changes need a new store build.
+
+## Git tags
+
+- Store build: `mobile-v1.0.1` (add the platform and build if the platforms ship from different commits or builds, e.g. `mobile-v1.0.0-ios-b9` or `mobile-v1.0.1-android-vc11`).
+- OTA update: `mobile-v1.0.1-ota2`.
+
+Tag the commit that was actually built or published, and push tags only after Jared agrees.

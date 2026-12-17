@@ -7,6 +7,13 @@
 //   node scripts/publish-update.mjs --channel production --yes --rollback-embedded        # send everyone back to the store build's JS
 //   node scripts/publish-update.mjs --channel production --list
 //   node scripts/publish-update.mjs --channel preview --dry-run --out /tmp/tc-ota [--asset-base-url http://localhost:8787]
+//   node scripts/publish-update.mjs --channel preview --export-dir <dir>   # sign + upload an export made on another machine
+//   node scripts/publish-update.mjs --channel production --yes --update 2   # label shown in Settings: "1.0.1 (update 2)"
+//
+// Update numbers: each OTA update gets a number within its store version (see RELEASING.md). Pass --update <n>,
+// or leave it out and the script uses one more than the highest number already published for this channel,
+// runtime and platform (counting from 1). The number is stored in the manifest's extra.tc.update, which the
+// app shows at the bottom of Settings, and in the archived record.
 //
 // What it does (normal publish): checks .env.local exists (EXPO_PUBLIC_* values are baked into the JS),
 // resolves each platform's fingerprint runtime version, runs "expo export", builds one manifest per
@@ -53,10 +60,12 @@ export function parseArgs(argv) {
     if (a === '--channel') opts.channel = next();
     else if (a === '--platform') opts.platform = next();
     else if (a === '--message') opts.message = next();
+    else if (a === '--update') opts.update = next();
     else if (a === '--rollback-to') opts.rollbackTo = next().toLowerCase();
     else if (a === '--rollback-embedded') opts.rollbackEmbedded = true;
     else if (a === '--runtime-version') opts.runtimeVersion = next();
     else if (a === '--dry-run') opts.dryRun = true;
+    else if (a === '--export-dir') opts.exportDir = next();
     else if (a === '--out') opts.out = next();
     else if (a === '--asset-base-url') opts.assetBaseUrl = next().replace(/\/+$/, '');
     else if (a === '--list') opts.list = true;
@@ -67,6 +76,9 @@ export function parseArgs(argv) {
   if (opts.help) return opts;
   if (!CHANNELS.includes(opts.channel)) throw new Error('--channel must be one of ' + CHANNELS.join(', '));
   if (![...ALL_PLATFORMS, 'all'].includes(opts.platform)) throw new Error('--platform must be ios, android or all');
+  if (opts.update !== undefined && !/^[1-9][0-9]*$/.test(opts.update)) throw new Error('--update expects a positive whole number');
+  if (opts.update !== undefined) opts.update = Number(opts.update);
+  if (opts.update !== undefined && (opts.rollbackTo || opts.rollbackEmbedded)) throw new Error('--update cannot be combined with a rollback');
   if (opts.rollbackTo && opts.rollbackEmbedded) throw new Error('Use either --rollback-to or --rollback-embedded, not both');
   if (opts.rollbackTo && !/^[0-9a-f-]{36}$/.test(opts.rollbackTo)) throw new Error('--rollback-to expects an update id (UUID)');
   if (opts.dryRun && !opts.out) throw new Error('--dry-run needs --out <dir>');
@@ -206,9 +218,21 @@ function gitCommit() {
   }
 }
 
-async function writeUpdate(store, { channel, runtimeVersion, platform, manifest, privateKeyPem, message, commit }) {
+/** Highest update number recorded for this channel/runtime/platform, or 0 if none has one. */
+async function highestUpdateNumber(store, { channel, runtimeVersion, platform }) {
+  const blobs = await store.list('updates/' + channel + '/' + runtimeVersion + '/' + platform + '/');
+  let max = 0;
+  for (const b of blobs) {
+    const rec = await store.get(b.pathname);
+    const n = Number(rec?.update ?? 0);
+    if (Number.isInteger(n) && n > max) max = n;
+  }
+  return max;
+}
+
+async function writeUpdate(store, { channel, runtimeVersion, platform, manifest, privateKeyPem, message, commit, update }) {
   const pointer = updatePointer({ channel, runtimeVersion, platform, manifest, privateKeyPem });
-  const record = { ...pointer.current, publishedAt: pointer.publishedAt, message: message ?? null, commit };
+  const record = { ...pointer.current, publishedAt: pointer.publishedAt, message: message ?? null, commit, update: update ?? manifest.extra?.tc?.update ?? null };
   await store.put(recordPath({ channel, runtimeVersion, platform, id: manifest.id }), JSON.stringify(record, null, 2), { contentType: 'application/json', maxAge: 31536000, overwrite: false });
   await store.put(pointerPath({ channel, runtimeVersion, platform }), JSON.stringify(pointer), { contentType: 'application/json', maxAge: 60, overwrite: true });
 }
@@ -217,16 +241,33 @@ async function publish(opts, store, privateKeyPem, runtimeVersions) {
   if (!fs.existsSync(path.join(MOBILE, '.env.local'))) {
     throw new Error('mobile/.env.local is missing; the bundle would ship without its Supabase settings.');
   }
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tc-ota-export-'));
   const env = { TC_UPDATES_CHANNEL: opts.channel };
-  console.log('Exporting JS bundles (' + opts.platforms.join(', ') + ')...');
-  run('npx', ['expo', 'export', ...opts.platforms.flatMap((p) => ['--platform', p]), '--output-dir', outDir], { env });
+  // --export-dir: publish an export made elsewhere (e.g. "expo export" on the Mac), so this machine only signs and uploads.
+  const prebuilt = Boolean(opts.exportDir);
+  const outDir = prebuilt ? path.resolve(opts.exportDir) : fs.mkdtempSync(path.join(os.tmpdir(), 'tc-ota-export-'));
+  if (prebuilt) {
+    if (!fs.existsSync(path.join(outDir, 'metadata.json'))) throw new Error('--export-dir ' + outDir + ' has no metadata.json (not an expo export)');
+    console.log('Using prebuilt export ' + outDir);
+  } else {
+    console.log('Exporting JS bundles (' + opts.platforms.join(', ') + ')...');
+    run('npx', ['expo', 'export', ...opts.platforms.flatMap((p) => ['--platform', p]), '--output-dir', outDir], { env });
+  }
   const expoClient = JSON.parse(run('npx', ['expo', 'config', '--type', 'public', '--json'], { env, capture: true }));
   const metadata = JSON.parse(fs.readFileSync(path.join(outDir, 'metadata.json'), 'utf8'));
 
   const id = randomUUID();
   const createdAt = new Date().toISOString();
   const commit = gitCommit();
+  // One update number for every platform in this publish.
+  let update = opts.update;
+  if (update === undefined) {
+    let max = 0;
+    for (const platform of opts.platforms) {
+      max = Math.max(max, await highestUpdateNumber(store, { channel: opts.channel, runtimeVersion: runtimeVersions[platform], platform }));
+    }
+    update = max + 1;
+  }
+  console.log('Update number: ' + update);
   for (const platform of opts.platforms) {
     const fm = metadata.fileMetadata?.[platform];
     if (!fm) throw new Error('expo export produced no ' + platform + ' bundle');
@@ -249,12 +290,12 @@ async function publish(opts, store, privateKeyPem, runtimeVersions) {
       launchAsset: launch.asset,
       assets,
       metadata: {},
-      extra: { expoClient, tc: { channel: opts.channel, commit, message: opts.message ?? null } },
+      extra: { expoClient, tc: { channel: opts.channel, commit, message: opts.message ?? null, update } },
     };
-    await writeUpdate(store, { channel: opts.channel, runtimeVersion: runtimeVersions[platform], platform, manifest, privateKeyPem, message: opts.message, commit });
+    await writeUpdate(store, { channel: opts.channel, runtimeVersion: runtimeVersions[platform], platform, manifest, privateKeyPem, message: opts.message, commit, update });
     console.log('  ' + platform + ': ' + (assets.length + 1) + ' files, ' + uploaded + ' new (' + (bytes / 1e6).toFixed(1) + ' MB uploaded)');
   }
-  fs.rmSync(outDir, { recursive: true, force: true });
+  if (!prebuilt) fs.rmSync(outDir, { recursive: true, force: true });
   return id;
 }
 
