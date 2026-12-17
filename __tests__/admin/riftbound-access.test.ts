@@ -1,12 +1,12 @@
 /** @jest-environment node */
-import { GET, POST } from '@/app/api/admin/riftbound-access/route';
-import { createAdminClient } from '@/utils/supabase/admin';
-import { createClient } from '@/utils/supabase/server';
-import { isUserAnAdmin } from '@/components/admin/admin.utils';
+import { GET, POST } from '../../app/api/admin/riftbound-access/route';
+import { createAdminClient } from '../../utils/supabase/admin';
+import { createClient } from '../../utils/supabase/server';
+import { isUserAnAdmin } from '../../components/admin/admin.utils';
 
-jest.mock('@/utils/supabase/admin', () => ({ createAdminClient: jest.fn() }));
-jest.mock('@/utils/supabase/server', () => ({ createClient: jest.fn() }));
-jest.mock('@/components/admin/admin.utils', () => ({ isUserAnAdmin: jest.fn() }));
+jest.mock('../../utils/supabase/admin', () => ({ createAdminClient: jest.fn() }));
+jest.mock('../../utils/supabase/server', () => ({ createClient: jest.fn() }));
+jest.mock('../../components/admin/admin.utils', () => ({ isUserAnAdmin: jest.fn() }));
 
 const origin = 'https://trainingcourt.app';
 const url = origin + '/api/admin/riftbound-access';
