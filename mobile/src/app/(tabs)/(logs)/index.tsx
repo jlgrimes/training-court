@@ -59,7 +59,7 @@ export default function LogsScreen() {
         ) : logs.isError ? (
           <ErrorState message={logs.error?.message ?? t('mobile.logs.loadError', 'Could not load battle logs.')} onRetry={() => logs.refetch()} />
         ) : (
-          <EmptyState sf="doc.on.clipboard" md="content_paste" title={t('mobile.logs.empty', 'No battle logs yet')} message={t('mobile.logs.emptyMessage', 'Copy a game log from Pokémon TCG Live, then tap + to import it.')} />
+          <EmptyState name="clipboard-paste" title={t('mobile.logs.empty', 'No battle logs yet')} message={t('mobile.logs.emptyMessage', 'Copy a game log from Pokémon TCG Live, then tap + to import it.')} />
         )}
       </Screen>
     );

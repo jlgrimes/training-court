@@ -29,7 +29,7 @@ export function NotesCard({ notes, target }: { notes: string | null | undefined;
           {text || t('battleLogs.notes.add', 'Add a note')}
         </Text>
       </View>
-      <Icon sf="square.and.pencil" md="edit_note" size={size.icon.md} color={colors.accent} />
+      <Icon name="square-pen" size={size.icon.md} color={colors.accent} />
     </PressableCard>
   );
 }

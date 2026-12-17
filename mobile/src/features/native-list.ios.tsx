@@ -1,9 +1,9 @@
-import { Button, ConfirmationDialog, Host, HStack, List, RNHostView, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
+import { Button, ConfirmationDialog, Host, HStack, Label, List, RNHostView, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
 import { font, foregroundStyle, listRowBackground, listRowInsets, listRowSeparator, listSectionSpacing, listStyle, onTapGesture, refreshable, scrollContentBackground, tint } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fonts, haptics, hairline, layout, normalizeResult, radius, space, useTheme } from '@/ui';
+import { fonts, haptics, Icon, hairline, layout, normalizeResult, radius, size, space, useTheme } from '@/ui';
 
 import type { NativeListProps } from './native-list.types';
 import { t } from '@/i18n';
@@ -103,16 +103,19 @@ export function NativeList<T>(p: NativeListProps<T>) {
                       <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
                         {p.onDelete ? (
                           <Button
-                            label={t('mobile.common.delete', 'Delete')}
-                            systemImage="trash"
                             modifiers={[tint(colors.loss)]}
                             onPress={() => {
                               haptics.warning();
                               setPending(item);
-                            }}
-                          />
+                            }}>
+                            <SwipeActionLabel icon="trash" label={t('mobile.common.delete', 'Delete')} />
+                          </Button>
                         ) : null}
-                        {p.onEdit ? <Button label={p.editLabel ?? t('mobile.common.edit', 'Edit')} systemImage="pencil" modifiers={[tint(colors.accent)]} onPress={() => p.onEdit?.(item)} /> : null}
+                        {p.onEdit ? (
+                          <Button modifiers={[tint(colors.accent)]} onPress={() => p.onEdit?.(item)}>
+                            <SwipeActionLabel icon="pencil" label={p.editLabel ?? t('mobile.common.edit', 'Edit')} />
+                          </Button>
+                        ) : null}
                       </SwipeActions.Actions>
                     </SwipeActions>
                   );
@@ -153,3 +156,17 @@ const styles = StyleSheet.create({
   divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: hairline },
   card: { padding: layout.cardPadding, borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: hairline, overflow: 'hidden' },
 });
+
+/** Swipe action content: the Lucide icon (white, like the SF Symbol it replaces) above the label. */
+function SwipeActionLabel({ icon, label }: { icon: 'trash' | 'pencil'; label: string }) {
+  return (
+    <Label
+      title={label}
+      icon={
+        <RNHostView matchContents>
+          <Icon name={icon} size={size.icon.lg} color="#FFFFFF" />
+        </RNHostView>
+      }
+    />
+  );
+}

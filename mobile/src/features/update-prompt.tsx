@@ -82,7 +82,7 @@ export function UpdatePrompt() {
       ]}>
       <GlassSurface testID="update-prompt" style={[styles.card, { borderColor: colors.border }]}>
         <View style={[styles.tile, { backgroundColor: colors.accentSoft }]}>
-          <Icon sf="arrow.down.circle.fill" md="system_update" size={size.icon.md} color={colors.accent} />
+          <Icon name="circle-arrow-down" size={size.icon.md} color={colors.accent} />
         </View>
         <View style={styles.copy} accessible accessibilityRole="text">
           <Text variant="headline" numberOfLines={1}>
@@ -113,7 +113,7 @@ export function UpdatePrompt() {
             setDismissed(key);
           }}
           style={({ pressed }) => [styles.close, { opacity: pressed ? opacity.pressed : 1 }]}>
-          <Icon sf="xmark" md="close" size={size.icon.sm} color={colors.textSecondary} />
+          <Icon name="x" size={size.icon.sm} color={colors.textSecondary} />
         </Pressable>
       </GlassSurface>
     </Animated.View>

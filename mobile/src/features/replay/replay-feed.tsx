@@ -121,7 +121,7 @@ export function FeedBar({ onExpand }: { onExpand: () => void }) {
         <Text variant="caption" weight="semibold" tone="accent">
           {t('mobile.replay.allTurns', 'All turns')}
         </Text>
-        <Icon sf="arrow.up.left.and.arrow.down.right" md="open_in_full" size={size.icon.xs} color={colors.accent} />
+        <Icon name="maximize-2" size={size.icon.xs} color={colors.accent} />
       </Pressable>
     </View>
   );

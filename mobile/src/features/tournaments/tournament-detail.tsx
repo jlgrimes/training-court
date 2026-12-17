@@ -73,7 +73,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   if (query.isPending || query.isError || !query.data) {
     return (
       <Screen edges={edges}>
-        {query.isPending ? <LoadingState /> : query.isError ? <ErrorState message={String(query.error.message)} onRetry={() => query.refetch()} /> : <EmptyState sf="trophy" md="emoji_events" title={t('mobile.tournaments.notFound', 'Tournament not found')} />}
+        {query.isPending ? <LoadingState /> : query.isError ? <ErrorState message={String(query.error.message)} onRetry={() => query.refetch()} /> : <EmptyState name="trophy" title={t('mobile.tournaments.notFound', 'Tournament not found')} />}
       </Screen>
     );
   }
@@ -132,7 +132,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
       onRefresh={() => query.refetch()}
       footer={
         <>
-          {!rounds.length ? <EmptyState sf="list.number" md="format_list_numbered" title={t('mobile.tournaments.noRounds', 'No rounds yet')} message={t('mobile.tournaments.noRoundsMessage', 'Log each round as you play.')} /> : null}
+          {!rounds.length ? <EmptyState name="list-ordered" title={t('mobile.tournaments.noRounds', 'No rounds yet')} message={t('mobile.tournaments.noRoundsMessage', 'Log each round as you play.')} /> : null}
           <Button title={t('mobile.round.addN', 'Add round {n}', { n: nextRoundNumber(rounds) })} variant="glass" onPress={addRound} />
         </>
       }

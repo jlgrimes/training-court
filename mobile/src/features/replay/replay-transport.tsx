@@ -2,7 +2,7 @@ import { createContext, useState, useSyncExternalStore } from 'react';
 import { Platform, Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 
 import { t } from '@/i18n';
-import { haptics, hitSlop, Icon, opacity, radius, size, space, Text, useTheme } from '@/ui';
+import { haptics, hitSlop, Icon, type IconName, opacity, radius, size, space, Text, useTheme } from '@/ui';
 
 import { frameAt, turnHeading, type turnMarkers } from './replay-model';
 
@@ -74,8 +74,7 @@ export const TransportHostContext = createContext(false);
 export type TransportVariant = 'page' | 'regular' | 'inline';
 
 function ControlButton({
-  sf,
-  md,
+  icon,
   label,
   hint,
   onPress,
@@ -83,8 +82,7 @@ function ControlButton({
   primary,
   variant,
 }: {
-  sf: Parameters<typeof Icon>[0]['sf'];
-  md: Parameters<typeof Icon>[0]['md'];
+  icon: IconName;
   label: string;
   hint?: string;
   onPress: () => void;
@@ -116,7 +114,7 @@ function ControlButton({
           opacity: disabled ? opacity.disabled : pressed ? opacity.pressed : 1,
         },
       ]}>
-      <Icon sf={sf} md={md} size={primary ? size.icon.lg : page ? size.icon.md : size.icon.sm + 2} color={color} />
+      <Icon name={icon} size={primary ? size.icon.lg : page ? size.icon.md : size.icon.sm + 2} color={color} />
     </Pressable>
   );
 }
@@ -253,31 +251,28 @@ export function TransportControls({ transport: tr, variant, hideTimeline }: { tr
   const rewind = (
     <ControlButton
       variant={variant}
-      sf="backward.end.fill"
-      md="skip_previous"
+      icon="skip-back"
       label={t('mobile.replay.rewind', 'Rewind')}
       hint={t('mobile.replay.rewindHint', 'Jump to the start of this turn, or the previous one')}
       disabled={atStart}
       onPress={tr.rewind}
     />
   );
-  const previous = <ControlButton variant={variant} sf="backward.frame.fill" md="chevron_left" label={t('battleLogs.replay.previous', 'Previous')} disabled={atStart} onPress={tr.previous} />;
+  const previous = <ControlButton variant={variant} icon="step-back" label={t('battleLogs.replay.previous', 'Previous')} disabled={atStart} onPress={tr.previous} />;
   const play = (
     <ControlButton
       variant={variant}
       primary
-      sf={tr.playing ? 'pause.fill' : 'play.fill'}
-      md={tr.playing ? 'pause' : 'play_arrow'}
+      icon={tr.playing ? 'pause' : 'play'}
       label={tr.playing ? t('battleLogs.replay.pause', 'Pause') : t('battleLogs.replay.play', 'Play')}
       onPress={tr.togglePlay}
     />
   );
-  const next = <ControlButton variant={variant} sf="forward.frame.fill" md="chevron_right" label={t('battleLogs.replay.next', 'Next')} disabled={atEnd} onPress={tr.next} />;
+  const next = <ControlButton variant={variant} icon="step-forward" label={t('battleLogs.replay.next', 'Next')} disabled={atEnd} onPress={tr.next} />;
   const fastForward = (
     <ControlButton
       variant={variant}
-      sf="forward.end.fill"
-      md="skip_next"
+      icon="skip-forward"
       label={t('mobile.replay.fastForward', 'Fast forward')}
       hint={t('mobile.replay.fastForwardHint', 'Jump to the start of the next turn')}
       disabled={atEnd}

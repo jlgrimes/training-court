@@ -35,7 +35,7 @@ export default function LogDecksScreen() {
 
   const field = (label: string, value: string | null, set: (v: string | null) => void) => (
     <PressableCard accessibilityRole="button" accessibilityLabel={label + ': ' + archetypeLabel(value)} onPress={() => openDeckPicker(value ?? '', label, (v) => set(v || null))} style={styles.deck}>
-      {value ? <DeckSprites archetype={value} size={size.sprite.md} /> : <Icon sf="plus.circle.fill" md="add_circle" size={size.icon.xl} color={colors.accent} />}
+      {value ? <DeckSprites archetype={value} size={size.sprite.md} /> : <Icon name="circle-plus" size={size.icon.xl} color={colors.accent} />}
       <View style={styles.flex}>
         <Text variant="overline" tone="secondary">
           {label}
@@ -44,7 +44,7 @@ export default function LogDecksScreen() {
           {value ? archetypeLabel(value) : t('mobile.deck.pick', 'Pick a deck')}
         </Text>
       </View>
-      <Icon sf="chevron.right" md="chevron_right" size={size.icon.sm} color={colors.textTertiary} />
+      <Icon name="chevron-right" size={size.icon.sm} color={colors.textTertiary} />
     </PressableCard>
   );
 

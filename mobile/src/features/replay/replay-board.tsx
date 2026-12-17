@@ -346,7 +346,7 @@ export function ReplayBoard({ board, perspective, cards, width: measured, height
                 {(discardOf?.name ?? '') + ': ' + t('battleLogs.replay.discard', 'Discard') + ' (' + discard.length + ')'}
               </Text>
               <Pressable accessibilityRole="button" accessibilityLabel={t('battleLogs.replay.close', 'Close')} onPress={() => setDiscardOf(null)} hitSlop={12}>
-                <Icon sf="xmark.circle.fill" md="close" size={size.icon.lg} color={colors.textTertiary} />
+                <Icon name="x" size={size.icon.lg} color={colors.textTertiary} />
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.discardGrid}>

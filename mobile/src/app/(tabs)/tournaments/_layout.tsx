@@ -4,8 +4,12 @@ import { Platform } from 'react-native';
 import { HeaderButton } from '@/features/header-button';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
-import { useTheme } from '@/ui';
+import { iconSource, size, useTheme } from '@/ui';
 import { t } from '@/i18n';
+
+// Native header buttons and menu items draw the Lucide image at 20 pt.
+const HEADER_ICON = size.icon.md;
+const MENU_ICON = size.icon.md;
 
 const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
 
@@ -22,13 +26,13 @@ export default function TournamentsLayout() {
                         type: 'button' as const,
                         label: t('tournaments.newTournament', 'New Tournament'),
                         accessibilityLabel: t('tournaments.newTournament', 'New Tournament'),
-                        icon: { type: 'sfSymbol' as const, name: 'plus' as const },
+                        icon: { type: 'image' as const, source: iconSource('plus', HEADER_ICON) },
                         tintColor: colors.accent,
                         onPress: newTournament,
                       },
                     ],
                   }
-                : { headerRight: () => <HeaderButton sf="plus" md="add" label={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} /> }),
+                : { headerRight: () => <HeaderButton name="plus" label={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} /> }),
             }} />
       <Stack.Screen
         name="[id]"
@@ -46,12 +50,12 @@ export default function TournamentsLayout() {
                       type: 'menu' as const,
                       label: t('mobile.logs.more', 'More options'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
-                      icon: { type: 'sfSymbol' as const, name: 'ellipsis' as const },
+                      icon: { type: 'image' as const, source: iconSource('ellipsis', HEADER_ICON) },
                       tintColor: colors.accent,
                       menu: {
                         items: [
-                          { type: 'action' as const, label: t('mobile.tournaments.edit', 'Edit tournament'), icon: { type: 'sfSymbol' as const, name: 'pencil' as const }, onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
-                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'sfSymbol' as const, name: 'note.text' as const }, onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
+                          { type: 'action' as const, label: t('mobile.tournaments.edit', 'Edit tournament'), icon: { type: 'image' as const, source: iconSource('pencil', MENU_ICON) }, onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text', MENU_ICON) }, onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
                         ],
                       },
                     },
@@ -62,8 +66,8 @@ export default function TournamentsLayout() {
                     <MoreMenuButton
                       id={p.id ?? ''}
                       actions={[
-                        { label: t('mobile.tournaments.edit', 'Edit tournament'), sf: 'pencil', onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
-                        { label: t('battleLogs.notes.title', 'Notes'), sf: 'note.text', onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
+                        { label: t('mobile.tournaments.edit', 'Edit tournament'), icon: 'pencil', onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
+                        { label: t('battleLogs.notes.title', 'Notes'), icon: 'notepad-text', onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
                       ]}
                     />
                   ),
