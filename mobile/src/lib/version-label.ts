@@ -30,6 +30,20 @@ export function embeddedConfig(): Record<string, any> | null {
   }
 }
 
+/**
+ * OTA update number published with `--update <n>`. Our update server stores it in the manifest's
+ * extra.tc.update (verified in the live production manifest for update 2); metadata.update is
+ * accepted too in case it is ever moved there.
+ */
+function readUpdateNumber(manifest: unknown): number | null {
+  const m = manifest as { extra?: { tc?: { update?: unknown } }; metadata?: { update?: unknown } } | null | undefined;
+  for (const raw of [m?.extra?.tc?.update, m?.metadata?.update]) {
+    const n = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : raw;
+    if (typeof n === 'number' && Number.isInteger(n) && n > 0) return n;
+  }
+  return null;
+}
+
 export type VersionInfo = {
   /** Marketing version of the installed store build, e.g. "1.0.1". */
   version: string;
@@ -44,19 +58,24 @@ export function versionInfo(): VersionInfo {
   const config = embedded ?? (Constants.expoConfig as Record<string, any> | null) ?? {};
   const version = String(config.version ?? (Constants.expoConfig as Record<string, any> | null)?.version ?? '');
 
-  // iOS: the build number lives in Info.plist and can differ from app.json (build 13 shipped with
-  // app.json still saying 11), so prefer the native value expo-constants exposes on iOS.
-  // Android: expo-constants exposes no native versionCode, so use the embedded config's.
+  // Native build number of the installed binary. expo-application's nativeBuildVersion is not in the
+  // 1.0.1 binaries, and expo-constants has no top-level nativeBuildVersion.
+  // iOS: expo-constants fills platform.ios.buildNumber from Info.plist CFBundleVersion (build 13 shipped
+  // with app.json still saying 11).
+  // Android: expo-constants exposes no versionCode, so use the config baked into the binary, which is
+  // written at build time and matches the installed versionCode (11).
+  const native = (Constants as unknown as { nativeBuildVersion?: unknown }).nativeBuildVersion;
   const iosNative = Platform.OS === 'ios' ? Constants.platform?.ios?.buildNumber : undefined;
-  const buildRaw = iosNative ?? (Platform.OS === 'android' ? config.android?.versionCode : config.ios?.buildNumber);
+  const buildRaw =
+    native ??
+    iosNative ??
+    (Platform.OS === 'android' ? embedded?.android?.versionCode ?? config.android?.versionCode : embedded?.ios?.buildNumber);
   const build = buildRaw === undefined || buildRaw === null ? '' : String(buildRaw);
 
   let update: number | null = null;
   try {
     if (Updates.isEnabled && !Updates.isEmbeddedLaunch) {
-      const tc = (Updates.manifest as { extra?: { tc?: { update?: unknown } } } | undefined)?.extra?.tc;
-      const n = typeof tc?.update === 'string' ? Number(tc.update) : tc?.update;
-      if (typeof n === 'number' && Number.isInteger(n) && n > 0) update = n;
+      update = readUpdateNumber(Updates.manifest) ?? readUpdateNumber((Constants as unknown as { manifest2?: unknown }).manifest2);
     }
   } catch {
     update = null;
