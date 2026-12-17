@@ -1,27 +1,26 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 
 import { Button } from './button';
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 import { Text } from './text';
 import { radius, size, space, useTheme } from './theme';
 import { t } from '@/i18n';
 
 /** Brand icon tile: the same rounded-square motif as the app icon, used by empty states and the import sheet. */
-export function IconTile({ sf, md }: { sf: SFSymbol; md: AndroidSymbol }) {
+export function IconTile({ name }: { name: IconName }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.tile, { backgroundColor: colors.accentSoft }]}>
-      <Icon sf={sf} md={md} size={size.icon.hero} color={colors.accent} />
+      <Icon name={name} size={size.icon.hero} color={colors.accent} />
     </View>
   );
 }
 
-export function EmptyState({ sf, md, title, message, action }: { sf: SFSymbol; md: AndroidSymbol; title: string; message?: string; action?: ReactNode }) {
+export function EmptyState({ name, title, message, action }: { name: IconName; title: string; message?: string; action?: ReactNode }) {
   return (
     <View style={styles.wrap}>
-      <IconTile sf={sf} md={md} />
+      <IconTile name={name} />
       <View style={styles.copy}>
         <Text variant="title3" align="center">
           {title}
@@ -48,7 +47,7 @@ export function LoadingState() {
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <View style={styles.wrap}>
-      <IconTile sf="exclamationmark.triangle" md="warning" />
+      <IconTile name="triangle-alert" />
       <View style={styles.copy}>
         <Text variant="title3" align="center">
           {t('mobile.error.title', 'Something went wrong')}

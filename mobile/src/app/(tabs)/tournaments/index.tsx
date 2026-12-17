@@ -40,7 +40,7 @@ export default function TournamentsScreen() {
         ) : q.isError ? (
           <ErrorState message={q.error.message} onRetry={() => q.refetch()} />
         ) : (
-          <EmptyState sf="trophy" md="emoji_events" title={t('mobile.tournaments.empty', 'No tournaments yet')} message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />
+          <EmptyState name="trophy" title={t('mobile.tournaments.empty', 'No tournaments yet')} message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />
         )}
       </Screen>
     );

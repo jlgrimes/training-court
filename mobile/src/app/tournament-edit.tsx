@@ -100,14 +100,14 @@ export default function TournamentEditScreen() {
         </Card>
 
         <PressableCard onPress={() => openDeckPicker(deck ?? '', t('battleLogs.input.yourDeck', 'Your deck'), (v) => setDeck(v || null))} style={styles.deck}>
-          {deck ? <DeckSprites archetype={deck} size={size.sprite.md} /> : <Icon sf="plus.circle.fill" md="add_circle" size={size.icon.xl} color={colors.accent} />}
+          {deck ? <DeckSprites archetype={deck} size={size.sprite.md} /> : <Icon name="circle-plus" size={size.icon.xl} color={colors.accent} />}
           <View style={styles.flex}>
             <Text variant="overline" tone="secondary">
               {t('battleLogs.input.yourDeck', 'Your deck')}
             </Text>
             <Text variant="headline" numberOfLines={1}>{deck ? archetypeLabel(deck) : t('mobile.deck.pickYours', 'Pick your deck')}</Text>
           </View>
-          <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} />
+          <Icon name="chevron-right" size={size.icon.xs} color={colors.textTertiary} />
         </PressableCard>
 
         {save.isError ? (

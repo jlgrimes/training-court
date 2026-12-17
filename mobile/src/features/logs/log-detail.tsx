@@ -37,7 +37,7 @@ export function LogDetailContent({ id, inlineMatchup }: { id: string; inlineMatc
 
   if (log.isPending) return <LoadingState />;
   if (log.isError) return <ErrorState message={log.error.message} onRetry={() => log.refetch()} />;
-  if (!log.data) return <EmptyState sf="questionmark.folder" md="folder_off" title={t('mobile.logs.notFound', 'Log not found')} />;
+  if (!log.data) return <EmptyState name="folder-x" title={t('mobile.logs.notFound', 'Log not found')} />;
   if (!parsed || 'error' in parsed) return <ErrorState message={parsed && 'error' in parsed ? parsed.error : t('mobile.logs.readError', 'Could not read this log.')} />;
   const row = log.data;
   return (
@@ -52,8 +52,8 @@ export function LogDetailContent({ id, inlineMatchup }: { id: string; inlineMatc
             <MoreMenuButton
               id={row.id}
               actions={[
-                { label: t('mobile.logs.editDecks', 'Edit decks'), sf: 'pencil', onPress: () => openLogDecks(row.id) },
-                { label: t('battleLogs.notes.title', 'Notes'), sf: 'note.text', onPress: () => openLogNotes(row.id) },
+                { label: t('mobile.logs.editDecks', 'Edit decks'), icon: 'pencil', onPress: () => openLogDecks(row.id) },
+                { label: t('battleLogs.notes.title', 'Notes'), icon: 'notepad-text', onPress: () => openLogNotes(row.id) },
               ]}
             />
           </View>

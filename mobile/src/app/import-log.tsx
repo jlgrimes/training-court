@@ -163,7 +163,7 @@ export default function ImportLogScreen() {
         {!log ? (
           <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.section}>
             <View style={styles.hero}>
-              <IconTile sf="doc.on.clipboard" md="content_paste" />
+              <IconTile name="clipboard-paste" />
               <Text variant="title2" align="center">
                 {t('battleLogs.input.copyFirst', 'Copy a battle log first.')}
               </Text>
@@ -174,7 +174,7 @@ export default function ImportLogScreen() {
 
             {clipboardHasText ? (
               <Animated.View entering={FadeInDown.springify()} style={[styles.ready, { backgroundColor: colors.accentSoft }]}>
-                <Icon sf="sparkles" md="auto_awesome" size={size.icon.sm} color={colors.accent} />
+                <Icon name="sparkles" size={size.icon.sm} color={colors.accent} />
                 <Text variant="footnote" weight="semibold" tone="accent">
                   {t('mobile.import.clipboardReady', "There's something on your clipboard")}
                 </Text>
@@ -196,7 +196,7 @@ export default function ImportLogScreen() {
                 }}
               />
             ) : (
-              <Button title={t('mobile.import.paste', 'Paste from clipboard')} icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} size="lg" onPress={pasteFallback} />
+              <Button title={t('mobile.import.paste', 'Paste from clipboard')} icon={<Icon name="clipboard-paste" size={size.icon.sm} color={colors.onButtonPrimary} />} size="lg" onPress={pasteFallback} />
             )}
             {pasteError ? (
               <Text variant="footnote" tone="loss" align="center">
@@ -216,7 +216,7 @@ export default function ImportLogScreen() {
         {parsed && 'error' in parsed ? (
           <Animated.View entering={FadeInDown}>
             <Card style={[styles.errorCard, { borderColor: colors.loss }]}>
-              <Icon sf="exclamationmark.triangle.fill" md="warning" size={size.icon.lg} color={colors.loss} />
+              <Icon name="triangle-alert" size={size.icon.lg} color={colors.loss} />
               <View style={styles.flex}>
                 <Text variant="headline">{t('battleLogs.input.parseError', "We couldn't read your battle log.")}</Text>
                 <Text variant="footnote" tone="secondary">
@@ -231,7 +231,7 @@ export default function ImportLogScreen() {
         {log ? (
           <Animated.View entering={FadeInDown.springify().damping(18)} layout={LinearTransition} style={styles.section}>
             <Card muted style={styles.pasted}>
-              <Icon sf="checkmark.circle.fill" md="check_circle" size={size.icon.lg} color={colors.win} />
+              <Icon name="circle-check-big" size={size.icon.lg} color={colors.win} />
               <View style={styles.flex}>
                 <Text variant="headline">{names.join(' vs ')}</Text>
                 <Text variant="footnote" tone="secondary">
@@ -311,14 +311,14 @@ function DeckSlot({ label, archetype, onPress }: { label: string; archetype: str
         <DeckSprites archetype={archetype} size={size.sprite.lg} />
       ) : (
         <View style={[styles.unknown, { backgroundColor: colors.surfaceMuted }]}>
-          <Icon sf="questionmark" md="help" size={size.icon.lg} color={colors.textSecondary} />
+          <Icon name="circle-help" size={size.icon.lg} color={colors.textSecondary} />
         </View>
       )}
       <Text variant="footnote" weight="semibold" numberOfLines={1}>
         {archetype ? archetypeLabel(archetype) : t('mobile.common.unknown', 'Unknown')}
       </Text>
       <View style={styles.edit}>
-        <Icon sf="pencil" md="edit" size={size.icon.xs} color={colors.accent} />
+        <Icon name="pencil" size={size.icon.xs} color={colors.accent} />
         <Text variant="caption" tone="accent">
           {label}
         </Text>

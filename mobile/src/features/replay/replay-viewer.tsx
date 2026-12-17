@@ -201,7 +201,7 @@ export function ReplayPlayer({ replay, feed }: { replay: BattleLogReplay; /** Bo
               {title}
             </Text>
           </View>
-          <Icon sf={details ? 'chevron.up' : 'chevron.down'} md={details ? 'expand_less' : 'expand_more'} size={size.icon.sm} color={colors.textTertiary} />
+          <Icon name={details ? 'chevron-up' : 'chevron-down'} size={size.icon.sm} color={colors.textTertiary} />
         </Pressable>
         {ambiguities.length ? (
           <Text variant="caption" weight="semibold" style={{ color: colors.rowTieTextStrong }}>

@@ -1,12 +1,12 @@
 import { Pressable } from 'react-native';
 
-import { haptics, Icon, hitSlop, opacity, size, useTheme } from '@/ui';
+import { haptics, Icon, type IconName, hitSlop, opacity, size, useTheme } from '@/ui';
 
 import { t } from '@/i18n';
 
 import { showLogMenu } from './log-detail';
 
-export type MoreMenuAction = { label: string; sf: 'pencil' | 'note.text'; onPress: () => void };
+export type MoreMenuAction = { label: string; icon: IconName; onPress: () => void };
 
 /** Three-dot button for a log's more menu (Edit decks, Notes); the simple dialog on Android and web. */
 export function MoreMenuButton({ id }: { id: string; actions: MoreMenuAction[] }) {
@@ -21,7 +21,7 @@ export function MoreMenuButton({ id }: { id: string; actions: MoreMenuAction[] }
         showLogMenu(id);
       }}
       style={({ pressed }) => [moreStyle, { backgroundColor: colors.surfaceMuted, opacity: pressed ? opacity.pressed : 1 }]}>
-      <Icon sf="ellipsis" md="more_horiz" size={size.icon.sm} color={colors.accent} />
+      <Icon name="ellipsis" size={size.icon.sm} color={colors.accent} />
     </Pressable>
   );
 }

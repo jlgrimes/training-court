@@ -110,8 +110,7 @@ function Trend({ result }: { result: ResultTriple }) {
   const strong = fav === 'highly-favorable' || fav === 'highly-unfavorable';
   return (
     <Icon
-      sf={up ? (strong ? 'chevron.up.2' : 'chevron.up') : strong ? 'chevron.down.2' : 'chevron.down'}
-      md={up ? (strong ? 'keyboard_double_arrow_up' : 'keyboard_arrow_up') : strong ? 'keyboard_double_arrow_down' : 'keyboard_arrow_down'}
+      name={up ? (strong ? 'chevrons-up' : 'chevron-up') : strong ? 'chevrons-down' : 'chevron-down'}
       size={size.icon.xs}
       color={up ? colors.rowWinTextStrong : colors.rowLossTextStrong}
     />
@@ -168,7 +167,7 @@ export function MatchupRow({ deck, result, onPress, last }: { deck: string; resu
           {result.lastPlayed.getTime() > 0 ? dayLabel(result.lastPlayed.toISOString()) : ''}
         </Text>
       </View>
-      {onPress ? <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} /> : null}
+      {onPress ? <Icon name="chevron-right" size={size.icon.xs} color={colors.textTertiary} /> : null}
     </View>
   );
   if (!onPress) return <View accessible accessibilityLabel={label}>{body}</View>;
@@ -276,7 +275,7 @@ export function StatsContent() {
   if (q.isPending) return <LoadingState />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;
   if (q.data.length === 0)
-    return <EmptyState sf="chart.bar" md="bar_chart" title={t('mobile.stats.empty.title', 'No stats yet')} message={t('mobile.stats.empty.message', 'Import battle logs or add tournament rounds with decks to see your matchups.')} />;
+    return <EmptyState name="chart-bar-decreasing" title={t('mobile.stats.empty.title', 'No stats yet')} message={t('mobile.stats.empty.message', 'Import battle logs or add tournament rounds with decks to see your matchups.')} />;
   const decks = sorted(deckSummaries(matchups ?? {}), f.sort);
   return (
     <>

@@ -30,7 +30,7 @@ export function ListRow({ leading, label, detail, value, onPress, destructive, l
           {value}
         </Text>
       ) : null}
-      {onPress && !destructive ? <Icon sf="chevron.right" md="chevron_right" size={size.icon.xs} color={colors.textTertiary} /> : null}
+      {onPress && !destructive ? <Icon name="chevron-right" size={size.icon.xs} color={colors.textTertiary} /> : null}
     </View>
   );
   if (!onPress) return body;

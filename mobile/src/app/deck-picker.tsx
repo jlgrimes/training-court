@@ -87,11 +87,11 @@ export default function DeckPickerScreen() {
                           {archetypeLabel(name)}
                         </Text>
                         <View style={[styles.remove, { backgroundColor: colors.surface }]}>
-                          <Icon sf="xmark" md="close" size={size.icon.xs} color={colors.textSecondary} />
+                          <Icon name="x" size={size.icon.xs} color={colors.textSecondary} />
                         </View>
                       </Pressable>
                     ) : (
-                      <Icon sf="plus" md="add" size={size.icon.lg} color={colors.textSecondary} />
+                      <Icon name="plus" size={size.icon.lg} color={colors.textSecondary} />
                     )}
                   </Animated.View>
                 );

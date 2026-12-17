@@ -6,8 +6,12 @@ import { openLogDecks, openLogNotes } from '@/features/logs/log-detail';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
 import { importRequests } from '@/features/logs/import-events';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
-import { useTheme } from '@/ui';
+import { iconSource, size, useTheme } from '@/ui';
 import { t } from '@/i18n';
+
+// Native header buttons and menu items draw the Lucide image at 20 pt.
+const HEADER_ICON = size.icon.md;
+const MENU_ICON = size.icon.md;
 
 
 // Every header option is static or comes from route params, so the native header is complete
@@ -24,13 +28,13 @@ export default function LogsLayout() {
                         type: 'button' as const,
                         label: t('mobile.logs.import', 'Import battle log'),
                         accessibilityLabel: t('mobile.logs.import', 'Import battle log'),
-                        icon: { type: 'sfSymbol' as const, name: 'plus' as const },
+                        icon: { type: 'image' as const, source: iconSource('plus', HEADER_ICON) },
                         tintColor: colors.accent,
                         onPress: importRequests.emit,
                       },
                     ],
                   }
-                : { headerRight: () => <HeaderButton sf="plus" md="add" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} /> }),
+                : { headerRight: () => <HeaderButton name="plus" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} /> }),
             }} />
       {/* Same native bar as the tournament detail (system back button, which morphs from the list on push, and the actions on the right: the more menu, Edit decks / Notes). Untitled on iOS: the matchup is the first row of the page, not a navigation title view (a custom title view zoomed and re-centered after the push on iOS 26). The back button is the system one, as on tournaments. */}
       <Stack.Screen
@@ -47,12 +51,12 @@ export default function LogsLayout() {
                       type: 'menu' as const,
                       label: t('mobile.logs.more', 'More options'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
-                      icon: { type: 'sfSymbol' as const, name: 'ellipsis' as const },
+                      icon: { type: 'image' as const, source: iconSource('ellipsis', HEADER_ICON) },
                       tintColor: colors.accent,
                       menu: {
                         items: [
-                          { type: 'action' as const, label: t('mobile.logs.editDecks', 'Edit decks'), icon: { type: 'sfSymbol' as const, name: 'pencil' as const }, onPress: () => openLogDecks(p.id ?? '') },
-                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'sfSymbol' as const, name: 'note.text' as const }, onPress: () => openLogNotes(p.id ?? '') },
+                          { type: 'action' as const, label: t('mobile.logs.editDecks', 'Edit decks'), icon: { type: 'image' as const, source: iconSource('pencil', MENU_ICON) }, onPress: () => openLogDecks(p.id ?? '') },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text', MENU_ICON) }, onPress: () => openLogNotes(p.id ?? '') },
                         ],
                       },
                     },
@@ -63,8 +67,8 @@ export default function LogsLayout() {
                     <MoreMenuButton
                       id={p.id ?? ''}
                       actions={[
-                        { label: t('mobile.logs.editDecks', 'Edit decks'), sf: 'pencil', onPress: () => openLogDecks(p.id ?? '') },
-                        { label: t('battleLogs.notes.title', 'Notes'), sf: 'note.text', onPress: () => openLogNotes(p.id ?? '') },
+                        { label: t('mobile.logs.editDecks', 'Edit decks'), icon: 'pencil', onPress: () => openLogDecks(p.id ?? '') },
+                        { label: t('battleLogs.notes.title', 'Notes'), icon: 'notepad-text', onPress: () => openLogNotes(p.id ?? '') },
                       ]}
                     />
                   ),

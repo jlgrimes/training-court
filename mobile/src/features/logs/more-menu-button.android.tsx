@@ -29,7 +29,7 @@ export function MoreMenuButton({ actions }: { id: string; actions: MoreMenuActio
                 setOpen(true);
               }}
               style={({ pressed }) => ({ opacity: pressed ? opacity.muted : 1, paddingHorizontal: space.xs, width: size.control.sm + space.xs * 2, height: size.control.sm, alignItems: 'center', justifyContent: 'center' })}>
-              <Icon sf="ellipsis" md="more_vert" size={size.icon.md} color={colors.accent} />
+              <Icon name="ellipsis" size={size.icon.md} color={colors.accent} />
             </Pressable>
           </RNHostView>
         </DropdownMenu.Trigger>

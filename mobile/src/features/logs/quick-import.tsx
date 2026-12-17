@@ -111,7 +111,7 @@ export function ImportButton({ quick, hint }: { quick: ReturnType<typeof useQuic
   }
   return (
     <View style={styles.wrap}>
-      <Button title={t('mobile.import.fromClipboard', 'Import from clipboard')} size="lg" icon={<Icon sf="doc.on.clipboard" md="content_paste" size={size.icon.sm} color={colors.onButtonPrimary} />} onPress={() => void quick.fromClipboard()} />
+      <Button title={t('mobile.import.fromClipboard', 'Import from clipboard')} size="lg" icon={<Icon name="clipboard-paste" size={size.icon.sm} color={colors.onButtonPrimary} />} onPress={() => void quick.fromClipboard()} />
       {hint ? (
         <Text variant="footnote" tone="secondary" align="center">
           {t('mobile.import.hintImport', "Export a game in PTCG Live, then tap import. It's saved instantly.")}
@@ -144,7 +144,7 @@ export function SavedToast({ quick }: { quick: ReturnType<typeof useQuickImport>
         }}>
         <GlassSurface style={[styles.toast, { borderColor: colors.win }]}>
           <Animated.View entering={ZoomIn.delay(120).springify()}>
-            <Icon sf="checkmark.circle.fill" md="check_circle" size={size.icon.xl} color={colors.win} />
+            <Icon name="circle-check-big" size={size.icon.xl} color={colors.win} />
           </Animated.View>
           <View style={styles.flex}>
             <Text variant="headline">{t('battleLogs.input.importSuccess', 'Battle log imported.')}</Text>

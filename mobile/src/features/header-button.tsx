@@ -1,10 +1,9 @@
-import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 import { Platform, Pressable } from 'react-native';
 
-import { haptics, hitSlop, Icon, opacity, size, space, useTheme } from '@/ui';
+import { haptics, hitSlop, Icon, type IconName, opacity, size, space, useTheme } from '@/ui';
 
 /** Toolbar icon button. On iOS 26 the system wraps header items in Liquid Glass. */
-export function HeaderButton({ sf, md, label, onPress }: { sf: SFSymbol; md: AndroidSymbol; label: string; onPress: () => void }) {
+export function HeaderButton({ name, label, onPress }: { name: IconName; label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -20,7 +19,7 @@ export function HeaderButton({ sf, md, label, onPress }: { sf: SFSymbol; md: And
         // Android: the same box as the three-dot MoreMenuButton in the detail headers (32 pt tall, 4 pt side padding), so the + sits in the same spot.
         Platform.OS === 'android' ? styles.androidBox : null,
       ]}>
-      <Icon sf={sf} md={md} size={size.icon.md} color={colors.accent} />
+      <Icon name={name} size={size.icon.md} color={colors.accent} />
     </Pressable>
   );
 }
