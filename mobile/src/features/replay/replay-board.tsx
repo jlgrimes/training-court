@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition, ZoomIn } from 'react-nativ
 
 import { t } from '@/i18n';
 import { env } from '@/lib/env';
-import { Icon, layout, radius, replayMat, size, space, Text, useTheme } from '@/ui';
+import { hairline, Icon, layout, radius, replayMat, size, space, Text, useTheme } from '@/ui';
 
 import { cardImageUrl, type CardsByKey } from './card-images';
 import { groupHand } from './replay-model';
@@ -101,10 +101,11 @@ export function CardFace({ card, width, cards, onInspect, count, badge }: { card
 
 /** Count bubble (hand, discard) or the damage pill (dark, like the website). */
 function Badge({ text, tone }: { text: string; tone?: 'damage' }) {
+  const { colors } = useTheme();
   const damage = tone === 'damage';
   return (
     <View style={[styles.badge, damage ? { backgroundColor: MAT.damage, borderColor: MAT.damage } : { backgroundColor: MAT.countBg, borderColor: MAT.countBorder }]}>
-      <Text variant="caption" weight="bold" style={{ color: damage ? '#FFFFFF' : MAT.countInk }}>
+      <Text variant="caption" weight="bold" style={{ color: damage ? colors.onFill : MAT.countInk }}>
         {text}
       </Text>
     </View>
@@ -138,7 +139,7 @@ function Pokemon({ mon, width, ctx, active }: { mon: ReplayPokemon | null; width
       {mon.status.length ? (
         // Over the top of the card, so a status never changes the box.
         <View pointerEvents="none" style={[styles.status, { backgroundColor: MAT.damage }]}>
-          <Text variant="caption" weight="semibold" numberOfLines={1} style={styles.statusText}>
+          <Text variant="micro" numberOfLines={1} style={{ color: colors.onFill }}>
             {mon.status.join(', ')}
           </Text>
         </View>
@@ -223,7 +224,7 @@ function Field({ player, mine, ctx, onDiscard }: { player: ReplayPlayerState; mi
         <CardBack width={pileW} />
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={player.name + ': ' + t('battleLogs.replay.discard', 'Discard') + ' (' + player.discard.length + ')'} onPress={() => onDiscard(player)}>
-        {top ? <CardFace card={top} width={pileW} cards={ctx.cards} /> : <View style={[styles.slot, { borderColor: colors.textTertiary, width: pileW, height: pileW * ASPECT, borderRadius: 4 }]} />}
+        {top ? <CardFace card={top} width={pileW} cards={ctx.cards} /> : <View style={[styles.slot, { borderColor: colors.textTertiary, width: pileW, height: pileW * ASPECT, borderRadius: radius.xxs }]} />}
         <Badge text={String(player.discard.length)} />
       </Pressable>
     </View>
@@ -309,11 +310,11 @@ export function ReplayBoard({ board, perspective, cards, width: measured, height
       {me ? <Field player={me} mine ctx={ctx} onDiscard={setDiscardOf} /> : null}
 
       <Modal visible={!!inspected} transparent animationType="fade" onRequestClose={() => setInspected(null)}>
-        <Pressable style={styles.overlay} accessibilityRole="button" accessibilityLabel={t('battleLogs.replay.close', 'Close')} onPress={() => setInspected(null)}>
+        <Pressable style={[styles.overlay, { backgroundColor: colors.scrim }]} accessibilityRole="button" accessibilityLabel={t('battleLogs.replay.close', 'Close')} onPress={() => setInspected(null)}>
           {inspected ? (
             <Animated.View entering={ZoomIn.duration(180)}>
               <CardFace card={inspected} width={Math.min(320, windowWidth * 0.78)} cards={cards} />
-              <Text variant="headline" align="center" style={styles.inspectName}>
+              <Text variant="headline" align="center" style={[styles.inspectName, { color: colors.onFill }]}>
                 {inspected.name}
               </Text>
             </Animated.View>
@@ -322,7 +323,7 @@ export function ReplayBoard({ board, perspective, cards, width: measured, height
       </Modal>
 
       <Modal visible={!!discardOf} transparent animationType="slide" onRequestClose={() => setDiscardOf(null)}>
-        <View style={styles.overlay}>
+        <View style={[styles.overlay, { backgroundColor: colors.scrim }]}>
           <View style={[styles.sheet, { backgroundColor: colors.background }]}>
             <View style={styles.sheetHeader}>
               <Text variant="headline" numberOfLines={1} style={styles.flex}>
@@ -352,29 +353,28 @@ const styles = StyleSheet.create({
   board: { gap: GAP, paddingVertical: BOARD_PAD },
   field: { paddingHorizontal: space.md, gap: GAP },
   info: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: size.formDot, height: size.formDot, borderRadius: size.formDot / 2 },
   flex: { flex: 1 },
   hand: { gap: space.xxs },
   handScroll: { flexGrow: 0 },
   handCards: { gap: space.xs, paddingTop: HAND_PAD, alignItems: 'flex-start' },
-  bench: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 1, borderTopWidth: StyleSheet.hairlineWidth },
+  bench: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 1, borderTopWidth: hairline },
   activeRow: { flexDirection: 'row', alignItems: 'center' },
   activeSlot: { flex: 1, alignItems: 'center' },
   side: { alignItems: 'center' },
   piles: { gap: space.xs, alignItems: 'center' },
   pokemon: { alignItems: 'center' },
-  status: { position: 'absolute', top: 3, alignSelf: 'center', maxWidth: '100%', borderRadius: 4, paddingHorizontal: 3 },
-  statusText: { color: '#FFFFFF', fontSize: 9, lineHeight: 11 },
+  status: { position: 'absolute', top: 3, alignSelf: 'center', maxWidth: '100%', borderRadius: radius.xxs, paddingHorizontal: 3 },
   attachments: { flexDirection: 'row', justifyContent: 'center' },
-  slot: { borderWidth: 1, borderStyle: 'dashed' },
-  fallback: { borderWidth: 1, borderColor: MAT.faceBorder, backgroundColor: MAT.faceBg, alignItems: 'center', justifyContent: 'center', padding: 3 },
-  badge: { position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, borderRadius: 10, borderWidth: 1, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
+  slot: { borderWidth: size.border, borderStyle: 'dashed' },
+  fallback: { borderWidth: size.border, borderColor: MAT.faceBorder, backgroundColor: MAT.faceBg, alignItems: 'center', justifyContent: 'center', padding: 3 },
+  badge: { position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, borderRadius: 10, borderWidth: size.border, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
   prizeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: PRIZE_GAP },
   center: { alignItems: 'center', justifyContent: 'center', minHeight: 6 },
-  centerLine: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
-  stadium: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: 2, paddingRight: space.sm, borderRadius: 6 },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', alignItems: 'center', justifyContent: 'center', padding: space.lg },
-  inspectName: { color: '#FFFFFF', marginTop: space.md },
+  centerLine: { height: hairline, alignSelf: 'stretch' },
+  stadium: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.xxs, paddingRight: space.sm, borderRadius: radius.xs },
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg },
+  inspectName: { marginTop: space.md },
   sheet: { alignSelf: 'stretch', maxHeight: '80%', borderRadius: radius.xl, padding: space.lg, gap: space.md },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   discardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

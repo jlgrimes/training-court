@@ -13,7 +13,7 @@ import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
 import { useIsSplit } from '@/features/split';
 import { groupByDay } from '@/lib/dates';
-import { EmptyState, ErrorState, layout, LoadingState, space, Text, useTheme } from '@/ui';
+import { EmptyState, ErrorState, hairline, layout, LoadingState, space, Text, useTheme } from '@/ui';
 import { t } from '@/i18n';
 
 export default function LogsScreen() {
@@ -104,7 +104,7 @@ export default function LogsScreen() {
 
 const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: 'row' },
-  sidebar: { borderRightWidth: StyleSheet.hairlineWidth },
+  sidebar: { borderRightWidth: hairline },
   detail: { flex: 1 },
   detailContent: { flex: 1, paddingHorizontal: layout.gutter, paddingTop: space.sm, paddingBottom: space.xs },
 });

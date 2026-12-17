@@ -338,7 +338,7 @@ export function DeckStatsContent({ deck }: { deck: string }) {
 const styles = StyleSheet.create({
   filters: { gap: space.md },
   chips: { flexDirection: 'row', gap: space.xs },
-  chip: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.pill, borderWidth: 1 },
+  chip: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.pill, borderWidth: size.border },
   summary: { gap: space.lg },
   summaryRow: { flexDirection: 'row', gap: space.lg },
   divider: { height: hairline },

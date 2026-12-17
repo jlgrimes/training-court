@@ -10,7 +10,7 @@ import { Screen } from '@/features/screen';
 import { useIsSplit } from '@/features/split';
 import { TournamentRowBody } from '@/features/tournaments/tournament-card';
 import { TournamentDetail } from '@/features/tournaments/tournament-detail';
-import { archetypeLabel, Button, EmptyState, ErrorState, LoadingState, useTheme } from '@/ui';
+import { archetypeLabel, Button, EmptyState, ErrorState, hairline, LoadingState, useTheme } from '@/ui';
 
 const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
 
@@ -81,6 +81,6 @@ export default function TournamentsScreen() {
 
 const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: 'row' },
-  sidebar: { borderRightWidth: StyleSheet.hairlineWidth },
+  sidebar: { borderRightWidth: hairline },
   detail: { flex: 1 },
 });
