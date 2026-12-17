@@ -24,7 +24,7 @@ export function TournamentRowBody({ tournament, compact }: { tournament: Tournam
   const width = container - sideInsets - 2 * LIST_MARGIN - 2 * layout.cardPadding;
   return (
     <View style={[styles.row, { width }]}>
-      <DeckSprites archetype={tournament.deck} size={ROW_SPRITE} overlap={0.5} />
+      <DeckSprites archetype={tournament.deck} size={ROW_SPRITE} overlap={0.5} fixed />
       <View style={styles.text}>
         {/* The name wraps onto as many lines as it needs (website CardTitle); the record and placement stay on the right. */}
         <Text variant="headline">{tournament.name}</Text>

@@ -14,7 +14,22 @@ export default function TournamentsLayout() {
   const { colors } = useTheme();
   return (
     <Stack screenOptions={tabStackOptions(colors)}>
-      <Stack.Screen name="index" options={{ title: t('tournaments.header', 'Tournaments'), headerRight: () => <HeaderButton sf="plus" md="add" label={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} /> }} />
+      <Stack.Screen name="index" options={{ title: t('tournaments.header', 'Tournaments'), ...(Platform.OS === 'ios'
+                ? {
+                    // iOS: the same native bar button as the three-dot more menu on the detail screen (same glass background, size and position), with a plus.
+                    unstable_headerRightItems: () => [
+                      {
+                        type: 'button' as const,
+                        label: t('tournaments.newTournament', 'New Tournament'),
+                        accessibilityLabel: t('tournaments.newTournament', 'New Tournament'),
+                        icon: { type: 'sfSymbol' as const, name: 'plus' as const },
+                        tintColor: colors.accent,
+                        onPress: newTournament,
+                      },
+                    ],
+                  }
+                : { headerRight: () => <HeaderButton sf="plus" md="add" label={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} /> }),
+            }} />
       <Stack.Screen
         name="[id]"
         options={({ route }) => {

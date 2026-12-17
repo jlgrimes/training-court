@@ -16,7 +16,22 @@ export default function LogsLayout() {
   const { colors } = useTheme();
   return (
     <Stack screenOptions={tabStackOptions(colors)}>
-      <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), headerRight: () => <HeaderButton sf="plus" md="add" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} /> }} />
+      <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), ...(Platform.OS === 'ios'
+                ? {
+                    // iOS: the same native bar button as the three-dot more menu on the detail screen (same glass background, size and position), with a plus.
+                    unstable_headerRightItems: () => [
+                      {
+                        type: 'button' as const,
+                        label: t('mobile.logs.import', 'Import battle log'),
+                        accessibilityLabel: t('mobile.logs.import', 'Import battle log'),
+                        icon: { type: 'sfSymbol' as const, name: 'plus' as const },
+                        tintColor: colors.accent,
+                        onPress: importRequests.emit,
+                      },
+                    ],
+                  }
+                : { headerRight: () => <HeaderButton sf="plus" md="add" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} /> }),
+            }} />
       {/* Same native bar as the tournament detail (system back button, which morphs from the list on push, and the actions on the right: the more menu, Edit decks / Notes). Untitled on iOS: the matchup is the first row of the page, not a navigation title view (a custom title view zoomed and re-centered after the push on iOS 26). The back button is the system one, as on tournaments. */}
       <Stack.Screen
         name="logs/[id]"
