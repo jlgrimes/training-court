@@ -168,5 +168,7 @@
   "mobile.update.later": "나중에",
   "mobile.update.message": "다시 시작하면 최신 버전을 사용할 수 있습니다.",
   "mobile.update.ready": "업데이트 준비 완료",
-  "mobile.update.restart": "다시 시작"
+  "mobile.update.restart": "다시 시작",
+  "mobile.profile.versionBuild": "Training Court {version} ({build})",
+  "mobile.profile.versionUpdate": "Training Court {version}(업데이트 {update})"
 }

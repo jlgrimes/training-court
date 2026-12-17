@@ -168,5 +168,7 @@
   "mobile.update.later": "ไว้ทีหลัง",
   "mobile.update.message": "รีสตาร์ทเพื่อใช้เวอร์ชันล่าสุด",
   "mobile.update.ready": "อัปเดตพร้อมแล้ว",
-  "mobile.update.restart": "รีสตาร์ท"
+  "mobile.update.restart": "รีสตาร์ท",
+  "mobile.profile.versionBuild": "Training Court {version} ({build})",
+  "mobile.profile.versionUpdate": "Training Court {version} (อัปเดต {update})"
 }

@@ -168,5 +168,7 @@
   "mobile.update.later": "Nanti",
   "mobile.update.message": "Mulai ulang untuk memakai versi terbaru.",
   "mobile.update.ready": "Pembaruan siap",
-  "mobile.update.restart": "Mulai ulang"
+  "mobile.update.restart": "Mulai ulang",
+  "mobile.profile.versionBuild": "Training Court {version} ({build})",
+  "mobile.profile.versionUpdate": "Training Court {version} (pembaruan {update})"
 }

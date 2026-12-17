@@ -17,7 +17,7 @@ export function LogRowBody({ log, compact }: { log: LogListItem; compact?: boole
   const meta = [turnOrderLabel(log.turn_order), timeLabel(log.created_at)].filter(Boolean).join(' · ');
   return (
     <View style={styles.row}>
-      <DeckSprites archetype={log.opp_archetype} size={ROW_SPRITE} fixed={!compact} />
+      <DeckSprites archetype={log.opp_archetype} size={ROW_SPRITE} overlap={0.5} fixed />
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
           {archetypeLabel(log.opp_archetype)}

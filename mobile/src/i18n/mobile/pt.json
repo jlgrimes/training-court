@@ -168,5 +168,7 @@
   "mobile.update.later": "Mais tarde",
   "mobile.update.message": "Reinicie para usar a versão mais recente.",
   "mobile.update.ready": "Atualização pronta",
-  "mobile.update.restart": "Reiniciar"
+  "mobile.update.restart": "Reiniciar",
+  "mobile.profile.versionBuild": "Training Court {version} ({build})",
+  "mobile.profile.versionUpdate": "Training Court {version} (atualização {update})"
 }

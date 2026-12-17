@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
@@ -8,6 +7,7 @@ import { useUserData } from '@/data/queries';
 import { Screen } from '@/features/screen';
 import { t } from '@/i18n';
 import { env } from '@/lib/env';
+import { versionLabel } from '@/lib/version-label';
 import { Card, haptics, ListRow, PixelSprite, SectionHeader, size, space, Text, useTheme } from '@/ui';
 
 const web = (path: string) => env.webUrl.replace(/\/$/, '') + path;
@@ -93,7 +93,7 @@ export default function ProfileScreen() {
       </Card>
 
       <Text variant="caption" tone="tertiary" align="center" style={styles.version}>
-        Training Court {Constants.expoConfig?.version ?? ''} ({Constants.expoConfig?.ios?.buildNumber ?? ''})
+        {versionLabel()}
       </Text>
     </Screen>
   );

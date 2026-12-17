@@ -168,5 +168,7 @@
   "mobile.update.later": "あとで",
   "mobile.update.message": "再起動すると最新バージョンになります。",
   "mobile.update.ready": "アップデートの準備ができました",
-  "mobile.update.restart": "再起動"
+  "mobile.update.restart": "再起動",
+  "mobile.profile.versionBuild": "Training Court {version} ({build})",
+  "mobile.profile.versionUpdate": "Training Court {version}（アップデート{update}）"
 }

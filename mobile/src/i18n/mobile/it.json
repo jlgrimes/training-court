@@ -168,5 +168,7 @@
   "mobile.update.later": "Più tardi",
   "mobile.update.message": "Riavvia per usare la versione più recente.",
   "mobile.update.ready": "Aggiornamento pronto",
-  "mobile.update.restart": "Riavvia"
+  "mobile.update.restart": "Riavvia",
+  "mobile.profile.versionBuild": "Training Court {version} ({build})",
+  "mobile.profile.versionUpdate": "Training Court {version} (aggiornamento {update})"
 }

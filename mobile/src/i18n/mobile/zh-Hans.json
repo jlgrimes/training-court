@@ -168,5 +168,7 @@
   "mobile.update.later": "稍后",
   "mobile.update.message": "重新启动以使用最新版本。",
   "mobile.update.ready": "更新已就绪",
-  "mobile.update.restart": "重新启动"
+  "mobile.update.restart": "重新启动",
+  "mobile.profile.versionBuild": "Training Court {version} ({build})",
+  "mobile.profile.versionUpdate": "Training Court {version}（更新 {update}）"
 }
