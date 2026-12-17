@@ -3,43 +3,11 @@ import { Database } from "@/database.types";
 import { format, parseISO } from "date-fns";
 import { DateRange } from "react-day-picker";
 
-export const getRecordObj = (rounds: { result: string[] }[]) => {
-  const record = {
-    wins: 0,
-    ties: 0,
-    losses: 0
-  };
+import { getRecord } from "../../../packages/core/src/tournaments/record";
 
-  for (const round of rounds) {
-    const roundResult = convertGameResultsToRoundResult(round.result);
-
-    if (roundResult === 'W') record.wins++;
-    if (roundResult === 'L') record.losses++;
-    if (roundResult === 'T') record.ties++;
-  }
-
-  return record;
-}
-
-export const getRecord = (rounds: { result: string[] }[]) => {
-  const record = getRecordObj(rounds);
-
-  if (record.ties === 0) {
-    return `${record.wins}-${record.losses}`;
-  }
-
-  return `${record.wins}-${record.losses}-${record.ties}`;
-}
+export { getRecordObj, getRecord, convertGameResultsToRoundResult } from "../../../packages/core/src/tournaments/record";
 
 export const getRecordFromLogs = (logs: BattleLog[]) => getRecord(logs.map((log) => ({ result: [log.players[0].result] })));
-
-export const convertGameResultsToRoundResult = (result: string[]) => {
-  if (result.length === 1) return result[0];
-  if ((result.length === 2) && (result[0] === result[1])) return result[0];
-  if (result.length === 3) return result[2];
-
-  return 'T';
-}
 
 export const displayTournamentDate = (from: string, to: string) => {
   return displayTournamentDateRange({

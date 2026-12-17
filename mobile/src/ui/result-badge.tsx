@@ -1,0 +1,52 @@
+import { StyleSheet, View } from 'react-native';
+
+import { Text } from './text';
+import { gameColumns, gameColumnsWidth, radius, size, useTheme } from './theme';
+
+export type Result = 'W' | 'L' | 'T';
+
+export const normalizeResult = (value: string | null | undefined): Result | null =>
+  value === 'W' || value === 'L' || value === 'T' ? value : null;
+
+const LONG: Record<Result, string> = { W: 'WIN', L: 'LOSS', T: 'TIE' };
+
+/**
+ * Result marker. 'chip' / 'sm' are square W/L/T tiles; 'lg' is a fixed-width WIN/LOSS/TIE pill.
+ * Every size has a fixed width so results line up in columns across list rows.
+ */
+export function ResultBadge({ result, size: s = 'sm' }: { result: string | null | undefined; size?: 'chip' | 'sm' | 'lg' }) {
+  const { colors } = useTheme();
+  const r = normalizeResult(result);
+  const bg = r === 'W' ? colors.win : r === 'L' ? colors.loss : colors.tie;
+  const lg = s === 'lg';
+  const box = lg ? { width: size.badge.pillWidth, height: size.badge.pillHeight, borderRadius: radius.pill } : { width: size.badge[s], height: size.badge[s], borderRadius: radius.xs };
+  return (
+    <View accessibilityLabel={r ? LONG[r] : 'No result'} style={[styles.badge, box, { backgroundColor: bg }]}>
+      <Text variant="badge" tone="onAccent" numberOfLines={1}>
+        {r ? (lg ? LONG[r] : r) : '–'}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * Per-game results in fixed-width slots (game 1 / 2 / 3), so the same game lines up vertically in
+ * every row of a list no matter how wide the rest of the row is. Unplayed games stay empty.
+ */
+export function GameColumns({ results }: { results: string[] }) {
+  return (
+    <View style={styles.columns}>
+      {Array.from({ length: gameColumns.slots }, (_, i) => (
+        <View key={i} style={styles.slot}>
+          {results[i] ? <ResultBadge result={results[i]} size="chip" /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  badge: { borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  columns: { flexDirection: 'row', gap: gameColumns.gap, width: gameColumnsWidth },
+  slot: { width: size.badge.chip, height: size.badge.chip },
+});

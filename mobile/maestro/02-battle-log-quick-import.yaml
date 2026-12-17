@@ -1,0 +1,21 @@
+# One-tap import: the Logs "+" reads the clipboard, parses, saves and shows a toast. In demo mode the app
+# falls back to the sample log (the simulator pasteboard isn't readable), so this runs the real
+# parse -> save -> toast path without needing the clipboard. The saved game then shows up in the list
+# (the only "Dragapult versus Dragapult, win" row) and opens to its detail.
+appId: app.trainingcourt.mobile
+name: Battle log one-tap import and view
+---
+- runFlow: _launch-demo.yaml
+- tapOn: "Import battle log"
+# The toast is one accessible button labelled "Battle log saved. Open it."
+- extendedWaitUntil:
+    visible: "Battle log saved. Open it."
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Dragapult versus Dragapult, win"
+    timeout: 10000
+- tapOn: "Dragapult versus Dragapult, win"
+- extendedWaitUntil:
+    visible: "Turn by turn"
+    timeout: 15000
+- assertVisible: "Edit decks"
