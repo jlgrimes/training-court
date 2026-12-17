@@ -170,5 +170,7 @@
   "mobile.update.ready": "更新已就绪",
   "mobile.update.restart": "重新启动",
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
-  "mobile.profile.versionUpdate": "Training Court {version}（更新 {update}）"
+  "mobile.profile.versionUpdate": "Training Court {version}（更新 {update}）",
+  "mobile.tournaments.share": "分享比赛",
+  "mobile.tournaments.shareFailed": "无法生成图片。"
 }

@@ -1,10 +1,11 @@
 import { router, Stack } from 'expo-router';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { HeaderButton } from '@/features/header-button';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
 import { useTheme } from '@/ui';
+import { requestTournamentShare } from '@/features/tournaments/share-tournament';
 import { t } from '@/i18n';
 
 const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
@@ -43,6 +44,14 @@ export default function TournamentsLayout() {
               ? {
                   unstable_headerRightItems: () => [
                     {
+                      type: 'button' as const,
+                      label: t('mobile.tournaments.share', 'Share tournament'),
+                      accessibilityLabel: t('mobile.tournaments.share', 'Share tournament'),
+                      icon: { type: 'sfSymbol' as const, name: 'square.and.arrow.up' as const },
+                      tintColor: colors.accent,
+                      onPress: () => requestTournamentShare(p.id ?? ''),
+                    },
+                    {
                       type: 'menu' as const,
                       label: t('mobile.logs.more', 'More options'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
@@ -59,6 +68,8 @@ export default function TournamentsLayout() {
                 }
               : {
                   headerRight: () => (
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <HeaderButton sf="square.and.arrow.up" md="share" label={t('mobile.tournaments.share', 'Share tournament')} onPress={() => requestTournamentShare(p.id ?? '')} />
                     <MoreMenuButton
                       id={p.id ?? ''}
                       actions={[
@@ -66,6 +77,7 @@ export default function TournamentsLayout() {
                         { label: t('battleLogs.notes.title', 'Notes'), sf: 'note.text', onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
                       ]}
                     />
+                    </View>
                   ),
                 }),
           };

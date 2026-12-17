@@ -170,5 +170,7 @@
   "mobile.update.ready": "Pembaruan siap",
   "mobile.update.restart": "Mulai ulang",
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
-  "mobile.profile.versionUpdate": "Training Court {version} (pembaruan {update})"
+  "mobile.profile.versionUpdate": "Training Court {version} (pembaruan {update})",
+  "mobile.tournaments.share": "Bagikan turnamen",
+  "mobile.tournaments.shareFailed": "Gambar tidak dapat dibuat."
 }
