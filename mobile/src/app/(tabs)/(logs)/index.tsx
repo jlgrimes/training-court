@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDeleteLog, useLogList, usePrefetch } from '@/data/queries';
@@ -95,9 +95,9 @@ export default function LogsScreen() {
   return (
     <View style={styles.split}>
       <View style={[styles.sidebar, { width: Math.round(width * 0.42), borderRightColor: colors.border }]}>{list}</View>
-      <ScrollView style={styles.detail} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.detailContent}>
-        <SafeAreaView edges={['right']}>{current ? <LogDetailContent key={current} id={current} /> : null}</SafeAreaView>
-      </ScrollView>
+      <SafeAreaView edges={['top', 'bottom', 'right']} style={styles.detail}>
+        <View style={styles.detailContent}>{current ? <LogDetailContent key={current} id={current} inlineMatchup /> : null}</View>
+      </SafeAreaView>
     </View>
   );
 }
@@ -106,5 +106,5 @@ const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: 'row' },
   sidebar: { borderRightWidth: StyleSheet.hairlineWidth },
   detail: { flex: 1 },
-  detailContent: { paddingHorizontal: layout.gutter, paddingTop: space.sm, paddingBottom: layout.tabBarClearance },
+  detailContent: { flex: 1, paddingHorizontal: layout.gutter, paddingTop: space.sm, paddingBottom: space.xs },
 });

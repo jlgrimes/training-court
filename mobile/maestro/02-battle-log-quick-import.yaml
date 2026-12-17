@@ -16,6 +16,15 @@ name: Battle log one-tap import and view
     timeout: 10000
 - tapOn: "Dragapult versus Dragapult, win"
 - extendedWaitUntil:
-    visible: "Replay board"
+    visible: "All turns"
     timeout: 15000
-- assertVisible: "Edit decks"
+# Edit decks lives in the log page's more menu (three dots), with Notes.
+- tapOn: "More options"
+- extendedWaitUntil:
+    visible: "Edit decks"
+    timeout: 5000
+# The iOS system menu has no Cancel: tap outside it to dismiss.
+- tapOn:
+    point: "20%, 55%"
+- waitForAnimationToEnd
+- assertNotVisible: "Edit decks"

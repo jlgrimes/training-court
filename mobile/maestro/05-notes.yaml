@@ -1,4 +1,4 @@
-# Notes on a battle log and a tournament: read the demo note, edit it, save, see the new text.
+# Notes on a battle log and a tournament (three-dot menu -> Notes): read the demo note, edit it, see the new text.
 appId: app.trainingcourt.mobile
 name: Battle log and tournament notes
 ---
@@ -10,21 +10,36 @@ name: Battle log and tournament notes
     commands:
       - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "Open notes: Opp benched Fezandipiti.*"
+    visible: "More options"
     timeout: 20000
-- tapOn: "Open notes: Opp benched Fezandipiti.*"
+# The log page's more button (three dots) holds Edit decks and Notes; Notes opens the notes sheet.
+- tapOn: "More options"
 - extendedWaitUntil:
-    visible: ".* / 500"
+    visible: "Edit decks"
+    timeout: 5000
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: "Opp benched Fezandipiti.*"
     timeout: 10000
-# An existing note opens unfocused (reading first, like the website); tap into it to edit.
 - tapOn: "Opp benched Fezandipiti.*"
 - eraseText: 200
 - inputText: "Maestro note"
-- tapOn: "Save"
+- waitForAnimationToEnd
+# With the keyboard up the sheet grows to full height and Maestro can still report Save at its old spot: tap where it is now (top right).
+- tapOn:
+    point: "90%,8%"
+- waitForAnimationToEnd
+# Open the sheet again: the note was saved.
+- tapOn: "More options"
 - extendedWaitUntil:
-    visible: "Open notes: Maestro note"
+    visible: "Edit decks"
+    timeout: 5000
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: "Maestro note"
     timeout: 10000
 - takeScreenshot: notes-log
+- tapOn: "Cancel"
 - openLink: "trainingcourt://tournaments/demo-t-1"
 - runFlow:
     when:
@@ -32,6 +47,15 @@ name: Battle log and tournament notes
     commands:
       - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "Open notes: Day 2 was all Gardevoir.*"
+    visible: "More options"
     timeout: 20000
+# Tournament notes are no longer shown on the page: they open from the header three-dot menu.
+- tapOn: "More options"
+- extendedWaitUntil:
+    visible: "Notes"
+    timeout: 5000
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: "Day 2 was all Gardevoir.*"
+    timeout: 10000
 - takeScreenshot: notes-tournament

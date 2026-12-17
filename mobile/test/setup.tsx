@@ -7,6 +7,11 @@ jest.mock('@/ui/date-field', () => ({ DateField: require('./mocks/native-control
 jest.mock('@/ui/native-segmented', () => ({ NativeSegmented: require('./mocks/native-controls').NativeSegmented }));
 jest.mock('@/features/native-list', () => ({ NativeList: require('./mocks/native-controls').NativeList }));
 jest.mock('react-native-reanimated', () => require('./mocks/reanimated'));
+// Native sprites measure their source image (Image.getSize), which the jest-expo image loader mock can't answer.
+jest.mock('@/ui/pixel-sprite-native', () => {
+  const { View } = require('react-native');
+  return { spriteFit: () => 1, PixelSprite: ({ size, style }: { size: number; style?: object }) => <View style={[{ width: size, height: size }, style]} /> };
+});
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-clipboard', () => ({
   hasStringAsync: jest.fn(async () => false),

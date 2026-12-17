@@ -9,7 +9,8 @@ import type { DataSource } from '@/data/types';
 import { supabase } from '@/lib/supabase';
 
 /** Demo/sample data is a dev-build tool (simulator screenshots, design work). Release builds never expose it. */
-const DEMO_ALLOWED = __DEV__;
+// EXPO_PUBLIC_TC_DEMO=1 is set only for local simulator screenshot builds (release JS); store and device builds never set it.
+const DEMO_ALLOWED = __DEV__ || process.env.EXPO_PUBLIC_TC_DEMO === '1';
 
 type AuthState = {
   ready: boolean;

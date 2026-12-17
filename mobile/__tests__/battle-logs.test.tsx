@@ -4,14 +4,16 @@
  * functions), so the expected values below come from the same code path the website runs.
  */
 import { getBattleLogMetadataFromLog, logFormats, parseBattleLog } from '@training-court/core';
-import { screen, waitFor } from '@testing-library/react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
 
 import { DEMO_LOG } from '@/data/demo-log';
+import { showLogMenu } from '@/features/logs/log-detail';
+import { logMeta } from '@/features/logs/log-header';
 import { archetypeLabel } from '@/ui';
 
 import { renderApp, USER } from '../test/app';
 import { fake } from '../test/fake-supabase';
-import { pickDeck, press, pressLabel, pressText, type, waitForRoute, writesTo } from '../test/helpers';
+import { chooseFromActionSheet, layoutLogDetail, pickDeck, pressLabel, pressText, type, waitForRoute, writesTo } from '../test/helpers';
 import { nav } from '../test/nav';
 
 const ME = 'Bassoonboy135';
@@ -72,9 +74,10 @@ describe('import a battle log', () => {
     expect(nav.top.params.id).toBe(fake.rows('logs')[0].id);
 
     // Detail page shows the saved game.
-    // The saved log opens on the website's Replay (Beta) tab.
-    expect(await screen.findByLabelText('segment Replay (Beta)')).toBeTruthy();
-    expect(screen.getByText(new RegExp(logFormats[0] + ' · ' + (parsed.sections.length - 1) + ' turns'))).toBeTruthy();
+    // The saved log opens on the website's Replay tab.
+    expect(await screen.findByTestId('log-detail-body')).toBeTruthy();
+    // The meta line is the nav header's subtitle (the header isn't rendered in these tests).
+    expect(logMeta(fake.rows('logs')[0] as never, parsed)).toMatch(new RegExp(logFormats[0] + ' · ' + (parsed.sections.length - 1) + ' turns'));
   });
 
   test('saved username is preselected (case-insensitive like the website), format defaults to Standard', async () => {
@@ -139,7 +142,7 @@ describe('battle log list, detail, edit, delete', () => {
     expect(screen.getByText(/2 games/)).toBeTruthy();
     expect(screen.getByText(/Went first/)).toBeTruthy();
     // The list never downloads the raw log bodies (same as the website list).
-    expect(screen.queryByLabelText('segment Replay (Beta)')).toBeNull();
+    expect(screen.queryByTestId('log-detail-body')).toBeNull();
   });
 
   test('open a log: matchup, meta, notes and turn timeline', async () => {
@@ -148,11 +151,24 @@ describe('battle log list, detail, edit, delete', () => {
     await pressLabel(new RegExp('^' + archetypeLabel('dragapult') + ' versus ' + archetypeLabel('charizard,pidgeot')));
     await waitForRoute('/logs/[id]');
     expect(nav.top.params.id).toBe('log-b');
-    expect(await screen.findByText('misplayed T2')).toBeTruthy();
-    expect(screen.getByText(/Went second · Standard/)).toBeTruthy();
-    // Log tab: the turn-by-turn timeline.
-    await pressLabel('segment Log');
-    expect(await screen.findByText('Setup')).toBeTruthy();
+    expect(logMeta(fake.rows('logs').find((l) => l.id === 'log-b') as never, parsed)).toMatch(/Went second · Standard/);
+    // No tabs: the board and the log feed share the page; the whole log opens from "All turns".
+    expect(screen.queryByLabelText('segment Notes')).toBeNull();
+    await layoutLogDetail();
+    expect(await screen.findByTestId('replay-feed', {}, { timeout: 8000 })).toBeTruthy();
+    await pressLabel('All turns');
+    expect(await screen.findByText('Done')).toBeTruthy();
+    // More menu (three dots): Notes opens the notes sheet with the saved note; Edit decks opens the deck sheet.
+    const sheet = chooseFromActionSheet(1);
+    await act(async () => showLogMenu('log-b'));
+    await waitForRoute('/notes-edit');
+    expect(nav.top.params).toMatchObject({ kind: 'log', id: 'log-b' });
+    expect((await screen.findByLabelText('Notes')).props.value).toBe('misplayed T2');
+    sheet.mockRestore();
+    const decks = chooseFromActionSheet(0);
+    await act(async () => showLogMenu('log-b'));
+    await waitForRoute('/log-decks');
+    decks.mockRestore();
   });
 
   test('edit decks: same update as the website BattleLogEditButton, list updates', async () => {

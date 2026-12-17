@@ -1,10 +1,14 @@
 import { Stack } from 'expo-router';
+import { Platform } from 'react-native';
 
 import { HeaderButton } from '@/features/header-button';
+import { openLogDecks, openLogNotes } from '@/features/logs/log-detail';
+import { MoreMenuButton } from '@/features/logs/more-menu-button';
 import { importRequests } from '@/features/logs/import-events';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { useTheme } from '@/ui';
 import { t } from '@/i18n';
+
 
 // Every header option is static or comes from route params, so the native header is complete
 // before the screen's first frame (nothing is set from an effect after data loads).
@@ -13,7 +17,46 @@ export default function LogsLayout() {
   return (
     <Stack screenOptions={tabStackOptions(colors)}>
       <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), headerRight: () => <HeaderButton sf="plus" md="add" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} /> }} />
-      <Stack.Screen name="logs/[id]" options={detailScreenOptions('Battle log')} />
+      {/* Same native bar as the tournament detail (system back button, which morphs from the list on push, and the actions on the right: the more menu, Edit decks / Notes). Untitled on iOS: the matchup is the first row of the page, not a navigation title view (a custom title view zoomed and re-centered after the push on iOS 26). The back button is the system one, as on tournaments. */}
+      <Stack.Screen
+        name="logs/[id]"
+        options={({ route }) => {
+          const p = (route.params ?? {}) as { id?: string };
+          return {
+            ...detailScreenOptions(t('sidebar.tcg.battleLogs', 'Battle Logs')),
+            // iOS: the system UIMenu anchored to the three-dot bar button (it morphs into the glass list). Android: the Material dropdown menu anchored to the overflow button.
+            ...(Platform.OS === 'ios'
+              ? {
+                  unstable_headerRightItems: () => [
+                    {
+                      type: 'menu' as const,
+                      label: t('mobile.logs.more', 'More options'),
+                      accessibilityLabel: t('mobile.logs.more', 'More options'),
+                      icon: { type: 'sfSymbol' as const, name: 'ellipsis' as const },
+                      tintColor: colors.accent,
+                      menu: {
+                        items: [
+                          { type: 'action' as const, label: t('mobile.logs.editDecks', 'Edit decks'), icon: { type: 'sfSymbol' as const, name: 'pencil' as const }, onPress: () => openLogDecks(p.id ?? '') },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'sfSymbol' as const, name: 'note.text' as const }, onPress: () => openLogNotes(p.id ?? '') },
+                        ],
+                      },
+                    },
+                  ],
+                }
+              : {
+                  headerRight: () => (
+                    <MoreMenuButton
+                      id={p.id ?? ''}
+                      actions={[
+                        { label: t('mobile.logs.editDecks', 'Edit decks'), sf: 'pencil', onPress: () => openLogDecks(p.id ?? '') },
+                        { label: t('battleLogs.notes.title', 'Notes'), sf: 'note.text', onPress: () => openLogNotes(p.id ?? '') },
+                      ]}
+                    />
+                  ),
+                }),
+          };
+        }}
+      />
     </Stack>
   );
 }

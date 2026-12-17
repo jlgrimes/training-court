@@ -56,6 +56,7 @@ export function Screen({
       style={{ flex: 1, backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior={sheet ? 'never' : 'automatic'}
       keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
       contentContainerStyle={[sheet ? styles.sheetContainer : styles.container, keyboard > 0 && { paddingBottom: keyboard + space.xl }]}>

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import { HeaderButton } from '@/features/header-button';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
+import { MoreMenuButton } from '@/features/logs/more-menu-button';
 import { useTheme } from '@/ui';
 import { t } from '@/i18n';
 
@@ -21,7 +22,37 @@ export default function TournamentsLayout() {
           return {
             ...detailScreenOptions(t('mobile.tournaments.tournament', 'Tournament')),
             ...(Platform.OS === 'ios' ? { title: p.title ?? '' } : null),
-            headerRight: () => <HeaderButton sf="pencil" md="edit" label={t('mobile.tournaments.edit', 'Edit tournament')} onPress={() => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } })} />,
+            // Same three-dot more menu as the battle log: Edit tournament, Notes (notes open in the notes sheet).
+            // iOS: the system UIMenu anchored to the three-dot bar button (it morphs into the glass list). Android: the Material dropdown menu anchored to the overflow button.
+            ...(Platform.OS === 'ios'
+              ? {
+                  unstable_headerRightItems: () => [
+                    {
+                      type: 'menu' as const,
+                      label: t('mobile.logs.more', 'More options'),
+                      accessibilityLabel: t('mobile.logs.more', 'More options'),
+                      icon: { type: 'sfSymbol' as const, name: 'ellipsis' as const },
+                      tintColor: colors.accent,
+                      menu: {
+                        items: [
+                          { type: 'action' as const, label: t('mobile.tournaments.edit', 'Edit tournament'), icon: { type: 'sfSymbol' as const, name: 'pencil' as const }, onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'sfSymbol' as const, name: 'note.text' as const }, onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
+                        ],
+                      },
+                    },
+                  ],
+                }
+              : {
+                  headerRight: () => (
+                    <MoreMenuButton
+                      id={p.id ?? ''}
+                      actions={[
+                        { label: t('mobile.tournaments.edit', 'Edit tournament'), sf: 'pencil', onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
+                        { label: t('battleLogs.notes.title', 'Notes'), sf: 'note.text', onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
+                      ]}
+                    />
+                  ),
+                }),
           };
         }}
       />

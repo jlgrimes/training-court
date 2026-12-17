@@ -8,7 +8,6 @@ import type { Game, Round } from '@/data/types';
 import { NativeList } from '@/features/native-list';
 import { useIsSplit } from '@/features/split';
 import { Screen } from '@/features/screen';
-import { NotesCard } from '@/features/notes/notes-card';
 import { categoryLabel, matchEndLabel, nextRoundNumber, placementLabel } from '@/features/tournaments/labels';
 import { dateRangeLabel } from '@/lib/dates';
 import { archetypeLabel, archetypeParts, Button, DeckSprites, EmptyState, ErrorState, LoadingState, normalizeResult, radius, ROW_SPRITE, size, space, Text, useTheme } from '@/ui';
@@ -71,7 +70,6 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
   const heroWidth = pane - (split ? 0 : ins.left) - ins.right - 2 * LIST_MARGIN;
   const query = useTournament(id, game);
   const delRound = useDeleteRound(game, id);
-
   if (query.isPending || query.isError || !query.data) {
     return (
       <Screen edges={edges}>
@@ -112,7 +110,6 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
         <DeckSprites archetype={tournament.deck} size={size.sprite.md} overlap={0.5} />
       </View>
     </View>
-    <NotesCard notes={tournament.notes} target={{ kind: 'tournament', id: tournament.id }} />
     </View>
   );
 
@@ -141,6 +138,7 @@ export function TournamentDetail({ id, game, edges }: { id: string; game: Game; 
       }
     />
   );
+
 }
 
 const styles = StyleSheet.create({

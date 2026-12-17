@@ -10,6 +10,21 @@ export function turnLabel(frame: Pick<ReplayFrame, 'turnTitle'>) {
   return frame.turnTitle.replace(/'s Turn$/i, '');
 }
 
+/**
+ * The mini player's turn line: "Turn 1" as the title and whose turn it is under it ("comp0cker's turn"),
+ * read from the log's own heading ("Turn # 1 - comp0cker's Turn"). Setup has no player line.
+ */
+export function turnHeading(turnTitle: string, turnNumber?: number): { title: string; player: string | null } {
+  if (turnTitle.toLowerCase() === 'setup') return { title: t('mobile.replay.setup', 'Setup'), player: null };
+  // "Turn # 3 - Name's Turn" (numbered logs) or "Name's Turn" (the number then comes from counting turns).
+  const m = turnTitle.match(/^(?:Turn #\s*(\d+)\s*-\s*)?(.+?)(?:'s)? Turn$/i);
+  const n = m?.[1] ?? (turnNumber ? String(turnNumber) : null);
+  const name = m?.[2] ?? null;
+  if (n && name) return { title: t('mobile.replay.turnN', 'Turn {n}', { n }), player: t('mobile.replay.playersTurn', "{name}'s turn", { name }) };
+  if (name) return { title: t('mobile.replay.playersTurn', "{name}'s turn", { name }), player: null };
+  return { title: turnTitle, player: null };
+}
+
 export type TurnMarker = { sectionIndex: number; frameIndex: number; label: string; player: string; turnTitle: string };
 
 /** First frame of every turn (website getTurnMarkers). */
@@ -22,6 +37,18 @@ export function turnMarkers(frames: ReplayFrame[]): TurnMarker[] {
     out.push({ sectionIndex: f.sectionIndex, frameIndex: f.index, label: turnLabel(f), player: f.currentPlayer, turnTitle: f.turnTitle });
   }
   return out;
+}
+
+/** Fast forward: the first frame of the next turn, or the last frame when no turn follows. */
+export function nextTurnFrame(markers: Pick<TurnMarker, 'frameIndex'>[], index: number, count: number) {
+  const next = markers.find((m) => m.frameIndex > index);
+  return next ? next.frameIndex : Math.max(0, count - 1);
+}
+
+/** Rewind: the start of the current turn, or of the previous turn when already at a turn's start (0 at the very start). */
+export function prevTurnFrame(markers: Pick<TurnMarker, 'frameIndex'>[], index: number) {
+  const before = [...markers].reverse().find((m) => m.frameIndex < index);
+  return before ? before.frameIndex : 0;
 }
 
 /** Every distinct card that appears on a board, for the image lookup (website getKnownCards). */

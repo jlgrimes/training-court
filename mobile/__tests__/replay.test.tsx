@@ -1,17 +1,21 @@
 /**
- * Replay tab: the native replay viewer on the battle log page, driven by the shared replay engine
- * (packages/core/src/replay, the same code as the website's Replay (Beta) tab).
+ * Replay: the native replay viewer on the battle log page (board over a rolling log feed), driven by the shared replay engine
+ * (packages/core/src/replay, the same code as the website's Replay tab).
  */
 import { buildBattleLogReplay, parseBattleLog, replayCardKey } from '@training-court/core';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { DEMO_LOG } from '@/data/demo-log';
 import { cardImageUrl } from '@/features/replay/card-images';
-import { frameAt, groupHand, knownCards, nextFrame, turnLabel, turnMarkers } from '@/features/replay/replay-model';
+import { TransportHostContext } from '@/features/replay/replay-transport';
+import { FEED_ITEM } from '@/features/replay/replay-feed';
+import { ReplayPlayer } from '@/features/replay/replay-viewer';
+import { actionTitle, frameAt, groupHand, knownCards, nextFrame, nextTurnFrame, prevTurnFrame, turnHeading, turnLabel, turnMarkers } from '@/features/replay/replay-model';
 
 import { renderApp, USER } from '../test/app';
 import { fake } from '../test/fake-supabase';
-import { press, pressLabel } from '../test/helpers';
+import { layoutLogDetail, pressLabel } from '../test/helpers';
 
 const ME = 'Bassoonboy135';
 const parsed = parseBattleLog(DEMO_LOG, 'log-a', '2026-03-01T10:00:00Z', 'dragapult', 'gardevoir', ME, 'SVI-MEG', null);
@@ -20,11 +24,28 @@ const N = replay.frames.length;
 
 beforeEach(() => fake.reset());
 
+/** Fast forward / rewind jump by turn, so reaching either end takes a few presses. */
+async function pressUntilDisabled(label: string) {
+  for (let i = 0; i < N && !screen.getByLabelText(label).props.accessibilityState.disabled; i++) await pressLabel(label);
+}
+
 async function openLog() {
   const me = parsed.players.find((p) => p.name === ME)!;
   fake.seed('logs', [{ id: 'log-a', user: USER.id, archetype: 'dragapult', opp_archetype: 'gardevoir', result: me.result, turn_order: '1', format: 'SVI-MEG', decklist_id: null, notes: null, log: DEMO_LOG }]);
   await renderApp({ pathname: '/logs/[id]', params: { id: 'log-a' } });
+  await layoutLogDetail();
   expect(await screen.findByLabelText('Replay board', {}, { timeout: 8000 })).toBeTruthy();
+}
+
+const feedAt = () => screen.getByTestId('replay-feed').props.accessibilityValue.now as number;
+
+async function swipeFeedTo(i: number) {
+  const feed = screen.getByTestId('replay-feed');
+  await act(async () => {
+    fireEvent(feed, 'scrollBeginDrag', { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+    fireEvent.scroll(feed, { nativeEvent: { contentOffset: { x: 0, y: i * FEED_ITEM }, contentSize: { width: 360, height: N * FEED_ITEM }, layoutMeasurement: { width: 360, height: 150 } } });
+    fireEvent(feed, 'momentumScrollEnd', { nativeEvent: { contentOffset: { x: 0, y: i * FEED_ITEM } } });
+  });
 }
 
 describe('replay model', () => {
@@ -52,6 +73,17 @@ describe('replay model', () => {
     expect(nextFrame(4, 5)).toBeNull();
   });
 
+  test('fast forward jumps to the start of the next turn (last frame after the last turn); rewind goes back by turn', () => {
+    const markers = turnMarkers(replay.frames);
+    const starts = markers.map((m) => m.frameIndex);
+    expect(nextTurnFrame(markers, 0, N)).toBe(starts[1]);
+    expect(nextTurnFrame(markers, starts[1] + 1, N)).toBe(starts[2]);
+    expect(nextTurnFrame(markers, starts[starts.length - 1], N)).toBe(N - 1);
+    expect(prevTurnFrame(markers, starts[2] + 1)).toBe(starts[2]);
+    expect(prevTurnFrame(markers, starts[2])).toBe(starts[1]);
+    expect(prevTurnFrame(markers, 0)).toBe(0);
+  });
+
   test('card lookups: distinct known cards, grouped hand, website-relative art made absolute', () => {
     const cards = knownCards(replay);
     expect(cards.length).toBeGreaterThan(5);
@@ -64,65 +96,44 @@ describe('replay model', () => {
   });
 });
 
-describe('replay viewer', () => {
-  test('opens on the Replay (Beta) tab with the setup board and both players', async () => {
+describe('replay viewer (board over the log feed)', () => {
+  test('no tabs: the setup board, both players, and the feed on the first action', async () => {
     await openLog();
-    expect(screen.getByText('Frame 1/' + N)).toBeTruthy();
-    expect(screen.getByLabelText('segment Replay (Beta)').props.accessibilityState.selected).toBe(true);
+    expect(screen.queryByLabelText('segment Replay')).toBeNull();
     for (const p of parsed.players) expect(screen.getAllByText(p.name).length).toBeGreaterThan(0);
     expect(screen.getAllByText(replay.frames[0].event.title).length).toBeGreaterThan(0);
+    expect(feedAt()).toBe(1);
   });
 
-  test('step, jump to end and back to start', async () => {
+  test('swiping the feed scrubs the board, with a haptic per action', async () => {
+    await openLog();
+    const haptic = require('expo-haptics').selectionAsync as jest.Mock;
+    haptic.mockClear();
+    await swipeFeedTo(5);
+    expect(feedAt()).toBe(6);
+    expect(haptic).toHaveBeenCalled();
+    expect(screen.getAllByText(replay.frames[5].event.mulliganBonus ? /bonus cards/ : replay.frames[5].event.title).length).toBeGreaterThan(0);
+  });
+
+  test('the controls move the feed with the board: step, turn jumps (step icons) and play', async () => {
     await openLog();
     await pressLabel('Next');
-    expect(screen.getByText('Frame 2/' + N)).toBeTruthy();
-    expect(screen.getByText(replay.frames[1].event.mulliganBonus ? /bonus cards/ : replay.frames[1].event.title)).toBeTruthy();
+    expect(feedAt()).toBe(2);
     await pressLabel('Previous');
-    expect(screen.getByText('Frame 1/' + N)).toBeTruthy();
-    await pressLabel('End');
-    expect(screen.getByText('Frame ' + N + '/' + N)).toBeTruthy();
-    expect(screen.getByLabelText('Next').props.accessibilityState.disabled).toBe(true);
-    await pressLabel('Start');
-    expect(screen.getByText('Frame 1/' + N)).toBeTruthy();
+    expect(feedAt()).toBe(1);
+    await pressUntilDisabled('Fast forward');
+    expect(feedAt()).toBe(N);
+    await pressUntilDisabled('Rewind');
+    expect(feedAt()).toBe(1);
   });
 
-  test('turn chips jump to the first action of that turn', async () => {
+  test('speed toggles between 1x and 2x', async () => {
     await openLog();
-    const markers = turnMarkers(replay.frames);
-    const third = markers[Math.min(3, markers.length - 1)];
-    await press(screen.getByTestId('replay-turn-' + third.sectionIndex));
-    expect(screen.getByText('Frame ' + (third.frameIndex + 1) + '/' + N)).toBeTruthy();
-  });
-
-  test('timeline is adjustable for screen readers', async () => {
-    await openLog();
-    const timeline = screen.getByLabelText('Replay timeline');
-    expect(timeline.props.accessibilityValue).toEqual({ min: 1, max: N, now: 1 });
-    await act(async () => {
-      fireEvent(timeline, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
-    });
-    expect(screen.getByText('Frame 2/' + N)).toBeTruthy();
-  });
-
-  test('play advances on its own, pause stops it', async () => {
-    await openLog();
-    await pressLabel('Play');
-    await waitFor(() => expect(screen.getByText('Frame 2/' + N)).toBeTruthy(), { timeout: 8000 });
-    await pressLabel('Pause');
-    const shown = screen.getByText(/^Frame \d+\//).props.children;
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 1600));
-    });
-    expect(screen.getByText(/^Frame \d+\//).props.children).toBe(shown);
-  });
-
-  test('action details show the original log lines and how sure the reconstruction is', async () => {
-    await openLog();
-    await pressLabel('End');
-    await pressLabel(/^Action details: /);
-    expect(screen.getByText('Reconstruction evidence')).toBeTruthy();
-    expect(screen.getAllByText(/Observed|Inferred from the log|Ambiguous|Partial reconstruction/).length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Playback speed').props.accessibilityValue.text).toBe('1x');
+    await pressLabel('Playback speed');
+    expect(screen.getByLabelText('Playback speed').props.accessibilityValue.text).toBe('2x');
+    await pressLabel('Playback speed');
+    expect(screen.getByLabelText('Playback speed').props.accessibilityValue.text).toBe('1x');
   });
 
   test('card art comes from the website replay card lookup', async () => {
@@ -137,17 +148,60 @@ describe('replay viewer', () => {
 
   test("discard pile opens a sheet with that player's discards", async () => {
     await openLog();
-    await pressLabel('End');
+    await pressUntilDisabled('Fast forward');
     const last = replay.frames[N - 1].board.players[ME];
     await pressLabel(ME + ': Discard (' + last.discard.length + ')');
     expect(await screen.findByText(ME + ': Discard (' + last.discard.length + ')', {}, { timeout: 8000 })).toBeTruthy();
     if (last.discard.length) expect(screen.getAllByLabelText(last.discard[0].name).length).toBeGreaterThan(0);
   });
 
-  test('the Log tab still shows the turn-by-turn timeline', async () => {
+  test('All turns opens the whole turn-by-turn log in a sheet', async () => {
     await openLog();
-    await pressLabel('segment Log');
-    expect(await screen.findByText('Setup', {}, { timeout: 8000 })).toBeTruthy();
-    expect(screen.queryByLabelText('Replay board')).toBeNull();
+    await pressLabel('All turns');
+    expect(await screen.findByText('Done')).toBeTruthy();
+    expect(screen.getAllByText('Setup').length).toBeGreaterThan(1);
   });
 });
+
+/** iOS 26: the log page draws the Apple Music style transport itself, as a glass surface at its bottom (not in the tab bar). */
+describe('replay controls in the bottom surface of the log page', () => {
+  test('controls render once, in the page surface, and drive the player', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = await render(
+      <QueryClientProvider client={client}>
+        <TransportHostContext.Provider value>
+          <ReplayPlayer replay={replay} feed={{ height: 640, turns: parsed.sections }} />
+        </TransportHostContext.Provider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(screen.getAllByLabelText('Play')).toHaveLength(1));
+    // Apple Music style: the controls grouped, then the turn ("Turn 1", whose turn); no scrubber, no action text, no frame counter, no single-step buttons.
+    expect(screen.queryByLabelText('Replay timeline')).toBeNull();
+    expect(screen.getByLabelText(turnHeading(replay.frames[0].turnTitle).title)).toBeTruthy();
+    expect(screen.queryByText('1/' + N)).toBeNull();
+    expect(screen.queryByLabelText('Next')).toBeNull();
+    expect(screen.queryByLabelText('Previous')).toBeNull();
+    expect(screen.getAllByLabelText('Rewind')).toHaveLength(1);
+    expect(screen.getByLabelText('Rewind')).toBeDisabled();
+    // The speed button reads 1x and toggles to 2x and back.
+    expect(screen.getByLabelText('Playback speed')).toHaveAccessibilityValue({ text: '1x' });
+    await pressLabel('Playback speed');
+    expect(screen.getByLabelText('Playback speed')).toHaveAccessibilityValue({ text: '2x' });
+    expect(screen.getByText('2x')).toBeTruthy();
+    await pressLabel('Playback speed');
+    expect(screen.getByLabelText('Playback speed')).toHaveAccessibilityValue({ text: '1x' });
+    // Fast forward jumps to the next turn, so rewind comes alive.
+    await pressLabel('Fast forward');
+    expect(screen.getByLabelText('Rewind')).not.toBeDisabled();
+    const markers = turnMarkers(replay.frames);
+    const turn = turnHeading(replay.frames[markers[1].frameIndex].turnTitle, markers.slice(0, 2).filter((m) => m.turnTitle.toLowerCase() !== 'setup').length);
+    expect(turn.title).toBe('Turn 1');
+    expect(screen.getByLabelText(turn.title + ', ' + turn.player)).toBeTruthy();
+    expect(screen.queryByTestId('replay-turn-0')).toBeNull();
+    // The surface belongs to the log page, so leaving the log (unmounting it) takes the controls with it.
+    expect(screen.getByTestId('replay-controls-surface')).toBeTruthy();
+    await view.unmount();
+    expect(screen.queryByLabelText('Play')).toBeNull();
+  });
+});
+

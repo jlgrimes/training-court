@@ -41,7 +41,11 @@ name: Tournament create, round add/edit, deck edit
 - extendedWaitUntil:
     visible: "0-0-1"
     timeout: 15000
-# Tournament deck edit.
+# Tournament deck edit: Edit tournament lives in the header three-dot menu, with Notes.
+- tapOn: "More options"
+- extendedWaitUntil:
+    visible: "Edit tournament"
+    timeout: 5000
 - tapOn: "Edit tournament"
 - extendedWaitUntil:
     visible: "Edit tournament"

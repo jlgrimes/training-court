@@ -3,13 +3,14 @@
  * (website TournamentNotesDialog, tournaments.notes). Both are visible on their detail pages and editable.
  */
 import { tournamentFormats } from '@training-court/core';
-import { screen } from '@testing-library/react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
 
 import { DEMO_LOG } from '@/data/demo-log';
+import { showLogMenu } from '@/features/logs/log-detail';
 
 import { renderApp, USER } from '../test/app';
 import { fake } from '../test/fake-supabase';
-import { pressLabel, pressText, type, waitForRoute, writesTo } from '../test/helpers';
+import { chooseFromActionSheet, pressLabel, pressText, type, waitForRoute, writesTo } from '../test/helpers';
 import { nav } from '../test/nav';
 
 beforeEach(() => fake.reset());
@@ -19,31 +20,31 @@ const seedLog = (notes: string | null) =>
 const seedTournament = (notes: string | null) =>
   fake.seed('tournaments', [{ id: 't-1', user: USER.id, name: 'Vegas', date_from: '2026-03-14', date_to: '2026-03-15', category: 'regional', placement: null, format: tournamentFormats[0], notes, deck: 'dragapult' }]);
 
-describe('battle log notes', () => {
-  test('saved notes show on the log page', async () => {
+describe('battle log notes from the more menu', () => {
+  test('Notes in the log more menu opens the notes sheet with the saved note', async () => {
     seedLog('Watch for Budew T1');
     await renderApp({ pathname: '/logs/[id]', params: { id: 'log-a' } });
-    expect(await screen.findByText('Watch for Budew T1')).toBeTruthy();
-    expect(screen.getByLabelText('Open notes: Watch for Budew T1')).toBeTruthy();
-  });
-
-  test('add a note: same update as the website Notes dialog, shown right away', async () => {
-    seedLog(null);
-    await renderApp({ pathname: '/logs/[id]', params: { id: 'log-a' } });
-    expect(await screen.findByText('Add a note')).toBeTruthy();
-    await pressLabel('Open notes');
+    await screen.findByTestId('log-detail-body', {}, { timeout: 8000 });
+    const menu = chooseFromActionSheet(1);
+    await act(async () => showLogMenu('log-a'));
     await waitForRoute('/notes-edit');
-    expect(nav.top.params).toEqual({ kind: 'log', id: 'log-a' });
-    await type(await screen.findByLabelText('Notes'), 'Mulligan twice, still won');
-    expect(screen.getByText('25 / 500')).toBeTruthy();
-    await pressText('Save');
-    await waitForRoute('/logs/[id]');
-    const [update] = writesTo('logs', 'update');
-    expect(update.values).toEqual({ notes: 'Mulligan twice, still won' });
-    expect(update.filters).toEqual([['id', 'log-a']]);
-    expect(await screen.findByText('Mulligan twice, still won')).toBeTruthy();
+    menu.mockRestore();
+    const input = await screen.findByLabelText('Notes');
+    expect(input.props.value).toBe('Watch for Budew T1');
+    expect(input.props.maxLength).toBe(500);
   });
 
+  test('saving from the sheet writes the same update as the website Notes dialog', async () => {
+    seedLog(null);
+    await renderApp({ pathname: '/notes-edit', params: { kind: 'log', id: 'log-a' } });
+    await type(await screen.findByLabelText('Notes'), 'Mulligan twice, still won');
+    await pressText('Save');
+    await waitFor(() => expect(writesTo('logs', 'update')).toHaveLength(1));
+    expect(writesTo('logs', 'update')[0].values).toEqual({ notes: 'Mulligan twice, still won' });
+  });
+});
+
+describe('battle log notes sheet', () => {
   test('editing keeps the 500-character limit and Save stays off until something changes', async () => {
     seedLog('old');
     await renderApp({ pathname: '/notes-edit', params: { kind: 'log', id: 'log-a' } });
@@ -66,11 +67,14 @@ describe('battle log notes', () => {
 });
 
 describe('tournament notes', () => {
-  test('notes show on the tournament page and save like the website TournamentNotesDialog', async () => {
+  test('notes are not on the tournament page; the Notes sheet saves like the website TournamentNotesDialog', async () => {
     seedTournament('Day 2: lots of Gardevoir');
     await renderApp({ pathname: '/tournaments/[id]', params: { id: 't-1' } });
-    expect(await screen.findByText('Day 2: lots of Gardevoir')).toBeTruthy();
-    await pressLabel('Open notes: Day 2: lots of Gardevoir');
+    await screen.findByText('Add round 1');
+    // Notes no longer show on the tournament page; they open from the more menu (Notes) as a sheet.
+    expect(screen.queryByText('Day 2: lots of Gardevoir')).toBeNull();
+    expect(screen.queryByLabelText(/^Open notes/)).toBeNull();
+    await act(async () => nav.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: 't-1' } }));
     await waitForRoute('/notes-edit');
     expect(nav.top.params).toEqual({ kind: 'tournament', id: 't-1' });
     const input = await screen.findByLabelText('Notes');
@@ -81,6 +85,7 @@ describe('tournament notes', () => {
     const [update] = writesTo('tournaments', 'update');
     expect(update.values).toEqual({ notes: 'Day 2: lots of Gardevoir. Tech Budew.' });
     expect(update.filters).toEqual([['id', 't-1']]);
-    expect(await screen.findByText('Day 2: lots of Gardevoir. Tech Budew.')).toBeTruthy();
+    await screen.findByText('Add round 1');
+    expect(screen.queryByText('Day 2: lots of Gardevoir. Tech Budew.')).toBeNull();
   });
 });

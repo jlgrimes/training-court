@@ -11,6 +11,7 @@ import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
+import { UpdatePrompt } from '@/features/update-prompt';
 import { usesPagedLogs } from '@/data/paging';
 import { logPagesQuery } from '@/data/queries';
 import { fontAssets, radius, useTheme } from '@/ui';
@@ -93,12 +94,13 @@ function RootNavigator() {
           <Stack.Screen name="log-decks" options={sheet([0.5, 1])} />
           <Stack.Screen name="tournament-edit" options={sheet([1])} />
           <Stack.Screen name="round-edit" options={sheet([0.7, 1])} />
-          <Stack.Screen name="notes-edit" options={sheet([0.6, 1])} />
+          <Stack.Screen name="notes-edit" options={sheet([1])} />
         </Stack.Protected>
         <Stack.Protected guard={!userId}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
+      <UpdatePrompt />
       <StatusBar style="auto" />
     </ThemeProvider>
   );

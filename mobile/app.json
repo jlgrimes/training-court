@@ -2,7 +2,7 @@
   "expo": {
     "name": "Training Court",
     "slug": "training-court",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "trainingcourt",
@@ -29,7 +29,7 @@
       "supportsTablet": false,
       "icon": "./assets/training-court.icon",
       "appleTeamId": "MR26CCZ496",
-      "buildNumber": "9",
+      "buildNumber": "11",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
