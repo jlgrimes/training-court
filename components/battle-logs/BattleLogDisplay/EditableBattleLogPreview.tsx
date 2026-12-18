@@ -1,8 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { BattleLogPreview, BattleLogPreviewProps } from "./BattleLogPreview";
-import { TrashIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { BattleLogDeleteButton } from "./BattleLogEdit/BattleLogDeleteButton";
 import { BattleLogEditButton } from "./BattleLogEdit/BattleLogEditButton";
 
@@ -27,7 +25,9 @@ export const EditableBattleLogPreview = (props: EditableBattleLogPreviewProps) =
       </div>
       <BattleLogEditButton isEditing={props.isEditing} log={props.battleLog} userId={props.userId} currentPlayer={(props.battleLog.players[0].name.toLowerCase() === props.currentUserScreenName?.toLowerCase()) ? props.battleLog.players[0] : props.battleLog.players[1]}
         shouldDisable={userIsNotInTheBattleLog} />
-      <BattleLogDeleteButton isEditing={props.isEditing} logId={props.battleLog.id} />
+      {props.isEditing && (
+        <BattleLogDeleteButton logId={props.battleLog.id} userId={props.userId} iconOnly />
+      )}
     </div>
   )
 }

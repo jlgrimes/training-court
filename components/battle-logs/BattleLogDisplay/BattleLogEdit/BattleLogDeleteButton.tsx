@@ -1,70 +1,98 @@
 'use client';
 
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { T, useGT } from 'gt-react';
+import { TrashIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { useToast } from "@/components/ui/use-toast";
-import { cn } from "@/lib/utils";
-import { createClient } from "@/utils/supabase/client";
-import { TrashIcon } from "lucide-react";
-import { useCallback } from "react";
+} from '@/components/ui/dialog';
+import { useToast } from '@/components/ui/use-toast';
+import { createClient } from '@/utils/supabase/client';
 
 interface BattleLogDeleteButtonProps {
-  isEditing: boolean;
   logId: string;
+  userId: string;
+  iconOnly?: boolean;
 }
 
-export const BattleLogDeleteButton = (props: BattleLogDeleteButtonProps) => {
+export function BattleLogDeleteButton({ logId, userId, iconOnly }: BattleLogDeleteButtonProps) {
+  const [open, setOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
-  
-  const handleDeleteTournament = useCallback(async () => {
-    const supabase = createClient();
-    const { error } = await supabase.from('logs').delete().eq('id', props.logId);
+  const gt = useGT();
+  const label = gt('Delete match', { $id: 'battleLogs.delete.action' });
 
-    if (error) {
+  const deleteMatch = async () => {
+    if (isDeleting) return;
+    setIsDeleting(true);
+
+    try {
+      const { data, error } = await createClient()
+        .from('logs')
+        .delete()
+        .eq('id', logId)
+        .eq('user', userId)
+        .select('id')
+        .maybeSingle();
+
+      if (error || !data) {
+        throw error ?? new Error('No match was deleted');
+      }
+
+      // Reload the list so all its cached pages and account stats use the new data.
+      window.location.replace('/ptcg/logs');
+    } catch {
+      setIsDeleting(false);
       toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong with deleting the log.",
-        description: error.message,
-      })
-    } else {
-      window.location.href = '/ptcg/logs';
+        variant: 'destructive',
+        title: gt('Could not delete the match.', { $id: 'battleLogs.delete.error' }),
+      });
     }
-  }, [toast]);
+  };
 
   return (
-    <Dialog>
-      <DialogTrigger disabled={!props.isEditing} className={
-        cn(
-          "absolute right-2 transition-opacity ease-in duration-75",
-          !props.isEditing && 'hidden',
-        )
-      }>
-        <TrashIcon className="h-4 w-4" />
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (!isDeleting) setOpen(nextOpen);
+    }}>
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant={iconOnly ? 'ghost' : 'outline'}
+          size={iconOnly ? 'icon' : 'sm'}
+          className={iconOnly ? 'absolute right-0' : undefined}
+          aria-label={iconOnly ? label : undefined}
+          title={iconOnly ? label : undefined}
+        >
+          <TrashIcon className="h-4 w-4" aria-hidden="true" />
+          {!iconOnly && <span className="ml-2">{label}</span>}
+        </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent aria-busy={isDeleting}>
         <DialogHeader>
-          <DialogTitle>Delete log</DialogTitle>
+          <DialogTitle>{label}</DialogTitle>
+          <DialogDescription>
+            <T id="battleLogs.delete.description">This will permanently delete this match and its notes from your account.</T>
+          </DialogDescription>
         </DialogHeader>
-          <p>
-            Are you sure you want to delete this log?
-          </p>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant={'secondary'}>Cancel</Button>
+            <Button type="button" variant="secondary" disabled={isDeleting}>
+              <T id="common.cancel">Cancel</T>
+            </Button>
           </DialogClose>
-          <DialogClose asChild>
-            <Button variant={'destructive'} onClick={handleDeleteTournament}>Yes, delete</Button>
-          </DialogClose>
+          <Button type="button" variant="destructive" onClick={deleteMatch} disabled={isDeleting}>
+            {label}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
