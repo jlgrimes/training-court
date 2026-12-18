@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   getAuthRedirectBaseUrl,
+  getAuthRequestUrl,
   logAuthError,
 } from "@/utils/auth";
 import {
@@ -37,7 +38,7 @@ const hasActiveSession = async (
 };
 
 export async function POST(request: Request) {
-  const requestUrl = new URL(request.url);
+  const requestUrl = getAuthRequestUrl(request);
   const baseUrl = getAuthRedirectBaseUrl(requestUrl);
   const expiredLinkRedirect = () => redirectTo(baseUrl, EXPIRED_LINK_PATH);
 

@@ -1,4 +1,12 @@
-import { getSafeRedirectPath, getSiteUrl } from "@/utils/auth";
+/**
+ * @jest-environment node
+ */
+import {
+  getAuthRedirectBaseUrl,
+  getAuthRequestUrl,
+  getSafeRedirectPath,
+  getSiteUrl,
+} from "@/utils/auth";
 
 describe("auth URL utilities", () => {
   const originalEnvironment = process.env;
@@ -9,6 +17,7 @@ describe("auth URL utilities", () => {
     delete process.env.NEXT_PUBLIC_BASE_URL;
     delete process.env.NEXT_PUBLIC_VERCEL_URL;
     delete process.env.VERCEL_URL;
+    delete process.env.VERCEL_ENV;
   });
 
   afterAll(() => {
@@ -40,6 +49,98 @@ describe("auth URL utilities", () => {
     expect(getSafeRedirectPath("/home", "/reset-password")).toBe("/home");
     expect(getSafeRedirectPath("https://evil.example", "/reset-password")).toBe(
       "/reset-password",
+    );
+  });
+
+  it("keeps an auth redirect on www when the configured site URL is the apex", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://trainingcourt.app/";
+
+    const request = new Request("https://training-court.vercel.app/auth/confirm/verify", {
+      headers: {
+        "x-forwarded-host": "www.trainingcourt.app",
+        "x-forwarded-proto": "https",
+        host: "training-court.vercel.app",
+      },
+    });
+
+    expect(getAuthRequestUrl(request).origin).toBe("https://www.trainingcourt.app");
+    expect(getAuthRedirectBaseUrl(getAuthRequestUrl(request))).toBe(
+      "https://www.trainingcourt.app",
+    );
+  });
+
+  it("stays on the apex when the browser requested the apex", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.trainingcourt.app";
+
+    const request = new Request("https://training-court.vercel.app/auth/confirm/verify", {
+      headers: {
+        "x-forwarded-host": "trainingcourt.app",
+        "x-forwarded-proto": "https",
+      },
+    });
+
+    expect(getAuthRedirectBaseUrl(getAuthRequestUrl(request))).toBe(
+      "https://trainingcourt.app",
+    );
+  });
+
+  it("does not redirect the internal deployment host to the apex or to vercel.app", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://trainingcourt.app";
+    process.env.VERCEL_URL = "training-court.vercel.app";
+    process.env.VERCEL_ENV = "production";
+
+    const request = new Request(
+      "https://training-court.vercel.app/auth/confirm/verify?token_hash=abc",
+    );
+
+    expect(getAuthRedirectBaseUrl(getAuthRequestUrl(request))).toBe(
+      "https://www.trainingcourt.app",
+    );
+    expect(getAuthRequestUrl(request).search).toBe("?token_hash=abc");
+  });
+
+  it("ignores a spoofed forwarded host", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://trainingcourt.app";
+
+    const request = new Request("https://training-court.vercel.app/reset-password", {
+      headers: {
+        "x-forwarded-host": "evil.example",
+        "x-forwarded-proto": "https",
+      },
+    });
+
+    expect(getAuthRedirectBaseUrl(getAuthRequestUrl(request))).toBe(
+      "https://www.trainingcourt.app",
+    );
+  });
+
+  it("keeps local auth redirects on the local origin", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://trainingcourt.app";
+
+    const request = new Request("http://localhost:3000/auth/callback?code=abc");
+
+    expect(getAuthRedirectBaseUrl(getAuthRequestUrl(request))).toBe(
+      "http://localhost:3000",
+    );
+  });
+
+  it("stays on a preview deployment host", () => {
+    process.env.VERCEL_ENV = "preview";
+    process.env.VERCEL_URL = "training-court-git-reset.vercel.app";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://trainingcourt.app";
+
+    const request = new Request(
+      "https://training-court-git-reset.vercel.app/auth/confirm/verify",
+      {
+        headers: {
+          "x-forwarded-host": "training-court-git-reset.vercel.app",
+          "x-forwarded-proto": "https",
+        },
+      },
+    );
+
+    expect(getAuthRedirectBaseUrl(getAuthRequestUrl(request))).toBe(
+      "https://training-court-git-reset.vercel.app",
     );
   });
 });

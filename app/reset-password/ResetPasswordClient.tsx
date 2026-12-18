@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useRecoilValue } from 'recoil';
-import { userAtom, authLoadingAtom } from '@/app/recoil/atoms/user';
 import { createClient } from '@/utils/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -14,21 +12,13 @@ import { TranslatedText } from '@/components/general-translation/TranslatedText'
 
 export function ResetPasswordClient({ initialMessage }: { initialMessage?: string }) {
   const router = useRouter();
-  const user = useRecoilValue(userAtom);
-  const authLoading = useRecoilValue(authLoadingAtom);
   const [message, setMessage] = useState(initialMessage);
   const [pending, setPending] = useState(false);
 
-  // The recovery link lands here with a session established by /auth/callback;
-  // without one the link was invalid or expired.
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/forgot-password?message=invalid-reset-link');
-    }
-  }, [authLoading, user, router]);
-
-  if (authLoading || !user) return null;
-
+  // The server page already verified the recovery session with getUser().
+  // Gating this form on Recoil auth state bounces a valid session: auth loading
+  // finishes before userAtom is set, or the cookie is not visible to the
+  // client yet, and the effect sends the person to the expired-link page.
   const handleSubmitNewPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPending(true);

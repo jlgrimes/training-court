@@ -3,6 +3,7 @@
  */
 import { GET as callbackGET } from "@/app/auth/callback/route";
 import { POST as confirmPOST } from "@/app/auth/confirm/verify/route";
+import { config as middlewareConfig } from "@/middleware";
 
 const mockExchangeCodeForSession = jest.fn();
 const mockVerifyOtp = jest.fn();
@@ -26,15 +27,33 @@ jest.mock("../../utils/supabase/server", () => ({
 // Simulates production behind the proxy, where route handlers see the
 // internal deployment host instead of the public domain.
 const INTERNAL_ORIGIN = "https://training-court.vercel.app";
-const SITE = "https://trainingcourt.app";
-const EXPIRED = SITE + "/forgot-password?error=link_expired";
+const CONFIGURED_APEX = "https://trainingcourt.app";
+const CANONICAL = "https://www.trainingcourt.app";
+const EXPIRED = CANONICAL + "/forgot-password?error=link_expired";
+
+const requestOnHost = (url: string, host: string, init: RequestInit = {}) => {
+  const request = new Request(url, init);
+  const headers = new Headers(request.headers);
+  headers.set("x-forwarded-host", host);
+  headers.set("x-forwarded-proto", "https");
+  return new Request(request, { headers });
+};
 
 describe("auth email link routes", () => {
+  it("refreshes the recovery session on /reset-password", () => {
+    expect(middlewareConfig.matcher).toContain("/reset-password/:path*");
+  });
+
   const originalEnvironment = process.env;
   let consoleError: jest.SpyInstance;
 
   beforeEach(() => {
-    process.env = { ...originalEnvironment, NEXT_PUBLIC_SITE_URL: SITE + "/" };
+    process.env = {
+      ...originalEnvironment,
+      NEXT_PUBLIC_SITE_URL: CONFIGURED_APEX + "/",
+    };
+    delete process.env.VERCEL_URL;
+    delete process.env.VERCEL_ENV;
     mockExchangeCodeForSession.mockReset();
     mockVerifyOtp.mockReset();
     mockGetUser.mockReset();
@@ -60,7 +79,29 @@ describe("auth email link routes", () => {
       );
 
       expect(response.status).toBe(307);
-      expect(response.headers.get("location")).toBe(SITE + "/reset-password");
+      expect(response.headers.get("location")).toBe(CANONICAL + "/reset-password");
+      expect(createClientCalls[0]?.[0]).toBe(response);
+    });
+
+    it("keeps the code exchange on www when the apex site URL is configured", async () => {
+      mockExchangeCodeForSession.mockImplementation(async () => {
+        const response = createClientCalls[0]?.[0] as Response & {
+          cookies: { set: (name: string, value: string) => void };
+        };
+        response.cookies.set("sb-access-token", "recovered-session");
+        return { error: null };
+      });
+
+      const response = await callbackGET(
+        requestOnHost(
+          INTERNAL_ORIGIN + "/auth/callback?code=abc&next=/reset-password",
+          "www.trainingcourt.app",
+        ),
+      );
+
+      expect(response.headers.get("location")).toBe(CANONICAL + "/reset-password");
+      expect(response.cookies.get("sb-access-token")?.value).toBe("recovered-session");
+      expect(createClientCalls[0]?.[0]).toBe(response);
     });
 
     it("redirects to the expired-link page when the exchange returns an error", async () => {
@@ -74,6 +115,7 @@ describe("auth email link routes", () => {
 
       expect(response.status).toBe(307);
       expect(response.headers.get("location")).toBe(EXPIRED);
+      expect(createClientCalls[0]?.[0]).not.toBe(response);
     });
 
     it("redirects to the expired-link page instead of a 500 when the exchange throws", async () => {
@@ -114,7 +156,7 @@ describe("auth email link routes", () => {
         ),
       );
 
-      expect(response.headers.get("location")).toBe(SITE + "/home");
+      expect(response.headers.get("location")).toBe(CANONICAL + "/home");
     });
 
     it("falls back to the request origin on localhost when no site URL is configured", async () => {
@@ -182,10 +224,88 @@ describe("auth email link routes", () => {
       });
       expect(mockVerifyOtp).toHaveBeenCalledTimes(1);
       expect(response.status).toBe(303);
-      expect(response.headers.get("location")).toBe(SITE + "/reset-password");
+      expect(response.headers.get("location")).toBe(CANONICAL + "/reset-password");
       // Session cookies are written onto the same redirect the browser follows.
       expect(createClientCalls[0]?.[0]).toBe(response);
       expect(mockGetUser).not.toHaveBeenCalled();
+    });
+
+    it("stays on www and keeps the session cookie when the configured site URL is the apex", async () => {
+      mockVerifyOtp.mockImplementation(async () => {
+        const response = createClientCalls[0]?.[0] as Response & {
+          cookies: { set: (name: string, value: string) => void };
+        };
+        response.cookies.set("sb-access-token", "recovery-session");
+        return { error: null };
+      });
+
+      const response = await confirmPOST(
+        requestOnHost(
+          INTERNAL_ORIGIN + "/auth/confirm/verify",
+          "www.trainingcourt.app",
+          {
+            method: "POST",
+            body: new URLSearchParams({
+              token_hash: "hash123",
+              type: "recovery",
+              next: "/reset-password",
+            }),
+          },
+        ),
+      );
+
+      const location = response.headers.get("location");
+      expect(response.status).toBe(303);
+      expect(location).toBe(CANONICAL + "/reset-password");
+      expect(new URL(location!).host).toBe("www.trainingcourt.app");
+      expect(response.cookies.get("sb-access-token")?.value).toBe("recovery-session");
+      expect(createClientCalls[0]?.[0]).toBe(response);
+    });
+
+    it("stays on the apex when that is the host that handled the request", async () => {
+      mockVerifyOtp.mockResolvedValue({ error: null });
+
+      const response = await confirmPOST(
+        requestOnHost(
+          INTERNAL_ORIGIN + "/auth/confirm/verify",
+          "trainingcourt.app",
+          {
+            method: "POST",
+            body: new URLSearchParams({
+              token_hash: "hash123",
+              type: "recovery",
+              next: "/reset-password",
+            }),
+          },
+        ),
+      );
+
+      expect(response.headers.get("location")).toBe(
+        CONFIGURED_APEX + "/reset-password",
+      );
+    });
+
+    it("does not follow a spoofed forwarded host", async () => {
+      mockVerifyOtp.mockResolvedValue({ error: null });
+
+      const response = await confirmPOST(
+        requestOnHost(
+          INTERNAL_ORIGIN + "/auth/confirm/verify",
+          "evil.example",
+          {
+            method: "POST",
+            body: new URLSearchParams({
+              token_hash: "hash123",
+              type: "recovery",
+              next: "/reset-password",
+            }),
+          },
+        ),
+      );
+
+      const location = response.headers.get("location") ?? "";
+      expect(location).toBe(CANONICAL + "/reset-password");
+      expect(location).not.toContain("evil.example");
     });
 
     it("defaults a recovery confirmation to /reset-password when next is missing", async () => {
@@ -195,7 +315,7 @@ describe("auth email link routes", () => {
         postConfirm({ token_hash: "hash123", type: "recovery" }),
       );
 
-      expect(response.headers.get("location")).toBe(SITE + "/reset-password");
+      expect(response.headers.get("location")).toBe(CANONICAL + "/reset-password");
     });
 
     it("defaults signup, email, and magic link confirmations to /home", async () => {
@@ -211,7 +331,7 @@ describe("auth email link routes", () => {
           token_hash: "hash123",
           type,
         });
-        expect(response.headers.get("location")).toBe(SITE + "/home");
+        expect(response.headers.get("location")).toBe(CANONICAL + "/home");
       }
     });
 
@@ -229,7 +349,7 @@ describe("auth email link routes", () => {
           postConfirm({ token_hash: "hash123", type: "recovery", next }),
         );
 
-        expect(response.headers.get("location")).toBe(SITE + "/reset-password");
+        expect(response.headers.get("location")).toBe(CANONICAL + "/reset-password");
       }
     });
 
@@ -244,7 +364,7 @@ describe("auth email link routes", () => {
         }),
       );
 
-      expect(response.headers.get("location")).toBe(SITE + "/home?welcome=1");
+      expect(response.headers.get("location")).toBe(CANONICAL + "/home?welcome=1");
     });
 
     it("redirects to the expired-link page when verification returns an error and no session exists", async () => {
@@ -285,7 +405,7 @@ describe("auth email link routes", () => {
       );
 
       expect(response.status).toBe(303);
-      expect(response.headers.get("location")).toBe(SITE + "/reset-password");
+      expect(response.headers.get("location")).toBe(CANONICAL + "/reset-password");
       expect(response).toBe(createClientCalls[0]?.[0]);
     });
 
@@ -328,7 +448,7 @@ describe("auth email link routes", () => {
         postConfirm({ token_hash: "hash123", type: "recovery", next: "/reset-password" }),
       );
 
-      expect(response.headers.get("location")).toBe(SITE + "/reset-password");
+      expect(response.headers.get("location")).toBe(CANONICAL + "/reset-password");
       expect(response).toBe(createClientCalls.at(-1)?.[0]);
     });
 

@@ -10,6 +10,8 @@ export const config = {
   // used. Public marketing pages and framework/static requests skip Supabase.
   // `/auth/confirm` and `/auth/confirm/verify` are public: this middleware only
   // refreshes a session cookie and does not require anyone to already be signed in.
+  // `/reset-password` reads that recovery session on the server. Without a
+  // refresh here, a Server Component cannot persist a rotated cookie.
   matcher: [
     '/admin/:path*',
     '/api/:path*',
@@ -20,6 +22,7 @@ export const config = {
     '/pocket/:path*',
     '/preferences/:path*',
     '/ptcg/:path*',
+    '/reset-password/:path*',
     '/stats/:path*',
     '/tournaments/:path*',
   ],

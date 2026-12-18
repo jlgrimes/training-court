@@ -73,7 +73,7 @@ Password recovery uses a confirmation page at `/auth/confirm`. Opening the email
 3. Start the app with `npm run dev`, request a reset from `/forgot-password`, and open the delivered email.
 4. On the confirmation page, click Continue, then enter and confirm a new password. The app signs out the recovery session and returns to login so the new password can be verified immediately.
 
-For cross-device reset links, set the Supabase recovery email template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`. For production, set `NEXT_PUBLIC_SITE_URL=https://trainingcourt.app` in the deployed app and configure the matching Supabase site URL and redirect URLs.
+For cross-device reset links, set the Supabase recovery email template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`. For production, set `NEXT_PUBLIC_SITE_URL=https://www.trainingcourt.app` and configure that same origin as the Supabase site URL. The apex host 308-redirects to www; auth completions stay on the host that handled the request so the recovery session cookie is not dropped.
 
 ### Feedback email migration
 

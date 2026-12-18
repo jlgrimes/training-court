@@ -1,6 +1,7 @@
 import { createClient } from "@/utils/supabase/server";
 import {
   getAuthRedirectBaseUrl,
+  getAuthRequestUrl,
   getSafeRedirectPath,
   logAuthError,
 } from "@/utils/auth";
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   // The `/auth/callback` route is required for the server-side auth flow implemented
   // by the SSR package. It exchanges an auth code for the user's session.
   // https://supabase.com/docs/guides/auth/server-side/nextjs
-  const requestUrl = new URL(request.url);
+  const requestUrl = getAuthRequestUrl(request);
   const baseUrl = getAuthRedirectBaseUrl(requestUrl);
   const code = requestUrl.searchParams.get("code");
   const next = getSafeRedirectPath(requestUrl.searchParams.get("next"));
@@ -33,9 +34,13 @@ export async function GET(request: Request) {
     return expiredLinkRedirect();
   }
 
+  // Attach the session cookies to this redirect. A separate NextResponse
+  // drops cookies written only through `next/headers`.
+  const success = NextResponse.redirect(`${baseUrl}${next}`);
+
   if (code) {
     try {
-      const supabase = createClient();
+      const supabase = createClient(success);
       const { error } = await supabase.auth.exchangeCodeForSession(code);
 
       if (error) {
@@ -53,5 +58,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${baseUrl}${next}`);
+  return success;
 }
