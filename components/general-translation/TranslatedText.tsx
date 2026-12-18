@@ -33,6 +33,17 @@ export function TranslatedText({ id, children }: TranslatedTextProps) {
     case "auth.email": return <T id="auth.email">Email</T>;
     case "auth.authenticationFailed": return <T id="auth.authenticationFailed">Could not authenticate user.</T>;
     case "auth.confirmPassword": return <T id="auth.confirmPassword">Confirm New Password</T>;
+    case "auth.confirm.continue": return <T id="auth.confirm.continue">Continue</T>;
+    case "auth.confirm.recovery.title": return <T id="auth.confirm.recovery.title">Reset your password</T>;
+    case "auth.confirm.recovery.description": return <T id="auth.confirm.recovery.description">Click below to choose a new password.</T>;
+    case "auth.confirm.signup.title": return <T id="auth.confirm.signup.title">Confirm your email</T>;
+    case "auth.confirm.signup.description": return <T id="auth.confirm.signup.description">Click below to finish creating your account.</T>;
+    case "auth.confirm.magiclink.title": return <T id="auth.confirm.magiclink.title">Sign in to Training Court</T>;
+    case "auth.confirm.magiclink.description": return <T id="auth.confirm.magiclink.description">Click below to finish signing in.</T>;
+    case "auth.confirm.invite.title": return <T id="auth.confirm.invite.title">Accept your invite</T>;
+    case "auth.confirm.invite.description": return <T id="auth.confirm.invite.description">Click below to join Training Court.</T>;
+    case "auth.confirm.emailChange.title": return <T id="auth.confirm.emailChange.title">Confirm your new email</T>;
+    case "auth.confirm.emailChange.description": return <T id="auth.confirm.emailChange.description">Click below to finish updating your email.</T>;
     case "auth.password": return <T id="auth.password">Password</T>;
     case "auth.passwordResetSuccess": return <T id="auth.passwordResetSuccess">Password reset successful. Sign in with your new password.</T>;
     case "auth.passwordsDoNotMatch": return <T id="auth.passwordsDoNotMatch">Passwords do not match.</T>;

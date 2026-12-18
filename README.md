@@ -63,7 +63,7 @@ A battle log and tournament tracking application for Pokemon TCG and Pokemon Poc
 
 ### Test Password Reset Locally
 
-Password recovery uses a Supabase email token confirmation route at `/auth/confirm`. To exercise the flow while running the app locally:
+Password recovery uses a confirmation page at `/auth/confirm`. Opening the email link does not redeem the one-time token; that happens only when you click Continue, so inbox scanners and link previews cannot use the link up before you do. To exercise the flow while running the app locally:
 
 1. Keep `.env.local` pointed at the Supabase project you want to test, and set:
    ```bash
@@ -71,7 +71,7 @@ Password recovery uses a Supabase email token confirmation route at `/auth/confi
    ```
 2. In that Supabase project's Auth URL configuration, allow `http://localhost:3000/auth/callback`.
 3. Start the app with `npm run dev`, request a reset from `/forgot-password`, and open the delivered email.
-4. Enter and confirm a new password. The app signs out the recovery session and returns to login so the new password can be verified immediately.
+4. On the confirmation page, click Continue, then enter and confirm a new password. The app signs out the recovery session and returns to login so the new password can be verified immediately.
 
 For cross-device reset links, set the Supabase recovery email template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`. For production, set `NEXT_PUBLIC_SITE_URL=https://trainingcourt.app` in the deployed app and configure the matching Supabase site URL and redirect URLs.
 
