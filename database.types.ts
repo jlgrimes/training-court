@@ -9,6 +9,26 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      feature_releases: {
+        Row: { feature: string; mode: string }
+        Insert: { feature: string; mode?: string }
+        Update: { feature?: string; mode?: string }
+        Relationships: []
+      }
+      feature_access: {
+        Row: { feature: string; user_id: string; granted_at: string }
+        Insert: { feature: string; user_id: string; granted_at?: string }
+        Update: { feature?: string; user_id?: string; granted_at?: string }
+        Relationships: [
+          {
+            foreignKeyName: "feature_access_feature_fkey"
+            columns: ["feature"]
+            isOneToOne: false
+            referencedRelation: "feature_releases"
+            referencedColumns: ["feature"]
+          },
+        ]
+      }
       feedback: {
         Row: {
           bug_type: string | null
@@ -524,6 +544,10 @@ export type Database = {
       }
     }
     Functions: {
+      has_feature_access: {
+        Args: { feature_key: string }
+        Returns: boolean
+      }
       avatar_count: {
         Args: Record<PropertyKey, never>
         Returns: {
