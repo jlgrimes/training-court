@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { TranslatedText } from "@/components/general-translation/TranslatedText";
-import { getAuthRedirectBaseUrl, getRequestUrlFromHeaders } from "@/utils/auth";
+import { getAuthRedirectBaseUrl, getAuthRequestUrlFromHeaders } from "@/utils/auth";
 import {
   EXPIRED_LINK_PATH,
   firstQueryValue,
@@ -59,7 +59,7 @@ export function generateMetadata({
 const redirectToExpiredLink = (): never => {
   let requestUrl: URL;
   try {
-    requestUrl = getRequestUrlFromHeaders(headers(), "/auth/confirm");
+    requestUrl = getAuthRequestUrlFromHeaders(headers(), "/auth/confirm");
   } catch {
     requestUrl = new URL("https://www.trainingcourt.app/auth/confirm");
   }

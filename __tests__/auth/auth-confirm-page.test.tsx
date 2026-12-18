@@ -16,6 +16,7 @@ jest.mock("next/headers", () => ({
     get: (name: string) => {
       const values: Record<string, string> = {
         host: "training-court.vercel.app",
+        "x-forwarded-host": "www.trainingcourt.app",
         "x-forwarded-proto": "https",
       };
       return values[name] ?? null;
@@ -42,7 +43,7 @@ jest.mock("../../utils/supabase/server", () => ({
 }));
 
 const SITE = "https://trainingcourt.app";
-const EXPIRED = SITE + "/forgot-password?error=link_expired";
+const EXPIRED = "https://www.trainingcourt.app/forgot-password?error=link_expired";
 
 function captureRedirect(renderPage: () => void) {
   try {
