@@ -31,7 +31,7 @@
     "@radix-ui/react-toggle": "^1.1.0",
     "@radix-ui/react-toggle-group": "^1.1.0",
     "@radix-ui/react-tooltip": "^1.2.8",
-    "@supabase/ssr": "0.4.0",
+    "@supabase/ssr": "0.5.2",
     "@supabase/supabase-js": "2.45.1",
     "@tcgdex/sdk": "^2.7.1",
     "@theohagos/recoil-observer": "^1.0.11",

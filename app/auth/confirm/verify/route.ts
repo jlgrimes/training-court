@@ -62,8 +62,9 @@ export async function POST(request: Request) {
 
   const next = getConfirmNextPath(formData.get("next"), type);
   // Create the redirect first and let verifyOtp write the session cookies
-  // onto it. Reuse this same response if a repeat recovery submit finds the
-  // session from the earlier successful verify.
+  // onto it. Recovery emits PASSWORD_RECOVERY; @supabase/ssr persists that
+  // event only from 0.5.2 onward. Reuse this same response if a repeat
+  // recovery submit finds the session from the earlier successful verify.
   const success = redirectTo(baseUrl, next);
 
   try {
