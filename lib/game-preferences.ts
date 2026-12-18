@@ -1,9 +1,7 @@
 export type GameId =
   | 'pokemon-tcg'
   | 'pokemon-pocket'
-  // | 'mtg'
-  // | 'yugioh'
-  // | 'riftbound';
+  | 'riftbound';
 
 export interface GameOption {
   id: GameId;
@@ -25,24 +23,11 @@ export const GAME_OPTIONS: GameOption[] = [
     description: 'Record Pocket games and tournaments',
     available: true,
   },
-  // {
-  //   id: 'mtg',
-  //   label: 'Magic: The Gathering',
-  //   description: 'Coming soon',
-  //   available: false,
-  // },
-  // {
-  //   id: 'yugioh',
-  //   label: 'YuGiOh',
-  //   description: 'Coming soon',
-  //   available: false,
-  // },
-  // {
-  //   id: 'riftbound',
-  //   label: 'Riftbound',
-  //   description: 'Coming soon',
-  //   available: false,
-  // },
+  {
+    id: 'riftbound',
+    label: 'Riftbound',
+    available: true,
+  },
 ];
 
 const VALID_GAME_IDS = new Set<GameId>(GAME_OPTIONS.map((game) => game.id));

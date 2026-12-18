@@ -18,6 +18,7 @@ export const config = {
     '/pocket/:path*',
     '/preferences/:path*',
     '/ptcg/:path*',
+    '/riftbound/:path*',
     '/stats/:path*',
     '/tournaments/:path*',
   ],

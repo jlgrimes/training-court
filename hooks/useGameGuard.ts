@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useRecoilValue } from 'recoil';
-import { userDataAtom, userDataLoadingAtom } from '@/app/recoil/atoms/user';
+import { useRiftboundAccess } from './useRiftboundAccess';
+import { userAtom, userDataAtom, userDataLoadingAtom } from '@/app/recoil/atoms/user';
 import {
   GameId,
   isGameEnabled,
@@ -12,10 +13,17 @@ import {
 import { useAuthGuard } from './useAuthGuard';
 
 export function usePreferredGames() {
+  const user = useRecoilValue(userAtom);
   const userData = useRecoilValue(userDataAtom);
   const loading = useRecoilValue(userDataLoadingAtom);
+  const savedGames = normalizePreferredGames(userData?.id === user?.id ? userData?.preferred_games : null);
+  const optedIn = savedGames.includes('riftbound');
+  const access = useRiftboundAccess(optedIn ? user?.id : undefined);
+
   return {
-    preferredGames: normalizePreferredGames(userData?.preferred_games),
+    savedGames,
+    preferredGames: access.allowed ? savedGames : savedGames.filter(game => game !== 'riftbound'),
+    checkingRiftbound: optedIn && access.pending,
     loading,
   };
 }
@@ -27,10 +35,10 @@ export function usePreferredGames() {
  */
 export function useGameGuard(gameId: GameId) {
   const { user, loading: authLoading } = useAuthGuard();
-  const { preferredGames, loading: prefsLoading } = usePreferredGames();
+  const { preferredGames, loading: prefsLoading, checkingRiftbound } = usePreferredGames();
   const router = useRouter();
 
-  const loading = authLoading || (!!user && prefsLoading);
+  const loading = authLoading || (!!user && (prefsLoading || (gameId === 'riftbound' && checkingRiftbound)));
   const enabled = isGameEnabled(preferredGames, gameId);
 
   useEffect(() => {

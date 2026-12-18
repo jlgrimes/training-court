@@ -1,6 +1,8 @@
 const { createServer } = require('node:http');
 
 const accounts = {
+  invited: 'e808c8b9-3fc9-424e-a387-46b621136a79',
+  revoked: 'd8b5ca90-451e-4f9c-8af0-0df8a02502aa',
   regular: '9bc05cc0-5f6b-497c-96a9-ad9958661422',
   admin: '01a36333-aa26-47e1-bec6-bbdd596a7020',
 };
@@ -62,19 +64,25 @@ createServer(async (request, response) => {
 
   const today = new Date().toISOString();
   switch (pathname) {
+    case '/rest/v1/rpc/has_feature_access': {
+      const { feature_key } = await readJson(request);
+      return send(feature_key === 'riftbound' && role === 'invited');
+    }
     case '/rest/v1/user data': {
       const writing = request.method === 'POST';
       if (writing) {
-        const { id, app_language, card_language } = await readJson(request);
+        const { id, app_language, card_language, preferred_games } = await readJson(request);
         if (id !== userId) return send({ message: 'Fixture may only update its own profile' }, 403);
         preferences.set(userId, {
           ...preferences.get(userId),
+          ...(preferred_games !== undefined && { preferred_games }),
           ...(app_language !== undefined && { app_language }),
           ...(card_language !== undefined && { card_language }),
         });
       }
       const profile = {
-        id: userId, live_screen_name: 'Refresh Player', preferred_games: ['pokemon-tcg'],
+        id: userId, live_screen_name: 'Refresh Player',
+        preferred_games: role === 'revoked' ? ['riftbound'] : ['pokemon-tcg'],
         ...preferences.get(userId),
       };
       return send(request.headers.accept?.includes('application/vnd.pgrst.object+json') ? profile : [profile], writing ? 201 : 200);

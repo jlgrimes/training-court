@@ -6,7 +6,7 @@ import { GameId, GAME_OPTIONS, normalizePreferredGames } from '@/lib/game-prefer
 import { createClient } from '@/utils/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { useRiftboundAccess } from '@/hooks/useRiftboundAccess';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useRefreshUserData } from '@/hooks/user-data/useRefreshUserData';
@@ -26,6 +26,7 @@ export function GamePreferences({ userId, initialPreferredGames }: GamePreferenc
   const [selectedGames, setSelectedGames] = useState<GameId[]>(normalizedInitial);
   const [isSaving, setIsSaving] = useState(false);
 
+  const { allowed, recheck } = useRiftboundAccess(userId);
   const { toast } = useToast();
   const refreshUserData = useRefreshUserData();
   const gt = useGT();
@@ -44,13 +45,23 @@ export function GamePreferences({ userId, initialPreferredGames }: GamePreferenc
   const handleSave = useCallback(async () => {
     setIsSaving(true);
     try {
+      // Reconfirm a new opt-in, including when access changed while editing.
+      // A hidden selection must never be added by a stale draft.
+      const addingRiftbound = selectedGames.includes('riftbound') && !normalizedInitial.includes('riftbound');
+      if (addingRiftbound && allowed && (await recheck()) !== true) {
+        throw new Error(gt('Riftbound access could not be confirmed. Please try again.', { $id: 'riftbound.accessError' }));
+      }
+      const games = !allowed && addingRiftbound
+        ? selectedGames.filter(id => id !== 'riftbound')
+        : selectedGames;
       const supabase = createClient();
       await supabase
         .from('user data')
-        .upsert({ id: userId, preferred_games: selectedGames ?? [] })
+        .upsert({ id: userId, preferred_games: games })
         .throwOnError();
 
       await refreshUserData(userId);
+      setSelectedGames(games);
 
       toast({
         title: gt('Preferences saved', { $id: 'gamePreferences.toast.savedTitle' }),
@@ -65,7 +76,7 @@ export function GamePreferences({ userId, initialPreferredGames }: GamePreferenc
     } finally {
       setIsSaving(false);
     }
-  }, [refreshUserData, selectedGames, toast, userId, gt]);
+  }, [allowed, recheck, normalizedInitial, refreshUserData, selectedGames, toast, userId, gt]);
 
 
   return (
@@ -79,14 +90,22 @@ export function GamePreferences({ userId, initialPreferredGames }: GamePreferenc
       
       <div className='space-y-3'>
         {GAME_OPTIONS.map((game) => {
-          const enabled = (selectedGames ?? []).includes(game.id);
+          if (game.id === 'riftbound' && !allowed) return null;
+          const enabled = selectedGames.includes(game.id);
           return (
             <div
               key={game.id}
               className='flex items-center justify-between rounded-md border p-3'
             >
               <div className='flex flex-col'>
-                <Label className='font-medium'>{game.label}</Label>
+                <Label htmlFor={`game-${game.id}`} className='font-medium'>
+                  {game.id === 'riftbound' ? <T id="riftbound.name">Riftbound</T> : game.label}
+                </Label>
+                {game.id === 'riftbound' && (
+                  <p className='text-sm text-muted-foreground'>
+                    <T id="riftbound.preference">Show the tournament beta in the sidebar</T>
+                  </p>
+                )}
                 {game.description && (
                   <p className='text-sm text-muted-foreground'>{game.description}</p>
                 )}
@@ -95,16 +114,15 @@ export function GamePreferences({ userId, initialPreferredGames }: GamePreferenc
                 )}
               </div>
               <Switch
+                id={`game-${game.id}`}
                 checked={enabled}
-                disabled={!game.available}
+                disabled={isSaving || !game.available}
                 onCheckedChange={() => toggleGame(game.id)}
               />
             </div>
           );
         })}
       </div>
-
-      {/* <Separator /> */}
 
       <div className='flex justify-end'>
         <Button onClick={handleSave} disabled={isSaving}>
