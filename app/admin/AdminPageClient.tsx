@@ -10,6 +10,7 @@ import { getMainSelectableAvatars } from "@/components/avatar/avatar.utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge";
+import { RiftboundCatalog } from "@/components/admin/RiftboundCatalog";
 import { RiftboundAccess } from "@/components/admin/RiftboundAccess";
 import { FeedbackCard } from "@/components/admin/FeedbackCard";
 import { Activity, NotebookPen } from "lucide-react";
@@ -18,7 +19,7 @@ import { TranslatedText } from "@/components/general-translation/TranslatedText"
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
 
-export function AdminPageClient({ allAvatarImages }: { allAvatarImages: string[] }) {
+export function AdminPageClient({ allAvatarImages, showRiftbound }: { allAvatarImages: string[]; showRiftbound?: boolean }) {
   const { user, loading } = useAuthGuard('/');
   const router = useRouter();
   const isAdmin = !!user && isUserAnAdmin(user.id);
@@ -50,12 +51,16 @@ export function AdminPageClient({ allAvatarImages }: { allAvatarImages: string[]
     <div className="flex flex-col py-4 lg:py-8 px-4 sm:px-6 lg:px-16 gap-4 w-full h-full max-w-full">
       <CardTitle><TranslatedText id="admin.welcome">Welcome admin!</TranslatedText></CardTitle>
 
-      <Tabs defaultValue="feedback" className="w-full max-w-full">
-        <TabsList>
+      <Tabs defaultValue={showRiftbound ? "riftbound" : "feedback"} className="w-full max-w-full">
+        <TabsList className="grid h-auto grid-cols-2 sm:inline-flex">
           <TabsTrigger value="feedback"><TranslatedText id="admin.tabs.feedback">Feedback</TranslatedText></TabsTrigger>
           <TabsTrigger value="avatars"><TranslatedText id="admin.tabs.avatars">Avatars</TranslatedText></TabsTrigger>
           <TabsTrigger value="users"><TranslatedText id="admin.tabs.users">Users</TranslatedText></TabsTrigger>
+          <TabsTrigger value="riftbound"><TranslatedText id="riftbound.name">Riftbound</TranslatedText></TabsTrigger>
         </TabsList>
+        <TabsContent value="riftbound">
+          <RiftboundCatalog key={user.id} />
+        </TabsContent>
         <TabsContent value="avatars">
           <>
           <Label><TranslatedText id="admin.avatars.mostUsed">Most commonly used avatars:</TranslatedText></Label>
