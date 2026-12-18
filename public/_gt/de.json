@@ -1,4 +1,10 @@
 {
+  "riftbound.name": "Riftbound",
+  "riftbound.preference": "Turnier-Beta in der Seitenleiste anzeigen",
+  "riftbound.tournaments": "Riftbound-Turniere",
+  "riftbound.active": "Dein Betazugang ist aktiv",
+  "riftbound.upcoming": "Bald kannst du deine Turniere erfassen.",
+  "riftbound.accessError": "Dein Riftbound-Zugriff konnte nicht bestätigt werden. Bitte versuche es erneut.",
   "admin.rift.title": "Riftbound-Zugang",
   "admin.rift.loading": "Wird geladen…",
   "admin.rift.missing": "Benutzer-ID nicht gefunden.",

@@ -1,4 +1,10 @@
 {
+  "riftbound.name": "Riftbound",
+  "riftbound.preference": "在侧边栏显示赛事测试版",
+  "riftbound.tournaments": "Riftbound 赛事",
+  "riftbound.active": "你已获得测试资格",
+  "riftbound.upcoming": "赛事记录功能即将推出。",
+  "riftbound.accessError": "无法确认你的 Riftbound 访问权限。请重试。",
   "admin.rift.title": "Riftbound 访问权限",
   "admin.rift.loading": "加载中…",
   "admin.rift.missing": "找不到用户 ID。",

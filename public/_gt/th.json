@@ -1,4 +1,10 @@
 {
+  "riftbound.name": "Riftbound",
+  "riftbound.preference": "แสดงฟีเจอร์การแข่งขันเวอร์ชันเบต้าในแถบด้านข้าง",
+  "riftbound.tournaments": "การแข่งขัน Riftbound",
+  "riftbound.active": "คุณมีสิทธิ์ใช้งานเวอร์ชันเบต้าแล้ว",
+  "riftbound.upcoming": "คุณจะบันทึกผลการแข่งขันได้เร็ว ๆ นี้",
+  "riftbound.accessError": "ไม่สามารถยืนยันสิทธิ์เข้าถึง Riftbound ได้ โปรดลองอีกครั้ง",
   "admin.rift.title": "สิทธิ์เข้าถึง Riftbound",
   "admin.rift.loading": "กำลังโหลด…",
   "admin.rift.missing": "ไม่พบ ID ผู้ใช้",

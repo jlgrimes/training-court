@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sidebar"
 
 import { Atom, ChevronUp, Hammer, Info, LogIn, ScrollText, Trophy, WalletMinimal, ChartBarDecreasing  } from "lucide-react"
+import { T } from "gt-react";
 import Image from "next/image"
 import { useRecoilValue } from "recoil";
 import { userAtom } from "@/app/recoil/atoms/user";
@@ -198,6 +199,23 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+          {preferredGames.includes('riftbound') && (
+            <SidebarGroup>
+              <SidebarGroupLabel><T id="riftbound.name">Riftbound</T></SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                      <Link href="/riftbound/tournaments" prefetch={false} onClick={closeMobileSidebar}>
+                        <Trophy />
+                        <span><SidebarItemLabel id="tournaments" /></span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           )}

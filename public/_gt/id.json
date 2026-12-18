@@ -1,4 +1,10 @@
 {
+  "riftbound.name": "Riftbound",
+  "riftbound.preference": "Tampilkan fitur beta turnamen di bilah samping",
+  "riftbound.tournaments": "Turnamen Riftbound",
+  "riftbound.active": "Akses beta kamu aktif",
+  "riftbound.upcoming": "Pencatatan turnamen akan segera tersedia.",
+  "riftbound.accessError": "Akses Riftbound tidak dapat dikonfirmasi. Coba lagi.",
   "admin.rift.title": "Akses Riftbound",
   "admin.rift.loading": "Memuat…",
   "admin.rift.missing": "ID pengguna tidak ditemukan.",

@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+import { T } from 'gt-react';
+import { ChevronRight, Trophy } from 'lucide-react';
 import { BattleLogsHomePreview } from '@/components/battle-logs/BattleLogsHome/BattleLogsHomePreview';
 import { StatlerEventSuggestions } from '@/components/tournaments/StatlerEventSuggestions';
 import { PTCG_TOURNAMENT_CONFIG } from '@/components/tournaments/utils/tournament-game-config';
@@ -16,7 +19,7 @@ import { usePreferredGames } from '@/hooks/useGameGuard';
 
 export default function Home() {
   const { user, loading } = useAuthGuard();
-  const { preferredGames, loading: prefsLoading } = usePreferredGames();
+  const { preferredGames, savedGames, checkingRiftbound, loading: prefsLoading } = usePreferredGames();
 
   if (loading || !user || prefsLoading) return null;
 
@@ -29,11 +32,12 @@ export default function Home() {
       <PatreonBanner />
       <TrainingCourtWelcome userId={user.id} />
 
-      {!hasPreferredGames && (
+      {!hasPreferredGames && !checkingRiftbound && (
         <div>
           <GamePreferences
             userId={user.id}
-            initialPreferredGames={preferredGames}
+            key={user.id}
+            initialPreferredGames={savedGames}
           />
         </div>
       )}
@@ -56,6 +60,14 @@ export default function Home() {
             <PocketTournamentsHomePreview />
           </div>
         </>
+      )}
+      {preferredGames.includes('riftbound') && (
+        <Link href="/riftbound/tournaments" prefetch={false}
+          className="flex items-center gap-3 rounded-lg border p-4 hover:bg-accent">
+          <Trophy className="h-5 w-5" />
+          <span className="font-medium"><T id="riftbound.tournaments">Riftbound Tournaments</T></span>
+          <ChevronRight className="ml-auto h-4 w-4" />
+        </Link>
       )}
     </>
   );

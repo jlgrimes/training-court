@@ -16,6 +16,8 @@ import { T, useGT } from "gt-react";
 
 function BreadcrumbLabel({ label }: { label: string }) {
   switch (label) {
+    case 'Riftbound':
+      return <T id="riftbound.name">Riftbound</T>;
     case 'Home':
       return <T id="breadcrumbs.home">Home</T>;
     case 'Pocket':
@@ -45,6 +47,10 @@ export default function HeaderBreadcrumbs() {
       path: '/home',
       label: 'Home'
     }];
+
+    if (pathname === '/riftbound/tournaments') {
+      breadcrumbs.push({ path: pathname, label: 'Riftbound' });
+    }
 
     if (pathname.includes('/pocket')) {
       breadcrumbs.push({

@@ -1,4 +1,10 @@
 {
+  "riftbound.name": "Riftbound",
+  "riftbound.preference": "サイドバーに大会機能のベータ版を表示",
+  "riftbound.tournaments": "Riftbound の大会",
+  "riftbound.active": "ベータ版を利用できます",
+  "riftbound.upcoming": "大会の記録機能は近日公開予定です。",
+  "riftbound.accessError": "Riftbound へのアクセスを確認できませんでした。もう一度お試しください。",
   "admin.rift.title": "Riftbound へのアクセス",
   "admin.rift.loading": "読み込み中…",
   "admin.rift.missing": "ユーザーIDが見つかりません。",

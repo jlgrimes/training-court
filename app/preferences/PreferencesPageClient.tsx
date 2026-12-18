@@ -15,7 +15,7 @@ import { usePreferredGames } from '@/hooks/useGameGuard';
 
 export function PreferencesPageClient({ avatarImages }: { avatarImages: string[] }) {
   const { user, loading } = useAuthGuard();
-  const { preferredGames, loading: prefsLoading } = usePreferredGames();
+  const { savedGames, loading: prefsLoading } = usePreferredGames();
 
   if (loading || !user || prefsLoading) return null;
 
@@ -56,7 +56,8 @@ export function PreferencesPageClient({ avatarImages }: { avatarImages: string[]
             <Separator />
             <GamePreferences
               userId={user.id}
-              initialPreferredGames={preferredGames}
+              key={user.id}
+              initialPreferredGames={savedGames}
             />
           </div>
         </TabsContent>

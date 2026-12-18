@@ -1,6 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useSWRConfig } from 'swr';
+import { useRecoilValue } from 'recoil';
+import { userAtom } from '@/app/recoil/atoms/user';
+import { accessKey } from '@/hooks/useRiftboundAccess';
 import { T } from 'gt-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +14,8 @@ import { isMode, isUserId, type AccessChange, type AccessPage, type ReleaseMode 
 const endpoint = '/api/admin/riftbound-access';
 
 export function RiftboundAccess() {
+  const user = useRecoilValue(userAtom);
+  const { mutate } = useSWRConfig();
   const justSaved = useRef(false);
   const [data, setData] = useState<AccessPage>();
   const [page, setPage] = useState(0);
@@ -52,6 +58,9 @@ export function RiftboundAccess() {
       }
       if (!response.ok) throw new Error();
       if (payload.action === 'grant') setUserId('');
+      if (user && (payload.action === 'mode' || payload.userId === user.id)) {
+        void mutate(accessKey(user.id));
+      }
       justSaved.current = true;
       setStatus('loading');
       setPage(0);
