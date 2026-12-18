@@ -35,12 +35,18 @@ export function inspectCatalog(value: unknown) {
 }
 
 export async function previewRiotCatalog(key: string) {
-  const response = await fetch(endpoint, {
-    headers: { 'X-Riot-Token': key, Accept: 'application/json' },
-    redirect: 'error',
-    cache: 'no-store',
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!response.ok) return { status: response.status, catalog: null };
-  return { status: response.status, catalog: inspectCatalog(await response.json()) };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const response = await fetch(endpoint, {
+      headers: { 'X-Riot-Token': key, Accept: 'application/json' },
+      redirect: 'error',
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!response.ok) return { status: response.status, catalog: null };
+    return { status: response.status, catalog: inspectCatalog(await response.json()) };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
