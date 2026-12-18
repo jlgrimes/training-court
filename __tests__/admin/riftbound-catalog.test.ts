@@ -3,14 +3,15 @@ import { GET } from '../../app/api/admin/riftbound-catalog/route';
 import { isUserAnAdmin } from '../../components/admin/admin.utils';
 import { createClient } from '../../utils/supabase/server';
 import { createAdminClient } from '../../utils/supabase/admin';
-import { inspectCatalog } from '../../lib/riftbound-catalog';
+import { normalizeCatalog } from '../../lib/riftbound-catalog';
+import { createCatalogLoader } from '../../lib/openrift.server';
+const req = new Request('https://trainingcourt.app/api/admin/riftbound-catalog');
 
 jest.mock('../../components/admin/admin.utils', () => ({ isUserAnAdmin: jest.fn() }));
 jest.mock('../../utils/supabase/server', () => ({ createClient: jest.fn() }));
 jest.mock('../../utils/supabase/admin', () => ({ createAdminClient: jest.fn() }));
 
 const originalFetch = global.fetch;
-const originalKey = process.env.RIOT_API_KEY;
 const getUser = jest.fn();
 const select = jest.fn();
 const request = jest.fn();
@@ -18,7 +19,6 @@ const request = jest.fn();
 beforeEach(() => {
   jest.resetAllMocks();
   global.fetch = request;
-  process.env.RIOT_API_KEY = 'fixture-only';
   (createClient as jest.Mock).mockReturnValue({ auth: { getUser } });
   (isUserAnAdmin as jest.Mock).mockReturnValue(true);
   (createAdminClient as jest.Mock).mockReturnValue({ from: () => ({ select }) });
@@ -28,58 +28,58 @@ beforeEach(() => {
 
 afterEach(() => {
   global.fetch = originalFetch;
-  if (originalKey === undefined) delete process.env.RIOT_API_KEY;
-  else process.env.RIOT_API_KEY = originalKey;
 });
 
 it('checks identity and admin status before using server credentials', async () => {
   getUser.mockResolvedValueOnce({ data: { user: null } });
-  expect((await GET()).status).toBe(401);
+  expect((await GET(req)).status).toBe(401);
   (isUserAnAdmin as jest.Mock).mockReturnValue(false);
-  expect((await GET()).status).toBe(403);
+  expect((await GET(req)).status).toBe(403);
   expect(createAdminClient).not.toHaveBeenCalled();
   expect(request).not.toHaveBeenCalled();
 });
 
-it('distinguishes missing tables from empty tables without a Riot key', async () => {
-  delete process.env.RIOT_API_KEY;
-  select.mockResolvedValueOnce({ error: { message: 'private details' } });
-  const response = await GET();
-  expect(response.status).toBe(503);
-  expect(await response.json()).toMatchObject({
-    error: 'riot_key_missing', database: { riftbound_cards: null, riftbound_archetypes: 0 },
-  });
-  expect(request).not.toHaveBeenCalled();
+
+const fixture = {
+  sets: [{ id: 's', slug: 'SET' }],
+  cards: {
+    l: { slug: 'legend', types: ['Legend'], name: 'Example', domains: ['Mind'] },
+    b: { slug: 'field', types: ['Battlefield'], name: 'Example field', domains: [] },
+  },
+  printings: {
+    a: { cardId: 'l', setId: 's', shortCode: 'SET-001', language: 'EN', images: [{ imageId: 'art' }] },
+    alt: { cardId: 'l', setId: 's', shortCode: 'SET-002', language: 'FR', printedName: 'Exemple' },
+    f: { cardId: 'b', setId: 's', shortCode: 'SET-003', language: 'EN' },
+  },
+};
+
+it('keeps alternate art and languages together without duplicating archetypes', () => {
+  const result = normalizeCatalog(fixture);
+  expect(result.archetypes).toEqual([{ legend_card_id: 'openrift:l' }]);
+  expect(result.summary).toMatchObject({ legends: 1, battlefields: 1, cards: 2, printings: 3 });
+  expect(result.localizations[1]).toMatchObject({ locale: 'fr', name: 'Exemple' });
+  expect(result.printings[0].collector_number).toBe('001');
+  expect(result.printings[0].thumbnail_url).toBe('https://openrift.app/media/cards/art-240w.webp');
+  expect(() => normalizeCatalog({ ...fixture, sets: [] })).toThrow();
+  expect(() => normalizeCatalog({ ...fixture, printings: {} })).toThrow();
 });
 
-it('checks the seven tables and returns only a summary of official catalog data', async () => {
-  request.mockResolvedValue(Response.json({ sets: [{ cards: [
-    { type: 'Legend', name: 'private example', media: [{ url: 'private url' }] },
-    { type: 'Battlefield', art: { fullURL: 'private url' } },
-  ] }] }));
-  const response = await GET();
+it('deduplicates requests and does not forward credentials to OpenRift', async () => {
+  request.mockResolvedValueOnce(Response.json(fixture));
+  const load = createCatalogLoader();
+  await Promise.all([load(), load()]);
+  await load();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls[0][0]).toBe('https://openrift.app/api/v1/catalog');
+  expect(Object.keys(request.mock.calls[0][1].headers).sort()).toEqual(['Accept', 'User-Agent']);
+});
+
+it('previews the catalog with count-only database queries', async () => {
+  request.mockResolvedValueOnce(Response.json(fixture));
+  const response = await GET(req);
   expect(response.status).toBe(200);
   expect(response.headers.get('Cache-Control')).toContain('no-store');
   expect(select).toHaveBeenCalledTimes(7);
   expect(select).toHaveBeenCalledWith('*', { count: 'exact', head: true });
-  expect(request).toHaveBeenCalledWith('https://americas.api.riotgames.com/riftbound/content/v1/contents?locale=en',
-    expect.objectContaining({ redirect: 'error', cache: 'no-store',
-      headers: expect.objectContaining({ 'X-Riot-Token': 'fixture-only' }) }));
-  const body = await response.json();
-  expect(body.riot.catalog).toMatchObject({
-    sets: 1, cards: 2, legends: 1, battlefields: 1, withArt: 1, withMedia: 1,
-  });
-  expect(JSON.stringify(body)).not.toMatch(/private|fixture-only/);
-});
-
-it('does not echo upstream errors or treat empty responses as a working catalog', async () => {
-  request.mockResolvedValueOnce(new Response('fixture-only', { status: 403 }));
-  const denied = await GET();
-  expect(denied.status).toBe(502);
-  expect((await denied.json()).riot).toEqual({ status: 403, catalog: null });
-  request.mockRejectedValueOnce(new Error('fixture-only'));
-  expect(await (await GET()).text()).not.toContain('fixture-only');
-  request.mockResolvedValueOnce(Response.json({ sets: [] }));
-  expect((await GET()).status).toBe(502);
-  expect(inspectCatalog({ cards: [{ type: 'legend' }] }).legends).toBe(1);
+  expect((await response.json()).catalog.legends).toBe(1);
 });

@@ -1,5 +1,5 @@
 import { isUserAnAdmin } from '@/components/admin/admin.utils';
-import { previewRiotCatalog } from '@/lib/riftbound-catalog';
+import { loadCatalog } from '@/lib/openrift.server';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { createClient } from '@/utils/supabase/server';
 
@@ -9,7 +9,7 @@ function reply(status: number, body: object) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const { data: { user }, error } = await createClient().auth.getUser();
     if (error || !user) return reply(401, { error: 'unauthenticated' });
@@ -23,13 +23,16 @@ export async function GET() {
       return [table, error ? null : count] as const;
     }));
     const database = Object.fromEntries(checks);
-    const key = process.env.RIOT_API_KEY?.trim();
-    if (!key) return reply(503, { database, error: 'riot_key_missing' });
     try {
-      const riot = await previewRiotCatalog(key);
-      return reply(riot.catalog?.cards ? 200 : 502, { database, riot });
-    } catch {
-      return reply(502, { database, error: 'riot_request_failed' });
+      const { catalog, version } = await loadCatalog();
+      const { choices, ...counts } = catalog.summary;
+      const summaryOnly = new URL(request.url).searchParams.has('summary');
+      return reply(200, { database, version, catalog: { ...counts, ...(summaryOnly ? {} : { choices }) } });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : '';
+      const fields = ['object','list','sets','setId','setSlug','slug','name','type','cardId','faceId','id',
+        'unresolved_reference','duplicate_face','language','code','incomplete'];
+      return reply(502, { database, error: fields.includes(reason) ? 'invalid_' + reason : 'openrift_unavailable' });
     }
   } catch {
     return reply(503, { error: 'admin_unavailable' });

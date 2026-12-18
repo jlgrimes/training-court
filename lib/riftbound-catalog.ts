@@ -1,52 +1,136 @@
-// Static destination only. Never forward the credential to a redirect or an asset URL.
-const endpoint = 'https://americas.api.riotgames.com/riftbound/content/v1/contents?locale=en';
+import type { TablesInsert } from '@/database.types';
 
-type RecordValue = Record<string, unknown>;
+type Card = TablesInsert<'riftbound_cards'>;
+type Printing = TablesInsert<'riftbound_card_printings'>;
+type Translation = TablesInsert<'riftbound_card_localizations'>;
+type Source = Record<string, unknown>;
 
-function isObject(value: unknown): value is RecordValue {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
+function object(value: unknown): Source {
+  if (!value || Array.isArray(value) || typeof value !== 'object') throw Error('object');
+  return value as Source;
 }
 
-function shape(value: unknown, depth = 0): unknown {
-  if (depth > 4) return typeof value;
-  if (Array.isArray(value)) return value.length ? [shape(value[0], depth + 1)] : [];
-  if (!isObject(value)) return value === null ? 'null' : typeof value;
-  return Object.fromEntries(Object.entries(value).slice(0, 50).map(([k, v]) => [k, shape(v, depth + 1)]));
+function required(value: unknown, field: string): string {
+  if (typeof value !== 'string' || !value.trim()) throw Error(field);
+  return value.trim();
 }
 
-// Inspect the official payload before importing. Return counts and field types, never
-// raw Riot responses, headers, signed URLs or error messages.
-export function inspectCatalog(value: unknown) {
-  const payload = isObject(value) ? value : {};
-  const sets = Array.isArray(payload.sets) ? payload.sets : [];
-  const cards = Array.isArray(payload.cards) ? payload.cards
-    : sets.flatMap(set => isObject(set) && Array.isArray(set.cards) ? set.cards : []);
-  const valid = cards.filter(isObject);
-  const types = valid.map(c => typeof c.type === 'string' ? c.type.toLowerCase() : '');
+function list(value: unknown): string[] {
+  if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) throw Error('list');
+  return value;
+}
+
+function text(value: unknown) {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+function art(id: unknown, size: 'full' | '240w') {
+  return typeof id === 'string' && /^[a-zA-Z0-9_-]+$/.test(id)
+    ? `https://openrift.app/media/cards/${id}-${size}.webp` : null;
+}
+
+const sourceId = (key: string) => 'openrift:' + required(key, 'id');
+
+export function normalizeCatalog(input: unknown) {
+  const payload = object(input);
+  if (!Array.isArray(payload.sets)) throw Error('sets');
+  const sets = new Map<string, string>();
+  for (const entry of payload.sets) {
+    const set = object(entry);
+    sets.set(required(set.id, 'setId'), required(set.slug, 'setSlug'));
+  }
+
+  // OpenRift supplies identity in the object keys. Never group by translated name,
+  // artwork, collector number, or a slug that may change after an erratum.
+  const cards = new Map<string, Card>();
+  const slugs = new Map<string, string>();
+  for (const [key, value] of Object.entries(object(payload.cards))) {
+    const card = object(value);
+    const types = list(card.types).map(t => t.toLowerCase());
+    const card_type = types.find(type => type === 'legend' || type === 'battlefield') ?? types[0];
+    const slug = required(card.slug, 'slug');
+    slugs.set(key, slug);
+    cards.set(key, {
+      id: sourceId(key), name: required(card.name, 'name'), card_type: required(card_type, 'type'),
+      domains: list(card.domains), rules_text: null,
+      attributes: {
+        source: 'openrift', slug, types, superTypes: list(card.superTypes ?? []),
+        tags: list(card.tags ?? []), keywords: list(card.keywords ?? []),
+        energy: typeof card.energy === 'number' ? card.energy : null,
+        power: typeof card.power === 'number' ? card.power : null,
+        might: typeof card.might === 'number' ? card.might : null,
+      },
+    });
+  }
+
+  const printings: Printing[] = [];
+  const localizations: Translation[] = [];
+  const ranks = new Map<string, number>();
+  const faceIds = new Set<string>();
+  const languages = new Set<string>();
+  const byCard = new Map<string, Map<string, { name: string; rank: number; code: string }>>();
+  const rawPrintings = Object.entries(object(payload.printings));
+  for (const [key, value] of rawPrintings) {
+    const front = object(value);
+    // A double-sided printing can refer to two different cards. Store one row
+    // for each stable face ID, including the back, so neither association is lost.
+    const faces = front.side2 ? [front, object(front.side2)] : [front];
+    for (const face of faces) {
+      const cardId = required(face.cardId, 'cardId');
+      const card = cards.get(cardId);
+      const set = sets.get(required(face.setId, 'setId'));
+      if (!card || !set) throw Error('unresolved_reference');
+      const id = sourceId(required(face.faceId ?? (face === front ? key : null), 'faceId'));
+      if (faceIds.has(id)) throw Error('duplicate_face');
+      faceIds.add(id);
+      const locale = required(face.language, 'language').toLowerCase();
+      languages.add(locale);
+      const code = text(face.shortCode) ?? required(face.publicCode, 'code');
+      const number = code.startsWith(set + '-') ? code.slice(set.length + 1) : code;
+      const name = text(face.printedName) ?? card.name;
+      const rules = [text(face.printedRulesText), text(face.printedEffectText)].filter(Boolean).join('\n') || null;
+      const image = (Array.isArray(face.images) && face.images.length ? object(face.images[0]).imageId : null)
+        ?? face.fallbackImageId;
+      const image_url = art(image, 'full');
+      const thumbnail_url = art(image, '240w');
+      printings.push({
+        id, card_id: card.id, set_code: set, collector_number: number || code,
+        variant: text(face.artVariant), rarity: text(face.rarity), image_url, thumbnail_url,
+      });
+      localizations.push({ printing_id: id, locale, name, rules_text: rules, image_url, thumbnail_url });
+      const rank = typeof face.canonicalRank === 'number' ? face.canonicalRank : Number.MAX_SAFE_INTEGER;
+      if (locale === 'en' && rules && rank < (ranks.get(cardId) ?? Infinity)) {
+        card.rules_text = rules;
+        ranks.set(cardId, rank);
+      }
+      if (card.card_type !== 'legend' && card.card_type !== 'battlefield') continue;
+      const names = byCard.get(cardId) ?? new Map();
+      if (!names.has(locale) || rank < names.get(locale).rank) names.set(locale, { name, rank, code });
+      byCard.set(cardId, names);
+    }
+  }
+
+  const rows = Array.from(cards.values());
+  const archetypes = rows.filter(c => c.card_type === 'legend').map(c => ({ legend_card_id: c.id }));
+  const battlefields = rows.filter(c => c.card_type === 'battlefield').length;
+  if (!archetypes.length || !battlefields || !printings.length || !languages.has('en')) throw Error('incomplete');
+  const choices = Array.from(cards, ([key, card]) => {
+    const localized = byCard.get(key);
+    return {
+      id: card.id, type: card.card_type, name: card.name, slug: slugs.get(key)!,
+      domains: card.domains ?? [],
+      names: Object.fromEntries(Array.from(localized ?? [], ([lang, item]) => [lang, item.name])),
+      code: localized?.get('en')?.code ?? localized?.values().next().value?.code ?? '',
+    };
+  }).filter(c => c.type === 'legend' || c.type === 'battlefield')
+    .sort((a, b) => a.name.localeCompare(b.name));
   return {
-    sets: sets.length,
-    cards: valid.length,
-    legends: types.filter(type => type === 'legend').length,
-    battlefields: types.filter(type => type === 'battlefield').length,
-    withArt: valid.filter(c => isObject(c.art)).length,
-    withMedia: valid.filter(c => Array.isArray(c.media) && c.media.length > 0).length,
-    schema: shape(payload),
+    cards: rows, printings, localizations, archetypes,
+    summary: {
+      cards: rows.length, sets: sets.size, printings: rawPrintings.length, faces: printings.length,
+      legends: archetypes.length, battlefields, languages: Array.from(languages).sort(), choices,
+    },
   };
 }
 
-export async function previewRiotCatalog(key: string) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15_000);
-  try {
-    const response = await fetch(endpoint, {
-      headers: { 'X-Riot-Token': key, Accept: 'application/json' },
-      redirect: 'error',
-      cache: 'no-store',
-      signal: controller.signal,
-    });
-    if (!response.ok) return { status: response.status, catalog: null };
-    return { status: response.status, catalog: inspectCatalog(await response.json()) };
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+export type Catalog = ReturnType<typeof normalizeCatalog>;
