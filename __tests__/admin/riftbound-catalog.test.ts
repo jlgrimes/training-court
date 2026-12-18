@@ -39,7 +39,6 @@ it('checks identity and admin status before using server credentials', async () 
   expect(request).not.toHaveBeenCalled();
 });
 
-
 const fixture = {
   sets: [{ id: 's', slug: 'SET' }],
   cards: {
@@ -82,4 +81,21 @@ it('previews the catalog with count-only database queries', async () => {
   expect(select).toHaveBeenCalledTimes(7);
   expect(select).toHaveBeenCalledWith('*', { count: 'exact', head: true });
   expect((await response.json()).catalog.legends).toBe(1);
+});
+
+
+it('keeps shared faces distinct and stores each side of double-sided printings', () => {
+  const front = { ...fixture.printings.a, faceId: 'shared' };
+  const back = { ...fixture.printings.f, language: 'SC' };
+  const result = normalizeCatalog({ ...fixture, printings: { x: front, y: { ...front, side2: back } } });
+  expect(result.printings.map(row => row.id)).toEqual(['openrift:x:1', 'openrift:y:1', 'openrift:y:2']);
+  expect(result.printings[2].card_id).toBe('openrift:b');
+  expect(result.summary.languages).toEqual(['en', 'zh-Hans']);
+});
+
+it('prefers a translated name over a higher ranked printing with no translation', () => {
+  const alt = { ...fixture.printings.alt, canonicalRank: 2 };
+  const blank = { ...alt, printedName: null, canonicalRank: 1 };
+  const result = normalizeCatalog({ ...fixture, printings: { ...fixture.printings, alt, blank } });
+  expect(result.summary.choices[0].names.fr).toBe('Exemple');
 });

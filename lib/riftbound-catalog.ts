@@ -43,19 +43,19 @@ export function normalizeCatalog(input: unknown) {
   // OpenRift supplies identity in the object keys. Never group by translated name,
   // artwork, collector number, or a slug that may change after an erratum.
   const cards = new Map<string, Card>();
-  const slugs = new Map<string, string>();
+  const tags = new Map<string, string[]>();
   for (const [key, value] of Object.entries(object(payload.cards))) {
     const card = object(value);
     const types = list(card.types).map(t => t.toLowerCase());
     const card_type = types.find(type => type === 'legend' || type === 'battlefield') ?? types[0];
     const slug = required(card.slug, 'slug');
-    slugs.set(key, slug);
+    tags.set(key, list(card.tags ?? []));
     cards.set(key, {
       id: sourceId(key), name: required(card.name, 'name'), card_type: required(card_type, 'type'),
       domains: list(card.domains), rules_text: null,
       attributes: {
         source: 'openrift', slug, types, superTypes: list(card.superTypes ?? []),
-        tags: list(card.tags ?? []), keywords: list(card.keywords ?? []),
+        tags: tags.get(key)!, keywords: list(card.keywords ?? []),
         energy: typeof card.energy === 'number' ? card.energy : null,
         power: typeof card.power === 'number' ? card.power : null,
         might: typeof card.might === 'number' ? card.might : null,
@@ -66,28 +66,28 @@ export function normalizeCatalog(input: unknown) {
   const printings: Printing[] = [];
   const localizations: Translation[] = [];
   const ranks = new Map<string, number>();
-  const faceIds = new Set<string>();
+  const languageCodes = new Map([['sc', 'zh-Hans'], ['tc', 'zh-Hant'], ['kr', 'ko']]);
   const languages = new Set<string>();
   const byCard = new Map<string, Map<string, { name: string; rank: number; code: string }>>();
   const rawPrintings = Object.entries(object(payload.printings));
   for (const [key, value] of rawPrintings) {
     const front = object(value);
-    // A double-sided printing can refer to two different cards. Store one row
-    // for each stable face ID, including the back, so neither association is lost.
+    // Multiple printings share the same face. A printing can also have a
+    // second card on the back, so key rows by physical printing and side.
     const faces = front.side2 ? [front, object(front.side2)] : [front];
     for (const face of faces) {
       const cardId = required(face.cardId, 'cardId');
       const card = cards.get(cardId);
       const set = sets.get(required(face.setId, 'setId'));
       if (!card || !set) throw Error('unresolved_reference');
-      const id = sourceId(required(face.faceId ?? (face === front ? key : null), 'faceId'));
-      if (faceIds.has(id)) throw Error('duplicate_face');
-      faceIds.add(id);
-      const locale = required(face.language, 'language').toLowerCase();
+      const id = sourceId(key) + (face === front ? ':1' : ':2');
+      const language = required(face.language, 'language').toLowerCase();
+      const locale = languageCodes.get(language) ?? language;
       languages.add(locale);
       const code = text(face.shortCode) ?? required(face.publicCode, 'code');
       const number = code.startsWith(set + '-') ? code.slice(set.length + 1) : code;
-      const name = text(face.printedName) ?? card.name;
+      const printedName = text(face.printedName);
+      const name = printedName ?? card.name;
       const rules = [text(face.printedRulesText), text(face.printedEffectText)].filter(Boolean).join('\n') || null;
       const image = (Array.isArray(face.images) && face.images.length ? object(face.images[0]).imageId : null)
         ?? face.fallbackImageId;
@@ -104,8 +104,9 @@ export function normalizeCatalog(input: unknown) {
         ranks.set(cardId, rank);
       }
       if (card.card_type !== 'legend' && card.card_type !== 'battlefield') continue;
-      const names = byCard.get(cardId) ?? new Map();
-      if (!names.has(locale) || rank < names.get(locale).rank) names.set(locale, { name, rank, code });
+      if (!printedName && locale !== 'en') continue;
+      const names = byCard.get(cardId) ?? new Map<string, { name: string; rank: number; code: string }>();
+      if (rank < (names.get(locale)?.rank ?? Infinity)) names.set(locale, { name, rank, code });
       byCard.set(cardId, names);
     }
   }
@@ -117,9 +118,9 @@ export function normalizeCatalog(input: unknown) {
   const choices = Array.from(cards, ([key, card]) => {
     const localized = byCard.get(key);
     return {
-      id: card.id, type: card.card_type, name: card.name, slug: slugs.get(key)!,
+      id: card.id, type: card.card_type, name: card.name, tags: tags.get(key)!,
       domains: card.domains ?? [],
-      names: Object.fromEntries(Array.from(localized ?? [], ([lang, item]) => [lang, item.name])),
+      names: Object.fromEntries(Array.from(localized ?? [], ([lang, item]) => [lang, item.name] as const)),
       code: localized?.get('en')?.code ?? localized?.values().next().value?.code ?? '',
     };
   }).filter(c => c.type === 'legend' || c.type === 'battlefield')

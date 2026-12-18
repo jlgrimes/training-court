@@ -30,8 +30,8 @@ export async function GET(request: Request) {
       return reply(200, { database, version, catalog: { ...counts, ...(summaryOnly ? {} : { choices }) } });
     } catch (error) {
       const reason = error instanceof Error ? error.message : '';
-      const fields = ['object','list','sets','setId','setSlug','slug','name','type','cardId','faceId','id',
-        'unresolved_reference','duplicate_face','language','code','incomplete'];
+      const fields = ['object','list','sets','setId','setSlug','slug','name','type','cardId','id',
+        'unresolved_reference','language','code','incomplete'];
       return reply(502, { database, error: fields.includes(reason) ? 'invalid_' + reason : 'openrift_unavailable' });
     }
   } catch {
