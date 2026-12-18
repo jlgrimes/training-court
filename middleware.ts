@@ -8,6 +8,8 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // Refresh sessions only where server-side authorization or RLS-backed data is
   // used. Public marketing pages and framework/static requests skip Supabase.
+  // `/auth/confirm` and `/auth/confirm/verify` are public: this middleware only
+  // refreshes a session cookie and does not require anyone to already be signed in.
   matcher: [
     '/admin/:path*',
     '/api/:path*',

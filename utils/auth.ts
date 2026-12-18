@@ -20,19 +20,62 @@ export const getSiteUrl = () => {
   return "http://localhost:3000";
 };
 
+const REDIRECT_BASE = "https://trainingcourt.app";
+
+const hasControlCharacter = (value: string) =>
+  /[\u0000-\u001F\u007F]/.test(value);
+
+/**
+ * Allow only same-origin relative paths. Rejects absolute URLs, protocol-relative
+ * paths (`//host`), backslash tricks, encoded `//`, and control characters so a
+ * `next` query param cannot be an open redirect.
+ */
 export const getSafeRedirectPath = (
   requestedPath: string | null,
   fallbackPath = "/home",
 ) => {
-  if (
-    requestedPath &&
-    requestedPath.startsWith("/") &&
-    !requestedPath.startsWith("//")
-  ) {
-    return requestedPath;
+  if (!requestedPath) {
+    return fallbackPath;
   }
 
-  return fallbackPath;
+  const candidate = requestedPath.trim();
+  if (
+    !candidate.startsWith("/") ||
+    candidate.startsWith("//") ||
+    candidate.includes("\\") ||
+    hasControlCharacter(candidate)
+  ) {
+    return fallbackPath;
+  }
+
+  let url: URL;
+  try {
+    url = new URL(candidate, REDIRECT_BASE);
+  } catch {
+    return fallbackPath;
+  }
+
+  if (url.origin !== REDIRECT_BASE) {
+    return fallbackPath;
+  }
+
+  let decodedPathname: string;
+  try {
+    decodedPathname = decodeURIComponent(url.pathname);
+  } catch {
+    return fallbackPath;
+  }
+
+  if (
+    !decodedPathname.startsWith("/") ||
+    decodedPathname.startsWith("//") ||
+    decodedPathname.includes("\\") ||
+    hasControlCharacter(decodedPathname)
+  ) {
+    return fallbackPath;
+  }
+
+  return `${url.pathname}${url.search}${url.hash}`;
 };
 
 export const logAuthError = (operation: string, error: AuthError) => {
@@ -50,6 +93,36 @@ const isLocalHostname = (hostname: string) =>
   hostname === "127.0.0.1" ||
   hostname === "[::1]" ||
   hostname.endsWith(".localhost");
+
+/**
+ * Rebuild the URL the browser actually requested. Route handlers and pages
+ * behind the production proxy see an internal host, so callers should pass
+ * this into `getAuthRedirectBaseUrl` rather than redirecting to it directly.
+ */
+export const getRequestUrlFromHeaders = (
+  headerStore: { get(name: string): string | null },
+  pathname = "/",
+) => {
+  const host = (
+    headerStore.get("x-forwarded-host") ??
+    headerStore.get("host") ??
+    "localhost:3000"
+  )
+    .split(",")[0]
+    .trim();
+  const forwardedProto = headerStore
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+  const proto =
+    forwardedProto ||
+    (host.startsWith("localhost") || host.startsWith("127.0.0.1")
+      ? "http"
+      : "https");
+  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
+
+  return new URL(`${proto}://${host}${path}`);
+};
 
 /**
  * Canonical origin for redirects issued by the auth route handlers.
