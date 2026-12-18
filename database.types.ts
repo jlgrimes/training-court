@@ -9,6 +9,348 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      riftbound_archetypes: {
+        Row: {
+          id: string
+          legend_card_id: string
+          legend_type: "legend"
+        }
+        Insert: {
+          id?: string
+          legend_card_id: string
+          legend_type?: never
+        }
+        Update: {
+          id?: string
+          legend_card_id?: string
+          legend_type?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riftbound_archetype_legend_fk"
+            columns: ["legend_card_id", "legend_type"]
+            isOneToOne: true
+            referencedRelation: "riftbound_cards"
+            referencedColumns: ["id", "card_type"]
+          },
+        ]
+      }
+      riftbound_card_localizations: {
+        Row: {
+          printing_id: string
+          locale: string
+          name: string
+          rules_text: string | null
+          image_url: string | null
+          thumbnail_url: string | null
+        }
+        Insert: {
+          printing_id: string
+          locale: string
+          name: string
+          rules_text?: string | null
+          image_url?: string | null
+          thumbnail_url?: string | null
+        }
+        Update: {
+          printing_id?: string
+          locale?: string
+          name?: string
+          rules_text?: string | null
+          image_url?: string | null
+          thumbnail_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riftbound_card_localizations_printing_id_fkey"
+            columns: ["printing_id"]
+            isOneToOne: false
+            referencedRelation: "riftbound_card_printings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      riftbound_card_printings: {
+        Row: {
+          id: string
+          card_id: string
+          set_code: string
+          collector_number: string
+          variant: string | null
+          rarity: string | null
+          image_url: string | null
+          thumbnail_url: string | null
+        }
+        Insert: {
+          id: string
+          card_id: string
+          set_code: string
+          collector_number: string
+          variant?: string | null
+          rarity?: string | null
+          image_url?: string | null
+          thumbnail_url?: string | null
+        }
+        Update: {
+          id?: string
+          card_id?: string
+          set_code?: string
+          collector_number?: string
+          variant?: string | null
+          rarity?: string | null
+          image_url?: string | null
+          thumbnail_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riftbound_card_printings_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "riftbound_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      riftbound_cards: {
+        Row: {
+          id: string
+          card_type: string
+          name: string
+          domains: string[]
+          rules_text: string | null
+          attributes: Json
+          is_active: boolean
+        }
+        Insert: {
+          id: string
+          card_type: string
+          name: string
+          domains?: string[]
+          rules_text?: string | null
+          attributes?: Json
+          is_active?: boolean
+        }
+        Update: {
+          id?: string
+          card_type?: string
+          name?: string
+          domains?: string[]
+          rules_text?: string | null
+          attributes?: Json
+          is_active?: boolean
+        }
+        Relationships: []
+      }
+      riftbound_tournament_games: {
+        Row: {
+          id: string
+          user_id: string
+          round_id: string
+          game_num: number
+          result: "W" | "L" | "T"
+          turn_order: 1 | 2 | null
+          battlefield_id: string | null
+          opponent_battlefield_id: string | null
+          battlefield_type: "battlefield"
+          points: number | null
+          opponent_points: number | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          round_id: string
+          game_num: number
+          result: "W" | "L" | "T"
+          turn_order?: 1 | 2 | null
+          battlefield_id?: string | null
+          opponent_battlefield_id?: string | null
+          battlefield_type?: never
+          points?: number | null
+          opponent_points?: number | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          round_id?: string
+          game_num?: number
+          result?: "W" | "L" | "T"
+          turn_order?: 1 | 2 | null
+          battlefield_id?: string | null
+          opponent_battlefield_id?: string | null
+          battlefield_type?: never
+          points?: number | null
+          opponent_points?: number | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riftbound_game_field_fk"
+            columns: ["battlefield_id", "battlefield_type"]
+            isOneToOne: false
+            referencedRelation: "riftbound_cards"
+            referencedColumns: ["id", "card_type"]
+          },
+          {
+            foreignKeyName: "riftbound_game_opponent_field_fk"
+            columns: ["opponent_battlefield_id", "battlefield_type"]
+            isOneToOne: false
+            referencedRelation: "riftbound_cards"
+            referencedColumns: ["id", "card_type"]
+          },
+          {
+            foreignKeyName: "riftbound_game_parent_fk"
+            columns: ["round_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "riftbound_tournament_rounds"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      riftbound_tournament_rounds: {
+        Row: {
+          id: string
+          user_id: string
+          tournament_id: string
+          round_num: number
+          opponent_name: string | null
+          opponent_archetype_id: string | null
+          match_result: "W" | "L" | "T"
+          match_end_reason: string | null
+          notes: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          tournament_id: string
+          round_num: number
+          opponent_name?: string | null
+          opponent_archetype_id?: string | null
+          match_result: "W" | "L" | "T"
+          match_end_reason?: string | null
+          notes?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          tournament_id?: string
+          round_num?: number
+          opponent_name?: string | null
+          opponent_archetype_id?: string | null
+          match_result?: "W" | "L" | "T"
+          match_end_reason?: string | null
+          notes?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riftbound_round_parent_fk"
+            columns: ["tournament_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "riftbound_tournaments"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "riftbound_tournament_rounds_opponent_archetype_id_fkey"
+            columns: ["opponent_archetype_id"]
+            isOneToOne: false
+            referencedRelation: "riftbound_archetypes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      riftbound_tournaments: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          name: string
+          date_from: string
+          date_to: string
+          category: string | null
+          format: string | null
+          set_environment: string | null
+          match_structure: string | null
+          placement: string | null
+          notes: string | null
+          archetype_id: string
+          battlefield_1_id: string | null
+          battlefield_2_id: string | null
+          battlefield_3_id: string | null
+          battlefield_type: "battlefield"
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          name: string
+          date_from: string
+          date_to: string
+          category?: string | null
+          format?: string | null
+          set_environment?: string | null
+          match_structure?: string | null
+          placement?: string | null
+          notes?: string | null
+          archetype_id: string
+          battlefield_1_id?: string | null
+          battlefield_2_id?: string | null
+          battlefield_3_id?: string | null
+          battlefield_type?: never
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          name?: string
+          date_from?: string
+          date_to?: string
+          category?: string | null
+          format?: string | null
+          set_environment?: string | null
+          match_structure?: string | null
+          placement?: string | null
+          notes?: string | null
+          archetype_id?: string
+          battlefield_1_id?: string | null
+          battlefield_2_id?: string | null
+          battlefield_3_id?: string | null
+          battlefield_type?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riftbound_registered_1_fk"
+            columns: ["battlefield_1_id", "battlefield_type"]
+            isOneToOne: false
+            referencedRelation: "riftbound_cards"
+            referencedColumns: ["id", "card_type"]
+          },
+          {
+            foreignKeyName: "riftbound_registered_2_fk"
+            columns: ["battlefield_2_id", "battlefield_type"]
+            isOneToOne: false
+            referencedRelation: "riftbound_cards"
+            referencedColumns: ["id", "card_type"]
+          },
+          {
+            foreignKeyName: "riftbound_registered_3_fk"
+            columns: ["battlefield_3_id", "battlefield_type"]
+            isOneToOne: false
+            referencedRelation: "riftbound_cards"
+            referencedColumns: ["id", "card_type"]
+          },
+          {
+            foreignKeyName: "riftbound_tournaments_archetype_id_fkey"
+            columns: ["archetype_id"]
+            isOneToOne: false
+            referencedRelation: "riftbound_archetypes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_releases: {
         Row: { feature: string; mode: string }
         Insert: { feature: string; mode?: string }
