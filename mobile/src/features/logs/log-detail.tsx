@@ -1,10 +1,12 @@
+import { isReplaySupported } from '@training-court/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, StyleSheet, View } from 'react-native';
+import { ActionSheetIOS, Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { HEADER_SPRITE, logMeta, useParsedLog } from '@/features/logs/log-header';
 import { MatchupBar } from '@/features/logs/matchup-card';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
+import { TurnTimeline } from '@/features/logs/turn-timeline';
 import { ReplayViewer } from '@/features/replay/replay-viewer';
 import { t } from '@/i18n';
 import { EmptyState, ErrorState, LoadingState, radius, size, space, Text } from '@/ui';
@@ -65,7 +67,17 @@ export function LogDetailContent({ id, inlineMatchup }: { id: string; inlineMatc
         </View>
       )}
       <View testID="log-detail-body" style={styles.flex} onLayout={(e) => setHeight(Math.floor(e.nativeEvent.layout.height))}>
-        {height > 0 ? <ReplayViewer log={parsed.log} perspective={parsed.log.players[0].name} height={height} /> : null}
+        {!isReplaySupported(parsed.log.language) ? (
+          // The replay only understands English logs; show other languages turn by turn instead of an empty board.
+          <ScrollView testID="log-detail-timeline" contentContainerStyle={styles.timeline}>
+            <Text variant="footnote" tone="secondary">
+              {t('battleLogs.replay.evidence.language', 'Replay reconstruction is not available for this log language.')}
+            </Text>
+            <TurnTimeline turns={parsed.log.sections} me={parsed.log.players[0].name} />
+          </ScrollView>
+        ) : height > 0 ? (
+          <ReplayViewer log={parsed.log} perspective={parsed.log.players[0].name} height={height} />
+        ) : null}
       </View>
     </View>
   );
@@ -76,5 +88,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   topRow: { justifyContent: 'center', height: size.control.md },
+  timeline: { gap: space.sm, paddingBottom: space.xl },
   more: { width: size.control.sm, height: size.control.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

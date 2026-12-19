@@ -1,4 +1,5 @@
 import type { BattleLog } from '../battle-log/battle-log.types';
+import { isReplaySupported } from '../i18n/battle-log';
 import type { BattleLogReplay, ReplayBoardState, ReplayDecision, ReplayDiagnostic, ReplayOperation } from './battle-log-replay.types';
 import { DEFAULT_REPLAY_RULES, REPLAY_PARSER_VERSION, replayFingerprint, type ReplayRules } from './replay-rules';
 
@@ -87,7 +88,7 @@ export function resolveReplay(log: BattleLog, reconstruct: (runtime: ReplayRunti
   const globalDiagnostics: ReplayDiagnostic[] = [];
   if (!complete) globalDiagnostics.push({ code: 'search-limit', severity: 'warning', frameIndex: 0 });
   if (inconsistent) globalDiagnostics.push({ code: 'inconsistent-log', severity: 'error', frameIndex: 0 });
-  if (log.language !== 'en') globalDiagnostics.push({ code: 'unsupported-language', severity: 'warning', frameIndex: 0 });
+  if (!isReplaySupported(log.language)) globalDiagnostics.push({ code: 'unsupported-language', severity: 'warning', frameIndex: 0 });
 
   result.frames.forEach((frame, index) => {
     const diagnostics = [...globalDiagnostics, ...viable[0].diagnostics.filter((item) => item.frameIndex <= index)];

@@ -20,6 +20,8 @@ export const detectBattleLogLanguage = (log: string): Language | null => {
 
 export type BattleLogParseKey = 'a_single' | 'benched' | 'prize_card' | 'setup' | 'shuffled' | 'took' | 'turn_indicator';
 
+// prize_card must match both "took a Prize card" and "took 2 Prize cards" in every language:
+// the section splitter only counts lines that contain `took` and `prize_card`.
 export const BattleLogDetectedStrings: Record<Language, Record<BattleLogParseKey, string>> = {
   en: {
     a_single: 'one',
@@ -33,7 +35,7 @@ export const BattleLogDetectedStrings: Record<Language, Record<BattleLogParseKey
   de: {
     a_single: 'eine',
     benched: ' auf die Bank gelegt.',
-    prize_card: 'Preiskarten aufgenommen',
+    prize_card: 'Preiskarte',
     setup: 'Vorbereitung',
     shuffled: 'eigene Deck gemischt.',
     took: 'hat',
@@ -42,7 +44,7 @@ export const BattleLogDetectedStrings: Record<Language, Record<BattleLogParseKey
   es: {
     a_single: 'una',
     benched: ' en la Banca.',
-    prize_card: 'cartas de Premio',
+    prize_card: 'de Premio',
     setup: 'Preparación',
     shuffled: 'barajó su mazo.',
     took: 'tomó',
@@ -60,7 +62,7 @@ export const BattleLogDetectedStrings: Record<Language, Record<BattleLogParseKey
   it: {
     a_single: 'una',
     benched: ' in panchina.',
-    prize_card: 'carte Premio',
+    prize_card: 'Premio',
     setup: 'Allestimento',
     shuffled: 'ha rimischiato il proprio mazzo.',
     // has taken, but is how it is in live logs
@@ -70,7 +72,7 @@ export const BattleLogDetectedStrings: Record<Language, Record<BattleLogParseKey
   'pt-br': {
     a_single: 'uma',
     benched: ' no Banco.',
-    prize_card: 'carta de Prêmio',
+    prize_card: 'de Prêmio',
     setup: 'Preparação',
     shuffled: 'embaralhou o próprio baralho.',
     took: 'pegou',
@@ -177,8 +179,8 @@ export const getPrizesTakenFromLine = (line: string, language: Language) => {
       if (line.includes(`${BattleLogDetectedStrings.fr.took} ${BattleLogDetectedStrings.fr.a_single} ${BattleLogDetectedStrings.fr.prize_card}`)) return 1;
       return parseInt(line.match(/récupéré ([0-9])/g)?.[0].split(' ')[1] ?? '0')
     case 'de':
-      if (line.includes('hat eine Preiskarten aufgenommen')) return 1;
-      return parseInt(line.match(/hat ([0-9])/g)?.[0].split(' ')[1] ?? '0')
+      if (/hat eine Preiskarten? aufgenommen/.test(line)) return 1;
+      return parseInt(/hat ([0-9]) Preiskarten aufgenommen/.exec(line)?.[1] ?? '0');
     case 'it':
       if (line.includes('ha preso una carta Premio')) return 1;
       return parseInt(line.match(/preso ([0-9])/g)?.[0].split(' ')[1] ?? '0')
@@ -212,3 +214,13 @@ export const getIfLineCouldContainArchetype = (line: string, playerName: string,
       return false;
   }
 }
+
+/**
+ * Log languages the replay engine can rebuild a board from. Its line grammar is English-only
+ * today, so other languages show the turn-by-turn log instead of an empty board.
+ * Add a language here once the replay understands it.
+ */
+export const REPLAY_LANGUAGES: readonly Language[] = ['en'];
+
+export const isReplaySupported = (language: Language | null | undefined) =>
+  !!language && REPLAY_LANGUAGES.includes(language);
