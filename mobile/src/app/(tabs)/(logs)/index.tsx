@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDeleteLog, useLogList, usePrefetch } from '@/data/queries';
 import type { LogListItem } from '@/data/types';
+import { AccountHint } from '@/features/account-hint';
 import { importRequests } from '@/features/logs/import-events';
 import { logA11yLabel, LogRowBody, logTitle } from '@/features/logs/log-card';
 import { LogDetailContent, openLogDecks } from '@/features/logs/log-detail';
@@ -59,7 +60,10 @@ export default function LogsScreen() {
         ) : logs.isError ? (
           <ErrorState message={logs.error?.message ?? t('mobile.logs.loadError', 'Could not load battle logs.')} onRetry={() => logs.refetch()} />
         ) : (
-          <EmptyState name="clipboard-paste" title={t('mobile.logs.empty', 'No battle logs yet')} message={t('mobile.logs.emptyMessage', 'Copy a game log from Pokémon TCG Live, then tap + to import it.')} />
+          <>
+            <EmptyState name="clipboard-paste" title={t('mobile.logs.empty', 'No battle logs yet')} message={t('mobile.logs.emptyMessage', 'Copy a game log from Pokémon TCG Live, then tap + to import it.')} />
+            <AccountHint />
+          </>
         )}
       </Screen>
     );

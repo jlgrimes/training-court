@@ -254,6 +254,21 @@ describe('battle log list, detail, edit, delete', () => {
     expect(await screen.findByText('No battle logs yet')).toBeTruthy();
   });
 
+  test('empty account names the signed-in email and offers a different one (feedback #1088)', async () => {
+    await renderApp('/');
+    expect(await screen.findByText('No battle logs yet')).toBeTruthy();
+    expect(screen.getByText('Signed in as ' + USER.email)).toBeTruthy();
+    await pressText('Sign in with a different email');
+    expect(await screen.findByTestId('sign-in-email')).toBeTruthy();
+  });
+
+  test('no account hint once the list has logs', async () => {
+    seedLogs();
+    await renderApp('/');
+    await waitFor(() => expect(screen.queryAllByLabelText(ROW).length).toBeGreaterThan(0));
+    expect(screen.queryByTestId('account-hint')).toBeNull();
+  });
+
   test('a missing log shows not found', async () => {
     await renderApp({ pathname: '/logs/[id]', params: { id: 'nope' } });
     expect(await screen.findByText('Log not found')).toBeTruthy();

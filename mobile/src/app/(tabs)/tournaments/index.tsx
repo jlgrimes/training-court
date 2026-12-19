@@ -5,6 +5,7 @@ import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useDeleteTournament, usePrefetch, useTournaments } from '@/data/queries';
 import type { TournamentWithRecord } from '@/data/types';
 import { t } from '@/i18n';
+import { AccountHint } from '@/features/account-hint';
 import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
 import { useIsSplit } from '@/features/split';
@@ -40,7 +41,10 @@ export default function TournamentsScreen() {
         ) : q.isError ? (
           <ErrorState message={q.error.message} onRetry={() => q.refetch()} />
         ) : (
-          <EmptyState name="trophy" title={t('mobile.tournaments.empty', 'No tournaments yet')} message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />
+          <>
+            <EmptyState name="trophy" title={t('mobile.tournaments.empty', 'No tournaments yet')} message={t('tournaments.empty.description', 'You can add past, current, or future tournaments.')} action={<Button title={t('tournaments.newTournament', 'New Tournament')} onPress={newTournament} />} />
+            <AccountHint />
+          </>
         )}
       </Screen>
     );

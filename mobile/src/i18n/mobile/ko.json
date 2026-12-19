@@ -172,5 +172,8 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version}(업데이트 {update})",
   "mobile.tournaments.share": "대회 공유",
-  "mobile.tournaments.shareFailed": "이미지를 만들지 못했습니다."
+  "mobile.tournaments.shareFailed": "이미지를 만들지 못했습니다.",
+  "mobile.account.signedInAs": "{email}(으)로 로그인됨",
+  "mobile.account.missingData": "저장한 데이터가 보이지 않나요? 다른 이메일 계정에 저장되어 있을 수 있습니다.",
+  "mobile.account.useDifferentEmail": "다른 이메일로 로그인"
 }

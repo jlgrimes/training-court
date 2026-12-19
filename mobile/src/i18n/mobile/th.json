@@ -172,5 +172,8 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (อัปเดต {update})",
   "mobile.tournaments.share": "แชร์ทัวร์นาเมนต์",
-  "mobile.tournaments.shareFailed": "สร้างรูปภาพไม่สำเร็จ"
+  "mobile.tournaments.shareFailed": "สร้างรูปภาพไม่สำเร็จ",
+  "mobile.account.signedInAs": "ลงชื่อเข้าใช้เป็น {email}",
+  "mobile.account.missingData": "ข้อมูลที่เคยบันทึกไว้หายไปใช่ไหม อาจถูกบันทึกไว้ในอีเมลอื่น",
+  "mobile.account.useDifferentEmail": "ลงชื่อเข้าใช้ด้วยอีเมลอื่น"
 }

@@ -172,5 +172,8 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version}（アップデート{update}）",
   "mobile.tournaments.share": "大会を共有",
-  "mobile.tournaments.shareFailed": "画像を作成できませんでした。"
+  "mobile.tournaments.shareFailed": "画像を作成できませんでした。",
+  "mobile.account.signedInAs": "{email} でサインイン中",
+  "mobile.account.missingData": "保存したデータが見つかりませんか？別のメールアドレスに保存されている可能性があります。",
+  "mobile.account.useDifferentEmail": "別のメールアドレスでサインイン"
 }

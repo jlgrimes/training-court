@@ -172,5 +172,8 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (actualización {update})",
   "mobile.tournaments.share": "Compartir torneo",
-  "mobile.tournaments.shareFailed": "No se pudo crear la imagen."
+  "mobile.tournaments.shareFailed": "No se pudo crear la imagen.",
+  "mobile.account.signedInAs": "Sesión iniciada como {email}",
+  "mobile.account.missingData": "¿Faltan datos que guardaste antes? Puede que estén en otra cuenta de correo.",
+  "mobile.account.useDifferentEmail": "Iniciar sesión con otro correo"
 }

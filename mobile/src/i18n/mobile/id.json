@@ -172,5 +172,8 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (pembaruan {update})",
   "mobile.tournaments.share": "Bagikan turnamen",
-  "mobile.tournaments.shareFailed": "Gambar tidak dapat dibuat."
+  "mobile.tournaments.shareFailed": "Gambar tidak dapat dibuat.",
+  "mobile.account.signedInAs": "Masuk sebagai {email}",
+  "mobile.account.missingData": "Data yang pernah Anda simpan tidak ada? Mungkin tersimpan di email lain.",
+  "mobile.account.useDifferentEmail": "Masuk dengan email lain"
 }

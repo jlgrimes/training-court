@@ -172,5 +172,8 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (mise à jour {update})",
   "mobile.tournaments.share": "Partager le tournoi",
-  "mobile.tournaments.shareFailed": "Impossible de créer l'image."
+  "mobile.tournaments.shareFailed": "Impossible de créer l'image.",
+  "mobile.account.signedInAs": "Connecté en tant que {email}",
+  "mobile.account.missingData": "Des données enregistrées sont introuvables ? Elles sont peut-être sur une autre adresse e-mail.",
+  "mobile.account.useDifferentEmail": "Se connecter avec une autre adresse e-mail"
 }

@@ -172,5 +172,8 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version}（更新 {update}）",
   "mobile.tournaments.share": "分享比赛",
-  "mobile.tournaments.shareFailed": "无法生成图片。"
+  "mobile.tournaments.shareFailed": "无法生成图片。",
+  "mobile.account.signedInAs": "已登录为 {email}",
+  "mobile.account.missingData": "找不到之前保存的数据？它们可能保存在另一个邮箱的账号下。",
+  "mobile.account.useDifferentEmail": "使用其他邮箱登录"
 }

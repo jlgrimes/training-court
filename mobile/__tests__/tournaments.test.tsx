@@ -142,6 +142,23 @@ describe('tournament list and delete', () => {
     expect(fake.rows('tournament rounds')).toHaveLength(0);
     expect(await screen.findByText('No tournaments yet')).toBeTruthy();
   });
+
+  test('empty list names the signed-in email so a second account is not mistaken for lost data (feedback #1088)', async () => {
+    fake.seed('tournaments', [{ ...T1, id: 't-x', user: 'someone-else', name: 'Not mine' }]);
+    await renderApp('/tournaments');
+    expect(await screen.findByText('No tournaments yet')).toBeTruthy();
+    expect(screen.getByText('Signed in as ' + USER.email)).toBeTruthy();
+    expect(screen.getByText('Missing data you saved before? It may be under a different email.')).toBeTruthy();
+    await pressText('Sign in with a different email');
+    expect(await screen.findByTestId('sign-in-email')).toBeTruthy();
+  });
+
+  test('no account hint when the player has tournaments', async () => {
+    fake.seed('tournaments', [T1]);
+    await renderApp('/tournaments');
+    expect(await screen.findByText('Las Vegas Regionals')).toBeTruthy();
+    expect(screen.queryByTestId('account-hint')).toBeNull();
+  });
 });
 
 describe('rounds', () => {
