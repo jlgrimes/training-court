@@ -1,5 +1,17 @@
 # Releasing Training Court mobile
 
+## Local store preflight (Mac, from repo root)
+
+Run `python3 -B scripts/release_preflight.py`. This command does not build, sign, upload or publish. It runs lint, typecheck and Jest, not Maestro. It uses local Xcode tools, Python 3.11+ with Pillow 11, the project's Node dependencies, JDK 17 and Gradle's cached AAPT2/protobuf jars. Use a supported Node version (e.g. `nvm use 22`).
+
+- Defaults: `~/Developer/tc-<version without dots>-work/rel/export-b<build>/TrainingCourt.ipa` and `mobile/android/app/build/outputs/bundle/release/app-release.aab`. Override with `--ipa` and `--aab` pointing at the actual trusted upload candidates. Compare the printed SHA-256 hashes with the release record.
+- Pass `--upload-sha256` with the **public upload certificate** SHA-256 from Play Console, not the app signing certificate or a keystore password. Debug, unsigned and unconfirmed signers block the check.
+- `--assets` defaults to `~/Developer/tc-store-assets`. Local campaign convention, not universal store rules: six distinct opaque PNGs per directory, `iphone/` 1320×2868, `duo-real/` 2853×2007, `android/` 1080×2400. Don't substitute raw drafts for approved assets.
+- Nonzero means blocked or incomplete. Inspect `git status -sb` rather than clearing other agents' changes. Run failing npm commands separately in `mobile/` for details. OTA is reported separately; a new store version need not have an existing OTA target. Record verified **shipped** fingerprints before sending an OTA.
+- A local pass is not approval. Check the exact commit and build environment (the current shell cannot prove a compiled bundle excluded demo mode), increasing build numbers in both consoles, device flows, screenshot content and listing requirements. Get explicit approval before submitting.
+
+Regression tests: `python3 -B -m unittest discover -s scripts -p test_release_preflight.py`.
+
 ## Short OTA flow
 
 1. Work on the release branch (`mobile/release-1.0.1`). Commit everything that ships, and tag it locally (`mobile-v1.0.1` for the store build, `mobile-v1.0.1-ota<n>` for each OTA update). Push branches/tags only when Jared agrees.
@@ -62,7 +74,7 @@ node scripts/publish-update.mjs --channel production --yes --update 2 --message 
 
 ## Runtime version
 
-`runtimeVersion` uses the `fingerprint` policy. The update server returns the update stored for the exact runtime version the app sends, so an update only reaches builds with the same native fingerprint. Keep this policy. Current production runtimes: iOS `d5dd9eb302ceacbab7d10ecaf3d8c6d26bafcde2`, Android `5d228821ff160b960dd99e313e09640ad1f8bb68`.
+`runtimeVersion` uses the `fingerprint` policy. The update server returns the update stored for the exact runtime version the app sends, so an update only reaches builds with the same native fingerprint. Keep this policy. Current production runtimes: 1.0.2 (live since Dec 17) iOS `577fb3365313314f4e27e3c975d3cbe2c9424f72`, Android `6d5f61d9e8ada2da073efd038a13db08ec0677de`; 1.0.1 iOS `d5dd9eb302ceacbab7d10ecaf3d8c6d26bafcde2`, Android `5d228821ff160b960dd99e313e09640ad1f8bb68`. An OTA built from this branch reaches 1.0.2 only; 1.0.1 users keep their last update until they install 1.0.2.
 
 Before publishing, check that the runtime still matches the shipped build:
 

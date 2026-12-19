@@ -24,6 +24,11 @@ const TARGETS = {
     ios: 'd5dd9eb302ceacbab7d10ecaf3d8c6d26bafcde2',
     android: '5d228821ff160b960dd99e313e09640ad1f8bb68',
   },
+  // Read from the shipped binaries: iOS build 14 (EXUpdates.bundle/fingerprint), Android vc12 (assets/fingerprint).
+  '1.0.2': {
+    ios: '577fb3365313314f4e27e3c975d3cbe2c9424f72',
+    android: '6d5f61d9e8ada2da073efd038a13db08ec0677de',
+  },
 };
 
 /** @param {string} cmd @param {string[]} args @param {{ capture?: boolean, env?: Record<string,string> }} [opts] */
