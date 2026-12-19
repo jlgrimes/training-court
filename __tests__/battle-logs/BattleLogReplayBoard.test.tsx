@@ -58,6 +58,31 @@ it('loads Poke Pad artwork for a replay card named Poké Pad', async () => {
   }
 });
 
+it('sends the log format, date, and move evidence so the API can pick the printing used', async () => {
+  const log = parseBattleLog(battleLogNewStructure, 'id', '2026-12-15T06:24:23Z', null, null, 'Bassoonboy135', 'Standard');
+  log.sections = [{ ...log.sections[0], actions: [
+    { title: 'Bassoonboy135 played Chi-Yu to the Active Spot.', details: [] },
+    { title: 'Player2 played Celebi to the Active Spot.', details: [] },
+    { title: "Bassoonboy135's Chi-Yu used Scorching Earth on Player2’s Celebi for 80 damage. Player2's Celebi took 40 more damage because of Fire Weakness.",
+      details: ['- Damage breakdown:', '   • Base damage: 40 damage', '   • Weakness to Fire: 40 damage', '   • Total damage: 80 damage'] },
+  ] }];
+  const originalFetch = global.fetch;
+  const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ cardsByKey: {} }) });
+  global.fetch = fetchMock;
+  try {
+    render(<BattleLogReplayViewer battleLog={log} />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body).toMatchObject({ format: 'Standard', playedAt: log.date });
+    expect(body.cards).toEqual(expect.arrayContaining([
+      { name: 'Chi-Yu', evidence: { moves: [{ name: 'Scorching Earth', baseDamage: 40 }] } },
+      { name: 'Celebi' },
+    ]));
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 it('stacks duplicate hand cards, masks the opponent hand, and opens visible cards for inspection', () => {
   const log = parseBattleLog(battleLogNewStructure, 'id', '2024-01-01', null, null, 'Bassoonboy135');
   const board = buildBattleLogReplay(log).frames[0].board;

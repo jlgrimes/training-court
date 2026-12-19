@@ -51,3 +51,21 @@ it('preserves explicit categories and subtypes from other catalog formats', asyn
   expect(cards[0].metadata.energyKind).toBeUndefined();
   expect(cards[2].metadata.energyKind).toBe('Special');
 });
+
+it('parses moves and the regulation mark from the catalog card text', async () => {
+  jest.spyOn(global, 'fetch').mockResolvedValue({
+    ok: true,
+    json: async () => [
+      { id: 'Mega Evolution-031', name: 'Chi-Yu', type: 'FIRE', hp: 110, number: '031', legalityIcon: 'I',
+        cardText: '[ [R] Scorching Earth: 40 If your opponent has a Stadium in play, discard it. ]\n\n' },
+      { id: 'Mega Evolution-104', name: 'Mega Kangaskhan ex', type: 'COLORLESS', hp: 300, number: '104', legalityIcon: 'I',
+        cardText: '[ Ability: Run Errand - Once during your turn, you may draw 2 cards. ]\n\n[ [C][C][C] Rapid-Fire Combo: 200+ Flip a coin. ]' },
+      { id: 'Ascended Heroes-198', name: 'Poke Pad', type: 'Trainer:ITEM', number: '198', legalityIcon: 'I', cardText: 'Search your deck.' },
+    ],
+  } as Response);
+
+  const [chiYu, kangaskhan, pad] = await getAllDeckbuilderCards();
+  expect(chiYu.metadata).toMatchObject({ regulationMark: 'I', moves: [{ name: 'Scorching Earth', damage: 40 }] });
+  expect(kangaskhan.metadata.moves).toEqual([{ name: 'Run Errand' }, { name: 'Rapid-Fire Combo', damage: 200 }]);
+  expect(pad.metadata.moves).toBeUndefined();
+});
