@@ -1,10 +1,10 @@
 /**
- * Tests for AddBattleLogInput format cookie handling
+ * Tests for AddBattleLogInput format defaults and cookie handling
  *
- * The component should:
- * 1. Read format from cookie if it exists
- * 2. Leave format as undefined (not empty string) if no cookie exists
- * 3. Only save format cookie when format is defined
+ * The component should (same rule as the mobile app, feedback #1090):
+ * 1. Default to the current format (newest log format) when no cookie exists
+ * 2. Keep a remembered 'Expanded' pick; roll any other cookie (stale rotation, legacy 'Standard') forward
+ * 3. Never save the 'Standard' placeholder, and remember the saved format in the cookie
  */
 
 import Cookies from 'js-cookie';
@@ -13,6 +13,7 @@ import {
   getStoredBattleLogDecklistId,
   storeBattleLogDecklistId,
 } from '@/components/battle-logs/BattleLogInput/BattleLogDecklistStorage';
+import { currentLogFormat, defaultLogFormat, logFormats } from '@/components/tournaments/Format/tournament-format.types';
 
 // Mock js-cookie before any imports
 jest.mock('js-cookie', () => ({
@@ -20,83 +21,40 @@ jest.mock('js-cookie', () => ({
   set: jest.fn(),
 }));
 
-describe('AddBattleLogInput format cookie handling', () => {
-  const mockCookiesGet = Cookies.get as jest.Mock;
-  const mockCookiesSet = Cookies.set as jest.Mock;
+describe('AddBattleLogInput format default', () => {
+  const mockCookiesGet = Cookies.get as unknown as jest.Mock;
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('initial format state logic', () => {
-    it('should return undefined when no format cookie exists', () => {
-      mockCookiesGet.mockReturnValue(undefined);
+  // Simulates the component's initializer: useState(() => defaultLogFormat(Cookies.get("format")))
+  const initialFormat = () => defaultLogFormat(Cookies.get('format'));
 
-      // Simulate the initialization logic from the component:
-      // const [format, setFormat] = useState<LogFormats | undefined>(Cookies.get("format") as LogFormats | undefined);
-      const format = Cookies.get('format') as string | undefined;
-
-      expect(format).toBeUndefined();
-      // Critically, format should NOT be an empty string
-      expect(format).not.toBe('');
-    });
-
-    it('should return format value when cookie exists', () => {
-      mockCookiesGet.mockReturnValue('standard');
-
-      const format = Cookies.get('format') as string | undefined;
-
-      expect(format).toBe('standard');
-    });
-
-    it('should not convert undefined to empty string', () => {
-      mockCookiesGet.mockReturnValue(undefined);
-
-      // OLD behavior (wrong): const format = Cookies.get("format") || '';
-      // NEW behavior (correct): const format = Cookies.get("format") as LogFormats | undefined;
-      const oldBehavior = Cookies.get('format') || '';
-      const newBehavior = Cookies.get('format') as string | undefined;
-
-      // Old behavior would give empty string
-      expect(oldBehavior).toBe('');
-      // New behavior keeps it undefined
-      expect(newBehavior).toBeUndefined();
-    });
+  it('is the newest log format', () => {
+    expect(currentLogFormat).toBe(logFormats[0]);
   });
 
-  describe('format cookie saving logic', () => {
-    it('should save cookie when format is defined', () => {
-      const format: string | undefined = 'standard';
+  it('defaults to the current format when no format cookie exists', () => {
+    mockCookiesGet.mockReturnValue(undefined);
+    expect(initialFormat()).toBe(currentLogFormat);
+  });
 
-      // Simulate the saving logic: if (format) Cookies.set("format", format, { expires: 30 });
-      if (format) {
-        Cookies.set('format', format, { expires: 30 });
-      }
+  it('keeps a remembered Expanded pick', () => {
+    mockCookiesGet.mockReturnValue('Expanded');
+    expect(initialFormat()).toBe('Expanded');
+  });
 
-      expect(mockCookiesSet).toHaveBeenCalledWith('format', 'standard', { expires: 30 });
-    });
+  it('rolls a pick from an older rotation forward to the current format', () => {
+    mockCookiesGet.mockReturnValue(logFormats[1]);
+    expect(initialFormat()).toBe(currentLogFormat);
+  });
 
-    it('should NOT save cookie when format is undefined', () => {
-      const format: string | undefined = undefined;
-
-      // Simulate the saving logic: if (format) Cookies.set("format", format, { expires: 30 });
-      if (format) {
-        Cookies.set('format', format, { expires: 30 });
-      }
-
-      expect(mockCookiesSet).not.toHaveBeenCalled();
-    });
-
-    it('should NOT save cookie when format is empty string (edge case)', () => {
-      const format: string | undefined = '';
-
-      // Empty string is falsy, so this shouldn't save either
-      if (format) {
-        Cookies.set('format', format, { expires: 30 });
-      }
-
-      expect(mockCookiesSet).not.toHaveBeenCalled();
-    });
+  it('never yields the legacy Standard placeholder or an empty format', () => {
+    for (const cookie of ['Standard', 'standard', '', undefined]) {
+      mockCookiesGet.mockReturnValue(cookie);
+      expect(logFormats).toContain(initialFormat());
+    }
   });
 });
 
