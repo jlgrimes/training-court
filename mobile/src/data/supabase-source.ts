@@ -1,5 +1,6 @@
 import {
   attachTournamentDecks,
+  currentLogFormat,
   getRecord,
   TOURNAMENT_COLUMNS,
 } from '@training-court/core';
@@ -80,7 +81,7 @@ export const supabaseSource: DataSource = {
           log: input.log,
           turn_order: input.turnOrder,
           result: input.result,
-          format: input.format || 'Standard',
+          format: input.format || currentLogFormat,
         })
         .select('id')
         .single(),

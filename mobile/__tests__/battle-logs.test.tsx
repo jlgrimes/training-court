@@ -3,11 +3,15 @@
  * The parser and deck detector are packages/core (the website's battle-log utils re-export the same
  * functions), so the expected values below come from the same code path the website runs.
  */
-import { getBattleLogMetadataFromLog, logFormats, parseBattleLog } from '@training-court/core';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { currentLogFormat, defaultLogFormat, getBattleLogMetadataFromLog, logFormats, parseBattleLog } from '@training-court/core';
 import { act, screen, waitFor } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
 
 import { DEMO_LOG } from '@/data/demo-log';
+import { importRequests } from '@/features/logs/import-events';
 import { showLogMenu } from '@/features/logs/log-detail';
+import { FORMAT_KEY } from '@/features/logs/quick-import';
 import { logMeta } from '@/features/logs/log-header';
 import { archetypeLabel } from '@/ui';
 
@@ -80,14 +84,17 @@ describe('import a battle log', () => {
     expect(logMeta(fake.rows('logs')[0] as never, parsed)).toMatch(new RegExp(logFormats[0] + ' · ' + (parsed.sections.length - 1) + ' turns'));
   });
 
-  test('saved username is preselected (case-insensitive like the website), format defaults to Standard', async () => {
+  test('saved username is preselected (case-insensitive like the website), format defaults to the current format', async () => {
     await renderApp('/import-log', { screenName: ME.toLowerCase() });
     await pasteLog(DEMO_LOG);
     await screen.findByText('Review battle log');
     expect(screen.queryByText('Pick your username and we will remember it next time.')).toBeNull();
+    // The picker shows the format that will be saved instead of an empty "Select format".
+    expect(screen.getByText('Format: ' + currentLogFormat)).toBeTruthy();
     await pressText('Save to my logs');
     await waitForRoute('/logs/[id]');
-    expect(writesTo('logs', 'insert')[0].values).toMatchObject({ result: meta.result, format: 'Standard' });
+    expect(writesTo('logs', 'insert')[0].values).toMatchObject({ result: meta.result, format: currentLogFormat });
+    expect(await AsyncStorage.getItem(FORMAT_KEY)).toBe(currentLogFormat);
   });
 
   test('changing the detected deck before saving stores the picked deck', async () => {
@@ -120,6 +127,53 @@ describe('import a battle log', () => {
     await pressText('Save to my logs');
     expect(await screen.findByText(/network down/)).toBeTruthy();
     expect(nav.top.pathname).toBe('/import-log');
+  });
+});
+
+describe('format of a new log (feedback #1090)', () => {
+  test('current format is the newest log format, shared with the website', () => {
+    expect(currentLogFormat).toBe(logFormats[0]);
+    expect(defaultLogFormat(null)).toBe(currentLogFormat);
+    expect(defaultLogFormat('Standard')).toBe(currentLogFormat); // legacy placeholder, not a real format
+    expect(defaultLogFormat(logFormats[1])).toBe(currentLogFormat); // rotation replaced by a newer set
+    expect(defaultLogFormat('Expanded')).toBe('Expanded');
+  });
+
+  async function quickImport() {
+    await screen.findByText('No battle logs yet');
+    jest.mocked(Clipboard.getStringAsync).mockResolvedValueOnce(DEMO_LOG);
+    await act(async () => importRequests.emit());
+    await waitFor(() => expect(writesTo('logs', 'insert')).toHaveLength(1));
+    // Saved straight from the clipboard: no review sheet where a format could have been picked.
+    expect(nav.top.pathname).toBe('/');
+    return writesTo('logs', 'insert')[0].values;
+  }
+
+  test('one-tap import with a known username saves the current format, not "Standard"', async () => {
+    await renderApp('/', { screenName: ME });
+    expect(await quickImport()).toMatchObject({ result: meta.result, format: currentLogFormat });
+  });
+
+  test('one-tap import keeps a remembered Expanded pick', async () => {
+    await AsyncStorage.setItem(FORMAT_KEY, 'Expanded');
+    await renderApp('/', { screenName: ME });
+    expect(await quickImport()).toMatchObject({ format: 'Expanded' });
+  });
+
+  test('a remembered pick from an older rotation rolls forward to the current format', async () => {
+    await AsyncStorage.setItem(FORMAT_KEY, logFormats[1]);
+    await renderApp('/', { screenName: ME });
+    expect(await quickImport()).toMatchObject({ format: currentLogFormat });
+  });
+
+  test('the review sheet preselects a remembered Expanded pick', async () => {
+    await AsyncStorage.setItem(FORMAT_KEY, 'Expanded');
+    await renderApp('/import-log', { screenName: ME });
+    await pasteLog(DEMO_LOG);
+    expect(await screen.findByText('Format: Expanded')).toBeTruthy();
+    await pressText('Save to my logs');
+    await waitForRoute('/logs/[id]');
+    expect(writesTo('logs', 'insert')[0].values).toMatchObject({ format: 'Expanded' });
   });
 });
 

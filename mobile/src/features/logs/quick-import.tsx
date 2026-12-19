@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getBattleLogMetadataFromLog, parseBattleLog, samePtcglUsername } from '@training-court/core';
+import { defaultLogFormat, getBattleLogMetadataFromLog, parseBattleLog, samePtcglUsername } from '@training-court/core';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,7 +21,8 @@ const openSheet = (log?: string) => router.push(log ? { pathname: '/import-log',
 
 /**
  * One-tap import: clipboard -> parse -> save, with the same defaults the website uses
- * (decks auto-detected, you = your saved PTCGL username, last format you picked).
+ * (decks auto-detected, you = your saved PTCGL username, format = defaultLogFormat: the current
+ * Standard rotation unless you last picked Expanded).
  */
 export function useQuickImport() {
   const { isDemo } = useAuth();
@@ -54,7 +55,7 @@ export function useQuickImport() {
 
       haptics.tap();
       try {
-        const format = await AsyncStorage.getItem(FORMAT_KEY).catch(() => null);
+        const format = defaultLogFormat(await AsyncStorage.getItem(FORMAT_KEY).catch(() => null));
         const res = await mutation.mutateAsync({
           log: text,
           playerName: me.name,

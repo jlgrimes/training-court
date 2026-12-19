@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  defaultLogFormat,
   getBattleLogMetadataFromLog,
   logFormats,
   parseBattleLog,
@@ -16,6 +17,7 @@ import { useAuth } from '@/auth/auth-provider';
 import { DEMO_LOG } from '@/data/demo-log';
 import { useImportLog, useUserData } from '@/data/queries';
 import { openDeckPicker } from '@/features/deck-picker/store';
+import { FORMAT_KEY } from '@/features/logs/quick-import';
 import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
 import { t } from '@/i18n';
@@ -37,8 +39,6 @@ import {
   TextField,
   useTheme,
 } from '@/ui';
-
-const FORMAT_KEY = 'tc.lastLogFormat';
 
 type Parsed = { log: BattleLog } | { error: string } | null;
 
@@ -67,12 +67,13 @@ export default function ImportLogScreen() {
   const [clipboardHasText, setClipboardHasText] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
-  const [format, setFormat] = useState<string | null>(null);
+  const [pickedFormat, setFormat] = useState<string | null>(null);
+  const [lastFormat, setLastFormat] = useState<string | null>(null);
   const [myOverride, setMyDeck] = useState<string | null>(null);
   const [oppOverride, setOppDeck] = useState<string | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(FORMAT_KEY).then((v) => v && setFormat(v)).catch(() => {});
+    AsyncStorage.getItem(FORMAT_KEY).then(setLastFormat).catch(() => {});
   }, []);
 
   // hasStringAsync never triggers the iOS paste prompt, so we can light up the paste
@@ -95,6 +96,8 @@ export default function ImportLogScreen() {
   const meta = log && player ? getBattleLogMetadataFromLog(log, player) : null;
   const myDeck = myOverride ?? meta?.archetype ?? '';
   const oppDeck = oppOverride ?? meta?.opp_archetype ?? '';
+  // Same rule as quick import and the website: the current format unless you last picked Expanded.
+  const format = pickedFormat ?? defaultLogFormat(lastFormat);
 
   function setPlayer(next: string | null) {
     if (next !== null && next === player) return;
@@ -138,7 +141,7 @@ export default function ImportLogScreen() {
         result: meta.result as 'W' | 'L',
         format,
       });
-      if (format) void AsyncStorage.setItem(FORMAT_KEY, format);
+      void AsyncStorage.setItem(FORMAT_KEY, format);
       haptics.success();
       router.back();
       router.push({ pathname: '/logs/[id]', params: { id: res.id } });

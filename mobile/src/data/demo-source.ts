@@ -1,4 +1,4 @@
-import { aggregateMatchupRows, getRecord, matchupRowsFromHistory } from '@training-court/core';
+import { aggregateMatchupRows, currentLogFormat, getRecord, matchupRowsFromHistory } from '@training-court/core';
 
 import { DEMO_LOG } from './demo-log';
 import type { DataSource, Game, LogListItem, LogRow, Round, Tournament } from './types';
@@ -85,7 +85,7 @@ export const demoSource: DataSource = {
       opp_archetype: input.oppArchetype,
       result: input.result,
       turn_order: input.turnOrder,
-      format: input.format || 'Standard',
+      format: input.format || currentLogFormat,
       decklist_id: null,
       notes: null,
       log: input.log,
