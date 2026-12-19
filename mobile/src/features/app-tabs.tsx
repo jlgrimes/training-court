@@ -1,4 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 
 import { bottomSurfaceSupported, TransportHostContext } from '@/features/replay/replay-transport';
 import { fonts, iconSource, size, typeScale, useTheme } from '@/ui';
@@ -15,11 +16,24 @@ const TAB_LABEL = { fontFamily: fonts.medium, fontSize: typeScale.caption.fontSi
 
 export default function AppTabs() {
   const { colors } = useTheme();
+  // Leave the system glass appearance on iOS; Android otherwise uses wallpaper-derived colors.
+  const appearance = Platform.OS === 'android'
+    ? {
+        backgroundColor: colors.background,
+        disableIndicator: true,
+        rippleColor: colors.pressOverlay,
+        iconColor: { default: colors.textSecondary, selected: colors.accent },
+        labelStyle: {
+          default: { ...TAB_LABEL, color: colors.textSecondary },
+          selected: { ...TAB_LABEL, color: colors.accent },
+        },
+      }
+    : { labelStyle: TAB_LABEL };
   return (
     <TransportHostContext.Provider value={bottomSurfaceSupported}>
       <NativeTabs
         tintColor={colors.accent}
-        labelStyle={TAB_LABEL}
+        {...appearance}
         labelVisibilityMode="labeled"
         minimizeBehavior="onScrollDown">
         <NativeTabs.Trigger name="(logs)">

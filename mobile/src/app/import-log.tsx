@@ -62,14 +62,14 @@ export default function ImportLogScreen() {
   const user = useUserData();
   const mutation = useImportLog();
   const params = useLocalSearchParams<{ log?: string }>();
-  const [text, setText] = useState(() => (typeof params.log === 'string' ? params.log : ''));
+  const [text, setLogText] = useState(() => (typeof params.log === 'string' ? params.log : ''));
   const [manual, setManual] = useState(false);
   const [clipboardHasText, setClipboardHasText] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
-  const [player, setPlayer] = useState<string | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
   const [format, setFormat] = useState<string | null>(null);
-  const [myDeck, setMyDeck] = useState('');
-  const [oppDeck, setOppDeck] = useState('');
+  const [myOverride, setMyDeck] = useState<string | null>(null);
+  const [oppOverride, setOppDeck] = useState<string | null>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(FORMAT_KEY).then((v) => v && setFormat(v)).catch(() => {});
@@ -90,18 +90,24 @@ export default function ImportLogScreen() {
   const log = parsed && 'log' in parsed ? parsed.log : null;
   const names = useMemo(() => log?.players.map((p) => p.name) ?? [], [log]);
 
-  // Default "which one is you" from the saved PTCGL username, like the website.
-  useEffect(() => {
-    if (!log) return setPlayer(null);
-    const saved = user.data?.live_screen_name;
-    setPlayer(log.players.find((p) => samePtcglUsername(p.name, saved))?.name ?? null);
-  }, [log, user.data?.live_screen_name]);
-
+  // Keep only explicit choices in state so a late profile load cannot overwrite a selection.
+  const player = selectedPlayer ?? names.find((name) => samePtcglUsername(name, user.data?.live_screen_name)) ?? null;
   const meta = log && player ? getBattleLogMetadataFromLog(log, player) : null;
-  useEffect(() => {
-    setMyDeck(meta?.archetype ?? '');
-    setOppDeck(meta?.opp_archetype ?? '');
-  }, [meta?.archetype, meta?.opp_archetype]);
+  const myDeck = myOverride ?? meta?.archetype ?? '';
+  const oppDeck = oppOverride ?? meta?.opp_archetype ?? '';
+
+  function setPlayer(next: string | null) {
+    if (next !== null && next === player) return;
+    setSelectedPlayer(next);
+    setMyDeck(null);
+    setOppDeck(null);
+  }
+
+  function setText(next: string) {
+    if (next === text) return;
+    setLogText(next);
+    setPlayer(null);
+  }
 
   useEffect(() => {
     if (log) haptics.success();

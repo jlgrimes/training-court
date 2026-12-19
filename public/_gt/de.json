@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "Mützenauswahl gespeichert",
   "tournaments.hats.choose": "Mütze auswählen",
   "patreonBanner.link": "Training Court auf Patreon unterstützen",
-  "patreonBanner.dismiss": "Patreon-Banner schließen"
+  "patreonBanner.dismiss": "Patreon-Banner schließen",
+  "mobile.tournaments.screenshot": "Turnier-Screenshot",
+  "mobile.tournaments.shareAction": "Teilen",
+  "mobile.tournaments.savePhoto": "In Fotos sichern",
+  "mobile.tournaments.saved": "Gespeichert",
+  "mobile.tournaments.shareError": "Bild konnte nicht geteilt werden",
+  "mobile.tournaments.saveError": "Bild konnte nicht gespeichert werden",
+  "mobile.tournaments.photosAccess": "Erlaube Training Court in den Einstellungen, Fotos hinzuzufügen.",
+  "mobile.tournaments.settings": "Einstellungen"
 }

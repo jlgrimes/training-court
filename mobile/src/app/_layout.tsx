@@ -3,7 +3,7 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import { QueryClient, useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -11,6 +11,7 @@ import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
+import { useMobileAnalytics } from '@/lib/use-mobile-analytics';
 import { UpdatePrompt } from '@/features/update-prompt';
 import { usesPagedLogs } from '@/data/paging';
 import { logPagesQuery } from '@/data/queries';
@@ -63,7 +64,10 @@ function useFirstScreenReady() {
 }
 
 function RootNavigator() {
-  const { ready, userId } = useAuth();
+  const auth = useAuth();
+  const { ready, userId } = auth;
+  const path = usePathname();
+  useMobileAnalytics(auth, path);
   const { dark, colors } = useTheme();
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const fontsReady = fontsLoaded || !!fontError;

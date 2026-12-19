@@ -12,13 +12,15 @@ export const DEMO_USER_ID = 'demo-user';
 const ago = (days: number, hours = 0) => new Date(Date.now() - days * 86_400_000 - hours * 3_600_000).toISOString();
 const day = (days: number) => ago(days).slice(0, 10);
 
+const DEMO_FORMAT = 'SVI-MEG';
+
 const logSeed: [string, string, 'W' | 'L' | 'T', '1' | '2', number, number][] = [
   ['dragapult', 'gardevoir', 'W', '1', 0, 1],
   ['dragapult', 'raging-bolt,ogerpon', 'L', '2', 0, 2],
   ['dragapult', 'charizard,pidgeot', 'W', '2', 0, 4],
   ['dragapult', 'gholdengo', 'W', '1', 1, 3],
   ['dragapult', 'dragapult', 'L', '1', 1, 5],
-  ['gardevoir', 'lugia,archeops', 'W', '2', 3, 2],
+  ['gardevoir', 'grimmsnarl,froslass', 'W', '2', 3, 2],
   ['gardevoir', 'terapagos,dusknoir', 'L', '1', 3, 6],
   ['gardevoir', 'iron-hands', 'W', '2', 9, 1],
 ];
@@ -31,7 +33,7 @@ let logs: LogRow[] = logSeed.map(([archetype, opp, result, turn, d, h], i) => ({
   opp_archetype: opp,
   result,
   turn_order: turn,
-  format: 'SVI-MEG',
+  format: DEMO_FORMAT,
   decklist_id: null,
   notes: i === 0 ? 'Opp benched Fezandipiti early. Save Counter Catcher for the Pecharunt turn.' : null,
   log: DEMO_LOG,
@@ -39,28 +41,31 @@ let logs: LogRow[] = logSeed.map(([archetype, opp, result, turn, d, h], i) => ({
 
 const tournaments: Record<Game, Tournament[]> = {
   ptcg: [
-    { id: 'demo-t-1', created_at: ago(2), user: DEMO_USER_ID, name: 'Las Vegas Regionals', date_from: day(3), date_to: day(2), category: 'regional', placement: 't32', format: 'SVI-MEG', notes: 'Day 2 was all Gardevoir. Practice the mirror and tech a second Budew.', deck: 'dragapult' },
-    { id: 'demo-t-2', created_at: ago(20), user: DEMO_USER_ID, name: 'League Cup – Card Shop', date_from: day(20), date_to: day(20), category: 'cup', placement: 't4', format: 'SVI-MEG', notes: null, deck: 'gardevoir' },
-    { id: 'demo-t-3', created_at: ago(45), user: DEMO_USER_ID, name: 'Portland Regionals', date_from: day(46), date_to: day(45), category: 'regional', placement: null, format: 'SVI-DRI', notes: null, deck: 'charizard,pidgeot' },
+    { id: 'demo-t-1', created_at: ago(2), user: DEMO_USER_ID, name: 'Las Vegas Regionals', date_from: day(3), date_to: day(2), category: 'regional', placement: 't32', format: DEMO_FORMAT, notes: 'Day 2 was all Gardevoir. Practice the mirror and tech a second Budew.', deck: 'dragapult' },
+    { id: 'demo-t-2', created_at: ago(20), user: DEMO_USER_ID, name: 'League Cup – Card Shop', date_from: day(20), date_to: day(20), category: 'cup', placement: 't4', format: DEMO_FORMAT, notes: null, deck: 'gardevoir' },
+    { id: 'demo-t-3', created_at: ago(45), user: DEMO_USER_ID, name: 'Portland Regionals', date_from: day(46), date_to: day(45), category: 'regional', placement: null, format: DEMO_FORMAT, notes: null, deck: 'charizard,pidgeot' },
   ],
 };
 
-const oppDecks = ['gardevoir', 'raging-bolt,ogerpon', 'charizard,pidgeot', 'gholdengo', 'dragapult', 'lugia,archeops', 'terapagos,dusknoir', 'joltik,pikachu', 'iron-hands'];
+const oppDecks = ['gardevoir', 'raging-bolt,ogerpon', 'charizard,pidgeot', 'gholdengo', 'dragapult', 'grimmsnarl,froslass', 'terapagos,dusknoir', 'joltik,pikachu', 'iron-hands'];
 const roundResults: string[][] = [['W', 'W'], ['W', 'L', 'W'], ['L', 'L'], ['W', 'L', 'W'], ['W', 'W'], ['L', 'W', 'T'], ['W', 'L', 'W'], ['W', 'W'], ['L', 'W', 'L']];
 
-let rounds: Round[] = tournaments.ptcg.flatMap((t, ti) =>
-  roundResults.slice(0, ti === 0 ? 9 : 5).map((result, i) => ({
+// Keep a long, two-day event in the demo for testing full-height screenshot exports.
+const portlandResults = [...roundResults, ['W', 'W'], ['L', 'W', 'W'], ['L', 'L'], ['W', 'L', 'W'], ['W', 'W'], ['T']];
+
+let rounds: Round[] = tournaments.ptcg.flatMap((t, ti) => {
+  const results = t.id === 'demo-t-3' ? portlandResults : roundResults.slice(0, ti === 0 ? 9 : 5);
+  return results.map((result, i) => ({
     id: `${t.id}-r${i + 1}`,
     created_at: t.created_at,
     tournament: t.id,
     round_num: i + 1,
     result,
-    deck: ti === 3 ? ['mewtwo', 'pikachu', 'charizard', 'celebi', 'gyarados'][i] : oppDecks[(i + ti) % oppDecks.length],
+    deck: oppDecks[(i + ti) % oppDecks.length],
     turn_orders: result.map((_, g) => ((g + i) % 2 === 0 ? '1' : '2')),
     match_end_reason: null,
-  })),
-);
-
+  }));
+});
 
 const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 250));
 

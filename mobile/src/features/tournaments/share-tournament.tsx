@@ -1,15 +1,16 @@
 import { Image } from 'expo-image';
-import * as Sharing from 'expo-sharing';
+import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
-import { Alert, PixelRatio, Platform, Share, StyleSheet, View } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
+import { Alert, PixelRatio, Platform, StyleSheet, View } from 'react-native';
+import { captureRef, releaseCapture } from 'react-native-view-shot';
 
 import type { Round, Tournament } from '@/data/types';
 import { t } from '@/i18n';
 import { archetypeParts, spriteUrl } from '@/ui';
 
 import { SHARE_CARD_WIDTH, TournamentShareCard } from './share-card';
+import { TournamentPreview } from './tournament-preview';
 
 /** Output width of the shared PNG, in pixels, on every device. */
 export const SHARE_IMAGE_WIDTH = 1080;
@@ -36,11 +37,21 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Mounted by the tournament detail screen. On a share request it renders the share card off-screen at the
- * fixed 360 pt width, waits for layout and sprites, captures it as a 1080 px wide PNG and opens the system
- * share sheet (iOS: RN Share with the file URL, Android: expo-sharing).
+ * fixed 360 pt width, waits for layout and sprites, captures it as a 1080 px wide PNG and previews that exact file.
  */
-export function TournamentShareHost({ id, tournament, rounds }: { id: string; tournament: Tournament; rounds: Round[] }) {
+type ShareProps = { id: string; tournament: Tournament; rounds: Round[] };
+
+export function TournamentShareHost(props: ShareProps) {
+  // Deep links can stack multiple copies of the same tournament. Unmount the
+  // listener and cancel any in-flight capture as soon as this route loses focus.
+  const focused = useIsFocused();
+  return focused ? <FocusedCapture key={props.id} {...props} /> : null;
+}
+
+function FocusedCapture({ id, tournament, rounds }: ShareProps) {
   const [active, setActive] = useState(false);
+  const [capture, setCapture] = useState<string | null>(null);
+  useEffect(() => () => { if (capture) releaseCapture(capture); }, [capture]);
   const busy = useRef(false);
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const laidOut = useRef<{ height: number } | null>(null);
@@ -48,12 +59,12 @@ export function TournamentShareHost({ id, tournament, rounds }: { id: string; to
   useEffect(
     () =>
       subscribe((requested) => {
-        if (requested !== id || busy.current) return;
+        if (requested !== id || busy.current || capture) return;
         busy.current = true;
         laidOut.current = null;
         setActive(true);
       }),
-    [id],
+    [id, capture],
   );
 
   useEffect(() => {
@@ -79,17 +90,15 @@ export function TournamentShareHost({ id, tournament, rounds }: { id: string; to
           width: SHARE_IMAGE_WIDTH / unit,
           height: height / unit,
         });
-        const fileUri = uri.startsWith('file://') ? uri : 'file://' + uri;
-        if (Platform.OS === 'android') {
-          await Sharing.shareAsync(fileUri, { mimeType: 'image/png', dialogTitle: tournament.name });
-        } else {
-          await Share.share({ url: fileUri });
-        }
+        if (cancelled) releaseCapture(uri);
+        else setCapture(uri);
       } catch (e) {
         if (!cancelled) Alert.alert(t('mobile.tournaments.shareFailed', "Couldn't create the image"), String((e as Error)?.message ?? e));
       } finally {
-        busy.current = false;
-        if (!cancelled) setActive(false);
+        if (!cancelled) {
+          busy.current = false;
+          setActive(false);
+        }
       }
     })();
     return () => {
@@ -98,6 +107,10 @@ export function TournamentShareHost({ id, tournament, rounds }: { id: string; to
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
+  if (capture) {
+    const uri = capture.startsWith('file://') ? capture : 'file://' + capture;
+    return <TournamentPreview uri={uri} title={tournament.name} onClose={() => setCapture(null)} />;
+  }
   if (!active) return null;
   return (
     <View pointerEvents="none" style={styles.offscreen} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

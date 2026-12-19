@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "帽子の選択を保存しました",
   "tournaments.hats.choose": "帽子を選ぶ",
   "patreonBanner.link": "PatreonでTraining Courtを支援する",
-  "patreonBanner.dismiss": "Patreonのお知らせを閉じる"
+  "patreonBanner.dismiss": "Patreonのお知らせを閉じる",
+  "mobile.tournaments.screenshot": "大会のスクリーンショット",
+  "mobile.tournaments.shareAction": "共有",
+  "mobile.tournaments.savePhoto": "写真に保存",
+  "mobile.tournaments.saved": "保存済み",
+  "mobile.tournaments.shareError": "画像を共有できませんでした",
+  "mobile.tournaments.saveError": "画像を保存できませんでした",
+  "mobile.tournaments.photosAccess": "設定でTraining Courtによる写真の追加を許可してください。",
+  "mobile.tournaments.settings": "設定"
 }

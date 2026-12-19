@@ -69,7 +69,7 @@ export default function SignInScreen() {
             <GlassSurface style={styles.card}>
               {!isSupabaseConfigured ? (
                 <Text variant="footnote" tone="loss">
-                  Supabase isn't configured. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to mobile/.env.local.
+                  {"Supabase isn't configured. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to mobile/.env.local."}
                 </Text>
               ) : null}
               <TextField

@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "Pilihan topi disimpan",
   "tournaments.hats.choose": "Pilih topi",
   "patreonBanner.link": "Dukung Training Court di Patreon",
-  "patreonBanner.dismiss": "Tutup banner Patreon"
+  "patreonBanner.dismiss": "Tutup banner Patreon",
+  "mobile.tournaments.screenshot": "Tangkapan layar turnamen",
+  "mobile.tournaments.shareAction": "Bagikan",
+  "mobile.tournaments.savePhoto": "Simpan ke Foto",
+  "mobile.tournaments.saved": "Tersimpan",
+  "mobile.tournaments.shareError": "Gagal membagikan gambar",
+  "mobile.tournaments.saveError": "Gagal menyimpan gambar",
+  "mobile.tournaments.photosAccess": "Izinkan Training Court menambahkan foto di Pengaturan.",
+  "mobile.tournaments.settings": "Pengaturan"
 }

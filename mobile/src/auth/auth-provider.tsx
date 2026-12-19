@@ -28,19 +28,26 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [demoState, setIsDemo] = useState(false);
+  const url = Linking.useLinkingURL();
+  const demoLink = DEMO_ALLOWED && !!url && /[?&]demo=1/.test(url);
+  const [lastUrl, setLastUrl] = useState(url);
+  const [demoState, setIsDemo] = useState(demoLink);
   // Demo data can never be turned on in a release build.
   const isDemo = DEMO_ALLOWED && demoState;
-  const url = Linking.useLinkingURL();
+
+  // Consume each new link once so signing out while the URL is unchanged still works.
+  if (url !== lastUrl) {
+    setLastUrl(url);
+    if (demoLink) setIsDemo(true);
+  }
 
   // Dev builds only: trainingcourt://?demo=1 opens the demo data (used for simulator screenshots).
   useEffect(() => {
-    if (DEMO_ALLOWED && url && /[?&]demo=1/.test(url)) {
+    if (demoLink) {
       // Screenshot mode: keep dev-only LogBox/debugger banners out of the frame.
       LogBox.ignoreAllLogs(true);
-      setIsDemo(true);
     }
-  }, [url]);
+  }, [demoLink]);
 
   useEffect(() => {
     supabase.auth

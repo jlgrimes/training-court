@@ -7,6 +7,18 @@ const run = async <T,>(p: Promise<T>) => {
   return p;
 };
 
+test('demo logs and tournaments share one format without rotated Lugia decks', async () => {
+  const logs = await run(demoSource.listLogs('demo-user'));
+  const events = await run(demoSource.listTournaments('demo-user', 'ptcg'));
+  const decks = logs.flatMap((log) => [log.archetype, log.opp_archetype]);
+  for (const event of events) {
+    const detail = (await run(demoSource.getTournament(event.id, 'ptcg')))!;
+    decks.push(event.deck, ...detail.rounds.map((round) => round.deck));
+  }
+  expect(new Set([...logs, ...events].map((item) => item.format))).toEqual(new Set(['SVI-MEG']));
+  expect(decks).not.toContain('lugia,archeops');
+});
+
 test('editing a round does not mutate rounds a previous read returned', async () => {
   const before = (await run(demoSource.getTournament('demo-t-1', 'ptcg')))!;
   const r1 = before.rounds[0];

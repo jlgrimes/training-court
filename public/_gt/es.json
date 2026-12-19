@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "Selección de gorro guardada",
   "tournaments.hats.choose": "Elegir un gorro",
   "patreonBanner.link": "Apoya a Training Court en Patreon",
-  "patreonBanner.dismiss": "Cerrar el aviso de Patreon"
+  "patreonBanner.dismiss": "Cerrar el aviso de Patreon",
+  "mobile.tournaments.screenshot": "Captura del torneo",
+  "mobile.tournaments.shareAction": "Compartir",
+  "mobile.tournaments.savePhoto": "Guardar en Fotos",
+  "mobile.tournaments.saved": "Guardado",
+  "mobile.tournaments.shareError": "No se pudo compartir la imagen",
+  "mobile.tournaments.saveError": "No se pudo guardar la imagen",
+  "mobile.tournaments.photosAccess": "Permite que Training Court añada fotos en Ajustes.",
+  "mobile.tournaments.settings": "Ajustes"
 }

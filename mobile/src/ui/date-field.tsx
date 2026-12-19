@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { DateFieldProps } from './date-field.types';
@@ -10,8 +10,9 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 /** Web/desktop: YYYY-MM-DD text input. */
 export function DateField({ label, value, onChange }: DateFieldProps) {
-  const [text, setText] = useState(iso(value));
-  useEffect(() => setText(iso(value)), [value]);
+  const date = iso(value);
+  const [draft, setDraft] = useState({ date, text: date });
+  if (draft.date !== date) setDraft({ date, text: date });
   return (
     <View style={styles.row}>
       <Text variant="body" style={styles.label}>
@@ -19,9 +20,9 @@ export function DateField({ label, value, onChange }: DateFieldProps) {
       </Text>
       <View style={styles.input}>
         <TextField
-          value={text}
+          value={draft.text}
           onChangeText={(v) => {
-            setText(v);
+            setDraft({ date, text: v });
             const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
             if (m) onChange(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
           }}

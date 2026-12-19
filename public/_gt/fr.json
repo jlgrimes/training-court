@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "Choix du bonnet enregistré",
   "tournaments.hats.choose": "Choisir un bonnet",
   "patreonBanner.link": "Soutenir Training Court sur Patreon",
-  "patreonBanner.dismiss": "Fermer la bannière Patreon"
+  "patreonBanner.dismiss": "Fermer la bannière Patreon",
+  "mobile.tournaments.screenshot": "Capture du tournoi",
+  "mobile.tournaments.shareAction": "Partager",
+  "mobile.tournaments.savePhoto": "Enregistrer dans Photos",
+  "mobile.tournaments.saved": "Enregistré",
+  "mobile.tournaments.shareError": "Impossible de partager l’image",
+  "mobile.tournaments.saveError": "Impossible d’enregistrer l’image",
+  "mobile.tournaments.photosAccess": "Autorisez Training Court à ajouter des photos dans les réglages.",
+  "mobile.tournaments.settings": "Réglages"
 }

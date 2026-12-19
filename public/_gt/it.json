@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "Scelta del cappello salvata",
   "tournaments.hats.choose": "Scegli un cappello",
   "patreonBanner.link": "Sostieni Training Court su Patreon",
-  "patreonBanner.dismiss": "Chiudi il banner di Patreon"
+  "patreonBanner.dismiss": "Chiudi il banner di Patreon",
+  "mobile.tournaments.screenshot": "Screenshot del torneo",
+  "mobile.tournaments.shareAction": "Condividi",
+  "mobile.tournaments.savePhoto": "Salva in Foto",
+  "mobile.tournaments.saved": "Salvato",
+  "mobile.tournaments.shareError": "Impossibile condividere l’immagine",
+  "mobile.tournaments.saveError": "Impossibile salvare l’immagine",
+  "mobile.tournaments.photosAccess": "Consenti a Training Court di aggiungere foto in Impostazioni.",
+  "mobile.tournaments.settings": "Impostazioni"
 }

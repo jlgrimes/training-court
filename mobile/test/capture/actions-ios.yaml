@@ -1,0 +1,24 @@
+appId: app.trainingcourt.mobile
+name: Save to Photos and hand off PNG to iOS Save Image
+---
+- assertVisible: "Save to Photos"
+- repeat:
+    times: 3
+    while:
+      visible: "Save to Photos"
+    commands:
+      - tapOn: "Save to Photos"
+      - waitForAnimationToEnd
+- assertVisible: "Saved"
+- tapOn: "Share"
+- assertVisible: "Save Image"
+- waitForAnimationToEnd
+- assertVisible: "Copy"
+# Compact iOS 27 sheet: target the icon, not the animated label.
+- tapOn:
+    point: "39%,89%"
+- assertNotVisible: "Save Image"
+- assertVisible: "Saved"
+- tapOn: "Close"
+- assertVisible: "Tournament screenshot"
+- assertNotVisible: "Save to Photos"

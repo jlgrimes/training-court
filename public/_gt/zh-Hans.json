@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "已保存帽子选择",
   "tournaments.hats.choose": "选择帽子",
   "patreonBanner.link": "在 Patreon 上支持 Training Court",
-  "patreonBanner.dismiss": "关闭 Patreon 横幅"
+  "patreonBanner.dismiss": "关闭 Patreon 横幅",
+  "mobile.tournaments.screenshot": "赛事截图",
+  "mobile.tournaments.shareAction": "分享",
+  "mobile.tournaments.savePhoto": "存储到照片",
+  "mobile.tournaments.saved": "已存储",
+  "mobile.tournaments.shareError": "无法分享图片",
+  "mobile.tournaments.saveError": "无法保存图片",
+  "mobile.tournaments.photosAccess": "请在设置中允许 Training Court 添加照片。",
+  "mobile.tournaments.settings": "设置"
 }

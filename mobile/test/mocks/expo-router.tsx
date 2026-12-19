@@ -18,6 +18,7 @@ export const useLocalSearchParams = () => useContext(ParamsContext);
 export const useGlobalSearchParams = useLocalSearchParams;
 export const usePathname = () => nav.top.pathname;
 export const useFocusEffect = () => undefined;
+export const useIsFocused = () => true;
 export const Link = ({ children }: { children: ReactNode }) => <>{children}</>;
 const Screen = () => null;
 export const Stack = Object.assign(({ children }: { children?: ReactNode }) => <>{children}</>, { Screen, Protected: ({ children }: { children?: ReactNode }) => <>{children}</> });

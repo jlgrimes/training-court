@@ -2,6 +2,7 @@ import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQuery, useQuery
 import { useMemo } from 'react';
 
 import { useAuth } from '@/auth/auth-provider';
+import { track } from '@/lib/analytics';
 
 import { usesPagedLogs } from './paging';
 import type { DataSource, Game, ImportLogInput, LogListItem, LogPage, SaveRoundInput, SaveTournamentInput } from './types';
@@ -140,7 +141,9 @@ export function useImportLog() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: ImportLogInput) => source.importLog(userId!, input),
+    onError: () => track(scope, 'battle_log_save_failed'),
     onSuccess: () => {
+      track(scope, 'battle_log_imported');
       staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'logs'] });
       void client.invalidateQueries({ queryKey: [...scope, 'user-data'] });
@@ -153,7 +156,8 @@ export function useSaveTournament(game: Game) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: SaveTournamentInput) => source.saveTournament(userId!, game, input),
-    onSuccess: ({ id }) => {
+    onSuccess: ({ id }, input) => {
+      track(scope, input.id ? 'tournament_edited' : 'tournament_created');
       staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });
       void client.invalidateQueries({ queryKey: [...scope, 'tournament', game, id] });
@@ -166,6 +170,7 @@ export function useSaveRound(game: Game, tournamentId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: SaveRoundInput) => source.saveRound(userId!, game, tournamentId, input),
+    onSuccess: (_, input) => track(scope, input.id ? 'tournament_round_edited' : 'tournament_round_added'),
     onSettled: () => {
       staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'tournaments', game] });

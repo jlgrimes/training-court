@@ -49,9 +49,9 @@ export default function TournamentsLayout() {
                   unstable_headerRightItems: () => [
                     {
                       type: 'button' as const,
-                      label: t('mobile.tournaments.share', 'Share tournament'),
-                      accessibilityLabel: t('mobile.tournaments.share', 'Share tournament'),
-                      icon: { type: 'image' as const, source: iconSource('share', HEADER_ICON) },
+                      label: t('mobile.tournaments.screenshot', 'Tournament screenshot'),
+                      accessibilityLabel: t('mobile.tournaments.screenshot', 'Tournament screenshot'),
+                      icon: { type: 'sfSymbol' as const, name: 'camera.viewfinder' as const },
                       tintColor: colors.accent,
                       onPress: () => requestTournamentShare(p.id ?? ''),
                     },
@@ -73,7 +73,7 @@ export default function TournamentsLayout() {
               : {
                   headerRight: () => (
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <HeaderButton name="share" label={t('mobile.tournaments.share', 'Share tournament')} onPress={() => requestTournamentShare(p.id ?? '')} />
+                    <HeaderButton name="maximize-2" label={t('mobile.tournaments.screenshot', 'Tournament screenshot')} onPress={() => requestTournamentShare(p.id ?? '')} />
                     <MoreMenuButton
                       id={p.id ?? ''}
                       actions={[

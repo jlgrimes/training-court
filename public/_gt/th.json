@@ -332,5 +332,13 @@
   "tournaments.hats.saved": "บันทึกหมวกที่เลือกแล้ว",
   "tournaments.hats.choose": "เลือกหมวก",
   "patreonBanner.link": "สนับสนุน Training Court บน Patreon",
-  "patreonBanner.dismiss": "ปิดแบนเนอร์ Patreon"
+  "patreonBanner.dismiss": "ปิดแบนเนอร์ Patreon",
+  "mobile.tournaments.screenshot": "ภาพหน้าจอการแข่งขัน",
+  "mobile.tournaments.shareAction": "แชร์",
+  "mobile.tournaments.savePhoto": "บันทึกไปยังรูปภาพ",
+  "mobile.tournaments.saved": "บันทึกแล้ว",
+  "mobile.tournaments.shareError": "แชร์รูปภาพไม่ได้",
+  "mobile.tournaments.saveError": "บันทึกรูปภาพไม่ได้",
+  "mobile.tournaments.photosAccess": "อนุญาตให้ Training Court เพิ่มรูปภาพในการตั้งค่า",
+  "mobile.tournaments.settings": "การตั้งค่า"
 }
