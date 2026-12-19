@@ -84,3 +84,15 @@ rule fingerprint, input fingerprint, perspective, and search options should be
 included in any persistent cache key. `metadata.reconstructionFingerprint`
 combines those inputs and the bounded-search options. Card-image API responses do not determine
 replay state.
+
+## Card printings
+
+Live logs name cards without saying which printing was played. Cards logged with an
+identifier resolve to that exact printing. For name-only cards, `card-evidence.ts`
+collects what the log proves (moves each Pokemon used, the logged base damage, and the
+most damage it survived into a later turn) and the viewer sends it with the log's format
+and date to `/api/ptcg/cards/replay`. `lib/ptcg/card-printing.ts` ranks same-name printings
+by move evidence, then printed base damage, then HP, then legality (Standard regulation
+marks on the play date, Expanded, or a set range such as `TEF-DLR`), then the newest
+printing. Without evidence the newest legal printing is shown; a log that never uses or
+damages a Pokemon cannot distinguish printings with different HP.

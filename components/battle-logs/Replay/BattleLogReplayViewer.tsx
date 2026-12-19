@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import useSWR from 'swr';
 import { buildBattleLogReplay } from "./battle-log-replay.utils";
 import { replayCardKey } from './card-identity';
+import { collectReplayCardEvidence } from './card-evidence';
+import type { ReplayCardEvidence, ReplayPrintingContext } from '@/lib/ptcg/card-printing';
 import type { ReplayCard, ReplayFrame } from "./battle-log-replay.types";
 import { ReplayBoard, type CatalogCard } from "./ReplayBoard";
 import styles from './ReplayViewer.module.css';
@@ -74,17 +76,26 @@ const getTurnMarkers = (frames: ReplayFrame[]) => {
   );
 };
 
-function useCardImages(knownCards: Pick<ReplayCard, 'name' | 'identifier'>[]) {
-  const payload = JSON.stringify(knownCards.map(({ name, identifier }) => ({ name, identifier })).sort((a, b) => replayCardKey(a).localeCompare(replayCardKey(b))));
+function useCardImages(
+  knownCards: Pick<ReplayCard, 'name' | 'identifier'>[],
+  evidence: Record<string, ReplayCardEvidence>,
+  context: ReplayPrintingContext,
+) {
+  // Name-only cards carry what the log proves about their printing (moves used, damage survived).
+  const payload = JSON.stringify({
+    cards: knownCards.map(({ name, identifier }) => ({ name, identifier, evidence: identifier ? undefined : evidence[replayCardKey({ name })] }))
+      .sort((a, b) => replayCardKey(a).localeCompare(replayCardKey(b))),
+    format: context.format ?? undefined, playedAt: context.playedAt ?? undefined,
+  });
   const { data } = useSWR<Record<string, CatalogCard | null>>(
     knownCards.length ? ['replay-card-images', payload] : null,
     async ([, serialized]: [string, string]) => {
-      const cards = JSON.parse(serialized);
+      const { cards, ...printingContext } = JSON.parse(serialized);
       const batches = [];
       for (let offset = 0; offset < cards.length; offset += 512) {
         const response = await fetch('/api/ptcg/cards/replay', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cards: cards.slice(offset, offset + 512) }),
+          body: JSON.stringify({ cards: cards.slice(offset, offset + 512), ...printingContext }),
         });
         if (!response.ok) throw new Error('Failed to load replay card images');
         batches.push((await response.json()).cardsByKey);
@@ -223,7 +234,8 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
   const currentFrame = replay.frames[currentIndex] ?? replay.frames[0];
   const knownCards = useMemo(() => getKnownCards(replay.frames), [replay.frames]);
   const turnMarkers = useMemo(() => getTurnMarkers(replay.frames), [replay.frames]);
-  const cardsByKey = useCardImages(knownCards);
+  const cardEvidence = useMemo(() => collectReplayCardEvidence(replay), [replay]);
+  const cardsByKey = useCardImages(knownCards, cardEvidence, { format: battleLog.format, playedAt: battleLog.date });
 
   useEffect(() => {
     setCurrentIndex(0);

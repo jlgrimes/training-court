@@ -1,6 +1,8 @@
+import { parseCardMoves, type CardMove } from '@/lib/ptcg/card-printing';
+
 const CARD_DATA_SOURCE_URL = 'https://dillonzer.github.io/data/cards.json';
 const CATALOG_TTL_MS = 30 * 60 * 1000;
-const CATALOG_CACHE_VERSION = 3;
+const CATALOG_CACHE_VERSION = 4;
 
 type JsonObject = Record<string, unknown>;
 
@@ -20,6 +22,10 @@ export type DeckbuilderCardMetadata = {
   resistance: string[];
   retreatCost: string[];
   legalityIcon?: string;
+  /** Printed regulation mark (e.g. "H"); decides Standard legality per printing. */
+  regulationMark?: string;
+  /** Abilities and attacks, used to tell same-name printings apart in battle logs. */
+  moves?: CardMove[];
   rarity?: string;
   rulebox: string[];
 };
@@ -214,6 +220,25 @@ const parseCardText = (card: JsonObject): string[] => {
   return [...textEntries, ...attackEntries];
 };
 
+const parseMoves = (card: JsonObject, category: string): CardMove[] | undefined => {
+  if (category.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() !== 'pokemon') return undefined;
+  // pokemontcg.io-style arrays when present; otherwise the catalog's single cardText string.
+  const entries = [card.abilities, card.attacks].flatMap((value) => (Array.isArray(value) ? value : []))
+    .map((entry) => asObject(entry))
+    .flatMap((entry): CardMove[] => {
+      const name = entry ? toString(entry.name) : undefined;
+      const damage = entry ? Number.parseInt(toString(entry.damage) ?? '', 10) : Number.NaN;
+      return name ? [Number.isFinite(damage) ? { name, damage } : { name }] : [];
+    });
+  const moves = entries.length ? entries : parseCardMoves(toString(card.cardText));
+  return moves.length ? moves : undefined;
+};
+
+const parseRegulationMark = (card: JsonObject): string | undefined => {
+  const mark = toString(card.regulationMark) ?? toString(card.legalityIcon);
+  return mark && /^[A-Z]$/.test(mark) ? mark : undefined;
+};
+
 const parseSetData = (card: JsonObject) => {
   const fallbackCardId = toString(card.id);
   const setNameFromCardId = fallbackCardId?.includes('-')
@@ -301,6 +326,7 @@ const parseCard = (rawCard: unknown): (DeckbuilderCatalogCard & { setId: string;
   const imageUrl = toString(card.imageUrl) ?? toString(images?.small) ?? imageUrlHiRes;
 
   const rules = toStringArray(card.rules);
+  const category = parseCardCategory(card);
 
   return {
     id: cardId,
@@ -308,10 +334,10 @@ const parseCard = (rawCard: unknown): (DeckbuilderCatalogCard & { setId: string;
     localId: localId || cardId,
     imageUrlHiRes,
     imageUrl,
-    category: parseCardCategory(card),
+    category,
     metadata: {
       hp: toString(card.hp),
-      supertype: parseCardCategory(card),
+      supertype: category,
       setId: setData.setId,
       setCode: setData.setPtcgoCode,
       setName: setData.setName,
@@ -325,6 +351,8 @@ const parseCard = (rawCard: unknown): (DeckbuilderCatalogCard & { setId: string;
       resistance: parseWeaknessLike(card.resistances),
       retreatCost: parseRetreatCost(card.retreatCost),
       legalityIcon: parseLegalityIcon(card),
+      regulationMark: parseRegulationMark(card),
+      moves: parseMoves(card, category),
       rarity: toString(card.rarity),
       rulebox: rules,
     },
