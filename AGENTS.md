@@ -1,5 +1,13 @@
 # Repository Agent Instructions
 
+For Training Court mobile work, start with [the mobile playbook](mobile/AGENTS.md) and [the shared handoff](mobile/HANDOFF.md). For builds and updates, also read [the release procedure](mobile/RELEASING.md).
+
+## Shared Mac: disk and process limits
+
+- Reuse the current checkout and compatible devices. Ask Jared before creating a worktree, copying the project, provisioning a simulator or emulator, or installing a runtime.
+- Before builds and large installs, check `df -h /System/Volumes/Data`. Below 60 GiB free, warn Jared and prefer incremental work. Below 20 GiB, pause large writes until Jared approves proceeding.
+- Cleanup is part of every task, including failures and interruptions. Follow the [mobile cleanup checklist](mobile/AGENTS.md#device-and-build-cleanup). Never use global shutdown, erase, prune or clean commands on this shared Mac. Leave other sessions and uncommitted work intact.
+
 ## General Translation
 
 - This app uses `gt-react` for inline translations and stores generated locale files in `public/_gt`.
