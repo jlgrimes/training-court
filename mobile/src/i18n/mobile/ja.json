@@ -172,21 +172,5 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version}（アップデート{update}）",
   "mobile.tournaments.share": "大会を共有",
-  "mobile.tournaments.shareFailed": "画像を作成できませんでした。",
-  "mobile.pro.name": "Training Court Pro",
-  "mobile.pro.comingSoon": "近日公開",
-  "mobile.pro.intro": "開発中のアイデアです。今お使いの機能はすべて無料のままです。",
-  "mobile.pro.onList": "リストに登録しました",
-  "mobile.pro.onListDetail": "準備ができ次第、いち早くお試しいただけます。",
-  "mobile.pro.join": "先行アクセスに登録",
-  "mobile.pro.stillFree": "Training Court で今お使いの機能はすべて無料のままです。",
-  "mobile.pro.eventPrep.title": "大会準備",
-  "mobile.pro.eventPrep.summary": "次の大会に持っていくデッキと、練習すべきこと。",
-  "mobile.pro.eventPrep.detail": "今後の大会を選ぶと、あなた自身の戦績からプランを作成します。想定される環境に最適なデッキ、苦手なマッチアップ、最初に試すべきこと。",
-  "mobile.pro.trends.title": "傾向とシーズン",
-  "mobile.pro.trends.summary": "フォーマット・デッキ・シーズンごとの勝率の推移。",
-  "mobile.pro.trends.detail": "上達しているかを確認：勝率の推移、シーズンのまとめ、よく当たるマッチアップでのデッキの各バージョンの成績。",
-  "mobile.pro.aiReview.title": "AI 対戦レビュー",
-  "mobile.pro.aiReview.summary": "インポートしたバトルログから、勝負の分かれ目とミスを分析。",
-  "mobile.pro.aiReview.detail": "インポートしたバトルログをターンごとにレビュー：勝敗を分けたターン、考えられるミス、次に試すべきこと。"
+  "mobile.tournaments.shareFailed": "画像を作成できませんでした。"
 }

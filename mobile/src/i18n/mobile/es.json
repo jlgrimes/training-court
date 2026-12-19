@@ -172,21 +172,5 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (actualización {update})",
   "mobile.tournaments.share": "Compartir torneo",
-  "mobile.tournaments.shareFailed": "No se pudo crear la imagen.",
-  "mobile.pro.name": "Training Court Pro",
-  "mobile.pro.comingSoon": "Próximamente",
-  "mobile.pro.intro": "Ideas en las que estamos trabajando. Todo lo que usas hoy sigue siendo gratis.",
-  "mobile.pro.onList": "Estás en la lista",
-  "mobile.pro.onListDetail": "Serás de los primeros en probarlo cuando esté listo.",
-  "mobile.pro.join": "Obtener acceso anticipado",
-  "mobile.pro.stillFree": "Todo lo que usas hoy en Training Court sigue siendo gratis.",
-  "mobile.pro.eventPrep.title": "Preparación de eventos",
-  "mobile.pro.eventPrep.summary": "Qué mazo llevar y qué practicar antes de tu próximo evento.",
-  "mobile.pro.eventPrep.detail": "Elige un evento próximo y obtén un plan basado en tus propios resultados: tu mejor mazo para el metajuego esperado, tus peores enfrentamientos y qué probar primero.",
-  "mobile.pro.trends.title": "Tendencias y temporadas",
-  "mobile.pro.trends.summary": "Tu porcentaje de victorias a lo largo del tiempo, por formato, mazo y temporada.",
-  "mobile.pro.trends.detail": "Comprueba si estás mejorando: porcentaje de victorias a lo largo del tiempo, resúmenes de temporada y cómo rindió cada versión de un mazo en los enfrentamientos que más juegas.",
-  "mobile.pro.aiReview.title": "Análisis de partidas con IA",
-  "mobile.pro.aiReview.summary": "Momentos clave y errores de tus registros de batalla importados.",
-  "mobile.pro.aiReview.detail": "Obtén un análisis turno a turno de un registro de batalla importado: los turnos que decidieron la partida, posibles errores y qué probar la próxima vez."
+  "mobile.tournaments.shareFailed": "No se pudo crear la imagen."
 }

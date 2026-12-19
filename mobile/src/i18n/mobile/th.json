@@ -172,21 +172,5 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (อัปเดต {update})",
   "mobile.tournaments.share": "แชร์ทัวร์นาเมนต์",
-  "mobile.tournaments.shareFailed": "สร้างรูปภาพไม่สำเร็จ",
-  "mobile.pro.name": "Training Court Pro",
-  "mobile.pro.comingSoon": "เร็วๆ นี้",
-  "mobile.pro.intro": "ไอเดียที่เรากำลังพัฒนา ทุกอย่างที่คุณใช้อยู่วันนี้ยังคงฟรี",
-  "mobile.pro.onList": "คุณอยู่ในรายชื่อแล้ว",
-  "mobile.pro.onListDetail": "คุณจะได้ลองใช้เป็นกลุ่มแรกเมื่อพร้อม",
-  "mobile.pro.join": "รับสิทธิ์ใช้งานก่อนใคร",
-  "mobile.pro.stillFree": "ทุกอย่างที่คุณใช้ใน Training Court วันนี้ยังคงฟรี",
-  "mobile.pro.eventPrep.title": "เตรียมตัวก่อนแข่ง",
-  "mobile.pro.eventPrep.summary": "ควรใช้เด็คไหนและควรฝึกอะไรก่อนการแข่งขันครั้งถัดไป",
-  "mobile.pro.eventPrep.detail": "เลือกการแข่งขันที่กำลังจะมาถึงแล้วรับแผนจากผลงานของคุณเอง: เด็คที่ดีที่สุดสำหรับเมตาที่คาดไว้ แมตช์อัปที่อ่อนที่สุด และสิ่งที่ควรทดสอบก่อน",
-  "mobile.pro.trends.title": "แนวโน้มและซีซัน",
-  "mobile.pro.trends.summary": "อัตราชนะของคุณตามช่วงเวลา แยกตามฟอร์แมต เด็ค และซีซัน",
-  "mobile.pro.trends.detail": "ดูว่าคุณเก่งขึ้นหรือไม่: อัตราชนะตามช่วงเวลา สรุปซีซัน และผลงานของแต่ละเวอร์ชันของเด็คกับแมตช์อัปที่คุณเจอบ่อยที่สุด",
-  "mobile.pro.aiReview.title": "รีวิวเกมด้วย AI",
-  "mobile.pro.aiReview.summary": "จุดเปลี่ยนและความผิดพลาดจากบันทึกการต่อสู้ที่คุณนำเข้า",
-  "mobile.pro.aiReview.detail": "รับการรีวิวทีละเทิร์นของบันทึกการต่อสู้ที่นำเข้า: เทิร์นที่ตัดสินเกม ความผิดพลาดที่อาจเกิดขึ้น และสิ่งที่ควรลองในครั้งหน้า"
+  "mobile.tournaments.shareFailed": "สร้างรูปภาพไม่สำเร็จ"
 }

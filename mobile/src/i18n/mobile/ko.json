@@ -172,21 +172,5 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version}(업데이트 {update})",
   "mobile.tournaments.share": "대회 공유",
-  "mobile.tournaments.shareFailed": "이미지를 만들지 못했습니다.",
-  "mobile.pro.name": "Training Court Pro",
-  "mobile.pro.comingSoon": "출시 예정",
-  "mobile.pro.intro": "준비 중인 아이디어예요. 지금 쓰는 기능은 모두 계속 무료예요.",
-  "mobile.pro.onList": "목록에 등록됐어요",
-  "mobile.pro.onListDetail": "준비되면 가장 먼저 사용해 볼 수 있어요.",
-  "mobile.pro.join": "얼리 액세스 신청",
-  "mobile.pro.stillFree": "Training Court에서 지금 쓰는 기능은 모두 계속 무료예요.",
-  "mobile.pro.eventPrep.title": "대회 준비",
-  "mobile.pro.eventPrep.summary": "다음 대회에 가져갈 덱과 연습할 내용.",
-  "mobile.pro.eventPrep.detail": "다가오는 대회를 선택하면 내 전적을 바탕으로 계획을 세워 드려요. 예상 메타에 맞는 최고의 덱, 가장 약한 매치업, 먼저 테스트할 내용까지.",
-  "mobile.pro.trends.title": "추세와 시즌",
-  "mobile.pro.trends.summary": "포맷, 덱, 시즌별 승률 변화.",
-  "mobile.pro.trends.detail": "실력이 늘고 있는지 확인하세요. 시간에 따른 승률, 시즌 요약, 자주 만나는 매치업에서 덱 버전별 성적.",
-  "mobile.pro.aiReview.title": "AI 게임 리뷰",
-  "mobile.pro.aiReview.summary": "가져온 배틀 로그에서 승부처와 실수를 분석.",
-  "mobile.pro.aiReview.detail": "가져온 배틀 로그를 턴별로 리뷰해요. 승부를 가른 턴, 실수 가능성, 다음에 시도할 것."
+  "mobile.tournaments.shareFailed": "이미지를 만들지 못했습니다."
 }

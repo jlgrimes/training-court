@@ -172,21 +172,5 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version}（更新 {update}）",
   "mobile.tournaments.share": "分享比赛",
-  "mobile.tournaments.shareFailed": "无法生成图片。",
-  "mobile.pro.name": "Training Court Pro",
-  "mobile.pro.comingSoon": "即将推出",
-  "mobile.pro.intro": "我们正在开发的想法。你现在使用的一切功能都将继续免费。",
-  "mobile.pro.onList": "你已加入名单",
-  "mobile.pro.onListDetail": "功能准备就绪后，你将是第一批体验的玩家。",
-  "mobile.pro.join": "抢先体验",
-  "mobile.pro.stillFree": "你现在在 Training Court 中使用的一切功能都将继续免费。",
-  "mobile.pro.eventPrep.title": "赛事准备",
-  "mobile.pro.eventPrep.summary": "下一场比赛该带哪副卡组，以及赛前该练什么。",
-  "mobile.pro.eventPrep.detail": "选择即将参加的比赛，根据你自己的战绩生成计划：针对预期环境的最佳卡组、你最弱的对局，以及最先需要测试的内容。",
-  "mobile.pro.trends.title": "趋势与赛季",
-  "mobile.pro.trends.summary": "按赛制、卡组和赛季查看你的胜率变化。",
-  "mobile.pro.trends.detail": "看看你是否在进步：胜率变化、赛季回顾，以及每个卡组版本在你最常遇到的对局中的表现。",
-  "mobile.pro.aiReview.title": "AI 对局复盘",
-  "mobile.pro.aiReview.summary": "从你导入的对战记录中找出关键转折和失误。",
-  "mobile.pro.aiReview.detail": "对导入的对战记录进行逐回合复盘：决定胜负的回合、可能的失误，以及下次可以尝试的打法。"
+  "mobile.tournaments.shareFailed": "无法生成图片。"
 }

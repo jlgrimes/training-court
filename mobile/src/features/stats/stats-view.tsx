@@ -21,7 +21,6 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useMatchups } from '@/data/queries';
-import { ProTeaser } from '@/features/pro/pro-teaser';
 import { t } from '@/i18n';
 import { dayLabel } from '@/lib/dates';
 import {
@@ -288,7 +287,6 @@ export function StatsContent() {
       ) : (
         <>
           <StatsSummary result={combineMatchupResults(decks.map(([, r]) => r))} />
-          <ProTeaser />
           <SectionHeader title={t('mobile.stats.yourDecks', 'Your decks')} trailing={String(decks.length)} />
           <Card padded={false}>
             {decks.map(([deck, r], i) => (
