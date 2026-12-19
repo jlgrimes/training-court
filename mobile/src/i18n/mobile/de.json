@@ -172,5 +172,21 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (Update {update})",
   "mobile.tournaments.share": "Turnier teilen",
-  "mobile.tournaments.shareFailed": "Das Bild konnte nicht erstellt werden."
+  "mobile.tournaments.shareFailed": "Das Bild konnte nicht erstellt werden.",
+  "mobile.pro.name": "Training Court Pro",
+  "mobile.pro.comingSoon": "Demnächst",
+  "mobile.pro.intro": "Ideen, an denen wir arbeiten. Alles, was du heute nutzt, bleibt kostenlos.",
+  "mobile.pro.onList": "Du stehst auf der Liste",
+  "mobile.pro.onListDetail": "Du gehörst zu den Ersten, die es ausprobieren können, sobald es fertig ist.",
+  "mobile.pro.join": "Frühen Zugang sichern",
+  "mobile.pro.stillFree": "Alles, was du heute in Training Court nutzt, bleibt kostenlos.",
+  "mobile.pro.eventPrep.title": "Turniervorbereitung",
+  "mobile.pro.eventPrep.summary": "Welches Deck du mitnehmen und was du vor deinem nächsten Turnier üben solltest.",
+  "mobile.pro.eventPrep.detail": "Wähle ein kommendes Turnier und erhalte einen Plan aus deinen eigenen Ergebnissen: dein bestes Deck für das erwartete Feld, deine schwächsten Matchups und was du zuerst testen solltest.",
+  "mobile.pro.trends.title": "Trends & Saisons",
+  "mobile.pro.trends.summary": "Deine Siegquote im Zeitverlauf, nach Format, Deck und Saison.",
+  "mobile.pro.trends.detail": "Sieh, ob du besser wirst: Siegquote im Zeitverlauf, Saisonrückblicke und wie jede Version eines Decks gegen deine häufigsten Matchups abgeschnitten hat.",
+  "mobile.pro.aiReview.title": "KI-Spielanalyse",
+  "mobile.pro.aiReview.summary": "Wendepunkte und Fehler aus deinen importierten Kampfprotokollen.",
+  "mobile.pro.aiReview.detail": "Erhalte eine Analyse Zug für Zug zu einem importierten Kampfprotokoll: die entscheidenden Züge, mögliche Fehler und was du beim nächsten Mal versuchen kannst."
 }

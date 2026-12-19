@@ -172,5 +172,21 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (mise à jour {update})",
   "mobile.tournaments.share": "Partager le tournoi",
-  "mobile.tournaments.shareFailed": "Impossible de créer l'image."
+  "mobile.tournaments.shareFailed": "Impossible de créer l'image.",
+  "mobile.pro.name": "Training Court Pro",
+  "mobile.pro.comingSoon": "Bientôt disponible",
+  "mobile.pro.intro": "Des idées sur lesquelles nous travaillons. Tout ce que vous utilisez aujourd'hui reste gratuit.",
+  "mobile.pro.onList": "Vous êtes sur la liste",
+  "mobile.pro.onListDetail": "Vous serez parmi les premiers à l'essayer dès qu'il sera prêt.",
+  "mobile.pro.join": "Obtenir un accès anticipé",
+  "mobile.pro.stillFree": "Tout ce que vous utilisez aujourd'hui dans Training Court reste gratuit.",
+  "mobile.pro.eventPrep.title": "Préparation de tournoi",
+  "mobile.pro.eventPrep.summary": "Quel deck jouer et quoi travailler avant votre prochain tournoi.",
+  "mobile.pro.eventPrep.detail": "Choisissez un tournoi à venir et obtenez un plan basé sur vos propres résultats : votre meilleur deck face au méta attendu, vos matchups les plus faibles et ce qu'il faut tester en premier.",
+  "mobile.pro.trends.title": "Tendances et saisons",
+  "mobile.pro.trends.summary": "Votre taux de victoire dans le temps, par format, deck et saison.",
+  "mobile.pro.trends.detail": "Voyez si vous progressez : taux de victoire dans le temps, bilans de saison et performances de chaque version d'un deck face aux matchups que vous jouez le plus.",
+  "mobile.pro.aiReview.title": "Analyse de partie par IA",
+  "mobile.pro.aiReview.summary": "Les tournants et les erreurs de vos journaux de combat importés.",
+  "mobile.pro.aiReview.detail": "Obtenez une analyse tour par tour d'un journal de combat importé : les tours décisifs, les erreurs probables et quoi essayer la prochaine fois."
 }

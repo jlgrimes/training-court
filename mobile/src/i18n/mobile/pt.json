@@ -172,5 +172,21 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (atualização {update})",
   "mobile.tournaments.share": "Compartilhar torneio",
-  "mobile.tournaments.shareFailed": "Não foi possível criar a imagem."
+  "mobile.tournaments.shareFailed": "Não foi possível criar a imagem.",
+  "mobile.pro.name": "Training Court Pro",
+  "mobile.pro.comingSoon": "Em breve",
+  "mobile.pro.intro": "Ideias em que estamos trabalhando. Tudo o que você usa hoje continua grátis.",
+  "mobile.pro.onList": "Você está na lista",
+  "mobile.pro.onListDetail": "Você estará entre os primeiros a experimentar quando estiver pronto.",
+  "mobile.pro.join": "Garantir acesso antecipado",
+  "mobile.pro.stillFree": "Tudo o que você usa hoje no Training Court continua grátis.",
+  "mobile.pro.eventPrep.title": "Preparação para eventos",
+  "mobile.pro.eventPrep.summary": "Qual deck levar e o que treinar antes do seu próximo evento.",
+  "mobile.pro.eventPrep.detail": "Escolha um evento futuro e receba um plano com base nos seus próprios resultados: seu melhor deck para o meta esperado, seus confrontos mais fracos e o que testar primeiro.",
+  "mobile.pro.trends.title": "Tendências e temporadas",
+  "mobile.pro.trends.summary": "Sua taxa de vitórias ao longo do tempo, por formato, deck e temporada.",
+  "mobile.pro.trends.detail": "Veja se você está evoluindo: taxa de vitórias ao longo do tempo, resumos de temporada e como cada versão de um deck se saiu nos confrontos que você mais joga.",
+  "mobile.pro.aiReview.title": "Análise de partidas com IA",
+  "mobile.pro.aiReview.summary": "Momentos decisivos e erros dos seus registros de batalha importados.",
+  "mobile.pro.aiReview.detail": "Receba uma análise turno a turno de um registro de batalha importado: os turnos que decidiram a partida, possíveis erros e o que tentar na próxima vez."
 }

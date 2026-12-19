@@ -172,5 +172,21 @@
   "mobile.profile.versionBuild": "Training Court {version} ({build})",
   "mobile.profile.versionUpdate": "Training Court {version} (pembaruan {update})",
   "mobile.tournaments.share": "Bagikan turnamen",
-  "mobile.tournaments.shareFailed": "Gambar tidak dapat dibuat."
+  "mobile.tournaments.shareFailed": "Gambar tidak dapat dibuat.",
+  "mobile.pro.name": "Training Court Pro",
+  "mobile.pro.comingSoon": "Segera hadir",
+  "mobile.pro.intro": "Ide yang sedang kami kerjakan. Semua yang kamu gunakan hari ini tetap gratis.",
+  "mobile.pro.onList": "Kamu sudah masuk daftar",
+  "mobile.pro.onListDetail": "Kamu akan jadi yang pertama mencobanya saat sudah siap.",
+  "mobile.pro.join": "Dapatkan akses awal",
+  "mobile.pro.stillFree": "Semua yang kamu gunakan di Training Court hari ini tetap gratis.",
+  "mobile.pro.eventPrep.title": "Persiapan event",
+  "mobile.pro.eventPrep.summary": "Deck mana yang dibawa dan apa yang perlu dilatih sebelum event berikutnya.",
+  "mobile.pro.eventPrep.detail": "Pilih event mendatang dan dapatkan rencana dari hasilmu sendiri: deck terbaikmu untuk meta yang diperkirakan, matchup terlemahmu, dan apa yang perlu diuji lebih dulu.",
+  "mobile.pro.trends.title": "Tren & musim",
+  "mobile.pro.trends.summary": "Tingkat kemenanganmu dari waktu ke waktu, menurut format, deck, dan musim.",
+  "mobile.pro.trends.detail": "Lihat apakah kamu makin baik: tingkat kemenangan dari waktu ke waktu, rangkuman musim, dan performa tiap versi deck melawan matchup yang paling sering kamu mainkan.",
+  "mobile.pro.aiReview.title": "Ulasan game dengan AI",
+  "mobile.pro.aiReview.summary": "Titik balik dan kesalahan dari log pertarungan yang kamu impor.",
+  "mobile.pro.aiReview.detail": "Dapatkan ulasan giliran demi giliran untuk log pertarungan yang diimpor: giliran penentu, kemungkinan kesalahan, dan apa yang bisa dicoba lain kali."
 }

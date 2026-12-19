@@ -19,6 +19,7 @@ import DeckPickerScreen from '@/app/deck-picker';
 import ImportLogScreen from '@/app/import-log';
 import LogDecksScreen from '@/app/log-decks';
 import NotesEditScreen from '@/app/notes-edit';
+import ProPreviewScreen from '@/app/pro-preview';
 import RoundEditScreen from '@/app/round-edit';
 import SignInScreen from '@/app/sign-in';
 import TournamentEditScreen from '@/app/tournament-edit';
@@ -42,6 +43,7 @@ export const routes: Record<string, ComponentType> = {
   '/log-decks': LogDecksScreen,
   '/tournament-edit': TournamentEditScreen,
   '/round-edit': RoundEditScreen,
+  '/pro-preview': ProPreviewScreen,
 };
 
 function Navigator() {
