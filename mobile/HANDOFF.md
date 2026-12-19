@@ -4,8 +4,6 @@ Read [the playbook](AGENTS.md) first. This is a short working note, not a change
 
 ## Active work
 
-2026-12-18 · Hermes · Pro interest test (OTA, JS-only) | commit ce11a1b on mobile/release-1.0.2; src/features/pro/*, src/app/pro-preview.tsx, Stats card, 3 pro_* analytics events with a fixed `feature` property; no devices or ports held | 277 tests, types, lint clean; iOS sim light/dark + join flow screenshots in ~/Developer/tc-102-work/shots/pro; ship-ota --check passes for shipped 1.0.2 runtimes (iOS 577fb33…, Android 6d5f61d…). Export ready at ~/Developer/tc-102-work/ota/1.0.2-update1-pro-interest (PostHog token present, demo off). PostHog dashboard 2529139 | NOT published: Jared publishes from the box (`ship-ota --export-dir … --yes`). Android device check pending.
-
 
 
 Hermes capture QA · Fixed duplicate previews via focused route guard. Android API 36 MediaStore and receiving APK matched preview bytes; Vegas → Portland → Vegas closed once. iOS 27 direct Photos and Share → Save Image matched all 1080×2879 pixels. See test/capture/README.md. Local changes, rebuild before shipping. No reservations.
