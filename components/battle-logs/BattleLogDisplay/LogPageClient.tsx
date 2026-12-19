@@ -16,6 +16,7 @@ import { BattleLogReplayViewer } from '@/components/battle-logs/Replay/BattleLog
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { T } from 'gt-react';
 import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
+import { isReplaySupported } from '@/lib/i18n/battle-log';
 
 type LogRow = Database['public']['Tables']['logs']['Row'];
 
@@ -94,7 +95,9 @@ export function LogPageClient({ logId, requireAuth = false, initialLog }: LogPag
           <Notes logId={logData.id} serverLoadedNotes={logData.notes} />
         )}
         <div className="min-w-0">
-          <Tabs defaultValue="replay" className="w-full">
+          {/* The replay only understands English logs; open other languages on the Log tab
+              instead of an empty board. */}
+          <Tabs defaultValue={isReplaySupported(battleLog.language) ? 'replay' : 'log'} className="w-full">
             <TabsList>
               <TabsTrigger value="replay">
                 <T id="battleLogs.replay.title">Replay (Beta)</T>

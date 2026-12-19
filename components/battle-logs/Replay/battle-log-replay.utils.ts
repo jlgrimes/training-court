@@ -5,6 +5,7 @@ import { ReplayHandKnowledge } from './hand-knowledge';
 import { replayCardIdentifier, matchesReplayCard } from './card-identity';
 import { BattleLog, BattleLogAction } from "@/components/battle-logs/utils/battle-log.types";
 import { normalizeCardNameForLookup } from '@/lib/ptcg/card-name';
+import { isReplaySupported } from '@/lib/i18n/battle-log';
 import {
   BattleLogReplay,
   ReplayBoardState,
@@ -791,7 +792,7 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
         };
         lines.forEach((line, lineIndex) => {
           runtime.enter(currentOperations[lineIndex], frames.length);
-          if (battleLog.language === 'en') mutateLine(board, line, players, lines, lineIndex, stadiumDiscards, knowledge, context);
+          if (isReplaySupported(battleLog.language)) mutateLine(board, line, players, lines, lineIndex, stadiumDiscards, knowledge, context);
           else runtime.report('unsupported-language');
         });
         const event = buildEvent(`event-${sectionIndex}-${actionIndex}`, action, lines, players);
