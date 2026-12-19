@@ -32,7 +32,9 @@ const GRAMMAR: Array<[ReplayOperationKind, RegExp]> = [
   ['discardedNamedMatch', /^-? ?(.+) discarded (.+)\.$/],
   ['movedToDiscardMatch', /^-? ?(.+) moved (.+)'s (.+) to the discard pile\.$/],
   ['movedToHandMatch', /^-? ?(.+) moved (.+)'s (.+) to their hand\.$/],
-  ['attackMatch', /^.+? used .+? on (.+) for (\d+) damage(?:\. .+ took (\d+) more damage.*)?\.$/],
+  // "for N damage" is the applied total. A trailing Weakness/Resistance sentence
+  // only explains it (Live's "Total damage" breakdown equals N), so it is captured, never added.
+  ['attackMatch', /^.+? used .+? on (.+) for (\d+) damage(?:\. .+ took (-?\d+) (?:more|less) damage.*)?\.$/],
   ['abilityMatch', /^(.+?)'s (.+) used ([^.]+)\.$/],
   ['movedCounters', /^-? ?.+? moved (a|\d+) damage counters? from (.+?) to (.+)\.$/],
   ['placedCounters', /^-? ?.+? put (a|\d+) damage counters? on (.+)\.$/],
@@ -54,7 +56,7 @@ const FIELDS: Partial<Record<ReplayOperationKind, string[]>> = {
   stadiumMatch: ['player', 'card'], discardedStadiumMatch: ['card'], playedCardMatch: ['player', 'card'],
   discardedListMatch: ['player'], discardedFromMatch: ['card', 'target'], discardedNamedMatch: ['player', 'card'],
   movedToDiscardMatch: ['player', 'owner', 'card'], movedToHandMatch: ['player', 'owner', 'card'],
-  attackMatch: ['target', 'damage', 'additionalDamage'], movedCounters: ['count', 'from', 'to'],
+  attackMatch: ['target', 'damage', 'modifier'], movedCounters: ['count', 'from', 'to'],
   placedCounters: ['count', 'target'], damageCounterMatch: ['count', 'target'], healedMatch: ['target', 'damage'],
   knockedOutMatch: ['target'], prizesMatch: ['player', 'count'],
 };

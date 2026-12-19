@@ -600,7 +600,8 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
       } else runtime.report('missing-attacker', 'error');
       const reference = pokemonReference(board, attackMatch[1]);
       const target = reference ? findPokemon(reference.player, reference.name, (pokemon) => !rule || pokemon === reference.player.active) : null;
-      if (target) target.damage += Number(attackMatch[2]) + Number(attackMatch[3] ?? 0);
+      // attackMatch[3] (Weakness/Resistance) is already included in the headline total.
+      if (target) target.damage += Number(attackMatch[2]);
       return;
     }
 
