@@ -2,7 +2,7 @@
  * Replay: the native replay viewer on the battle log page (board over a rolling log feed), driven by the shared replay engine
  * (packages/core/src/replay, the same code as the website's Replay tab).
  */
-import { buildBattleLogReplay, parseBattleLog, replayCardKey } from '@training-court/core';
+import { buildBattleLogReplay, collectReplayCardEvidence, parseBattleLog, replayCardKey } from '@training-court/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
@@ -144,6 +144,16 @@ describe('replay viewer (board over the log feed)', () => {
     const body = JSON.parse(init.body);
     expect(body.cards.length).toBe(knownCards(replay).length);
     expect(body.cards.length).toBeLessThanOrEqual(512);
+    // The log's format lets the website pick a printing legal in that game; identified cards need no evidence.
+    expect(body.format).toBe('SVI-MEG');
+    expect(body.cards.every((card: { evidence?: unknown }) => card.evidence === undefined)).toBe(true);
+  });
+
+  test('name-only cards carry the moves the log shows, so the website can pick the printing used', () => {
+    const named = DEMO_LOG.replace(/\([a-z0-9-]+_[a-z0-9]+(?:_m?ph)?\) /g, '');
+    const evidence = collectReplayCardEvidence(buildBattleLogReplay(parseBattleLog(named, 'log-b', '2026-03-01T10:00:00Z', null, null, ME, 'SVI-MEG', null), ME));
+    expect(evidence[replayCardKey({ name: 'Dragapult ex' })]?.moves).toEqual(expect.arrayContaining([{ name: 'Phantom Dive' }, { name: 'Jet Headbutt' }]));
+    expect(evidence[replayCardKey({ name: 'Munkidori' })]?.moves).toEqual([{ name: 'Adrena-Brain' }]);
   });
 
   test("discard pile opens a sheet with that player's discards", async () => {

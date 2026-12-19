@@ -15,6 +15,7 @@ export * from './stats/matchups';
 export * from './replay/battle-log-replay.types';
 export { buildBattleLogReplay, normalizeReplayCardName } from './replay/battle-log-replay.utils';
 export { replayCardKey, replayCardIdentifier, matchesReplayCard } from './replay/card-identity';
+export { collectReplayCardEvidence, type ReplayCardEvidence, type ReplayMoveEvidence, type ReplayPrintingContext } from './replay/card-evidence';
 export { getCardMovements, getHandCountTimelines, getDiscardTimelines, CARD_MOTION_DURATION, type CardMovement } from './replay/card-motion';
 export { normalizeCardNameForLookup } from './replay/card-name';
 export * as designTokens from './design/tokens';

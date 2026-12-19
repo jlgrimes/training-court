@@ -1,4 +1,4 @@
-import { buildBattleLogReplay, type BattleLog, type BattleLogReplay, type BattleLogTurn } from '@training-court/core';
+import { buildBattleLogReplay, collectReplayCardEvidence, type BattleLog, type BattleLogReplay, type BattleLogTurn, type ReplayPrintingContext } from '@training-court/core';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -55,10 +55,16 @@ export function ReplayViewer({ log, perspective, height }: { log: BattleLog; per
   if (!state) return <LoadingState />;
   if ('error' in state) return <ErrorState message={state.error} />;
   if (!state.replay.frames.length) return <ErrorState message={t('battleLogs.replay.evidence.unparsed', 'This line could not be reconstructed.')} />;
-  return <ReplayPlayer replay={state.replay} feed={height ? { height, turns: log.sections } : undefined} />;
+  return <ReplayPlayer replay={state.replay} feed={height ? { height, turns: log.sections } : undefined} printing={{ format: log.format, playedAt: log.date }} />;
 }
 
-export function ReplayPlayer({ replay, feed }: { replay: BattleLogReplay; /** Board on top, the rolling log feed under it (log detail screen). */ feed?: { height: number; turns: BattleLogTurn[] } }) {
+export function ReplayPlayer({ replay, feed, printing }: {
+  replay: BattleLogReplay;
+  /** Board on top, the rolling log feed under it (log detail screen). */
+  feed?: { height: number; turns: BattleLogTurn[] };
+  /** The log's format and date, so name-only cards show a printing that was legal in that game. */
+  printing?: ReplayPrintingContext;
+}) {
   const { colors } = useTheme();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -69,7 +75,7 @@ export function ReplayPlayer({ replay, feed }: { replay: BattleLogReplay; /** Bo
   const count = replay.frames.length;
   const frame = replay.frames[Math.min(index, count - 1)];
   const markers = useMemo(() => turnMarkers(replay.frames), [replay.frames]);
-  const cards = useReplayCardImages(useMemo(() => knownCards(replay), [replay]));
+  const cards = useReplayCardImages(useMemo(() => knownCards(replay), [replay]), useMemo(() => collectReplayCardEvidence(replay), [replay]), printing);
 
   useEffect(() => {
     if (!playing) return;
