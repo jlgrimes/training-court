@@ -1,0 +1,188 @@
+Setup
+PlayerA chose tails for the opening coin flip.
+PlayerB won the coin toss.
+PlayerB decided to go second.
+PlayerA drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • Dusknoir, Dusknoir, Hilda, Dusclops, Dusclops, Poké Pad, Neo Upper Energy
+PlayerB drew 7 cards for the opening hand.
+- 7 drawn cards.
+PlayerA took a mulligan.
+- Cards revealed from Mulligan 1
+   • Dusknoir, Dusknoir, Hilda, Dusclops, Dusclops, Poké Pad, Neo Upper Energy
+PlayerB drew 1 more card because PlayerA took at least 1 mulligan.
+- PlayerB drew a card.
+PlayerA played Duskull to the Active Spot.
+PlayerB played Latias ex to the Active Spot.
+
+PlayerA's Turn
+PlayerA drew Buddy-Buddy Poffin.
+PlayerA played Buddy-Buddy Poffin.
+- PlayerA drew 2 cards and played them to the Bench.
+   • Dreepy, Dreepy
+- PlayerA shuffled their deck.
+PlayerA ended their turn.
+
+PlayerB's Turn
+PlayerB drew a card.
+PlayerB played Mega Rayquaza ex to the Bench.
+PlayerB's Mega Rayquaza ex used Ruler's Roar.
+- PlayerB attached Basic Fire Energy to Mega Rayquaza ex on the Bench.
+- PlayerA shuffled their cards.
+PlayerB attached Basic Lightning Energy to Mega Rayquaza ex on the Bench.
+PlayerB ended their turn.
+
+PlayerA's Turn
+PlayerA drew Team Rocket's Watchtower.
+PlayerA evolved Dreepy to Drakloak on the Bench.
+PlayerA's Drakloak used Recon Directive.
+- PlayerA drew Duskull.
+PlayerA played Dawn.
+- PlayerA drew 3 cards.
+   • Budew, Drakloak, Dusknoir
+- PlayerA shuffled their deck.
+PlayerA evolved Dreepy to Drakloak on the Bench.
+PlayerA's Drakloak used Recon Directive.
+- PlayerA drew Poké Pad.
+PlayerA played Duskull to the Bench.
+PlayerA played Poké Pad.
+- PlayerA drew Duskull.
+- PlayerA shuffled their deck.
+PlayerA played Duskull to the Bench.
+PlayerA evolved Duskull to Dusclops in the Active Spot.
+PlayerA played Team Rocket's Watchtower to the Stadium spot.
+PlayerA ended their turn.
+
+PlayerA's Turn
+PlayerA drew Buddy-Buddy Poffin.
+PlayerA played Buddy-Buddy Poffin.
+- PlayerA drew Dreepy and played it to the Bench.
+- PlayerA shuffled their deck.
+PlayerA played Poké Pad.
+- PlayerA drew Dusclops.
+- PlayerA shuffled their deck.
+PlayerA's Fezandipiti ex used Flip the Script.
+- PlayerA drew 3 cards.
+   • Rare Candy, Budew, Drakloak
+PlayerA's Drakloak used Recon Directive.
+- PlayerA drew Special Red Card.
+PlayerA played Special Red Card.
+- PlayerB shuffled their hand.
+- PlayerB put 8 cards on the bottom of their deck.
+- PlayerB drew 3 cards.
+PlayerA evolved Duskull to Dusclops on the Bench.
+PlayerA's Dusknoir used Cursed Blast.
+- PlayerA put 13 damage counters on PlayerA's Meowth ex.
+PlayerA's Dusknoir was Knocked Out!
+- 2 cards were discarded from PlayerA's Dusknoir.
+   • Dusclops, Duskull
+PlayerB took a Prize card.
+A card was added to PlayerB's hand.
+PlayerA's Dusclops used Cursed Blast.
+- PlayerA put 5 damage counters on PlayerA's Meowth ex.
+PlayerB's Meowth ex was Knocked Out!
+PlayerA's Dusclops was Knocked Out!
+Duskull was discarded from PlayerA's Dusclops.
+PlayerB took a Prize card.
+A card was added to PlayerB's hand.
+PlayerA took 2 Prize cards.
+Pokégear 3.0 was added to PlayerA's hand.
+Poké Pad was added to PlayerA's hand.
+Entering Sudden Death.
+
+Setup
+PlayerA chose tails for the opening coin flip.
+PlayerB won the coin toss.
+PlayerB decided to go second.
+PlayerA drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • Rare Candy, Telepathic Psychic Energy, Buddy-Buddy Poffin, Hilda, Hilda, Team Rocket's Watchtower, Duskull
+PlayerB drew 7 cards for the opening hand.
+- 7 drawn cards.
+PlayerA played Duskull to the Active Spot.
+PlayerB played Mega Kangaskhan ex to the Active Spot.
+
+PlayerA's Turn
+PlayerA drew Dreepy.
+PlayerA played Dreepy to the Bench.
+PlayerA played Buddy-Buddy Poffin.
+- PlayerA drew 2 cards and played them to the Bench.
+   • Dreepy, Dreepy
+- PlayerA shuffled their deck.
+PlayerA attached Telepathic Psychic Energy to Duskull in the Active Spot.
+Telepathic Psychic Energy was activated.
+- PlayerA drew 2 cards and played them to the Bench.
+   • Duskull, Duskull
+- PlayerA shuffled their deck.
+PlayerA played Team Rocket's Watchtower to the Stadium spot.
+PlayerA ended their turn.
+
+PlayerB's Turn
+PlayerB drew a card.
+PlayerB played Talonflame ex to the Bench.
+PlayerB attached Basic Lightning Energy to Talonflame ex on the Bench.
+PlayerB ended their turn.
+
+PlayerA's Turn
+PlayerA drew Dawn.
+PlayerA played Hilda.
+- PlayerA drew 2 cards.
+   • Dragapult ex, Neo Upper Energy
+- PlayerA shuffled their deck.
+PlayerA played Rare Candy.
+- PlayerA evolved Dreepy to Dragapult ex on the Bench.
+PlayerA attached Neo Upper Energy to Dragapult ex on the Bench.
+PlayerA retreated Duskull to the Bench.
+- Telepathic Psychic Energy was discarded from PlayerA's Duskull.
+PlayerA's Dragapult ex is now in the Active Spot.
+PlayerA's Dragapult ex used Phantom Dive on PlayerB’s Mega Kangaskhan ex for 200 damage.
+- PlayerA put 6 damage counters on PlayerA's Talonflame ex.
+
+PlayerB's Turn
+PlayerB drew a card.
+PlayerB played Ultra Ball.
+- PlayerB discarded 2 cards.
+   • Energy Switch, Meowth ex
+- PlayerB drew Latias ex.
+- PlayerB shuffled their deck.
+PlayerB played Latias ex to the Bench.
+PlayerB retreated Mega Kangaskhan ex to the Bench.
+PlayerB's Talonflame ex is now in the Active Spot.
+PlayerB attached Basic Fire Energy to Talonflame ex in the Active Spot.
+PlayerB's Talonflame ex used Talon Hunt on PlayerA’s Dragapult ex for 150 damage.
+- PlayerB drew 2 cards.
+- PlayerB shuffled their deck.
+
+PlayerA's Turn
+PlayerA drew Budew.
+PlayerA played Dawn.
+- PlayerA drew 3 cards.
+   • Fezandipiti ex, Drakloak, Dusknoir
+- PlayerA shuffled their deck.
+PlayerA evolved Dreepy to Drakloak on the Bench.
+PlayerA's Drakloak used Recon Directive.
+- PlayerA drew Special Red Card.
+PlayerA played Special Red Card.
+- PlayerB shuffled their hand.
+- PlayerB put 4 cards on the bottom of their deck.
+- PlayerB drew 3 cards.
+PlayerA's Dragapult ex used Phantom Dive on PlayerB’s Talonflame ex for 200 damage.
+- PlayerA put a damage counter on PlayerA's Latias ex.
+- PlayerA put 5 damage counters on PlayerA's Mega Kangaskhan ex.
+
+PlayerB's Turn
+PlayerB drew a card.
+PlayerB played Judge.
+- PlayerB shuffled 3 cards into their deck.
+- PlayerA shuffled 4 cards into their deck.
+   • Hilda, Budew, Fezandipiti ex, Dusknoir
+- PlayerB drew 4 cards.
+- PlayerA drew 4 cards.
+   • Dusknoir, Hilda, Dusknoir, Budew
+PlayerB played Ultra Ball.
+- PlayerB discarded 2 cards.
+   • Latias ex, Legendary Pyroduct
+- PlayerB drew Mega Rayquaza ex.
+- PlayerB shuffled their deck.
+PlayerB played Mega Rayquaza ex to the Bench.
+Opponent conceded. PlayerA wins.
