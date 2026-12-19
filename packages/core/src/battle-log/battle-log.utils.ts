@@ -163,75 +163,113 @@ export function battleLogListRecordToPreview(
   };
 }
 
-export function divideBattleLogIntoSections(cleanedLog: string[], language: Language): BattleLogTurn[] {
+const STARTING_PRIZE_COUNT = 6;
+/** Live played one-Prize Sudden Death games until the Feb 2026 rulebook change reached it in Dec 2026. */
+export const LEGACY_SUDDEN_DEATH_PRIZE_COUNT = 1;
+/** First day of six-Prize tiebreaker games on Live (last one-Prize game seen Dec 13, first six-Prize game Dec 15). */
+export const SIX_PRIZE_TIEBREAKER_SINCE = '2026-12-14';
+
+const isPrizeLine = (line: string, language: Language) =>
+  line.includes(BattleLogDetectedStrings[language].took) && line.includes(BattleLogDetectedStrings[language].prize_card);
+
+/**
+ * Prize cards each player starts a Sudden Death game with. Live still announces "Entering Sudden Death."
+ * but now plays a six-Prize tiebreaker. Taking more than one Prize in the game proves six Prizes;
+ * otherwise the date the game was played decides.
+ */
+export function getSuddenDeathPrizeCount(gameLines: string[], playerNames: string[], language: Language, playedAt?: string | null): number {
+  const taken: Record<string, number> = {};
+  for (const line of gameLines) {
+    if (!isPrizeLine(line, language)) continue;
+    const player = getPlayerFromActionLine(line, playerNames);
+    taken[player] = (taken[player] ?? 0) + getPrizesTakenFromLine(line, language);
+    if (taken[player] > LEGACY_SUDDEN_DEATH_PRIZE_COUNT) return STARTING_PRIZE_COUNT;
+  }
+
+  // Logs being imported right now have no date yet: they follow the current rules.
+  const playedOn = /^\d{4}-\d{2}-\d{2}/.exec(playedAt ?? '')?.[0];
+  return playedOn && playedOn < SIX_PRIZE_TIEBREAKER_SINCE ? LEGACY_SUDDEN_DEATH_PRIZE_COUNT : STARTING_PRIZE_COUNT;
+}
+
+/** Lines where another game starts: Live appends each Sudden Death game as a new Setup after the main game's turns. */
+function getLaterGameStarts(cleanedLog: string[], language: Language): number[] {
+  const starts: number[] = [];
+  let turnFound = false;
+  cleanedLog.forEach((line, index) => {
+    if (getPlayerNameFromTurnLine(line, language)) {
+      turnFound = true;
+    } else if (turnFound && line.trim() === BattleLogDetectedStrings[language].setup) {
+      starts.push(index);
+      turnFound = false;
+    }
+  });
+  return starts;
+}
+
+export function divideBattleLogIntoSections(cleanedLog: string[], language: Language, playedAt?: string | null): BattleLogTurn[] {
   const playerNames = getPlayerNames(cleanedLog, language);
+  const setupTitle = BattleLogDetectedStrings[language].setup;
+  const laterGameStarts = getLaterGameStarts(cleanedLog, language);
 
   const sections: BattleLogTurn[] = [];
-  let currentTitle: string | null = BattleLogDetectedStrings[language].setup; // Default to "Setup" for the initial section
+  let currentTitle: string | null = setupTitle; // Default to "Setup" for the initial section
   let currentBody: string[] = [];
   let prizes = {
-    [playerNames[0]]: 6,
-    [playerNames[1]]: 6
+    [playerNames[0]]: STARTING_PRIZE_COUNT,
+    [playerNames[1]]: STARTING_PRIZE_COUNT
   };
-  let firstTurnFound = false;
+  // 0 during the main game, then 1, 2, ... for each Sudden Death game after it.
+  let game = 0;
 
-  cleanedLog.forEach((line) => {
+  const pushSection = () => {
+    if (!currentTitle || currentBody.length === 0) return;
+    const playerFromTitle = getPlayerFromActionLine(currentTitle, playerNames);
+    const inferredPlayer = currentTitle === setupTitle
+      ? ''
+      : inferPlayerFromTurnBody(currentBody, playerNames);
+
+    sections.push({
+      turnTitle: currentTitle,
+      body: currentBody.join('\n'),
+      player: playerFromTitle || inferredPlayer,
+      prizesAfterTurn: prizes,
+      actions: getTurnActions(currentBody),
+      ...(game > 0 ? { game } : {}),
+    });
+    currentBody = [];
+  };
+
+  cleanedLog.forEach((line, index) => {
     if (getPlayerNameFromTurnLine(line, language)) {
-      if (currentTitle && currentBody.length > 0) {
-        const playerFromTitle = getPlayerFromActionLine(currentTitle, playerNames);
-        const inferredPlayer = currentTitle === BattleLogDetectedStrings[language].setup
-          ? ''
-          : inferPlayerFromTurnBody(currentBody, playerNames);
-        const player = playerFromTitle || inferredPlayer;
-
-        sections.push({
-          turnTitle: currentTitle,
-          body: currentBody.join('\n'),
-          player,
-          prizesAfterTurn: prizes,
-          actions: getTurnActions(currentBody)
-        });
-        currentBody = [];
-        // Do NOT reset the prize map... That should persist
-      }
-
+      pushSection();
+      // Do NOT reset the prize map within a game... That should persist
       currentTitle = line;
-      firstTurnFound = true;
+    } else if (laterGameStarts.includes(index)) {
+      // A Sudden Death game is a new game: its own Setup section and a fresh set of Prize cards.
+      pushSection();
+      game += 1;
+      const prizeCount = getSuddenDeathPrizeCount(
+        cleanedLog.slice(index, laterGameStarts[game] ?? cleanedLog.length), playerNames, language, playedAt);
+      prizes = {
+        [playerNames[0]]: prizeCount,
+        [playerNames[1]]: prizeCount
+      };
+      currentTitle = setupTitle;
+      currentBody = [line];
     } else {
-      if (line.includes(BattleLogDetectedStrings[language].took) && line.includes(BattleLogDetectedStrings[language].prize_card)) {
-        let prizesTaken = 0;
-
-        prizesTaken = getPrizesTakenFromLine(line, language);
-
+      if (isPrizeLine(line, language)) {
+        const prizesTaken = getPrizesTakenFromLine(line, language);
         const currentPlayer = getPlayerFromActionLine(line, playerNames);
         prizes = {
           ...prizes,
           [currentPlayer]: prizes[currentPlayer] - prizesTaken
         }
       }
-      if (!firstTurnFound) {
-        currentBody.push(line);
-      } else {
-        currentBody.push(line);
-      }
+      currentBody.push(line);
     }
   });
 
-  if (currentTitle && currentBody.length > 0) {
-    const playerFromTitle = getPlayerFromActionLine(currentTitle, playerNames);
-    const inferredPlayer = currentTitle === BattleLogDetectedStrings[language].setup
-      ? ''
-      : inferPlayerFromTurnBody(currentBody, playerNames);
-    const player = playerFromTitle || inferredPlayer;
-
-    sections.push({
-      turnTitle: currentTitle,
-      body: currentBody.join('\n'),
-      player,
-      prizesAfterTurn: prizes,
-      actions: getTurnActions(currentBody)
-    });
-  }
+  pushSection();
 
   return sections;
 }
@@ -294,7 +332,7 @@ export function parseBattleLog(log: string, id: string, created_at: string, user
     players,
     date: created_at,
     winner,
-    sections: divideBattleLogIntoSections(cleanedLog, language)
+    sections: divideBattleLogIntoSections(cleanedLog, language, created_at)
   };
 
   return battleLog;

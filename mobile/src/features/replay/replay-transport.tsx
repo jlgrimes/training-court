@@ -299,8 +299,10 @@ export function TransportControls({ transport: tr, variant, hideTimeline }: { tr
   }
   // iOS accessory, like the Apple Music mini player: the controls grouped on the left (turn jumps, play, speed) and the turn
   // on the right ("Turn 1", whose turn under it). No scrubber: the log feed under the board scrubs. Inline (beside the minimized tab bar) is just the controls.
-  // Turn number: how many turns (not setup) have started by this frame.
-  const turnNumber = tr.markers.filter((m) => m.frameIndex <= tr.index && m.turnTitle.toLowerCase() !== 'setup').length;
+  // Turn number: how many turns have started by this frame since the latest Setup (a Sudden Death game restarts at Turn 1).
+  const started = tr.markers.filter((m) => m.frameIndex <= tr.index);
+  const latestSetup = started.map((m) => m.turnTitle.toLowerCase() === 'setup').lastIndexOf(true);
+  const turnNumber = started.length - (latestSetup + 1);
   const heading = turnHeading(tr.phase, turnNumber);
   return (
     <View style={styles.accessory}>

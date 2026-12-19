@@ -18,6 +18,8 @@ export interface BattleLogTurn {
   player: string;
   prizesAfterTurn: Record<string, number>;
   actions: BattleLogAction[];
+  /** Game within the log: absent for the main game, 1 for the Sudden Death game Live appends after it, 2 for the next. */
+  game?: number;
 }
 
 export interface BattleLogAction {

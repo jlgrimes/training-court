@@ -3,7 +3,7 @@ import { compileReplaySources, parseReplayOperation, normalizeReplayLine } from 
 import { ruleKey, energyRequirement } from './replay-rules';
 import { ReplayHandKnowledge } from './hand-knowledge';
 import { replayCardIdentifier, matchesReplayCard } from './card-identity';
-import { BattleLog, BattleLogAction } from "../battle-log/battle-log.types";
+import { BattleLog, BattleLogAction, BattleLogTurn } from "../battle-log/battle-log.types";
 import { normalizeCardNameForLookup } from './card-name';
 import { isReplaySupported } from '../i18n/battle-log';
 import {
@@ -736,16 +736,31 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
     const frames: ReplayFrame[] = [];
     const sourceOperations = compileReplaySources(battleLog);
     let currentOperations: import('./battle-log-replay.types').ReplayOperation[] = [];
-    const mulligans: Record<string, number> = {};
-    battleLog.sections[0]?.actions.forEach((action) => {
-      getActionLines(action).forEach((line) => {
-        const match = line.match(/^(.+) took (a|\d+) mulligans?\.$/);
-        if (match && players.includes(match[1])) {
-          // Live can report an intermediate count followed by the final total.
-          mulligans[match[1]] = Math.max(mulligans[match[1]] ?? 0, match[2] === 'a' ? 1 : Number(match[2]));
-        }
+    const countMulligans = (setup: BattleLogTurn | undefined) => {
+      const counts: Record<string, number> = {};
+      setup?.actions.forEach((action) => {
+        getActionLines(action).forEach((line) => {
+          const match = line.match(/^(.+) took (a|\d+) mulligans?\.$/);
+          if (match && players.includes(match[1])) {
+            // Live can report an intermediate count followed by the final total.
+            counts[match[1]] = Math.max(counts[match[1]] ?? 0, match[2] === 'a' ? 1 : Number(match[2]));
+          }
+        });
       });
-    });
+      return counts;
+    };
+    let mulligans = countMulligans(battleLog.sections[0]);
+
+    /** A Sudden Death game restarts from an empty board with the parser's Prize count. */
+    const startSuddenDeath = (setup: BattleLogTurn) => {
+      const fresh = createInitialBoard(players);
+      board.stadium = null;
+      players.forEach((name) => {
+        board.players[name] = { ...fresh.players[name], prizesRemaining: setup.prizesAfterTurn[name] ?? fresh.players[name].prizesRemaining };
+        knowledge.reset(board.players[name], 0);
+      });
+      mulligans = countMulligans(setup);
+    };
 
     const pushFrame = (sectionIndex: number, actionIndex: number | null, turnTitle: string, currentPlayer: string, event: ReplayEvent) => {
       runtime.validate(board);
@@ -770,7 +785,10 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
 
     battleLog.sections.forEach((section, sectionIndex) => {
       abilityUses.clear();
-      const actions = sectionIndex === 0 ? orderSetupActions(section.actions, players) : section.actions;
+      const startsGame = sectionIndex === 0
+        || (section.game ?? 0) !== (battleLog.sections[sectionIndex - 1].game ?? 0);
+      if (sectionIndex > 0 && startsGame) startSuddenDeath(section);
+      const actions = startsGame ? orderSetupActions(section.actions, players) : section.actions;
       actions.forEach((action, actionIndex) => {
         const lines = getActionLines(action);
         const originalIndex = section.actions.indexOf(action);
@@ -797,7 +815,7 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
         });
         const event = buildEvent(`event-${sectionIndex}-${actionIndex}`, action, lines, players);
         const bonus = action.title.match(/^(.+) drew (\d+) more cards? because (.+) took at least 1 mulligan\.$/);
-        if (sectionIndex === 0 && bonus && mulligans[bonus[3]] !== undefined) {
+        if (startsGame && bonus && mulligans[bonus[3]] !== undefined) {
           event.mulliganBonus = {
             player: bonus[1], opponent: bonus[3], cards: Number(bonus[2]),
             playerMulligans: mulligans[bonus[1]] ?? 0, opponentMulligans: mulligans[bonus[3]],
