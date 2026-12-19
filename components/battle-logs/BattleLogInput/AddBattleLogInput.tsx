@@ -23,7 +23,7 @@ import {
 import { AddArchetype } from '@/components/archetype/AddArchetype/AddArchetype';
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
-import { LogFormats, logFormats } from '@/components/tournaments/Format/tournament-format.types';
+import { defaultLogFormat, LogFormats, logFormats } from '@/components/tournaments/Format/tournament-format.types';
 import Cookies from 'js-cookie';
 import { ClipboardPaste, X } from 'lucide-react';
 import type { BattleLog } from '@/lib/server/home-data';
@@ -40,7 +40,8 @@ interface AddBattleLogInputProps {
 export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
   const [log, setLog] = useState('');
   const [showDialog, setShowDialog] = useState(false);
-  const [format, setFormat] = useState<LogFormats | undefined>(Cookies.get("format") as LogFormats | undefined);
+  // Same rule as the mobile app: the current format unless you last picked Expanded.
+  const [format, setFormat] = useState<LogFormats>(() => defaultLogFormat(Cookies.get("format")));
   const [parsedLogDetails, setParsedLogDetails] = useState<{
     archetype: string | null;
     opp_archetype: string | null;
@@ -139,7 +140,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
         log,
         turn_order,
         result,
-        format: format || 'Standard',
+        format,
       }).select().single();
       if (error || !data) throw error ?? new Error('Import failed');
       saved = data;
@@ -184,7 +185,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
     track('Import battle log');
     if (usernameSaved) toast({ title: gt("Battle log successfully imported!", { $id: "battleLogs.input.importSuccess" }) });
 
-    if (format) Cookies.set("format", format, { expires: 30 });
+    Cookies.set("format", format, { expires: 30 });
   };
 
 
