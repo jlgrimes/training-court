@@ -34,11 +34,11 @@ const titleKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 // also includes signed, alternate and oversized versions of the same design.
 export function matchScans(choices: Catalog['summary']['choices'], gallery: GalleryCard[]) {
   const cards: PlayCard[] = [];
+  const valid = gallery.filter(c => c.publicCode && c.name && scanUrl(c.cardImage?.url));
   for (const choice of choices) {
     const { id, name, type, domains, tags } = choice;
     if (type !== 'legend' && type !== 'battlefield') continue;
-    const candidates = gallery.filter(c => c.cardType?.type?.some(t => t.id === type)
-      && c.publicCode && c.name && scanUrl(c.cardImage?.url));
+    const candidates = valid.filter(c => c.cardType?.type?.some(t => t.id === type));
     const sameCode = candidates.find(c => c.publicCode!.split('/')[0] === choice.code);
     const match = sameCode ?? candidates.filter(c => titleKey(c.name!) === titleKey(name))
       .sort((a, b) => a.publicCode!.localeCompare(b.publicCode!))[0];

@@ -15,7 +15,8 @@ export async function tournamentCatalog() {
   const { data } = await response.json();
   if (!Array.isArray(data)) throw Error('invalid_gallery');
   const cards = matchScans(source.catalog.summary.choices, data);
-  if (!cards.some(c => c.type === 'legend') || !cards.some(c => c.type === 'battlefield')) {
+  if (!cards.some(c => c.type === 'legend') || !cards.some(c => c.type === 'battlefield') ||
+      new Set(cards.map(c => c.code)).size !== cards.length) {
     throw Error('incomplete_gallery');
   }
   return cards;

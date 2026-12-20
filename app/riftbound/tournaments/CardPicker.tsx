@@ -10,7 +10,7 @@ const colors: Record<string, string> = {
   fury: '#e04740', calm: '#22a66f', mind: '#3895ee', body: '#ef892e', chaos: '#a268dd', order: '#e3b32e',
 };
 const fold = (s: string) => s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f’'\s-]/g, '');
-export const title = (card: PlayCard) => [card.champion, card.name].filter(Boolean).join(' · ');
+export const title = (card: PlayCard) => [card.champion, card.name, card.code].filter(Boolean).join(' · ');
 
 function Scan({ card, full = false }: { card: PlayCard; full?: boolean }) {
   const [original, setOriginal] = useState(false);
@@ -51,7 +51,7 @@ export function CardPicker({ cards, kind, selected, onChange, limit = 1 }: Props
   const [search, setSearch] = useState('');
   const legend = kind === 'legend';
   const options = cards.filter(c => c.type === kind &&
-    fold([title(c), c.code, ...c.domains].join(' ')).includes(fold(search)));
+    fold([title(c), ...c.domains].join(' ')).includes(fold(search)));
   return <div className="min-w-0 space-y-3">
     <label className="relative block">
       <Search size={16} className="absolute left-3 top-3 text-muted-foreground" />
@@ -82,7 +82,7 @@ export function CardPicker({ cards, kind, selected, onChange, limit = 1 }: Props
                 <span className="flex shrink-0 gap-1">{card.domains.map(domain => colors[domain] &&
                   <span key={domain} title={domain} className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colors[domain] }} />)}</span>
               </div>
-              <div className="text-xs text-muted-foreground">{card.champion ? card.name : card.code}</div>
+              <div className="text-xs text-muted-foreground">{card.champion && <span className="block">{card.name}</span>}<span className="font-mono">{card.code}</span></div>
             </div>
           </button>
           <Preview card={card} />

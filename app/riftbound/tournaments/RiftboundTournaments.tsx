@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { T } from 'gt-react';
 import useSWR from 'swr';
-import { Plus } from 'lucide-react';
+import { Plus, Trophy } from 'lucide-react';
 import { Header } from '@/components/ui/header';
 import { Button } from '@/components/ui/button';
 import { useGameGuard } from '@/hooks/useGameGuard';
@@ -12,9 +12,21 @@ import { NewTournament } from './NewTournament';
 import { MatchDialog } from './MatchDialog';
 import { catalog, history, record, type EventRow, type Round } from './data';
 
-export function RiftboundTournaments() {
+export function RiftboundTournaments({ preview }: { preview: boolean }) {
   const { user, loading, enabled } = useGameGuard('riftbound');
   if (loading || !user || !enabled) return null;
+  if (!preview) return (
+    <>
+      <Header><T id="riftbound.tournaments">Riftbound Tournaments</T></Header>
+      <div className="flex flex-col items-center gap-3 rounded-lg border px-6 py-12 text-center">
+        <Trophy className="h-8 w-8 text-muted-foreground" aria-hidden />
+        <h2 className="font-semibold"><T id="riftbound.active">Your beta access is active</T></h2>
+        <p className="text-sm text-muted-foreground">
+          <T id="riftbound.upcoming">Tournament tracking is coming soon.</T>
+        </p>
+      </div>
+    </>
+  );
   return <Tracker key={user.id} userId={user.id} />;
 }
 
