@@ -45,6 +45,8 @@ function visit() {
 
 beforeEach(() => {
   jest.resetAllMocks();
+  // jsdom does not implement the browser UUID API used by the new event form.
+  Object.defineProperty(global.crypto, 'randomUUID', { configurable: true, value: () => 'test-event' });
   (useRouter as jest.Mock).mockReturnValue(router);
   (createClient as jest.Mock).mockReturnValue({ rpc });
   rpc.mockResolvedValue({ data: true, error: null });
@@ -64,7 +66,8 @@ it('can return to the same route after signing in without reusing the signed-out
   act(() => session('invited'));
   showPage(true);
   await screen.findByRole('heading', { name: 'Riftbound Tournaments' });
-  await waitFor(() => expect(history).toHaveBeenCalledWith('invited'));
+  await screen.findByRole('heading', { name: 'New tournament' });
+  expect(history).toHaveBeenCalledWith('invited');
   expect(router.push).not.toHaveBeenCalled();
 });
 
