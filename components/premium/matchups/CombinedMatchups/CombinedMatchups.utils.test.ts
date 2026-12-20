@@ -78,11 +78,24 @@ describe("convertRpcRetToMatchups", () => {
     ];
 
     const matchups = convertAggregatesToMatchups(aggregateMatchupRows(rows));
-    const result = matchups["Gardevoir ex"]["Charizard ex"];
+    // Deck keys come out in the stored slug form (see the merge test below).
+    const result = matchups["gardevoir-ex"]["charizard-ex"];
 
     expect(result.total).toEqual([1, 1, 1]);
     expect(result.goingFirst).toEqual([1, 0, 0]);
     expect(result.goingSecond).toEqual([0, 1, 0]);
     expect(result.lastPlayed).toEqual(new Date("2026-01-03T00:00:00.000Z"));
+  });
+
+  it("merges a hand-typed deck name with the picked deck (feedback 898)", () => {
+    const rows = [
+      buildTournamentRow({ source: "Battle Logs", deck: "greninja-mega,dudunsparce", opp_deck: "dragapult", result: "W", date: "2026-06-01T00:00:00.000Z" }),
+      buildTournamentRow({ source: "Battle Logs", deck: "Greninja Mega,dudunsparce", opp_deck: "dragapult", result: "L", turn_order: "2", date: "2026-06-03T00:00:00.000Z" }),
+    ];
+
+    const matchups = convertAggregatesToMatchups(aggregateMatchupRows(rows));
+
+    expect(Object.keys(matchups)).toEqual(["greninja-mega,dudunsparce"]);
+    expect(matchups["greninja-mega,dudunsparce"]["dragapult"].total).toEqual([1, 1, 0]);
   });
 });

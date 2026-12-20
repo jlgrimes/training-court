@@ -88,7 +88,8 @@ export const getPlayerNameFromSetup = (line: string, language: Language): string
   }
 
   if (language === 'es') {
-    const drawMatch = /(.*) robó 7 cartas de la mano inicial/g.exec(line);
+    // Latin American Spanish uses the preterite ("robó"), Spain's Spanish the perfect ("ha robado").
+    const drawMatch = /(.*) (?:robó|ha robado) 7 cartas de la mano inicial/g.exec(line);
     if (drawMatch) return drawMatch[1];
   }
 
@@ -153,7 +154,7 @@ export const determineWinnerFromLine = (line: string, language: Language) => {
     case 'en':
       return /\. (.*) wins\./g.exec(line)?.[1];
     case 'es':
-      return /\. (.*) ganó\./.exec(line)?.[1];
+      return /\. (.*) (?:ganó|ha ganado)\./.exec(line)?.[1];
     case 'de':
       return /\. (.*) hat gewonnen\./.exec(line)?.[1];
     case 'fr':
@@ -173,8 +174,8 @@ export const getPrizesTakenFromLine = (line: string, language: Language) => {
       if (line.includes('took a Prize card')) return 1;
       return parseInt(line.match(/took ([0-9])/g)?.[0].split(' ')[1] ?? '0');
     case 'es':
-      if (line.includes('tomó una carta de Premio')) return 1;
-      return parseInt(line.match(/tomó ([0-9])/g)?.[0].split(' ')[1] ?? '0')
+      if (/(?:tomó|ha cogido) una carta de Premio/.test(line)) return 1;
+      return parseInt(/(?:tomó|ha cogido) ([0-9]) cartas de Premio/.exec(line)?.[1] ?? '0');
     case 'fr':
       if (line.includes(`${BattleLogDetectedStrings.fr.took} ${BattleLogDetectedStrings.fr.a_single} ${BattleLogDetectedStrings.fr.prize_card}`)) return 1;
       return parseInt(line.match(/récupéré ([0-9])/g)?.[0].split(' ')[1] ?? '0')
@@ -196,16 +197,31 @@ export const getIfLineCouldContainArchetype = (line: string, playerName: string,
   switch (language) {
     case 'en':
       return line.includes(`${playerName} attached`) || line.includes(`${playerName} played `) || (line.includes(`${playerName} drew `) && line.includes(BattleLogDetectedStrings.en.benched)) || line.includes(`${playerName} evolved `) || (line.includes(`${playerName}'s `) && (line.includes(`was Knocked Out`) || (line.includes(` used`) && !line.includes('damage'))));
-    case 'es':
-      return line.includes(`${playerName} puso en juego a`) && line.includes(BattleLogDetectedStrings.es.benched);
+    case 'es': {
+      // Latin American ("puso", "usó") and Spain's ("ha puesto", "ha usado") Spanish. Pokémon keep their
+      // English names, so read the same kinds of lines as English: putting a Pokémon in play, evolving
+      // or attaching to it, its non-damage attacks/abilities ("El Drakloak de <player> usó") and KOs.
+      const possessive = ` de ${playerName} `;
+      return [`${playerName} puso en juego a `, `${playerName} ha puesto en juego a `, `${playerName} hizo que `, `${playerName} ha hecho que `, `${playerName} unió `, `${playerName} ha unido `]
+          .some((text) => line.includes(text))
+        || ([`${possessive}usó `, `${possessive}ha usado `].some((text) => line.includes(text)) && !line.includes('daño'))
+        || [`${possessive}quedó Fuera de Combate`, `${possessive}ha quedado Fuera de Combate`].some((text) => line.includes(text));
+    }
     case 'de':
       return (line.includes(playerName) && line.includes(' auf der Bank zu ') && line.includes('entwickelt')) || (line.includes(`${playerName} hat`) && line.includes(BattleLogDetectedStrings.de.benched));
     case 'fr':
       return (line.includes(`${playerName} a joué`) && line.includes(BattleLogDetectedStrings.fr.benched))
       || (line.includes(` de ${playerName} a utilisé `));
-    case 'it':
-      // drew and played, to the bench
-      return line.includes(`${playerName} ha pescato e giocato`) && line.includes(BattleLogDetectedStrings.it.benched)
+    case 'it': {
+      // Pokémon keep their English names in Italian logs. Read the same kinds of lines as English:
+      // "<player> ha giocato X in panchina/in posizione attiva", "ha fatto evolvere", "ha assegnato ... a X",
+      // "X di <player> ha usato" (not attacks that deal "danni") and "X di <player> è stato messo KO".
+      const possessive = ` di ${playerName} `;
+      return [`${playerName} ha giocato `, `${playerName} ha pescato e giocato`, `${playerName} ha fatto evolvere `, `${playerName} ha assegnato `]
+          .some((text) => line.includes(text))
+        || (line.includes(`${possessive}ha usato `) && !line.includes('danni'))
+        || line.includes(`${possessive}è stato messo KO`);
+    }
     case 'pt-br':
       return (
         (line.includes(`${playerName} jogou`) && line.includes(BattleLogDetectedStrings['pt-br'].benched)) || line.includes(`${playerName} evoluiu`) || (line.includes(`${playerName} usou`) && !line.includes('dano')) || (line.includes(`${playerName} de `) && line.includes('foi Nocauteado'))

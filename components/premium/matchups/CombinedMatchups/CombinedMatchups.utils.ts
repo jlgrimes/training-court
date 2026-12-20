@@ -1,6 +1,7 @@
 import { MatchupAggregateRow, MatchupResult, MatchupRow, Matchups } from "../Matchups.types";
 import { isAfter, parseISO } from "date-fns";
 import { EMPTY_MATCHUP_RESULT, isImmediateMatchEndReason } from "../Matchups.utils";
+import { normalizeArchetype } from "@/components/archetype/utils/archetype.utils";
 
 const appendMatchToMatchupResult = (match: MatchupRow, existingResult: MatchupResult): MatchupResult => {
   let newTotal: [number, number, number] = [...existingResult.total];
@@ -128,14 +129,17 @@ export const aggregateMatchupRows = (rows: MatchupRow[]): MatchupAggregateRow[] 
 
 export const convertAggregatesToMatchups = (rows: MatchupAggregateRow[]): Matchups => {
   return rows.reduce((matchups, row) => {
-    const existing = matchups[row.deck]?.[row.opp_deck] ?? EMPTY_MATCHUP_RESULT;
+    // "Greninja Mega,dudunsparce" and "greninja-mega,dudunsparce" are the same deck.
+    const deck = normalizeArchetype(row.deck);
+    const oppDeck = normalizeArchetype(row.opp_deck);
+    const existing = matchups[deck]?.[oppDeck] ?? EMPTY_MATCHUP_RESULT;
     const lastPlayed = parseISO(row.last_played);
 
     return {
       ...matchups,
-      [row.deck]: {
-        ...(matchups[row.deck] ?? {}),
-        [row.opp_deck]: {
+      [deck]: {
+        ...(matchups[deck] ?? {}),
+        [oppDeck]: {
           total: [
             existing.total[0] + row.wins,
             existing.total[1] + row.losses,

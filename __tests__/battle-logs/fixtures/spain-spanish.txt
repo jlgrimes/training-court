@@ -1,0 +1,260 @@
+Preparación
+JugadorEspana ha elegido cruz para el lanzamiento de moneda inicial.
+RivalEspana ha ganado el lanzamiento de moneda.
+RivalEspana ha decidido empezar en primer lugar.
+JugadorEspana ha robado 7 cartas de la mano inicial.
+- 7 cartas robadas.
+RivalEspana ha robado 7 cartas de la mano inicial.
+- 7 cartas robadas.
+   • Casco Suerte, Protón del Team Rocket, Energía del Team Rocket, Energía del Team Rocket, Giovanni del Team Rocket, Torre Prisma, Giovanni del Team Rocket
+RivalEspana ha declarado un mulligan.
+- Cartas mostradas por el mulligan número 1
+   • Casco Suerte, Protón del Team Rocket, Energía del Team Rocket, Energía del Team Rocket, Giovanni del Team Rocket, Torre Prisma, Giovanni del Team Rocket
+JugadorEspana ha robado una carta más porque RivalEspana ha declarado al menos un mulligan.
+- JugadorEspana ha robado una carta.
+JugadorEspana ha puesto en juego a Articuno del Team Rocket en el Puesto Activo.
+RivalEspana ha puesto en juego a Tarountula del Team Rocket en el Puesto Activo.
+
+Turno de RivalEspana
+RivalEspana ha robado Protón del Team Rocket.
+RivalEspana ha jugado Protón del Team Rocket.
+- RivalEspana ha robado 3 cartas.
+   • Tarountula del Team Rocket, Tarountula del Team Rocket, Mewtwo ex del Team Rocket
+- RivalEspana ha barajado su baraja.
+RivalEspana ha puesto en juego a Tarountula del Team Rocket en la Banca.
+RivalEspana ha puesto en juego a Tarountula del Team Rocket en la Banca.
+RivalEspana ha puesto en juego a Mewtwo ex del Team Rocket en la Banca.
+RivalEspana ha unido Casco Suerte al Tarountula del Team Rocket en el Puesto Activo.
+RivalEspana ha unido Energía Planta Básica al Mewtwo ex del Team Rocket en la Banca.
+RivalEspana ha terminado su turno.
+
+Turno de JugadorEspana
+JugadorEspana ha robado una carta.
+JugadorEspana ha jugado Protón del Team Rocket.
+- JugadorEspana ha robado 3 cartas.
+   • Tarountula del Team Rocket, Tarountula del Team Rocket, Mewtwo ex del Team Rocket
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha puesto en juego a Tarountula del Team Rocket en la Banca.
+JugadorEspana ha puesto en juego a Tarountula del Team Rocket en la Banca.
+JugadorEspana ha terminado su turno.
+
+Turno de RivalEspana
+RivalEspana ha robado Giovanni del Team Rocket.
+RivalEspana ha terminado su turno.
+
+Turno de JugadorEspana
+JugadorEspana ha robado una carta.
+JugadorEspana ha hecho que el Tarountula del Team Rocket en Banca evolucione a Spidops del Team Rocket.
+JugadorEspana ha jugado Pokétableta.
+- JugadorEspana ha robado Spidops del Team Rocket.
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha hecho que el Tarountula del Team Rocket en Banca evolucione a Spidops del Team Rocket.
+JugadorEspana ha puesto en juego a Mewtwo ex del Team Rocket en la Banca.
+JugadorEspana ha jugado Atenea del Team Rocket.
+- JugadorEspana ha robado 3 cartas.
+JugadorEspana ha unido Energía Planta Básica al Mewtwo ex del Team Rocket en la Banca.
+JugadorEspana ha jugado Walkie-talkie del Team Rocket.
+- JugadorEspana ha robado Protón del Team Rocket.
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha jugado Walkie-talkie del Team Rocket.
+- JugadorEspana ha robado Petrel del Team Rocket.
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha terminado su turno.
+
+Turno de RivalEspana
+RivalEspana ha robado Walkie-talkie del Team Rocket.
+RivalEspana ha jugado Walkie-talkie del Team Rocket.
+- RivalEspana ha robado Atenea del Team Rocket.
+- RivalEspana ha barajado su baraja.
+RivalEspana ha puesto en juego la carta de Estadio Torre Prisma.
+RivalEspana ha jugado Torre Prisma.
+- RivalEspana ha descartado 2 cartas.
+   • Clefairy ex de Lylia, Torre Prisma
+- RivalEspana ha robado Atenea del Team Rocket.
+RivalEspana ha jugado Atenea del Team Rocket.
+- RivalEspana ha robado 5 cartas.
+   • Energía Planta Básica, Fábrica del Team Rocket, Casco Suerte, Determinación de Lylia, Ultra Ball
+RivalEspana ha unido Energía Planta Básica al Tarountula del Team Rocket en la Banca.
+RivalEspana ha terminado su turno.
+
+Turno de JugadorEspana
+JugadorEspana ha robado una carta.
+JugadorEspana ha jugado Torre Prisma.
+- RivalEspana ha movido 2 cartas de JugadorEspana a la pila de descartes.
+   • Protón del Team Rocket, Energía Planta Básica
+- RivalEspana ha robado una carta.
+JugadorEspana ha unido Cinturón Colosal al Mewtwo ex del Team Rocket en la Banca.
+JugadorEspana ha jugado Walkie-talkie del Team Rocket.
+- JugadorEspana ha robado Giovanni del Team Rocket.
+- JugadorEspana ha barajado su baraja.
+El Spidops del Team Rocket de JugadorEspana ha usado Cargando.
+- JugadorEspana ha unido Energía Planta Básica al Spidops del Team Rocket en la Banca.
+JugadorEspana ha jugado Atenea del Team Rocket.
+- JugadorEspana ha robado 3 cartas.
+JugadorEspana ha jugado Kit Capturabichos.
+- JugadorEspana ha robado 2 cartas.
+   • Energía Planta Básica, Spidops del Team Rocket
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha jugado Kit Capturabichos.
+- JugadorEspana ha robado Energía Planta Básica.
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha unido Casco Suerte al Articuno del Team Rocket en el Puesto Activo.
+JugadorEspana ha unido Energía Planta Básica al Spidops del Team Rocket en la Banca.
+JugadorEspana ha terminado su turno.
+
+Turno de RivalEspana
+RivalEspana ha robado Walkie-talkie del Team Rocket.
+RivalEspana ha jugado Ultra Ball.
+- RivalEspana ha descartado 2 cartas.
+   • Atenea del Team Rocket, Casco Suerte
+- RivalEspana ha robado Spidops del Team Rocket.
+- RivalEspana ha barajado su baraja.
+RivalEspana ha hecho que el Tarountula del Team Rocket en Banca evolucione a Spidops del Team Rocket.
+RivalEspana ha jugado Determinación de Lylia.
+- RivalEspana ha puesto 4 cartas en su baraja y ha barajado todas las cartas.
+   • Interruptor de Energía, Giovanni del Team Rocket, Fábrica del Team Rocket, Walkie-talkie del Team Rocket
+- RivalEspana ha robado 8 cartas.
+   • Cinturón Colosal, Tarountula del Team Rocket, Ultra Ball, Spidops del Team Rocket, Energía Planta Básica, Energía Planta Básica, Spidops del Team Rocket, Mimikyu del Team Rocket
+RivalEspana ha puesto en juego a Tarountula del Team Rocket en la Banca.
+RivalEspana ha jugado Ultra Ball.
+- RivalEspana ha descartado 2 cartas.
+   • Energía Planta Básica, Mimikyu del Team Rocket
+- RivalEspana ha robado Articuno del Team Rocket.
+- RivalEspana ha barajado su baraja.
+RivalEspana ha hecho que el Tarountula del Team Rocket del Puesto Activo evolucione a Spidops del Team Rocket.
+RivalEspana ha unido Energía Planta Básica al Spidops del Team Rocket en el Puesto Activo.
+El Spidops del Team Rocket de RivalEspana ha usado Cargando.
+- RivalEspana ha unido Energía Planta Básica al Spidops del Team Rocket en el Puesto Activo.
+RivalEspana ha hecho que el Tarountula del Team Rocket en Banca evolucione a Spidops del Team Rocket.
+El Spidops del Team Rocket de RivalEspana ha infligido 150 puntos de daño usando Embestida Rocket contra el Articuno del Team Rocket de JugadorEspana.
+- Resumen del daño:
+   • 5 Pokémon: 150 puntos de daño
+
+¡El Articuno del Team Rocket de JugadorEspana ha quedado Fuera de Combate!
+Se ha descartado Casco Suerte del Articuno del Team Rocket de JugadorEspana.
+Se ha activado Casco Suerte.
+- JugadorEspana ha robado 2 cartas.
+RivalEspana ha cogido una carta de Premio.
+Se ha añadido Petrel del Team Rocket a la mano de RivalEspana.
+El Spidops del Team Rocket de JugadorEspana pasa a estar en el Puesto Activo.
+
+Turno de JugadorEspana
+JugadorEspana ha robado una carta.
+JugadorEspana ha unido Pulsera Osada al Spidops del Team Rocket en la Banca.
+JugadorEspana ha jugado Ultra Ball.
+- JugadorEspana ha descartado 2 cartas.
+   • Ceniza Sagrada, Spidops del Team Rocket
+- JugadorEspana ha robado Mimikyu del Team Rocket.
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha puesto en juego a Mimikyu del Team Rocket en la Banca.
+JugadorEspana ha jugado Torre Prisma.
+- RivalEspana ha movido 2 cartas de JugadorEspana a la pila de descartes.
+   • Energía Planta Básica, Petrel del Team Rocket
+- RivalEspana ha robado una carta.
+JugadorEspana ha jugado Camilla Nocturna.
+- JugadorEspana ha movido Articuno del Team Rocket de JugadorEspana a su mano.
+JugadorEspana ha puesto en juego a Articuno del Team Rocket en la Banca.
+JugadorEspana ha jugado Atlas del Team Rocket.
+- JugadorEspana ha puesto 3 cartas en su baraja y ha barajado todas las cartas.
+- JugadorEspana ha puesto 3 cartas en su baraja y ha barajado todas las cartas.
+   • Cinturón Colosal, Articuno del Team Rocket, Petrel del Team Rocket
+- JugadorEspana ha robado 5 cartas.
+- JugadorEspana ha robado 3 cartas.
+   • Articuno del Team Rocket, Camilla Nocturna, Kit Capturabichos
+JugadorEspana ha puesto en juego la carta de Estadio Fábrica del Team Rocket.
+- JugadorEspana ha descartado Torre Prisma.
+JugadorEspana ha jugado Fábrica del Team Rocket.
+- JugadorEspana ha robado 2 cartas.
+JugadorEspana ha jugado Kit Capturabichos.
+- JugadorEspana ha barajado su baraja.
+El Spidops del Team Rocket de JugadorEspana ha usado Cargando.
+- JugadorEspana ha unido Energía Planta Básica al Spidops del Team Rocket en el Puesto Activo.
+JugadorEspana ha unido Energía Planta Básica al Spidops del Team Rocket en la Banca.
+El Spidops del Team Rocket de JugadorEspana ha infligido 150 puntos de daño usando Embestida Rocket contra el Spidops del Team Rocket de RivalEspana.
+- Resumen del daño:
+   • 5 Pokémon: 150 puntos de daño
+
+¡El Spidops del Team Rocket de RivalEspana ha quedado Fuera de Combate!
+- Se han descartado 4 cartas del Spidops del Team Rocket de RivalEspana.
+   • Energía Planta Básica, Energía Planta Básica, Tarountula del Team Rocket, Casco Suerte
+Se ha activado Casco Suerte.
+- RivalEspana ha robado 2 cartas.
+   • Determinación de Lylia, Walkie-talkie del Team Rocket
+JugadorEspana ha cogido una carta de Premio.
+Se ha añadido Una carta a la mano de JugadorEspana.
+El Spidops del Team Rocket de RivalEspana pasa a estar en el Puesto Activo.
+
+Turno de RivalEspana
+RivalEspana ha robado Mimikyu del Team Rocket.
+RivalEspana ha puesto en juego a Articuno del Team Rocket en la Banca.
+RivalEspana ha jugado Kit Capturabichos.
+- RivalEspana ha robado Energía Planta Básica.
+- RivalEspana ha barajado su baraja.
+RivalEspana ha unido Energía Planta Básica al Tarountula del Team Rocket en la Banca.
+RivalEspana ha jugado Camilla Nocturna.
+- RivalEspana ha movido Spidops del Team Rocket de RivalEspana a su mano.
+RivalEspana ha hecho que el Tarountula del Team Rocket en Banca evolucione a Spidops del Team Rocket.
+RivalEspana ha puesto en juego a Mimikyu del Team Rocket en la Banca.
+RivalEspana ha jugado Determinación de Lylia.
+- RivalEspana ha puesto Walkie-talkie del Team Rocket en su baraja y ha barajado todas las cartas.
+- RivalEspana ha robado 6 cartas.
+   • Walkie-talkie del Team Rocket, Camilla Nocturna, Energía Planta Básica, Kit Capturabichos, Giovanni del Team Rocket, Energía del Team Rocket
+El Spidops del Team Rocket de RivalEspana ha usado Cargando.
+- RivalEspana ha unido Energía Planta Básica al Spidops del Team Rocket en el Puesto Activo.
+El Spidops del Team Rocket de RivalEspana ha usado Cargando.
+- RivalEspana ha unido Energía Planta Básica al Spidops del Team Rocket en la Banca.
+El Spidops del Team Rocket de RivalEspana ha infligido 180 puntos de daño usando Embestida Rocket contra el Spidops del Team Rocket de JugadorEspana.
+- Resumen del daño:
+   • 6 Pokémon: 180 puntos de daño
+
+¡El Spidops del Team Rocket de JugadorEspana ha quedado Fuera de Combate!
+- Se han descartado 3 cartas del Spidops del Team Rocket de JugadorEspana.
+   • Energía Planta Básica, Energía Planta Básica, Tarountula del Team Rocket
+RivalEspana ha cogido una carta de Premio.
+Se ha añadido Camilla Nocturna a la mano de RivalEspana.
+El Mimikyu del Team Rocket de JugadorEspana pasa a estar en el Puesto Activo.
+
+Turno de JugadorEspana
+JugadorEspana ha robado una carta.
+JugadorEspana ha puesto en juego a Mewtwo ex del Team Rocket en la Banca.
+JugadorEspana ha puesto en juego a Mimikyu del Team Rocket en la Banca.
+JugadorEspana ha unido Energía Planta Básica al Mewtwo ex del Team Rocket en la Banca.
+JugadorEspana ha jugado Atenea del Team Rocket.
+- JugadorEspana ha robado 6 cartas.
+JugadorEspana ha jugado Ultra Ball.
+- JugadorEspana ha descartado 2 cartas.
+   • Ultra Ball, Determinación de Lylia
+- JugadorEspana ha robado Articuno del Team Rocket.
+- JugadorEspana ha barajado su baraja.
+JugadorEspana ha retirado a Mimikyu del Team Rocket a la Banca.
+El Spidops del Team Rocket de JugadorEspana pasa a estar en el Puesto Activo.
+JugadorEspana ha jugado Fábrica del Team Rocket.
+- JugadorEspana ha robado 2 cartas.
+El Spidops del Team Rocket de JugadorEspana ha infligido 180 puntos de daño usando Embestida Rocket contra el Spidops del Team Rocket de RivalEspana.
+- Resumen del daño:
+   • 6 Pokémon: 180 puntos de daño
+
+¡El Spidops del Team Rocket de RivalEspana ha quedado Fuera de Combate!
+- Se han descartado 3 cartas del Spidops del Team Rocket de RivalEspana.
+   • Energía Planta Básica, Energía Planta Básica, Tarountula del Team Rocket
+JugadorEspana ha cogido una carta de Premio.
+Se ha añadido Una carta a la mano de JugadorEspana.
+El Mimikyu del Team Rocket de RivalEspana pasa a estar en el Puesto Activo.
+
+Turno de RivalEspana
+RivalEspana ha robado Energía del Team Rocket.
+RivalEspana ha unido Energía del Team Rocket al Mewtwo ex del Team Rocket en la Banca.
+RivalEspana ha jugado Walkie-talkie del Team Rocket.
+- RivalEspana ha robado Petrel del Team Rocket.
+- RivalEspana ha barajado su baraja.
+RivalEspana ha jugado Camilla Nocturna.
+- RivalEspana ha movido Tarountula del Team Rocket de RivalEspana a su mano.
+RivalEspana ha puesto en juego a Tarountula del Team Rocket en la Banca.
+RivalEspana ha jugado Petrel del Team Rocket.
+- RivalEspana ha robado Cinturón Colosal.
+- RivalEspana ha barajado su baraja.
+RivalEspana ha unido Cinturón Colosal al Mewtwo ex del Team Rocket en la Banca.
+RivalEspana ha jugado Fábrica del Team Rocket.
+- JugadorEspana ha robado 2 cartas.
+   • Energía del Team Rocket, Protón del Team Rocket
+El rival se ha rendido. RivalEspana ha ganado.
