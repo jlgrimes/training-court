@@ -1,23 +1,9 @@
-import { redirect } from 'next/navigation';
-import { fetchPreferredGames } from '@/components/user-data.utils';
-import { RIFTBOUND } from '@/lib/riftbound-access';
-import { createClient } from '@/utils/supabase/server';
 import { RiftboundTournaments } from './RiftboundTournaments';
 
-export const dynamic = 'force-dynamic';
-
-export default async function RiftboundTournamentsPage() {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
-
-  const [games, access] = await Promise.all([
-    fetchPreferredGames(user.id),
-    supabase.rpc('has_feature_access', { feature_key: RIFTBOUND }),
-  ]);
-  if (!games.includes(RIFTBOUND) || access.error || access.data !== true) {
-    redirect('/preferences');
-  }
-
-  return <RiftboundTournaments />;
+// This shell contains no player data. Like the other tournament pages, let
+// useGameGuard wait for the current browser session, preferences and access.
+// A server redirect can outlive a signed-out visit in the Next router cache.
+// The cards endpoint verifies the caller independently and history uses RLS.
+export default function RiftboundTournamentsPage() {
+  return <RiftboundTournaments preview={process.env.VERCEL_ENV !== 'production'} />;
 }
