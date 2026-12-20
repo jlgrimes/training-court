@@ -52,13 +52,16 @@ export default function RoundEditScreen() {
   const q = useTournament(params.tournamentId, game);
   const save = useSaveRound(game, params.tournamentId);
   const existing = useMemo(() => q.data?.rounds.find((r) => r.id === params.roundId), [q.data, params.roundId]);
-  const roundNum = existing?.round_num ?? Number(params.roundNum ?? (q.data ? nextRoundNumber(q.data.rounds) : 1));
-
   const [deck, setDeck] = useState<string | null>(null);
   const [result, setResult] = useState<string[]>([]);
   const [turnOrders, setTurnOrders] = useState<string[]>([]);
   const [matchEnd, setMatchEnd] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
+  // The detail screen passes the next number it saw. Once that number turns out to be taken
+  // (another device or tab saved it), number the draft from the refreshed list instead, so
+  // the next save can succeed rather than hitting the same conflict again.
+  const [numberTaken, setNumberTaken] = useState(false);
+  const roundNum = existing?.round_num ?? (numberTaken || !params.roundNum ? (q.data ? nextRoundNumber(q.data.rounds) : 1) : Number(params.roundNum));
   const newId = useRef(uuid());
   const loaded = useRef(false);
 
@@ -116,7 +119,10 @@ export default function RoundEditScreen() {
         router.back();
         return;
       }
-      if (e instanceof RoundConflictError) setConflict(true);
+      if (e instanceof RoundConflictError) {
+        setConflict(true);
+        setNumberTaken(true);
+      }
       haptics.error();
     }
   };

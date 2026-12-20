@@ -303,6 +303,13 @@ describe('rounds', () => {
     expect(await screen.findByText('Round already saved')).toBeTruthy();
     expect(nav.top.pathname).toBe('/round-edit');
     expect(fake.rows('tournament rounds')).toHaveLength(1);
+
+    // The draft moves to the next free number, so saving again adds it instead of conflicting forever.
+    expect(await screen.findByText('Round 2')).toBeTruthy();
+    await pressText('Add round');
+    await waitForRoute('/tournaments/[id]');
+    expect(fake.rows('tournament rounds').map((r) => [r.id, r.round_num])).toEqual([['from-phone-2', 1], [expect.any(String), 2]]);
+    expect(writesTo('tournament rounds', 'insert').at(-1)?.values).toMatchObject({ round_num: 2 });
   });
 
   test('tournament not found', async () => {
