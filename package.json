@@ -2,7 +2,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "NODE_ENV=test jest --runInBand --moduleNameMapper='{\"^@/(.*)$\":\"<rootDir>/$1\"}' __tests__/riftbound && next build",
+    "build": "npm run translations:check && node scripts/check-riftbound-scans.cjs && NODE_ENV=test jest --runInBand __tests__/riftbound && next build",
     "start": "next start",
     "test": "jest",
     "test:e2e": "playwright test",
