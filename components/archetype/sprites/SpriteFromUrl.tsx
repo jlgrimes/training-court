@@ -1,6 +1,9 @@
+'use client';
+
 import { cn } from "@/lib/utils";
 import { HelpCircle } from "lucide-react";
-import { isCustomSpriteUrl } from "./sprites.utils";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { imgSrcToPkmnName, isCustomSpriteUrl, spriteFallbackUrl } from "./sprites.utils";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../ui/hover-card";
 
 interface SpriteProps {
@@ -13,7 +16,32 @@ interface SpriteProps {
   hatScale?: number;
 }
 
+// Sprites that failed to load this session. Shared so every other row with the same Pokémon goes
+// straight to its fallback instead of flashing a broken image first.
+const missingSprites = new Set<string>();
+
+const firstLoadableSprite = (url: string) => {
+  let next: string | undefined = url;
+  while (next && missingSprites.has(next)) next = spriteFallbackUrl(next);
+  return next;
+};
+
 export const SpriteFromUrl = (props: SpriteProps) => {
+  const [, setMissingCount] = useState(0);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const src = props.url ? firstLoadableSprite(props.url) : undefined;
+
+  const markMissing = useCallback((failedSrc: string) => {
+    missingSprites.add(failedSrc);
+    setMissingCount((count) => count + 1);
+  }, []);
+
+  useEffect(() => {
+    // An image that already failed before React attached onError (e.g. while hydrating) never fires it.
+    const img = imgRef.current;
+    if (src && img?.complete && img.naturalWidth === 0) markMissing(src);
+  }, [src, markMissing]);
+
   if (!props.url) return (
     <HoverCard>
       <HoverCardTrigger className="flex justify-center w-[40px]" ><HelpCircle className="h-6 w-6 stroke-slate-600" /></HoverCardTrigger>
@@ -23,16 +51,25 @@ export const SpriteFromUrl = (props: SpriteProps) => {
     </HoverCard>
   );
 
+  const name = imgSrcToPkmnName(props.url);
   const sizeClass = props.small ? 'h-[27px] w-[27px]' : 'h-[40px] w-[40px]';
+
+  // No sprite exists for this name (e.g. a free-text deck name): a placeholder, never a broken image.
+  if (!src) return (
+    <span role="img" aria-label={name} title={name} className={cn('inline-flex items-center justify-center', props.faded && 'opacity-40', sizeClass)}>
+      <HelpCircle aria-hidden className={cn('stroke-slate-600', props.small ? 'h-5 w-5' : 'h-6 w-6')} />
+    </span>
+  );
+
   return (
     <div className="relative inline-flex">
-      <img src={props.url} alt={props.url} className={cn(
+      <img key={src} ref={imgRef} src={src} alt={name} onError={() => markMissing(src)} className={cn(
         'pixel-image',
         props.faded && 'opacity-40',
         sizeClass,
         'object-contain'
       )} />
-      {props.hatSrc && !isCustomSpriteUrl(props.url) && (
+      {props.hatSrc && !isCustomSpriteUrl(src) && (
         <img
           src={props.hatSrc}
           alt="hat"
