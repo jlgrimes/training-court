@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { parseBattleLog } from '@/components/battle-logs/utils/battle-log.utils';
 import { getBattleLogMetadataFromLog } from '@/components/battle-logs/BattleLogInput/BattleLogInput.utils';
 import { buildBattleLogReplay } from '@/components/battle-logs/Replay/battle-log-replay.utils';
@@ -47,5 +49,25 @@ describe('prize counting matches both "a Prize card" and "N Prize cards" in loca
     ['German', battleLogGerman, { player1: 6, player2: 0 }],
   ])('%s', (_language, log, expected) => {
     expect(finalPrizes(log)).toEqual(expected);
+  });
+});
+
+describe("Spain's Spanish log (feedback 915, 1063)", () => {
+  // Real export from the report, players renamed. Spain's Spanish says "ha robado", "ha cogido" and
+  // "ha ganado" where Latin American Spanish says "robó", "tomó" and "ganó".
+  const log = readFileSync(join(__dirname, 'fixtures/spain-spanish.txt'), 'utf8');
+
+  it('finds both players, the winner and turn order', () => {
+    const parsed = parse(log);
+
+    expect(parsed.language).toBe('es');
+    expect(parsed.players.map((player) => player.name)).toEqual(['JugadorEspana', 'RivalEspana']);
+    expect(parsed.winner).toBe('RivalEspana');
+    expect(getBattleLogMetadataFromLog(parsed, 'RivalEspana')).toMatchObject({ result: 'W', turn_order: '1', archetype: 'spidops,mewtwo' });
+    expect(getBattleLogMetadataFromLog(parsed, 'JugadorEspana')).toMatchObject({ result: 'L', turn_order: '2' });
+  });
+
+  it('counts "ha cogido una carta de Premio"', () => {
+    expect(finalPrizes(log)).toEqual({ JugadorEspana: 4, RivalEspana: 4 });
   });
 });

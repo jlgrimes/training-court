@@ -1,4 +1,4 @@
-import { determineArchetype } from "@/components/archetype/utils/archetype.utils";
+import { determineArchetype, normalizeArchetype } from "@/components/archetype/utils/archetype.utils";
 
 describe('archetype utils', () => {
   it('should determine archetype from playing a Pokemon', () => {
@@ -111,5 +111,67 @@ describe('archetype utils', () => {
     expect(determineArchetype([fletchling, duskull], 'comp0cker', 'en')).toBeUndefined();
     expect(determineArchetype([kang, talon], 'comp0cker', 'en')).toEqual('kangaskhan-mega');
     expect(determineArchetype([kang, duskull], 'comp0cker', 'en')).toEqual('kangaskhan-mega');
+  });
+});
+
+describe('deck detection fixes (feedback 901, 1058, 1015)', () => {
+  it("does not read the player's own name as their deck (feedback 901: 'Arceus90001')", () => {
+    expect(determineArchetype(['Arceus90001 played Dwebble to the Bench.'], 'Arceus90001', 'en')).toBeUndefined();
+    expect(determineArchetype(["Arceus90001's Dwebble was Knocked Out!"], 'Arceus90001', 'en')).toBeUndefined();
+    expect(determineArchetype(['SlowkingFan played Dreepy to the Bench.'], 'SlowkingFan', 'en')).toEqual('dragapult');
+  });
+
+  it('still finds a Pokémon whose name contains the player name', () => {
+    expect(determineArchetype(["Mew played Team Rocket's Mewtwo ex to the Bench."], 'Mew', 'en')).toEqual('mewtwo');
+  });
+
+  it('labels Hydrapple decks Hydrapple, not Dipplin or Meganium (feedback 1058)', () => {
+    const hydrapple = [
+      'opp played Applin to the Bench.',
+      'opp evolved Applin to Dipplin on the Bench.',
+      'opp evolved Dipplin to Hydrapple ex on the Bench.',
+      'opp evolved Bayleef to Meganium on the Bench.',
+    ];
+    expect(determineArchetype(hydrapple, 'opp', 'en')).toEqual('hydrapple');
+    expect(determineArchetype(hydrapple.slice(0, 2), 'opp', 'en')).toEqual('dipplin');
+  });
+
+  it('labels Mega Sharpedo decks that run Tatsugiri as Mega Sharpedo (feedback 1015)', () => {
+    expect(determineArchetype([
+      'me played Tatsugiri to the Bench.',
+      'me evolved Carvanha to Mega Sharpedo ex on the Bench.',
+    ], 'me', 'en')).toEqual('sharpedo-mega');
+  });
+
+  it.each([
+    // Spanish: Latin America and Spain
+    ['es', 'jugador hizo que el Dreepy en Banca evolucione a Drakloak.', 'dragapult'],
+    ['es', 'El Mega-Kangaskhan ex de jugador usó Encargo Urgente.', 'kangaskhan-mega'],
+    ['es', '¡El Slowking de jugador quedó Fuera de Combate!', 'slowking'],
+    ['es', 'jugador ha hecho que el Tarountula del Team Rocket en Banca evolucione a Spidops del Team Rocket.', 'spidops,mewtwo'],
+    ['es', 'jugador ha puesto en juego a Dhelmise en la Banca.', 'dhelmise'],
+    // Italian
+    ['it', 'giocatore ha fatto evolvere Slowpoke in panchina in Slowking.', 'slowking'],
+    ['it', 'Mega Kangaskhan-ex di giocatore ha usato Sbrigare Commissioni.', 'kangaskhan-mega'],
+    ['it', 'giocatore ha giocato Dhelmise in panchina.', 'dhelmise'],
+  ] as const)('reads %s deck lines: %s', (language, line, expected) => {
+    expect(determineArchetype([line], line.includes('giocatore') ? 'giocatore' : 'jugador', language)).toEqual(expected);
+  });
+
+  it("ignores the opponent's Pokémon named in an attack that deals damage", () => {
+    const attack = 'Mega Rayquaza-ex di altro ha usato Tempesta di Smeraldo su Mega Kangaskhan-ex di giocatore, infliggendo 200 danni.';
+    expect(determineArchetype([attack], 'giocatore', 'it')).toBeUndefined();
+  });
+});
+
+describe('normalizeArchetype', () => {
+  it.each([
+    ['greninja-mega,dudunsparce', 'greninja-mega,dudunsparce'],
+    ['Greninja Mega,dudunsparce', 'greninja-mega,dudunsparce'],
+    ['Greninja Mega / Dudunsparce', 'greninja-mega,dudunsparce'],
+    ['alakazam, dunsparce', 'alakazam,dunsparce'],
+    ['', ''],
+  ])('%s -> %s', (input, expected) => {
+    expect(normalizeArchetype(input)).toEqual(expected);
   });
 });
