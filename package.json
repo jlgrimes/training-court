@@ -2,7 +2,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "jest --runInBand --moduleNameMapper='{\"^@/(.*)$\":\"<rootDir>/$1\"}' __tests__/riftbound && next build",
+    "build": "NODE_ENV=test jest --runInBand --moduleNameMapper='{\"^@/(.*)$\":\"<rootDir>/$1\"}' __tests__/riftbound && next build",
     "start": "next start",
     "test": "jest",
     "test:e2e": "playwright test",
