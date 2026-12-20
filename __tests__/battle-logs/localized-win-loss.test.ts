@@ -1,0 +1,188 @@
+/**
+ * Feedback 971-1040: wins (often concessions, many non-English) were imported as losses. The parser read
+ * the winner correctly; the result was compared with a stale or mistyped Preferences name, which always
+ * produced 'L'. Since the importer asks which player you are (and returns no result for an unknown name),
+ * these pin both halves on the real endings players hit: localized concede/timeout lines and CRLF logs.
+ */
+import { getBattleLogMetadataFromLog } from '@/components/battle-logs/BattleLogInput/BattleLogInput.utils';
+import { parseBattleLog } from '@/components/battle-logs/utils/battle-log.utils';
+
+// Real PTCG Live endings from the reported imports (players renamed: PlayerA won, PlayerB lost; trimmed to Setup + first turn).
+const CASES: Array<{ name: string; eol: string; firstPlayer: 'PlayerA' | 'PlayerB'; lines: string[] }> = [
+  {
+    name: "French, CRLF: you conceded",
+    eol: "\r\n",
+    firstPlayer: 'PlayerB',
+    lines: [
+      "Préparation",
+      "PlayerA a choisi face pour le lancer de pièce initial.",
+      "PlayerA a gagné le lancer de pièce.",
+      "PlayerA a décidé de jouer en second.",
+      "PlayerA a pioché 7 cartes pour sa main de départ.",
+      "- 7 cartes piochées.",
+      "PlayerB a pioché 7 cartes pour sa main de départ.",
+      "- 7 cartes piochées.",
+      "   • Énergie Combat de base, Énergie Combat de base, Gong de Combat, Poké Registre, Énergie Combat de base, Solaroc, Hyper Ball",
+      "PlayerA a joué Rototaupe sur le Poste Actif.",
+      "PlayerB a joué Solaroc sur le Poste Actif.",
+      "",
+      "Tour de PlayerB",
+      "PlayerB a pioché Puissance Premium Pro.",
+      "PlayerB a joué Poké Registre.",
+      "- PlayerB a pioché Séléroc.",
+      "- PlayerB a mélangé son deck.",
+      "PlayerB a joué Séléroc sur le Banc.",
+      "Séléroc de PlayerB a utilisé Cycle Lunaire.",
+      "- PlayerB a défaussé Énergie Combat de base.",
+      "- PlayerB a pioché 3 cartes.",
+      "   • Lambda de la Team Rocket, Énergie Combat de base, Ballon",
+      "PlayerB a joué Gong de Combat.",
+      "- PlayerB a pioché Riolu.",
+      "- PlayerB a mélangé son deck.",
+      "PlayerB a joué Riolu sur le Banc.",
+      "PlayerB a joué Hyper Ball.",
+      "- PlayerB a défaussé 2 cartes.",
+      "   • Énergie Combat de base, Énergie Combat de base",
+      "- PlayerB a pioché Makuhita.",
+      "- PlayerB a mélangé son deck.",
+      "PlayerB a joué Makuhita sur le Banc.",
+      "PlayerB a attaché Énergie Combat de base à Riolu sur le Banc.",
+      "PlayerB a mis fin à son tour.",
+      "",
+      "Vous avez concédé la partie. PlayerA gagne.",
+    ],
+  },
+  {
+    name: "Italian, LF: opponent conceded",
+    eol: "\n",
+    firstPlayer: 'PlayerB',
+    lines: [
+      "Allestimento",
+      "PlayerA ha scelto testa per il lancio della moneta iniziale.",
+      "PlayerA ha vinto il lancio della moneta.",
+      "PlayerA ha deciso di andare per secondo.",
+      "PlayerA ha pescato 7 carte come mano d’apertura.",
+      "- 7 carte pescate.",
+      "   • Genesect-ex, Drilbur, Metang, Gelato Gigante, Metagross, Energia base Metallo, Metang",
+      "PlayerB ha pescato 7 carte come mano d’apertura.",
+      "- 7 carte pescate.",
+      "PlayerA ha giocato Drilbur in posizione attiva.",
+      "PlayerB ha giocato Budew in posizione attiva.",
+      "PlayerB ha giocato Dreepy in panchina.",
+      "",
+      "Turno di PlayerB",
+      "PlayerB ha pescato una carta.",
+      "PlayerB ha giocato Poffin del Cuore.",
+      "- PlayerB ha pescato 2 carte e le ha giocate in panchina.",
+      "   • Dreepy, Dunsparce",
+      "- PlayerB ha rimischiato il proprio mazzo.",
+      "PlayerB ha giocato Ultra Ball.",
+      "- PlayerB ha scartato 2 carte.",
+      "   • Piros, Ordini del Capo",
+      "- PlayerB ha pescato Munkidori.",
+      "- PlayerB ha rimischiato il proprio mazzo.",
+      "PlayerB ha giocato Munkidori in panchina.",
+      "PlayerB ha assegnato Energia base Oscurità a Munkidori in panchina.",
+      "PlayerB ha terminato il proprio turno.",
+      "",
+      "L’avversario ha concesso la vittoria. PlayerA ha vinto.",
+    ],
+  },
+  {
+    name: "German, CRLF: opponent conceded",
+    eol: "\r\n",
+    firstPlayer: 'PlayerA',
+    lines: [
+      "Vorbereitung",
+      "PlayerB hat Zahl für den Münzwurf am Anfang gewählt.",
+      "PlayerA hat den Münzwurf gewonnen.",
+      "PlayerA möchte als Erster dran sein.",
+      "PlayerB hat für die Starthand 7 Karten gezogen.",
+      "- 7 gezogene Karten",
+      "PlayerA hat für die Starthand 7 Karten gezogen.",
+      "- 7 gezogene Karten",
+      "   • (sv8-5_37) Zwirrfinst, (rsv10-5_84) Lotta, (me1_119) Lillys Entschlossenheit, (me1_131) Hyperball, (sv6_153) Störturm, (sv5_145) Ciphermaniacs Decodierung, (me1_104) Mega-Kangama-ex",
+      "PlayerB hat einen Neustart gemacht.",
+      "- Enthüllte Karten vom Neustart: 1",
+      "   • (me1_176) Heikos Mitgefühl, (me4_113) Spezielle Rote Karte, (rsv10-5_164) Lotta, (swsh9_132_ph) Befehl vom Boss, (mee_11) Basis-Wasser-Energie, (rsv10-5_164) Lotta, (me1_167) Dicke-Freunde-Knursp",
+      "PlayerA hat 1 zusätzliche Karte gezogen, weil PlayerB mindestens 1 Neustart hatte.",
+      "- PlayerA hat (sv8_191) Gewinn-Energie gezogen.",
+      "PlayerB hat (sv6-5_72) Benesaru in die Aktive Position gelegt.",
+      "PlayerB hat (sv6-5_72) Benesaru auf die Bank gelegt.",
+      "PlayerA hat (me1_104) Mega-Kangama-ex in die Aktive Position gelegt.",
+      "",
+      "Zug von PlayerA",
+      "PlayerA hat (sv8-5_36) Zwirrklop gezogen.",
+      "(me1_104) Mega-Kangama-ex von PlayerA hat Besorgung machen eingesetzt.",
+      "- PlayerA hat 2 Karten gezogen.",
+      "   • (me1_125) Sonderbonbon, (me1_131) Hyperball",
+      "PlayerA hat (me1_131) Hyperball gespielt.",
+      "- PlayerA hat 2 Karten auf den Ablagestapel gelegt.",
+      "   • (sv8-5_36) Zwirrklop, (sv8-5_37) Zwirrfinst",
+      "- PlayerA hat (me2_83) Haspiror gezogen.",
+      "- PlayerA hat das eigene Deck gemischt.",
+      "PlayerA hat (me2_83) Haspiror auf die Bank gelegt.",
+      "PlayerA hat (me1_131) Hyperball gespielt.",
+      "- PlayerA hat 2 Karten auf den Ablagestapel gelegt.",
+      "   • (me1_119) Lillys Entschlossenheit, (sv6_153) Störturm",
+      "- PlayerA hat (me5-5_66) Mew-ex gezogen.",
+      "- PlayerA hat das eigene Deck gemischt.",
+      "PlayerA hat (me5-5_66) Mew-ex auf die Bank gelegt.",
+      "PlayerA hat (sv8_191) Gewinn-Energie an (me5-5_66) Mew-ex auf der Bank angelegt.",
+      "(sv8_191) Gewinn-Energie wurde aktiviert.",
+      "- PlayerA hat 4 Karten gezogen.",
+      "   • (me1_130) Tausch, (me2_84) Mega-Schlapor-ex, (me1_125) Sonderbonbon, (me2_83) Haspiror",
+      "PlayerA hat (me2_83) Haspiror auf die Bank gelegt.",
+      "PlayerA hat den eigenen Zug beendet.",
+      "",
+      "Gegner hat aufgegeben. PlayerA hat gewonnen.",
+    ],
+  },
+  {
+    name: "German, CRLF: opponent timed out (\"..\")",
+    eol: "\r\n",
+    firstPlayer: 'PlayerB',
+    lines: [
+      "Vorbereitung",
+      "PlayerB hat Kopf für den Münzwurf am Anfang gewählt.",
+      "PlayerB hat den Münzwurf gewonnen.",
+      "PlayerB möchte als Erster dran sein.",
+      "PlayerB hat für die Starthand 7 Karten gezogen.",
+      "- 7 gezogene Karten",
+      "PlayerA hat für die Starthand 7 Karten gezogen.",
+      "- 7 gezogene Karten",
+      "   • Team Rockets Lambda, Telepathische Psycho-Energie, Team Rockets Fabrik, Hyperball, Lillys Entschlossenheit, Team Rockets Tarundel, Team Rockets Transceiver",
+      "PlayerB hat Knospi in die Aktive Position gelegt.",
+      "PlayerA hat Team Rockets Tarundel in die Aktive Position gelegt.",
+      "",
+      "Zug von PlayerB",
+      "PlayerB hat eine Karte gezogen.",
+      "PlayerB hat Lichtel auf die Bank gelegt.",
+      "PlayerB hat Telepathische Psycho-Energie an Lichtel auf der Bank angelegt.",
+      "Telepathische Psycho-Energie wurde aktiviert.",
+      "- PlayerB hat 2 Karten gezogen und auf die Bank gespielt.",
+      "   • Latias-ex, Lichtel",
+      "- PlayerB hat das eigene Deck gemischt.",
+      "PlayerB hat den eigenen Zug beendet.",
+      "",
+      "Der Gegner war zu lange inaktiv.. PlayerA hat gewonnen.",
+    ],
+  },
+];
+
+describe.each(CASES)('imported result: $name', ({ eol, firstPlayer, lines }) => {
+  const parse = () => parseBattleLog(lines.join(eol), 'id', '2026-10-04', null, null, null);
+
+  it('reads the winner from the final line', () => {
+    expect(parse().winner).toBe('PlayerA');
+  });
+
+  it('records W for the winner and L for the loser, whichever player is picked', () => {
+    expect(getBattleLogMetadataFromLog(parse(), 'playera')).toMatchObject({ result: 'W', turn_order: firstPlayer === 'PlayerA' ? '1' : '2' });
+    expect(getBattleLogMetadataFromLog(parse(), ' PlayerB ')).toMatchObject({ result: 'L', turn_order: firstPlayer === 'PlayerB' ? '1' : '2' });
+  });
+
+  it.each([null, '', 'OldScreenName'])('never records a silent loss when the saved name (%s) is not in the log', (saved) => {
+    expect(getBattleLogMetadataFromLog(parse(), saved)).toMatchObject({ result: null, turn_order: null });
+  });
+});
