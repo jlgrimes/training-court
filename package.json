@@ -2,7 +2,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/check-riftbound-scans.cjs && next build",
+    "build": "jest --runInBand --moduleNameMapper='{\"^@/(.*)$\":\"<rootDir>/$1\"}' __tests__/riftbound && next build",
     "start": "next start",
     "test": "jest",
     "test:e2e": "playwright test",

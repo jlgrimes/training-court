@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { fetchPreferredGames } from '@/components/user-data.utils';
 import { RIFTBOUND } from '@/lib/riftbound-access';
 import { createClient } from '@/utils/supabase/server';
@@ -7,6 +7,7 @@ import { RiftboundTournaments } from './RiftboundTournaments';
 export const dynamic = 'force-dynamic';
 
 export default async function RiftboundTournamentsPage() {
+  if (process.env.VERCEL_ENV === 'production') notFound();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
