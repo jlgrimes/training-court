@@ -169,8 +169,9 @@ export const LEGACY_SUDDEN_DEATH_PRIZE_COUNT = 1;
 /** First day of six-Prize tiebreaker games on Live (last one-Prize game seen Dec 13, first six-Prize game Dec 15). */
 export const SIX_PRIZE_TIEBREAKER_SINCE = '2026-12-14';
 
+// Ask the language's own prize parser: Spanish logs say "tomó" (Latin America) or "ha cogido" (Spain).
 const isPrizeLine = (line: string, language: Language) =>
-  line.includes(BattleLogDetectedStrings[language].took) && line.includes(BattleLogDetectedStrings[language].prize_card);
+  line.includes(BattleLogDetectedStrings[language].prize_card) && getPrizesTakenFromLine(line, language) > 0;
 
 /**
  * Prize cards each player starts a Sudden Death game with. Live still announces "Entering Sudden Death."

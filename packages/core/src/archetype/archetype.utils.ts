@@ -25,6 +25,18 @@ const pngMap = {
   'mega rayquaza': 'rayquaza-mega'
 };
 
+/**
+ * The stored form of a deck: lower-case slugs joined by commas ("greninja-mega,dudunsparce").
+ * Decks typed by hand or saved from a display label ("Greninja Mega / Dudunsparce") are folded into
+ * the same key so Stats merges them with the picked ones.
+ */
+export const normalizeArchetype = (deck: string | null | undefined): string =>
+  (deck ?? '')
+    .split(/[,/]/)
+    .map((part) => part.trim().toLowerCase().replace(/\s+/g, '-'))
+    .filter(Boolean)
+    .join(',');
+
 // Pokemon that might not indicate exactly the archetype we can use to infer the archetype
 const associatedPokemon = [{
   association: 'charmander',
@@ -41,6 +53,10 @@ const associatedPokemon = [{
 }, {
   association: 'shuppet',
   deck: 'banette'
+}, {
+  // Applin also evolves into Hydrapple, and Hydrapple decks run Meganium: Hydrapple names the deck when it's seen.
+  association: 'hydrapple',
+  deck: 'hydrapple'
 }, {
   association: 'applin',
   deck: 'dipplin'
@@ -95,19 +111,42 @@ const isCardsMilled = (log: string[], currentIdx: number, playerName: string) =>
   return log[currentIdx - 1].includes(`${playerName} moved ${playerName}'s`) && log[currentIdx - 1].includes('cards to the discard pile') && log[currentIdx].includes('•');
 }
 
+const isNameChar = (char: string | undefined) => !!char && /[0-9A-Za-z\u00C0-\u024F]/.test(char);
+
+/**
+ * A line in lower case with the player's own name taken out, so a name like "Arceus90001" or
+ * "SlowkingFan" is not read as their deck. Only stand-alone occurrences of the name are removed:
+ * a player called "Mew" still shows Mewtwo.
+ */
+export const withoutPlayerName = (line: string, playerName: string) => {
+  let text = line;
+  let idx = playerName ? text.indexOf(playerName) : -1;
+  while (idx >= 0) {
+    const end = idx + playerName.length;
+    const standalone = !isNameChar(text[idx - 1]) && !isNameChar(text[end]);
+    if (standalone) text = `${text.slice(0, idx)} ${text.slice(end)}`;
+    idx = text.indexOf(playerName, idx + 1);
+  }
+  return text.toLowerCase();
+};
+
+// Hyphens count as spaces when matching names: "Mega-Kangaskhan ex" (Spanish), "Mega Kangaskhan-ex" (Italian).
+const dehyphenate = (text: string) => text.replace(/-/g, ' ');
+
 export const determineArchetype = (log: string[], playerName: string, language: Language): string | undefined => {
-  const drawnCardsLines = log.filter((line, idx) => {
-    return getIfLineCouldContainArchetype(line, playerName, language);
-  });
+  const drawnCardsLines = log
+    .filter((line) => getIfLineCouldContainArchetype(line, playerName, language))
+    .map((line) => withoutPlayerName(line, playerName));
+  const searchLines = drawnCardsLines.map(dehyphenate);
 
   const pokemonToFind = getPokemonToFind(language);
-  const logHas = (needle: string) => drawnCardsLines.some((drawnCards) => drawnCards.toLowerCase().includes(needle.toLowerCase()));
+  const logHas = (needle: string) => searchLines.some((line) => line.includes(dehyphenate(needle.toLowerCase())));
   const partMatches = (part: string | readonly string[]) => (typeof part === 'string' ? logHas(part) : part.some(logHas));
   const partLabel = (part: string | readonly string[]) => (typeof part === 'string' ? part : part[0]);
   const matched = pokemonToFind.find((targetMon) => (Array.isArray(targetMon) ? targetMon : [targetMon]).every(partMatches));
   let archetype = typeof matched === 'string' || matched === undefined ? matched : matched.map(partLabel).join(',');
 
-  const associatedArchetype = associatedPokemon.find((targetMon) => drawnCardsLines.some((drawnCards) => drawnCards.toLowerCase().includes(targetMon.association.toLowerCase())))?.deck;
+  const associatedArchetype = associatedPokemon.find((targetMon) => drawnCardsLines.some((drawnCards) => drawnCards.includes(targetMon.association.toLowerCase())))?.deck;
   if (associatedArchetype) archetype = associatedArchetype;
 
   const foundMapTypeIdx = archetype ? Object.keys(pngMap).findIndex(key => (key === archetype?.toLowerCase())) : -1;

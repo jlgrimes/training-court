@@ -1,6 +1,8 @@
 // Matchup statistics, shared by the website's Stats page (/ptcg/stats, components/premium/matchups)
 // and the app's Stats tab. Input rows are what the get_authenticated_user_matchup_aggregates_v1 RPC returns.
 
+import { normalizeArchetype } from '../archetype/archetype.utils';
+
 /** [wins, losses, ties] */
 export type ResultTriple = [number, number, number];
 
@@ -62,10 +64,13 @@ export function filterMatchupRows(rows: MatchupAggregateRow[], filter: MatchupFi
 export function aggregatesToMatchups(rows: MatchupAggregateRow[]): Matchups {
   const out: Matchups = {};
   for (const row of rows) {
-    const deck = (out[row.deck] ??= {});
-    const e = deck[row.opp_deck] ?? EMPTY();
+    // "Greninja Mega,dudunsparce" and "greninja-mega,dudunsparce" are the same deck.
+    const myDeck = normalizeArchetype(row.deck);
+    const oppDeck = normalizeArchetype(row.opp_deck);
+    const deck = (out[myDeck] ??= {});
+    const e = deck[oppDeck] ?? EMPTY();
     const last = new Date(row.last_played);
-    deck[row.opp_deck] = {
+    deck[oppDeck] = {
       total: [e.total[0] + row.wins, e.total[1] + row.losses, e.total[2] + row.ties],
       goingFirst: [e.goingFirst[0] + row.going_first_wins, e.goingFirst[1] + row.going_first_losses, e.goingFirst[2] + row.going_first_ties],
       goingSecond: [e.goingSecond[0] + row.going_second_wins, e.goingSecond[1] + row.going_second_losses, e.goingSecond[2] + row.going_second_ties],
