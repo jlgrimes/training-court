@@ -125,7 +125,10 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: space.xs },
   chip: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill },
   round: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  roundLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  // Rows without sprites (ID, No show, Bye, unknown deck) keep the sprite row height: every round row
+  // is the same height, and the row fill covers the whole iOS list cell (SwiftUI's 44 pt minimum row
+  // height otherwise leaves a transparent strip around a text-only row).
+  roundLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: ROW_SPRITE },
   roundNum: { width: size.roundNumber, height: size.roundNumber, borderRadius: size.roundNumber / 2, alignItems: 'center', justifyContent: 'center' },
   row: { paddingVertical: space.xs, paddingHorizontal: space.lg },
   first: { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
