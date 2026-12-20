@@ -6,12 +6,13 @@ import { Card, CardHeader, CardTitle } from "../../ui/card";
 import { createClient } from "@/utils/supabase/client";
 import { useToast } from "../../ui/use-toast";
 import { AddArchetype } from "../../archetype/AddArchetype/AddArchetype";
-import { GhostIcon, HandIcon, HandshakeIcon, Loader2, Plus, Upload } from "lucide-react";
+import { GhostIcon, HandIcon, HandshakeIcon, Loader2, Plus, Trash, Upload } from "lucide-react";
 import { RoundResultInput } from "./RoundResultInput";
 import { Database } from "@/database.types";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ImmediateMatchEndScenarios, MATCH_END_REASONS } from "../TournamentConstants/constants";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useGT } from "gt-react";
 
 type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
@@ -26,6 +27,8 @@ export interface TournamentRoundEditProps {
   existingRound?: RoundRow;
   updateClientRounds: (newRound: RoundRow) => void;
   replaceClientRounds?: (rounds: RoundRow[]) => void;
+  /** Shown for existing rounds only: removes a mistaken or duplicated round. */
+  onDeleted?: (roundId: string) => void;
   roundsTableName?: string;
 }
 
@@ -136,7 +139,34 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
       setLoading(false);
     }
   };
-  
+
+  const handleRoundDelete = async () => {
+    const round = props.existingRound;
+    if (!round || saving.current) return;
+    saving.current = true;
+    setLoading(true);
+
+    try {
+      const { error } = await createClient()
+        .from(roundsTable)
+        .delete()
+        .eq('id', round.id)
+        .eq('tournament', props.tournamentId);
+      if (error) throw new Error(error.message);
+
+      props.onDeleted?.(round.id);
+      props.setEditing(false);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+      });
+    } finally {
+      saving.current = false;
+      setLoading(false);
+    }
+  };
 
   if (props.editing) return (
     <Card>
@@ -179,6 +209,30 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
               if (!saving.current) props.setEditing(false);
             }}>Cancel</Button>
           </div>
+          {props.existingRound && props.onDeleted && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant='ghost' size='sm' type="button" className="self-start text-destructive" disabled={loading}>
+                  <Trash className="mr-2 h-4 w-4" />
+                  {gt('Delete round', { $id: 'tournaments.rounds.delete' })}
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>{gt('Delete round {n}?', { $id: 'tournaments.rounds.deleteTitle', n: props.existingRound.round_num })}</DialogTitle>
+                </DialogHeader>
+                <p>{gt("This round's result and deck will be removed.", { $id: 'tournaments.rounds.deleteDescription' })}</p>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button variant='secondary' type="button">Cancel</Button>
+                  </DialogClose>
+                  <DialogClose asChild>
+                    <Button variant='destructive' type="button" onClick={handleRoundDelete}>{gt('Yes, delete', { $id: 'tournaments.rounds.deleteConfirm' })}</Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
       </div>
       </CardHeader>
     </Card>
