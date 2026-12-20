@@ -14,11 +14,17 @@ export function spriteFit(size: number, src: { w: number; h: number }) {
 }
 
 const known = new Map<string, { w: number; h: number }>();
+/** Sources that failed to load (e.g. a sprite Limitless doesn't have), so remounted rows report it at once. */
+const missing = new Set<string>();
 
-function useSourceSize(uri: string) {
+function useSourceSize(uri: string, onError?: () => void) {
   const [size, setSize] = useState(() => known.get(uri) ?? null);
   useEffect(() => {
     if (known.has(uri)) return;
+    if (missing.has(uri)) {
+      onError?.();
+      return;
+    }
     let live = true;
     try {
       Image.getSize(
@@ -27,7 +33,10 @@ function useSourceSize(uri: string) {
           known.set(uri, { w, h });
           if (live) setSize({ w, h });
         },
-        () => {},
+        () => {
+          missing.add(uri);
+          if (live) onError?.();
+        },
       );
     } catch {
       // No image loader (tests): the sprite just doesn't draw.
@@ -35,6 +44,8 @@ function useSourceSize(uri: string) {
     return () => {
       live = false;
     };
+    // Only a new source re-measures; onError is read when the result arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uri]);
   return known.get(uri) ?? size;
 }
@@ -44,10 +55,10 @@ function useSourceSize(uri: string) {
  * (its box is the source size plus half a pixel, so its whole-number fit lands on 1), and a transform
  * scales it up to the web's object-contain size. The scale is applied to the view's layer (iOS, with
  * the nearest magnification filter) or render node (Android, bitmap filtering off), so edges stay
- * crisp at any factor.
+ * crisp at any factor. onError fires when the source can't be loaded (PokemonSprite then falls back).
  */
-export function PixelSprite({ uri, size, style }: { uri: string; size: number; style?: StyleProp<ViewStyle> }) {
-  const src = useSourceSize(uri);
+export function PixelSprite({ uri, size, style, onError }: { uri: string; size: number; style?: StyleProp<ViewStyle>; onError?: () => void }) {
+  const src = useSourceSize(uri, onError);
   const ratio = PixelRatio.get();
   return (
     <View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style]}>

@@ -9,7 +9,7 @@ import { resolveDeckPicker } from '@/features/deck-picker/store';
 import { normalizeQuery, usePokedex } from '@/features/deck-picker/pokedex';
 import { SheetHeader } from '@/features/sheet-header';
 import { t } from '@/i18n';
-import { archetypeLabel, archetypeParts, Card, DeckSprites, haptics, Icon, layout, ListRow, PixelSprite, radius, SectionHeader, size, space, spriteUrl, Text, TextField, useTheme } from '@/ui';
+import { archetypeLabel, archetypeParts, Card, DeckSprites, haptics, Icon, layout, ListRow, PokemonSprite, radius, SectionHeader, size, space, Text, TextField, useTheme } from '@/ui';
 
 const MAX_SPRITES = 2;
 
@@ -81,7 +81,7 @@ export default function DeckPickerScreen() {
                     {name ? (
                       <Pressable accessibilityLabel={`Remove ${name}`} onPress={() => toggle(name)} style={styles.slotInner}>
                         <Animated.View entering={FadeIn} exiting={FadeOut}>
-                          <PixelSprite uri={spriteUrl(name)} size={size.sprite.lg} />
+                          <PokemonSprite name={name} size={size.sprite.lg} />
                         </Animated.View>
                         <Text variant="caption" weight="semibold" numberOfLines={1}>
                           {archetypeLabel(name)}
@@ -128,7 +128,7 @@ export default function DeckPickerScreen() {
               accessibilityState={{ selected }}
               onPress={() => toggle(item)}
               style={[styles.cell, { backgroundColor: selected ? colors.accentSoft : colors.surface, borderColor: selected ? colors.accent : 'transparent' }]}>
-              <PixelSprite uri={spriteUrl(item)} size={size.deckCell} />
+              <PokemonSprite name={item} size={size.deckCell} />
               <Text variant="caption" numberOfLines={1} align="center">
                 {archetypeLabel(item)}
               </Text>
