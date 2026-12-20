@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useRecoilValue } from 'recoil';
 import useSWR from 'swr';
@@ -75,7 +75,7 @@ export function TournamentPageClient({
       : HISTORICAL_SWR_OPTIONS
   );
 
-  const { data: rounds, isLoading: roundsLoading } = useSWR(
+  const { data: rounds, isLoading: roundsLoading, mutate: mutateRounds } = useSWR(
     [tables.rounds, tournamentId],
     async () => {
       const supabase = createClient();
@@ -91,6 +91,13 @@ export function TournamentPageClient({
       : HISTORICAL_SWR_OPTIONS
   );
 
+  // Added, edited and deleted rounds go into this SWR entry, which outlives the page component.
+  // When the page remounts from an older server payload (back button, router cache), the cached
+  // list wins over that payload, so "Add round" never offers a number that is already saved.
+  const setRounds = useCallback((update: (current: RoundRow[]) => RoundRow[]) => {
+    void mutateRounds(current => update(current ?? initialRounds ?? []), { revalidate: false });
+  }, [mutateRounds, initialRounds]);
+
   useEffect(() => {
     if (!tournamentLoading && tournament === null) {
       router.push(redirectTo);
@@ -104,6 +111,7 @@ export function TournamentPageClient({
       tournament={tournament}
       user={user}
       rounds={rounds ?? []}
+      setRounds={setRounds}
       config={config}
     />
   );

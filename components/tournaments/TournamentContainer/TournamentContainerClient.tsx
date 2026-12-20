@@ -24,16 +24,24 @@ import { TournamentGameConfig } from "../utils/tournament-game-config";
 import { isPremiumUser } from "@/components/premium/premium.utils";
 import { HatEditDialog } from "@/components/hats/HatEditDialog";
 
+type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
+
 interface TournamentContainerClientProps {
   tournament: Database['public']['Tables']['tournaments']['Row'];
-  rounds: Database['public']['Tables']['tournament rounds']['Row'][];
+  rounds: RoundRow[];
+  /**
+   * Writes round changes to the page's shared round cache. Rounds are not copied into local
+   * state: a copy is lost on remount and the page falls back to an older list, offering a
+   * round number that is already saved (feedback 936, 943, 1026).
+   */
+  setRounds: (update: (current: RoundRow[]) => RoundRow[]) => void;
   user: User | undefined | null;
   config: TournamentGameConfig;
 }
 
 export const TournamentContainerClient = (props: TournamentContainerClientProps) => {
   const config = props.config;
-  const [rounds, setRounds] = useState(props.rounds);
+  const { rounds, setRounds } = props;
   const [tournamentName, setTournamentName] = useState(props.tournament.name);
   // @TODO: Date is still shifting for some people. When they save, the date adjusts to an unexpected date. This needs to be fixed
   const [tournamentDate, setTournamentDate] = useState<DateRange>({ from: parseISO( props.tournament.date_from), to: parseISO(props.tournament.date_to + "T00:00:00Z") });
@@ -62,16 +70,24 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
     preload(USE_LIMITLESS_SPRITES_KEY, fetchLimitlessSprites);
   }, []);
 
-  const updateClientRoundsOnAdd = useCallback((newRound: Database['public']['Tables']['tournament rounds']['Row']) => {
+  const updateClientRoundsOnAdd = useCallback((newRound: RoundRow) => {
     setRounds(current => [
       ...current.filter(round => round.id !== newRound.id && round.round_num !== newRound.round_num),
       newRound,
     ].sort((first, second) => first.round_num - second.round_num));
-  }, []);
+  }, [setRounds]);
 
-  const updateClientRoundsOnEdit = useCallback((newRound: Database['public']['Tables']['tournament rounds']['Row']) => {
+  const updateClientRoundsOnEdit = useCallback((newRound: RoundRow) => {
     setRounds(current => current.map(round => round.id === newRound.id ? newRound : round));
-  }, []);
+  }, [setRounds]);
+
+  const replaceClientRounds = useCallback((nextRounds: RoundRow[]) => {
+    setRounds(() => nextRounds);
+  }, [setRounds]);
+
+  const removeClientRound = useCallback((roundId: string) => {
+    setRounds(current => current.filter(round => round.id !== roundId));
+  }, [setRounds]);
 
   const nextRoundNumber = rounds.reduce((largest, round) => Math.max(largest, round.round_num), 0) + 1;
 
@@ -177,6 +193,7 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                 userId={props.user?.id}
                 rounds={rounds}
                 updateClientRoundsOnEdit={updateClientRoundsOnEdit}
+                removeClientRound={props.user?.id === props.tournament.user ? removeClientRound : undefined}
                 roundsTableName={config.roundsTable}
                 hatType={hatType}
               />
@@ -186,7 +203,7 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                   userId={props.user.id}
                   editedRoundNumber={nextRoundNumber}
                   updateClientRounds={updateClientRoundsOnAdd}
-                  replaceClientRounds={setRounds}
+                  replaceClientRounds={replaceClientRounds}
                   roundsTableName={config.roundsTable}
                 />
               )}

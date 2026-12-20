@@ -12,6 +12,7 @@ interface TournamentRoundListProps {
   updateClientRoundsOnEdit: (
     newRound: Database['public']['Tables']['tournament rounds']['Row']
   ) => void;
+  removeClientRound?: (roundId: string) => void;
   roundsTableName?: string;
   hatType?: string | null;
 }
@@ -128,6 +129,7 @@ export default function TournamentRoundList(props: TournamentRoundListProps) {
               userId={props.userId}
               round={round}
               updateClientRoundsOnEdit={props.updateClientRoundsOnEdit}
+              removeClientRound={props.removeClientRound}
               isEditing={editingRoundId === round.id}
               handleEditingRoundToggle={() => handleEditingRoundToggle(round.id)}
               roundsTableName={props.roundsTableName}

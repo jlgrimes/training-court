@@ -13,6 +13,7 @@ interface TournamentRoundProps {
   userId: string | undefined;
   round: Database['public']['Tables']['tournament rounds']['Row'];
   updateClientRoundsOnEdit: (newRound: Database['public']['Tables']['tournament rounds']['Row']) => void;
+  removeClientRound?: (roundId: string) => void;
   isEditing: boolean;
   handleEditingRoundToggle: () => void;
   roundsTableName?: string;
@@ -32,6 +33,7 @@ export const TournamentRound = (props: TournamentRoundProps) => {
           editedRoundNumber={props.round.round_num}
           existingRound={props.round}
           updateClientRounds={props.updateClientRoundsOnEdit}
+          onDeleted={props.removeClientRound}
           editing={props.isEditing}
           // a little deceptive whoops, but we don't need to pass set is editing true or false.
           // maybe change this prop...
