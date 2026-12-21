@@ -108,7 +108,7 @@ export default function DeckPickerScreen() {
                 </Card>
               </View>
             ) : null}
-            {query && pokedex.isError ? (
+            {query && pokedex.isError && !pokedex.data ? (
               <Text variant="footnote" tone="loss">
                 {t('mobile.deck.pokedexError', "Couldn't load the Pokémon list. Check your connection.")}
               </Text>

@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { useMobileAnalytics } from '@/lib/use-mobile-analytics';
+import { shouldSaveQuery, useRefreshPokedexOnLaunch } from '@/features/deck-picker/pokedex';
 import { UpdatePrompt } from '@/features/update-prompt';
 import { usesPagedLogs } from '@/data/paging';
 import { logPagesQuery } from '@/data/queries';
@@ -74,6 +75,7 @@ function RootNavigator() {
   const dataReady = useFirstScreenReady();
   const [launched, setLaunched] = useState(false);
   const firstScreenReady = ready && fontsReady && dataReady;
+  useRefreshPokedexOnLaunch(firstScreenReady || launched);
 
   // Latch "launched" during render (React's adjust-state-on-change pattern), not in an effect.
   if (KEEP_MOUNTED_AFTER_LAUNCH && firstScreenReady && !launched) setLaunched(true);
@@ -113,7 +115,7 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 7 * DAY, buster: 'b4' }}>
+      <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 7 * DAY, buster: 'b4', dehydrateOptions: { shouldDehydrateQuery: shouldSaveQuery } }}>
         <AuthProvider>
           <RootNavigator />
         </AuthProvider>
