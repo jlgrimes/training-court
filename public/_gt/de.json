@@ -355,5 +355,10 @@
   "patreonBanner.link": "Training Court auf Patreon unterstützen",
   "patreonBanner.dismiss": "Patreon-Banner schließen",
   "auth.resetEmailCooldown": "Bitte warte etwa {seconds} Sekunden, bevor du es erneut versuchst. Eine E-Mail zum Zurücksetzen ist möglicherweise schon unterwegs. Sieh in deinem Posteingang und im Spam-Ordner nach.",
-  "auth.resetEmailRateLimited": "Im Moment gibt es zu viele Anfragen zum Zurücksetzen. Bitte versuche es später erneut."
+  "auth.resetEmailRateLimited": "Im Moment gibt es zu viele Anfragen zum Zurücksetzen. Bitte versuche es später erneut.",
+  "tournaments.loadError": "Deine Turniere konnten nicht geladen werden. Es wurde nichts gelöscht – prüfe deine Verbindung und versuche es erneut.",
+  "common.retry": "Erneut versuchen",
+  "account.signedInAs": "Angemeldet als {email}",
+  "account.missingData": "Fehlen Daten, die du gespeichert hast? Sie könnten unter einer anderen E-Mail-Adresse gespeichert sein.",
+  "account.useDifferentEmail": "Mit anderer E-Mail anmelden"
 }

@@ -16,6 +16,7 @@ import { TournamentFormatsTab } from "../Format/tournament-format.types";
 import MultiSelect from "@/components/ui/multi-select";
 import { Button } from "@/components/ui/button";
 import { T } from "gt-react";
+import { AccountHint, TournamentListLoadError } from "./TournamentListStatus";
 
 const TOURNAMENT_PAGE_SIZE = 25;
 
@@ -31,15 +32,15 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
   const isFiltered = selectedCats.length > 0 || selectedFormat !== 'All';
 
   // The filter runs in the query, so it covers every tournament, not just the 25 loaded so far.
-  const { data: tournamentPage } = useTournaments(props.user?.id, visibleLimit + 1, {
+  const { data: tournamentPage, error: tournamentsError, mutate: retryTournaments } = useTournaments(props.user?.id, visibleLimit + 1, {
     categories: selectedCats,
     format: selectedFormat,
   });
-  const { data: facets } = useTournamentFacets(props.user?.id);
+  const { data: facets, mutate: retryFacets } = useTournamentFacets(props.user?.id);
   const hasMore = (tournamentPage?.length ?? 0) > visibleLimit;
   const filteredTournaments = tournamentPage?.slice(0, visibleLimit);
   const tournamentIds = (filteredTournaments ?? []).map((tournament) => tournament.id);
-  const { data: rounds } = useTournamentRounds(props.user?.id, tournamentIds);
+  const { data: rounds, error: roundsError, mutate: retryRounds } = useTournamentRounds(props.user?.id, tournamentIds);
   const basePath = props.basePath ?? '/tournaments';
 
   const [isInteractionBlocked, ] = useState(false);
@@ -70,19 +71,36 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
 
   const hasNoTournaments = facets ? facets.length === 0 : !isFiltered && filteredTournaments?.length === 0;
 
+  // A failed read must not look like an empty (deleted) history.
+  const retry = () => {
+    void retryTournaments();
+    void retryFacets();
+    void retryRounds();
+  };
+
+  if (tournamentsError && !tournamentPage) {
+    return (
+      <TournamentListLoadError onRetry={retry} />
+    );
+  }
+
   if (hasNoTournaments) {
     return (
-      <Card className="border-none">
-        <CardHeader className="px-2">
-          <CardDescription>You can add tournaments from the past, present, or future.</CardDescription>
-          <CardDescription>Click New Tournament to get started!</CardDescription>
-        </CardHeader>
-      </Card>
+      <div className="flex flex-col gap-2">
+        <Card className="border-none">
+          <CardHeader className="px-2">
+            <CardDescription>You can add tournaments from the past, present, or future.</CardDescription>
+            <CardDescription>Click New Tournament to get started!</CardDescription>
+          </CardHeader>
+        </Card>
+        <AccountHint />
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-2">
+      {roundsError && <TournamentListLoadError onRetry={retry} />}
       <div className="flex gap-2">
 
         <MultiSelect

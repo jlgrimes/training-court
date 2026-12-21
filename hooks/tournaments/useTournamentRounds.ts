@@ -6,7 +6,7 @@ import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
 
 export function useTournamentRounds(userId: string | undefined, tournamentIds?: string[]) {
   const tournamentKey = tournamentIds ? tournamentIds.join(',') : 'all';
-  const { data, isLoading, error } = useSWR(
+  const { data, isLoading, error, mutate } = useSWR(
     userId ? ['tournament-rounds', userId, tournamentKey] : null,
     () => fetchTournamentRounds(userId, tournamentIds),
     HISTORICAL_SWR_OPTIONS
@@ -15,6 +15,7 @@ export function useTournamentRounds(userId: string | undefined, tournamentIds?: 
   return {
     data,
     isLoading,
-    error
+    error,
+    mutate,
   }
 }

@@ -355,5 +355,10 @@
   "patreonBanner.link": "สนับสนุน Training Court บน Patreon",
   "patreonBanner.dismiss": "ปิดแบนเนอร์ Patreon",
   "auth.resetEmailCooldown": "โปรดรอประมาณ {seconds} วินาทีแล้วลองอีกครั้ง อีเมลรีเซ็ตรหัสผ่านอาจถูกส่งไปแล้ว โปรดตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
-  "auth.resetEmailRateLimited": "มีคำขอรีเซ็ตรหัสผ่านมากเกินไปในขณะนี้ โปรดลองอีกครั้งในภายหลัง"
+  "auth.resetEmailRateLimited": "มีคำขอรีเซ็ตรหัสผ่านมากเกินไปในขณะนี้ โปรดลองอีกครั้งในภายหลัง",
+  "tournaments.loadError": "ไม่สามารถโหลดทัวร์นาเมนต์ของคุณได้ ไม่มีข้อมูลใดถูกลบ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "common.retry": "ลองอีกครั้ง",
+  "account.signedInAs": "ลงชื่อเข้าใช้เป็น {email}",
+  "account.missingData": "ข้อมูลที่เคยบันทึกไว้หายไปใช่ไหม อาจถูกบันทึกไว้ในอีเมลอื่น",
+  "account.useDifferentEmail": "ลงชื่อเข้าใช้ด้วยอีเมลอื่น"
 }

@@ -355,5 +355,10 @@
   "patreonBanner.link": "Patreon에서 Training Court 후원하기",
   "patreonBanner.dismiss": "Patreon 배너 닫기",
   "auth.resetEmailCooldown": "약 {seconds}초 후에 다시 시도해 주세요. 재설정 이메일이 이미 전송되었을 수 있으니 받은편지함과 스팸 메일함을 확인해 주세요.",
-  "auth.resetEmailRateLimited": "지금 재설정 요청이 너무 많습니다. 나중에 다시 시도해 주세요."
+  "auth.resetEmailRateLimited": "지금 재설정 요청이 너무 많습니다. 나중에 다시 시도해 주세요.",
+  "tournaments.loadError": "토너먼트를 불러올 수 없습니다. 삭제된 데이터는 없습니다. 연결을 확인하고 다시 시도해 주세요.",
+  "common.retry": "다시 시도",
+  "account.signedInAs": "{email}(으)로 로그인됨",
+  "account.missingData": "저장한 데이터가 보이지 않나요? 다른 이메일 계정에 저장되어 있을 수 있습니다.",
+  "account.useDifferentEmail": "다른 이메일로 로그인"
 }

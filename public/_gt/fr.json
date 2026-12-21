@@ -355,5 +355,10 @@
   "patreonBanner.link": "Soutenir Training Court sur Patreon",
   "patreonBanner.dismiss": "Fermer la bannière Patreon",
   "auth.resetEmailCooldown": "Veuillez patienter environ {seconds} secondes avant de réessayer. Un e-mail de réinitialisation est peut-être déjà en route : vérifiez votre boîte de réception et vos courriers indésirables.",
-  "auth.resetEmailRateLimited": "Trop de demandes de réinitialisation pour le moment. Veuillez réessayer plus tard."
+  "auth.resetEmailRateLimited": "Trop de demandes de réinitialisation pour le moment. Veuillez réessayer plus tard.",
+  "tournaments.loadError": "Impossible de charger vos tournois. Rien n'a été supprimé : vérifiez votre connexion et réessayez.",
+  "common.retry": "Réessayer",
+  "account.signedInAs": "Connecté en tant que {email}",
+  "account.missingData": "Des données enregistrées sont introuvables ? Elles sont peut-être sur une autre adresse e-mail.",
+  "account.useDifferentEmail": "Se connecter avec une autre adresse e-mail"
 }

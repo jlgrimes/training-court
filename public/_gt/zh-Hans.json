@@ -355,5 +355,10 @@
   "patreonBanner.link": "在 Patreon 上支持 Training Court",
   "patreonBanner.dismiss": "关闭 Patreon 横幅",
   "auth.resetEmailCooldown": "请等待约 {seconds} 秒后再试。重置邮件可能已经发出，请查看收件箱和垃圾邮件文件夹。",
-  "auth.resetEmailRateLimited": "当前重置请求过多，请稍后再试。"
+  "auth.resetEmailRateLimited": "当前重置请求过多，请稍后再试。",
+  "tournaments.loadError": "无法加载你的锦标赛。数据没有被删除，请检查网络连接后重试。",
+  "common.retry": "重试",
+  "account.signedInAs": "已登录为 {email}",
+  "account.missingData": "找不到之前保存的数据？它们可能保存在另一个邮箱的账号下。",
+  "account.useDifferentEmail": "使用其他邮箱登录"
 }

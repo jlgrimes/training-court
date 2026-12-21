@@ -355,5 +355,10 @@
   "patreonBanner.link": "Dukung Training Court di Patreon",
   "patreonBanner.dismiss": "Tutup banner Patreon",
   "auth.resetEmailCooldown": "Tunggu sekitar {seconds} detik sebelum mencoba lagi. Email pengaturan ulang mungkin sudah dikirim, jadi periksa kotak masuk dan folder spam Anda.",
-  "auth.resetEmailRateLimited": "Terlalu banyak permintaan pengaturan ulang saat ini. Silakan coba lagi nanti."
+  "auth.resetEmailRateLimited": "Terlalu banyak permintaan pengaturan ulang saat ini. Silakan coba lagi nanti.",
+  "tournaments.loadError": "Tidak dapat memuat turnamen Anda. Tidak ada yang terhapus: periksa koneksi Anda lalu coba lagi.",
+  "common.retry": "Coba lagi",
+  "account.signedInAs": "Masuk sebagai {email}",
+  "account.missingData": "Data yang pernah Anda simpan tidak ada? Mungkin tersimpan di email lain.",
+  "account.useDifferentEmail": "Masuk dengan email lain"
 }
