@@ -258,7 +258,7 @@ describe('rounds', () => {
     await pressText('Save round');
     await waitForRoute('/tournaments/[id]');
     expect(writesTo('tournament rounds', 'update')).toEqual([
-      { table: 'tournament rounds', op: 'update', values: { result: ['W', 'L', 'L'], deck: 'gardevoir', match_end_reason: null, turn_orders: ['1', '1'] }, filters: [['id', 'r-1'], ['tournament', 't-1']] },
+      { table: 'tournament rounds', op: 'update', values: { result: ['W', 'L', 'L'], deck: 'gardevoir', match_end_reason: null, turn_orders: ['1', '1'] }, filters: [['id.in', ['r-1']], ['tournament', 't-1']] },
     ]);
     expect(await screen.findByText('WLL')).toBeTruthy();
     expect(screen.getByText('0-1')).toBeTruthy();
@@ -282,7 +282,7 @@ describe('rounds', () => {
     await openTournament();
     await pressLabel(/^Delete: Round 2, /);
     await waitFor(() => expect(fake.rows('tournament rounds').map((r) => r.round_num)).toEqual([1, 3]));
-    expect(writesTo('tournament rounds', 'delete')[0].filters).toEqual([['id', 'r-2'], ['tournament', 't-1']]);
+    expect(writesTo('tournament rounds', 'delete')[0].filters).toEqual([['id.in', ['r-2']], ['tournament', 't-1']]);
     expect(await screen.findByText('2-0')).toBeTruthy();
     await pressText('Add round 4');
     await waitForRoute('/round-edit');
@@ -310,6 +310,80 @@ describe('rounds', () => {
     await waitForRoute('/tournaments/[id]');
     expect(fake.rows('tournament rounds').map((r) => [r.id, r.round_num])).toEqual([['from-phone-2', 1], [expect.any(String), 2]]);
     expect(writesTo('tournament rounds', 'insert').at(-1)?.values).toMatchObject({ round_num: 2 });
+  });
+
+  describe('exact copies of a round saved twice (feedback 906-1044)', () => {
+    // A real production tournament (ids and times anonymized): rounds 1, 2 and 4 were saved again
+    // about 4.5 minutes later; round 3 was saved again with a more specific opponent deck; round 5 is a bye.
+    const at = (seconds: number) => new Date(Date.UTC(2026, 10, 14, 15, 0, seconds)).toISOString();
+    const saved = (id: string, n: number, result: string[], deck: string | null, turns: string[], seconds: number, reason: string | null = null) =>
+      round(n, result, deck, { id, turn_orders: turns, created_at: at(seconds), match_end_reason: reason });
+    const prodPattern = () => [
+      saved('r1', 1, ['W', 'W'], 'zoroark', ['2', '2'], 0),
+      saved('r1-copy', 1, ['W', 'W'], 'zoroark', ['2', '2'], 273),
+      saved('r2', 2, ['L', 'W', 'W'], 'lopunny-mega,dudunsparce', ['2', '1', '2'], 74),
+      saved('r2-copy', 2, ['L', 'W', 'W'], 'lopunny-mega,dudunsparce', ['2', '1', '2'], 345),
+      saved('r3', 3, ['L', 'W', 'W'], 'raging-bolt,ogerpon', ['2', '1', '2'], 163),
+      saved('r3-other-deck', 3, ['L', 'W', 'W'], 'raging-bolt,ogerpon-wellspring', ['2', '1', '2'], 370),
+      saved('r4', 4, ['L', 'W', 'L'], 'slowbro,kangaskhan-mega', ['2', '1', '2'], 223),
+      saved('r4-copy', 4, ['L', 'W', 'L'], 'slowbro,kangaskhan-mega', ['2', '1', '2'], 392),
+      saved('r5', 5, [], null, [], 468, 'Bye'),
+    ];
+    const roundNumbers = () => screen.getAllByLabelText(/^Round \d/).map((e) => e.props.accessibilityLabel.match(/^Round (\d+)/)[1]);
+
+    test('list record counts each round once (6-2-1 with the copies)', async () => {
+      fake.seed('tournaments', [T1]);
+      fake.seed('tournament rounds', prodPattern());
+      await renderApp('/tournaments');
+      expect(await screen.findByLabelText('Las Vegas Regionals, ' + archetypeLabel('dragapult') + ', 4-1-1')).toBeTruthy();
+      expect(screen.queryByText('6-2-1')).toBeNull();
+    });
+
+    test('detail hides the copies and keeps the same-number round with a different deck', async () => {
+      fake.seed('tournaments', [T1]);
+      fake.seed('tournament rounds', prodPattern());
+      await openTournament();
+      expect(await screen.findByText('4-1-1')).toBeTruthy();
+      expect(roundNumbers()).toEqual(['1', '2', '3', '3', '4', '5']);
+      expect(fake.writes).toEqual([]);
+    });
+
+    test('deleting a round deletes its hidden copies, so it does not come back', async () => {
+      fake.seed('tournaments', [T1]);
+      fake.seed('tournament rounds', prodPattern());
+      await openTournament();
+      await pressLabel(/^Delete: Round 1, /);
+      await waitFor(() => expect(fake.rows('tournament rounds').map((r) => r.id)).toEqual(['r2', 'r2-copy', 'r3', 'r3-other-deck', 'r4', 'r4-copy', 'r5']));
+      expect(writesTo('tournament rounds', 'delete')[0].filters).toEqual([['id.in', ['r1', 'r1-copy']], ['tournament', 't-1']]);
+      expect(await screen.findByText('3-1-1')).toBeTruthy();
+      expect(roundNumbers()).toEqual(['2', '3', '3', '4', '5']);
+    });
+
+    test('editing a round updates its hidden copies, so none reappears with the old result', async () => {
+      fake.seed('tournaments', [T1]);
+      fake.seed('tournament rounds', prodPattern());
+      await openTournament();
+      await pressLabel(/^Round 4, /);
+      await waitForRoute('/round-edit');
+      await setGame(3, 'W');
+      await pressText('Save round');
+      await waitForRoute('/tournaments/[id]');
+      expect(writesTo('tournament rounds', 'update')[0].filters).toEqual([['id.in', ['r4', 'r4-copy']], ['tournament', 't-1']]);
+      expect(fake.rows('tournament rounds').filter((r) => r.round_num === 4).map((r) => r.result)).toEqual([['L', 'W', 'W'], ['L', 'W', 'W']]);
+      expect(await screen.findByText('5-0-1')).toBeTruthy();
+      expect(roundNumbers()).toEqual(['1', '2', '3', '3', '4', '5']);
+    });
+
+    test('a same-number round with a different deck is deleted on its own', async () => {
+      fake.seed('tournaments', [T1]);
+      fake.seed('tournament rounds', prodPattern());
+      await openTournament();
+      await screen.findByText('4-1-1');
+      const label = 'Round 3, ' + archetypeLabel('raging-bolt,ogerpon-wellspring') + ', L W W';
+      await press(screen.getAllByLabelText(/^Delete: Round 3, /).find((e) => e.props.accessibilityLabel.endsWith(label))!);
+      await waitFor(() => expect(writesTo('tournament rounds', 'delete')[0]?.filters).toEqual([['id.in', ['r3-other-deck']], ['tournament', 't-1']]));
+      expect(fake.rows('tournament rounds').some((r) => r.id === 'r3')).toBe(true);
+    });
   });
 
   test('tournament not found', async () => {

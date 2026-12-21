@@ -1,7 +1,7 @@
 /**
  * In-memory stand-in for the Supabase client the app uses (lib/supabase.ts).
  * Supports the PostgREST builder calls the data layer makes (select/insert/update/delete,
- * eq/order/limit/single/maybeSingle), the get_tournament_decks and matchup aggregates RPCs, and the auth calls.
+ * eq/in/order/limit/single/maybeSingle), the get_tournament_decks and matchup aggregates RPCs, and the auth calls.
  * It enforces the same server rules the real database does where the app depends on them:
  *  - tournaments.deck is not client-selectable (locked column; reads go through the RPC)
  *  - "tournament rounds" is unique on (tournament, round_num) -> error code 23505
@@ -136,6 +136,11 @@ class Query implements PromiseLike<any> {
     this.filters.push([col, value]);
     return this;
   }
+  /** Recorded as ['<col>.in', values], like PostgREST's col=in.(...). */
+  in(col: string, values: unknown[]) {
+    this.filters.push([col + '.in', values]);
+    return this;
+  }
   lt(col: string, value: string) {
     this.ranges.push([col, 'lt', value]);
     return this;
@@ -172,7 +177,7 @@ class Query implements PromiseLike<any> {
     // Compare times as instants (ISO strings with different offsets/precision sort wrong as text).
     const at = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? Date.parse(v) : (v as number));
     return (
-      this.filters.every(([c, v]) => r[c] === v) &&
+      this.filters.every(([c, v]) => (c.endsWith('.in') ? (v as unknown[]).includes(r[c.slice(0, -3)]) : r[c] === v)) &&
       this.ranges.every(([c, op, v]) => (op === 'lt' ? at(r[c]) < at(v) : op === 'lte' ? at(r[c]) <= at(v) : at(r[c]) >= at(v)))
     );
   }

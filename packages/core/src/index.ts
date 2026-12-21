@@ -11,6 +11,7 @@ export * from './battle-log/log-row';
 export * from './tournaments/formats';
 export * from './tournaments/tournament-decks';
 export * from './tournaments/record';
+export * from './tournaments/round-duplicates';
 export * from './stats/matchups';
 export * from './replay/battle-log-replay.types';
 export { buildBattleLogReplay, normalizeReplayCardName } from './replay/battle-log-replay.utils';

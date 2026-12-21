@@ -1,7 +1,10 @@
 import {
   attachTournamentDecks,
+  collapseExactDuplicateRounds,
   currentLogFormat,
+  exactRoundCopyIds,
   getRecord,
+  ROUND_COPY_COLUMNS,
   TOURNAMENT_COLUMNS,
 } from '@training-court/core';
 
@@ -24,7 +27,8 @@ export function startOfLocalDay(iso: string) {
 }
 
 const LOG_LIST_COLUMNS = 'id,created_at,user,archetype,opp_archetype,result,turn_order,format,decklist_id,notes';
-const ROUND_COLUMNS = 'id,created_at,tournament,round_num,result,deck,turn_orders,match_end_reason';
+// Every column the exact-copy check compares (collapseExactDuplicateRounds).
+const ROUND_COLUMNS = ROUND_COPY_COLUMNS;
 
 const tables = {
   ptcg: { tournaments: 'tournaments', rounds: 'tournament rounds', columns: TOURNAMENT_COLUMNS },
@@ -33,6 +37,16 @@ const tables = {
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
   return res.data as T;
+}
+
+/**
+ * The round plus its hidden exact copies (saved twice before rounds were unique; see
+ * collapseExactDuplicateRounds). Edits and deletes cover all of them, so no copy reappears as a
+ * second round with the old result.
+ */
+async function roundAndCopyIds(game: Game, tournamentId: string, roundId: string) {
+  const rows = check(await supabase.from(tables[game].rounds).select(ROUND_COLUMNS).eq('tournament', tournamentId)) as unknown as Round[];
+  return exactRoundCopyIds(rows, roundId);
 }
 
 async function withDecks<T extends { id: string }>(game: Game, rows: T[]): Promise<(T & { deck: string | null })[]> {
@@ -96,10 +110,11 @@ export const supabaseSource: DataSource = {
     const t = tables[game];
     const [rows, rounds] = await Promise.all([
       supabase.from(t.tournaments).select(t.columns).eq('user', userId).order('date_from', { ascending: false }).then(check),
-      supabase.from(t.rounds).select('tournament,result').eq('user', userId).then(check),
+      supabase.from(t.rounds).select(ROUND_COLUMNS).eq('user', userId).then(check),
     ]);
     const byTournament = new Map<string, { result: string[] }[]>();
-    for (const r of (rounds ?? []) as unknown as { tournament: string; result: string[] }[]) {
+    // Exact copies of a round saved twice count once in the record and the round count.
+    for (const r of collapseExactDuplicateRounds((rounds ?? []) as unknown as Round[])) {
       const list = byTournament.get(r.tournament) ?? [];
       list.push({ result: r.result ?? [] });
       byTournament.set(r.tournament, list);
@@ -119,7 +134,7 @@ export const supabaseSource: DataSource = {
     ]);
     if (!row) return null;
     const [tournament] = await withDecks(game, [row as unknown as Omit<Tournament, 'deck'>]);
-    return { tournament, rounds: (rounds ?? []) as unknown as Round[] };
+    return { tournament, rounds: collapseExactDuplicateRounds((rounds ?? []) as unknown as Round[]) };
   },
 
 
@@ -153,7 +168,8 @@ export const supabaseSource: DataSource = {
     const t = tables[game];
     const details = { result: input.result, deck: input.deck, match_end_reason: input.matchEndReason, turn_orders: input.turnOrders };
     if (input.id) {
-      check(await supabase.from(t.rounds).update(details).eq('id', input.id).eq('tournament', tournamentId));
+      const ids = await roundAndCopyIds(game, tournamentId, input.id);
+      check(await supabase.from(t.rounds).update(details).in('id', ids).eq('tournament', tournamentId));
       return;
     }
     const { error } = await supabase.from(t.rounds).insert({ ...details, id: input.newId, tournament: tournamentId, round_num: input.roundNum, user: userId });
@@ -193,7 +209,8 @@ export const supabaseSource: DataSource = {
   },
 
   async deleteRound(tournamentId, roundId, game) {
-    check(await supabase.from(tables[game].rounds).delete().eq('id', roundId).eq('tournament', tournamentId));
+    const ids = await roundAndCopyIds(game, tournamentId, roundId);
+    check(await supabase.from(tables[game].rounds).delete().in('id', ids).eq('tournament', tournamentId));
   },
 
   async deleteAccount() {
