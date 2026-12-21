@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { T } from 'gt-react';
-import { Layers, MoreHorizontal } from 'lucide-react';
+import { CalendarDays, MoreHorizontal } from 'lucide-react';
 import useSWR from 'swr';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
@@ -15,9 +15,9 @@ import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { seasonFor, summarize, type CardSettings } from './season';
 
-const themes = {
-  'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
-  'pokemon-pocket': { color: 'bg-emerald-950', art: '/images/replay/mee-001.webp' },
+const defaultArtwork: Record<GameId, string> = {
+  'pokemon-tcg': '/images/replay/mee-003.webp',
+  'pokemon-pocket': '/images/replay/mee-001.webp',
 };
 
 function readSettings(key: string): CardSettings {
@@ -28,7 +28,7 @@ function readSettings(key: string): CardSettings {
   }
 }
 
-function SeasonCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
+function SeasonCard({ userId, game }: { userId: string; game: GameId }) {
   const key = `season-card:${userId}:${game}`;
   const [settings, setSettings] = useState(() => readSettings(key));
   const [open, setOpen] = useState(false);
@@ -38,114 +38,129 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
     ['season', userId, game, today],
     () => fetchSeason(userId, game, today),
   );
-  const label = GAME_OPTIONS.find(option => option.id === game)!.label;
   const isTcg = game === 'pokemon-tcg';
   const stats = summarize(data ?? [], settings);
-  const theme = themes[game];
   const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
   return (
-    <Card className={`relative h-full overflow-hidden rounded-2xl border-0 text-white shadow-sm ${theme.color}`}>
-      <img
-        key={settings.artwork}
-        src={settings.artwork || theme.art}
-        alt=""
-        className="pointer-events-none absolute -right-[6%] top-0 h-full w-[78%] select-none object-cover [mask-image:linear-gradient(to_right,transparent,black_50%)]"
-        style={{ objectPosition: settings.artwork ? '50% 25%' : 'center' }}
-        onError={e => { e.currentTarget.hidden = true; }}
-      />
-      <div className={`absolute inset-0 bg-gradient-to-r ${isTcg ? 'from-blue-950 via-blue-950/80' : 'from-emerald-950 via-emerald-950/80'} to-transparent`} />
-      <CardContent className="relative flex min-h-56 flex-col justify-between gap-4 bg-gradient-to-t from-black/90 via-black/10 to-black/35 p-4 tabular-nums sm:p-5">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="font-semibold">{label}</h2>
-            <p className="text-xs text-white/85">{dates.format(parseISO(start))} – {dates.format(parseISO(end))}</p>
-          </div>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" tabIndex={active ? 0 : -1}
-                className="h-9 w-9 shrink-0 rounded-full bg-black/50 hover:bg-black/70 hover:text-white">
-                <MoreHorizontal size={20} />
-                <span className="sr-only"><T id="wallet.edit">Edit card</T></span>
-              </Button>
-            </DialogTrigger>
-            {open && <CardEditor game={game} events={data} settings={settings} onSave={next => {
-              localStorage.setItem(key, JSON.stringify(next));
-              setSettings(next);
-              setOpen(false);
-            }} />}
-          </Dialog>
-        </div>
+    <TabsContent value={game} forceMount className="col-start-1 row-start-1 m-0 data-[state=inactive]:invisible">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground lg:absolute lg:right-16 lg:top-6">
+        <CalendarDays className="h-3.5 w-3.5" />
+        {dates.format(parseISO(start))} – {dates.format(parseISO(end))}
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="ghost" size="icon" className="absolute right-2 top-3 h-9 w-9 text-muted-foreground">
+            <MoreHorizontal size={18} />
+            <span className="sr-only"><T id="wallet.edit">Edit card</T></span>
+          </Button>
+        </DialogTrigger>
+        {open && <CardEditor game={game} events={data} settings={settings} onSave={next => {
+          localStorage.setItem(key, JSON.stringify(next));
+          setSettings(next);
+          setOpen(false);
+        }} />}
+      </Dialog>
+      <div className="mt-4 flex items-center gap-4 lg:mt-5">
+        <img
+          key={settings.artwork}
+          src={settings.artwork || defaultArtwork[game]}
+          onError={event => {
+            if (event.currentTarget.getAttribute('src') !== defaultArtwork[game]) {
+              event.currentTarget.src = defaultArtwork[game];
+            }
+          }}
+          alt=""
+          draggable={false}
+          className="aspect-[5/7] w-[21%] max-w-20 shrink-0 rounded-md object-cover shadow-sm lg:absolute lg:left-4 lg:top-4 lg:w-[76px]"
+        />
         {error ? (
-          <Button variant="secondary" className="self-start" tabIndex={active ? 0 : -1} onClick={() => mutate()}>
+          <Button variant="secondary" onClick={() => mutate()}>
             <T id="wallet.retry">Retry loading results</T>
           </Button>
         ) : !data ? (
-          <Skeleton className="h-24 bg-white/10" />
+          <Skeleton className="h-28 flex-1 lg:h-12" />
         ) : (
-          <>
+          <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-2 gap-y-4 tabular-nums lg:grid-cols-4 lg:gap-0 lg:divide-x lg:[&>div+div]:pl-5 [&_dt]:text-xs [&_dt]:text-muted-foreground [&_dd]:mt-1 [&_dd]:break-words [&_dd]:text-lg [&_dd]:font-semibold [&_dd]:leading-6 [&_dd]:tracking-tight lg:[&_dd]:text-2xl">
             <div>
-              <div className="text-4xl font-semibold tracking-tight">
-                {isTcg ? <>{stats.points} <span className="text-xl">CP</span></> : stats.record}
-              </div>
-              <div className="text-xs text-white/85">
-                {isTcg ? <T id="wallet.cp">Championship Points</T> : <T id="wallet.record">Record</T>}
-              </div>
+              <dt>
+                {isTcg ? (
+                  <>
+                    <span className="xl:hidden" aria-hidden="true">CP</span>
+                    <span className="sr-only xl:not-sr-only"><T id="wallet.cp">Championship Points</T></span>
+                  </>
+                ) : <T id="wallet.winRate">Win rate</T>}
+              </dt>
+              <dd>{isTcg ? stats.points : stats.winRate}</dd>
             </div>
-            <dl className="flex justify-between gap-2 text-xs [&_dd]:mt-0.5 [&_dd]:text-base [&_dd]:font-semibold [&_dt]:text-white/80">
-              {isTcg && <div><dt><T id="wallet.record">Record</T></dt><dd>{stats.record}</dd></div>}
-              <div><dt><T id="sidebar.tournaments">Tournaments</T></dt><dd>{stats.tournaments}</dd></div>
-              <div><dt><T id="wallet.prizes">Prize money</T></dt><dd>{stats.prizes}</dd></div>
-            </dl>
-          </>
+            <div><dt><T id="wallet.record">Record</T></dt><dd>{stats.record}</dd></div>
+            <div><dt><T id="sidebar.tournaments">Tournaments</T></dt><dd>{stats.tournaments}</dd></div>
+            <div><dt><T id="wallet.prizes">Prize money</T></dt><dd>{stats.prizes}</dd></div>
+          </dl>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </TabsContent>
   );
 }
 
 export function SeasonWallet({ userId, games }: { userId: string; games: GameId[] }) {
-  const [api, setApi] = useState<CarouselApi>();
-  const cards = GAME_OPTIONS.filter(option => games.includes(option.id));
+  const cards = GAME_OPTIONS.filter(game => games.includes(game.id));
   const preference = 'season-front:' + userId;
-  const [initialGame] = useState(() => {
+  const [selected, setSelected] = useState(() => {
     try { return localStorage.getItem(preference); } catch { return null; }
   });
-  const startIndex = Math.max(0, cards.findIndex(card => card.id === initialGame));
-  const [index, setIndex] = useState(startIndex);
-  const front = cards[index] ?? cards[0];
+  const index = Math.max(0, cards.findIndex(game => game.id === selected));
+  const start = useRef<{ x: number; y: number }>();
 
-  useEffect(() => {
-    if (front && cards.length > 1) {
-      try { localStorage.setItem(preference, front.id); } catch { /* Browsing without storage is fine. */ }
-    }
-  }, [front, cards.length, preference]);
+  function selectGame(id: string) {
+    setSelected(id);
+    try { localStorage.setItem(preference, id); } catch { /* Storage is optional. */ }
+  }
 
-  useEffect(() => {
-    if (!api) return;
-    const update = () => setIndex(api.selectedScrollSnap());
-    update();
-    api.on('select', update).on('reInit', update);
-    return () => { api.off('select', update).off('reInit', update); };
-  }, [api]);
-
-  if (!front) return null;
+  if (!cards.length) return null;
   return (
-    <Carousel setApi={setApi} opts={{ startIndex, loop: cards.length > 1, watchDrag: cards.length > 1 }}
-      className="mx-auto w-full max-w-[480px]">
-      {cards.map((card, i) => card !== front && (
-        <Button key={card.id} variant="ghost" onClick={() => api?.scrollTo(i)}
-          className={`mx-2 -mb-4 flex h-14 w-[calc(100%-1rem)] justify-start gap-2 rounded-t-2xl pb-6 text-white hover:bg-slate-800 hover:text-white ${themes[card.id].color}`}>
-          <Layers size={15} /> {card.label}
-        </Button>
-      ))}
-      <CarouselContent className="ml-0 touch-pan-y">
-        {cards.map(card => (
-          <CarouselItem key={card.id} className="pl-0" aria-hidden={card !== front}>
-            <SeasonCard userId={userId} game={card.id} active={card === front} />
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-    </Carousel>
+    <Card className="relative px-4 pb-4 pt-3 lg:min-h-[140px] lg:pl-28">
+      <Tabs
+        className="[touch-action:pan-y_pinch-zoom]"
+        value={cards[index].id}
+        onValueChange={selectGame}
+        onTouchStart={event => {
+          start.current = undefined;
+          // Ignore interactions inside the portalled card editor.
+          if (!event.currentTarget.contains(event.target as Node) || event.touches.length !== 1) return;
+          const touch = event.touches[0];
+          start.current = { x: touch.clientX, y: touch.clientY };
+        }}
+        onTouchCancel={() => { start.current = undefined; }}
+        onTouchEnd={event => {
+          const origin = start.current;
+          start.current = undefined;
+          if (!origin || cards.length < 2) return;
+          const dx = event.changedTouches[0].clientX - origin.x;
+          const dy = event.changedTouches[0].clientY - origin.y;
+          if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) {
+            selectGame(cards[(index + (dx < 0 ? 1 : -1) + cards.length) % cards.length].id);
+          }
+        }}
+      >
+        <div className="mb-3 flex min-h-9 items-center pr-8 lg:mb-0">
+          {cards.length === 1 ? (
+            <h2 className="font-semibold">{cards[0].label}</h2>
+          ) : (
+            <TabsList className="h-9 max-w-full overflow-x-auto">
+              {cards.map(card => (
+                <TabsTrigger key={card.id} value={card.id} className="px-2 py-1 text-xs transition-none sm:px-3 sm:text-sm">
+                  {card.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          )}
+        </div>
+        {/* Both panels share one grid cell so switching games keeps the page still. */}
+        <div className="grid">
+          {cards.map(card => <SeasonCard key={card.id} userId={userId} game={card.id} />)}
+        </div>
+      </Tabs>
+    </Card>
   );
 }

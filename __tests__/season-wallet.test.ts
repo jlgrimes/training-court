@@ -25,8 +25,8 @@ test('only in-period events contribute prizes and CP, and each match counts once
   const events = [event('a', ['W', 'L', 'W'], ['T'], []), event('b', ['L']), event('c')];
   expect(summarize(events, { awards: {
     a: { points: 80, cents: 10010 }, b: { points: 30, cents: 20 }, old: { points: 500, cents: 9999 },
-  } })).toEqual({ points: 110, prizes: '$100.30', record: '1-1-1', tournaments: 3 });
-  expect(summarize([], {})).toEqual({ points: 0, prizes: '$0', record: '0-0', tournaments: 0 });
+  } })).toEqual({ points: 110, prizes: '$100.30', record: '1-1-1', winRate: '33%', tournaments: 3 });
+  expect(summarize([], {})).toEqual({ points: 0, prizes: '$0', record: '0-0', winRate: '—', tournaments: 0 });
 });
 
 test.each(['pokemon-tcg', 'pokemon-pocket'] as const)('pages %s independently of the Home preview', async game => {

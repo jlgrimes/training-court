@@ -1,4 +1,5 @@
 {
+  "wallet.winRate": "อัตราชนะ",
   "wallet.edit": "แก้ไขการ์ด",
   "wallet.retry": "โหลดผลอีกครั้ง",
   "wallet.cp": "คะแนนแชมเปียนชิป",

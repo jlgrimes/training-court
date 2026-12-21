@@ -1,5 +1,5 @@
 import type { GameId } from '@/lib/game-preferences';
-import { getRecord } from '../tournaments/utils/tournaments.utils';
+import { getRecord, getRecordObj } from '../tournaments/utils/tournaments.utils';
 
 export type SeasonEvent = {
   id: string;
@@ -31,7 +31,10 @@ export function summarize(events: SeasonEvent[], { awards }: CardSettings) {
     cents += award?.cents ?? 0;
     return event.rounds.filter(round => round.result?.length);
   });
+  const { wins, losses, ties } = getRecordObj(rounds);
+  const matches = wins + losses + ties;
   return {
+    winRate: matches ? Math.round(wins * 100 / matches) + '%' : '—',
     points,
     prizes: (cents / 100).toLocaleString('en-US', {
       style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0,
