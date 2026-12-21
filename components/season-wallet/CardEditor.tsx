@@ -11,7 +11,8 @@ import type { GameId } from '@/lib/game-preferences';
 import { Switch } from '@/components/ui/switch';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
-import { metricsFor, seasonFor, seasonYear, shown, type CardSettings } from './season';
+import { PeriodPicker, selectStyle } from './PeriodPicker';
+import { metricsFor, seasonFor, shown, type CardSettings } from './season';
 
 type Scan = { id: string; name: string; imageUrl?: string; imageUrlHiRes?: string };
 
@@ -64,7 +65,6 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
   );
 }
 
-const selectStyle = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm font-normal';
 type Entry = { points?: string; usd?: string };
 
 export function CardEditor({ game, settings, today, userId, onSave }: {
@@ -80,8 +80,6 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   const [draft, setDraft] = useState(settings);
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const [failed, setFailed] = useState(false);
-  const year = seasonYear(game, today);
-  const custom = typeof draft.period === 'object';
   const { start, end } = seasonFor(game, today, draft.period);
   const valid = !!start && !!end && start <= end;
   const { data: events, error, mutate } = useSWR(
@@ -123,30 +121,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-5 text-sm">
         <form id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
           <div className="space-y-3 border-b py-4">
-            <label className="block font-medium">
-              <T id="wallet.period">Date range</T>
-              <select className={selectStyle} value={custom ? 'custom' : String(draft.period ?? 'current')}
-                onChange={e => {
-                  const value = e.target.value;
-                  update({ period: value === 'custom' ? { start, end } : value === 'current' ? value : Number(value) });
-                }}>
-                <option value="current">{gt('Current season', { $id: 'wallet.current' })} · {year}</option>
-                {Array.from({ length: year - 1998 }, (_, i) => year - i).map(y => (
-                  <option key={y} value={y}>{isTcg ? (y - 1) + ' – ' + y : y}</option>
-                ))}
-                <option value="custom">{gt('Custom dates', { $id: 'wallet.custom' })}</option>
-              </select>
-            </label>
-            {custom ? <div className="grid grid-cols-2 gap-2">
-              <label className="min-w-0"><T id="wallet.start">Start</T>
-                <Input className="mt-1 block min-w-0 px-1" type="date" required value={start} max={end}
-                  onChange={e => update({ period: { start: e.target.value, end } })} />
-              </label>
-              <label className="min-w-0"><T id="wallet.end">End</T>
-                <Input className="mt-1 block min-w-0 px-1" type="date" required value={end} min={start}
-                  onChange={e => update({ period: { start, end: e.target.value } })} />
-              </label>
-            </div> : <p className="text-xs text-muted-foreground">{date(start)} – {date(end)}</p>}
+            <PeriodPicker game={game} today={today} period={draft.period} onChange={period => update({ period })} />
             {isTcg && <label className="block font-medium">
               <T id="wallet.system">Rating system</T>
               <select className={selectStyle} value={draft.circuit ?? 'tpci'}

@@ -10,6 +10,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
@@ -32,6 +34,11 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   const key = `season-card:${userId}:${game}`;
   const [settings, setSettings] = useState(() => readSettings(key));
   const [open, setOpen] = useState(false);
+  const [choosingPeriod, setChoosingPeriod] = useState(false);
+  function saveSettings(next: CardSettings) {
+    localStorage.setItem(key, JSON.stringify(next));
+    setSettings(next);
+  }
   const today = format(new Date(), 'yyyy-MM-dd');
   const gt = useGT();
   const locale = useLocale();
@@ -72,7 +79,23 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="truncate font-semibold sm:text-lg">{label}</h2>
-            <p className="mt-1 text-xs text-white/85">{dates.format(parseISO(start))} – {dates.format(parseISO(end))}</p>
+            <Popover open={active && choosingPeriod} onOpenChange={setChoosingPeriod}>
+              <PopoverTrigger asChild>
+                <button type="button" tabIndex={active ? 0 : -1}
+                  className="-ml-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
+                  <span className="sr-only"><T id="wallet.period">Date range</T> </span>
+                  {dates.format(parseISO(start))} – {dates.format(parseISO(end))}
+                  <ChevronDown size={14} className="shrink-0" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'wallet.period' })}
+                className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
+                {choosingPeriod && <QuickPeriodForm game={game} today={today} period={settings.period} onChange={period => {
+                  saveSettings({ ...settings, period });
+                  setChoosingPeriod(false);
+                }} />}
+              </PopoverContent>
+            </Popover>
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -83,8 +106,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
               </Button>
             </DialogTrigger>
             {open && <CardEditor game={game} today={today} userId={userId} settings={settings} onSave={next => {
-              localStorage.setItem(key, JSON.stringify(next));
-              setSettings(next);
+              saveSettings(next);
               setOpen(false);
             }} />}
           </Dialog>
