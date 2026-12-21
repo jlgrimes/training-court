@@ -99,7 +99,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button variant="ghost" size="icon" tabIndex={active ? 0 : -1}
-                style={{ visibility: active ? "visible" : "hidden" }} className="h-9 w-9 shrink-0 rounded-full bg-black/50 hover:bg-black/70 hover:text-white">
+                style={{ visibility: active ? "visible" : "hidden" }} className="-mt-2 -mr-2 sm:-mr-5 h-9 w-9 shrink-0 rounded-full bg-black/50 hover:bg-black/70 hover:text-white">
                 <MoreHorizontal size={20} />
                 <span className="sr-only"><T id="wallet.edit">Edit card</T></span>
               </Button>
@@ -120,7 +120,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
           <>
             {primary && <div>
               <div className="break-words text-4xl sm:text-5xl font-semibold tracking-tight">{values[primary]}</div>
-              <div className="text-xs text-white/90">{labels[primary]}</div>
+              <div className={primary === 'cp' ? 'sr-only' : 'text-xs text-white/90'}>{labels[primary]}</div>
             </div>}
             {secondary.length > 0 && (
               <dl className={`gap-2 text-xs sm:text-sm [&_dd]:mt-0.5 [&_dd]:text-base sm:[&_dd]:text-lg [&_dd]:font-semibold [&_dt]:text-white/90 ${secondary.length === 4 ? 'grid grid-cols-2 sm:flex sm:justify-between' : 'flex flex-wrap justify-between'}`}>
