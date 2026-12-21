@@ -153,14 +153,14 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                 ))}
               </div>
             )}
-            {cp && !draft.individual && shown(game, draft, 'winRate') && (
+            {cp && shown(game, draft, 'winRate') && (
               <label className="block font-medium">
                 <T id="wallet.tieRule">Ties in win rate</T>
                 <select id="tie-rule" className={selectStyle} value={tieRuleFor(game, draft)}
                   onChange={e => update({ tieRule: e.target.value as CardSettings['tieRule'], useMatchPoints: undefined })}>
                   <option value="zero">{gt('Count as zero wins', { $id: 'wallet.zero' })}</option>
                   <option value="ignore">{gt('Ignore ties', { $id: 'wallet.ignore' })}</option>
-                  <option value="third">{gt('Count as ⅓ win (TPCi)', { $id: 'wallet.third' })}</option>
+                  <option value="third">{gt('Count as ⅓ win', { $id: 'wallet.third' })}</option>
                   <option value="half">{gt('Count as ½ win', { $id: 'wallet.half' })}</option>
                 </select>
               </label>

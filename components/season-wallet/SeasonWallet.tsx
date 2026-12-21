@@ -64,7 +64,8 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   const labels = {
     ...metrics,
     record: settings.individual ? gamesPlayed : matches,
-    winRate: tieRule === 'third' ? gt('Match points %', { $id: 'wallet.matchPointsPct' })
+    winRate: tieRule === 'third' && settings.individual ? gt('Win rate (⅓ ties)', { $id: 'wallet.thirdRate' })
+      : tieRule === 'third' ? gt('Match points %', { $id: 'wallet.matchPointsPct' })
       : tieRule === 'half' ? gt('Win rate (½ ties)', { $id: 'wallet.halfRate' })
       : tieRule === 'ignore' ? gt('Win rate (no ties)', { $id: 'wallet.noTieRate' })
       : metrics.winRate,

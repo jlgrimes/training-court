@@ -70,12 +70,12 @@ test('TPC uses the best saved placement and Pocket never offers CP', () => {
   expect(metricsFor('pokemon-pocket', {})).not.toContain('cp');
 });
 
-test('TPCi match points credit ties without changing CP, record or individual game results', () => {
+test('TPCi match points credit ties without changing CP or record', () => {
   const events = [event('a', ['W'], ['W'], ['L'], ['T'])];
   const settings = { useMatchPoints: true, awards: { a: { points: 80 } } };
   expect(summarize(events, {}).winRate).toBe('50%');
   expect(summarize(events, settings)).toMatchObject({ winRate: '58%', record: '2-1-1', points: 80 });
-  expect(summarize(events, { ...settings, individual: true }).winRate).toBe('50%');
+  expect(summarize(events, { ...settings, individual: true }).winRate).toBe('58%');
   expect(summarize(events, { ...settings, circuit: 'tpc' }).winRate).toBe('50%');
   expect(summarize(events, settings, 'en', 'pokemon-pocket').winRate).toBe('50%');
   expect(summarize([event('a', ['T'])], settings).winRate).toBe('33%');
@@ -83,12 +83,12 @@ test('TPCi match points credit ties without changing CP, record or individual ga
 });
 
 test.each([
-  ['zero', '50%'], ['ignore', '67%'], ['third', '58%'], ['half', '63%'],
-] as const)('tie rule %s overrides legacy scoring and preserves the record', (tieRule, winRate) => {
-  const events = [event('a', ['W'], ['W'], ['L'], ['T'])];
+  ['zero', '50%', '60%'], ['ignore', '67%', '75%'], ['third', '58%', '67%'], ['half', '63%', '70%'],
+] as const)('tie rule %s overrides legacy scoring and preserves the record', (tieRule, winRate, gameRate) => {
+  const events = [event('a', ['W', 'W'], ['W'], ['L'], ['T'])];
   const settings = { tieRule, useMatchPoints: true };
   expect(summarize(events, settings)).toMatchObject({ winRate, record: '2-1-1' });
-  expect(summarize(events, { ...settings, individual: true }).winRate).toBe('50%');
+  expect(summarize(events, { ...settings, individual: true })).toMatchObject({ winRate: gameRate, record: '3-1-1' });
 });
 
 test('ignoring ties leaves an all-tie record without a percentage', () => {

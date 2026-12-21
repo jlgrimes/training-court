@@ -55,7 +55,7 @@ export function bestFinish(events: SeasonEvent[]) {
 }
 
 export function tieRuleFor(game: GameId, settings: CardSettings) {
-  if (game !== 'pokemon-tcg' || settings.circuit === 'tpc' || settings.individual) return 'zero';
+  if (game !== 'pokemon-tcg' || settings.circuit === 'tpc') return 'zero';
   return settings.tieRule ?? (settings.useMatchPoints ? 'third' : 'zero');
 }
 
