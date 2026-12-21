@@ -94,6 +94,10 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   const cp = isTcg && draft.circuit !== 'tpc';
   const update = (patch: Partial<CardSettings>) => setDraft(prev => ({ ...prev, ...patch }));
 
+  function revealSection(event: React.SyntheticEvent<HTMLDetailsElement>) {
+    if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'nearest' });
+  }
+
   function save() {
     const awards = { ...settings.awards };
     for (const [id, entry] of Object.entries(entries)) {
@@ -111,12 +115,12 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   }
 
   return (
-    <DialogContent closeLabel={gt('Close', { $id: 'common.close' })} className="flex max-h-[90dvh] w-[94vw] max-w-md flex-col gap-0 overflow-hidden rounded-xl p-0">
+    <DialogContent closeLabel={gt('Close', { $id: 'common.close' })} className="flex h-[45rem] max-h-[90dvh] w-[94vw] max-w-[30.8rem] flex-col gap-0 overflow-hidden rounded-xl p-0">
       <DialogHeader className="border-b pl-5 pr-9 py-4 text-left">
         <DialogTitle><T id="wallet.edit">Edit card</T> · {games[game]}</DialogTitle>
         <DialogDescription><T id="wallet.storage">Settings and awards are saved in this browser only.</T></DialogDescription>
       </DialogHeader>
-      <div className="min-h-0 overflow-y-auto px-5 text-sm">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-5 text-sm">
         <form id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
           <div className="space-y-3 border-b py-4">
             <label className="block font-medium">
@@ -175,7 +179,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               </div>
             )}
           </fieldset>
-          <details className="border-b py-3">
+          <details onToggle={revealSection} className="border-b py-3">
             <summary className="cursor-pointer font-medium"><T id="wallet.awards">Tournament awards</T></summary>
             {error ? <Button type="button" variant="link" onClick={() => mutate()}><T id="wallet.retry">Retry loading results</T></Button>
               : !events ? valid && <Loader2 className="mt-2 animate-spin" size={18} />
@@ -208,7 +212,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               </table>}
           </details>
         </form>
-        <details className="py-3">
+        <details onToggle={revealSection} className="py-3">
           <summary className="cursor-pointer font-medium"><T id="wallet.art">Card artwork</T></summary>
           <ArtworkPicker value={draft.artwork} onChange={artwork => update({ artwork })} />
         </details>
