@@ -15,30 +15,19 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
-import { bestFinish, metricsFor, shown, seasonFor, summarize, tieRuleFor, type CardSettings } from './season';
+import { bestFinish, metricsFor, shown, seasonFor, summarize, tieRuleFor } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
   'pokemon-pocket': { color: 'bg-emerald-950', art: '/images/replay/mee-001.webp' },
 };
 
-function readSettings(key: string): CardSettings {
-  try {
-    return JSON.parse(localStorage.getItem(key) || '{}') ?? {};
-  } catch {
-    return {};
-  }
-}
+import { useCardSettings } from './useCardSettings';
 
 function SeasonCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
-  const key = `season-card:${userId}:${game}`;
-  const [settings, setSettings] = useState(() => readSettings(key));
+  const { settings, saveSettings } = useCardSettings(userId, game);
   const [open, setOpen] = useState(false);
   const [choosingPeriod, setChoosingPeriod] = useState(false);
-  function saveSettings(next: CardSettings) {
-    localStorage.setItem(key, JSON.stringify(next));
-    setSettings(next);
-  }
   const today = format(new Date(), 'yyyy-MM-dd');
   const gt = useGT();
   const locale = useLocale();
@@ -99,7 +88,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
               <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'wallet.period' })}
                 className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
                 {choosingPeriod && <QuickPeriodForm game={game} today={today} period={settings.period} onChange={period => {
-                  saveSettings({ ...settings, period });
+                  saveSettings({ period });
                   setChoosingPeriod(false);
                 }} />}
               </PopoverContent>
@@ -113,8 +102,8 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
                 <span className="sr-only"><T id="wallet.edit">Edit card</T></span>
               </Button>
             </DialogTrigger>
-            {open && <CardEditor game={game} today={today} userId={userId} settings={settings} onSave={next => {
-              saveSettings(next);
+            {open && <CardEditor game={game} today={today} userId={userId} settings={settings} onSave={(next, edits) => {
+              saveSettings(next, edits);
               setOpen(false);
             }} />}
           </Dialog>

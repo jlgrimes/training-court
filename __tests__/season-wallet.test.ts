@@ -1,3 +1,4 @@
+import { mergeAwards } from '../components/season-wallet/useCardSettings';
 import { bestFinish, metricsFor, seasonFor, summarize, type SeasonEvent } from '../components/season-wallet/season';
 import { fetchSeason } from '../components/season-wallet/fetch-season';
 import { createClient } from '../utils/supabase/client';
@@ -94,4 +95,21 @@ test.each([
 test('ignoring ties leaves an all-tie record without a percentage', () => {
   expect(summarize([event('a', ['T'])], { tieRule: 'ignore' }))
     .toMatchObject({ winRate: '—', record: '0-0-1' });
+});
+
+test('tournament and card edits replace CP, preserving prizes and unrelated events', () => {
+  const initial = { a: { points: 20, cents: 10000 }, b: { points: 15 } };
+  const edited = mergeAwards(initial, { a: { points: '50' } });
+  expect(edited.a).toEqual({ points: 50, cents: 10000 });
+  expect(summarize([event('a'), event('b')], { awards: edited }).points).toBe(65);
+  const clear = mergeAwards(edited, { a: { points: '' }, b: { points: '0' } });
+  expect(clear.a.cents).toBe(10000);
+  expect(clear.a.points).toBeUndefined();
+  expect(clear.b.points).toBe(0);
+  expect(mergeAwards(clear, { b: { points: '' } }).b).toBeUndefined();
+  expect(initial.a.points).toBe(20);
+});
+
+test.each(['-1', '1.5', '10000', 'x'])('rejects invalid CP %s', points => {
+  expect(() => mergeAwards({}, { a: { points } })).toThrow();
 });

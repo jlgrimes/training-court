@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EditableTournamentArchetype } from "@/components/archetype/AddArchetype/AddTournamentArchetype";
 import { displayTournamentDate, getRecord } from "../utils/tournaments.utils";
 import AddTournamentRound from "../AddTournamentRound/AddTournamentRound";
+import { TournamentPoints } from "@/components/season-wallet/TournamentPoints";
 import { TournamentEditDialog } from "./TournamentEditDialog";
 import { DateRange } from "react-day-picker";
 import { parseISO } from "date-fns";
@@ -165,6 +166,9 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                   {displayTournamentDate(props.tournament.date_from, props.tournament.date_to)}
                 </h3>
                 <div className="flex flex-wrap gap-1 mt-0.5">
+                  {config.gameId === 'pokemon-tcg' && props.user && props.user.id === props.tournament.user && (
+                    <TournamentPoints key={props.tournament.id} userId={props.user.id} tournamentId={props.tournament.id} />
+                  )}
                   {tournamentCategory && <TournamentCategoryBadge category={tournamentCategory} />}
                   {tournamentPlacement && <TournamentPlacementBadge placement={tournamentPlacement} />}
                   {tournamentFormat && <TournamentFormatBadge format={tournamentFormat as any} />}

@@ -9,6 +9,7 @@ import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/c
 import { Input } from '@/components/ui/input';
 import type { GameId } from '@/lib/game-preferences';
 import { Switch } from '@/components/ui/switch';
+import type { AwardEdits } from './useCardSettings';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
 import { PeriodPicker, selectStyle } from './PeriodPicker';
@@ -65,20 +66,19 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
   );
 }
 
-type Entry = { points?: string; usd?: string };
 
 export function CardEditor({ game, settings, today, userId, onSave }: {
   game: GameId;
   settings: CardSettings;
   today: string;
   userId: string;
-  onSave: (settings: CardSettings) => void;
+  onSave: (settings: CardSettings, edits: AwardEdits) => void;
 }) {
   const gt = useGT();
   const locale = useLocale();
   const { games, metrics, gamesPlayed, matches } = useWalletLabels();
   const [draft, setDraft] = useState(settings);
-  const [entries, setEntries] = useState<Record<string, Entry>>({});
+  const [entries, setEntries] = useState<AwardEdits>({});
   const [failed, setFailed] = useState(false);
   const { start, end } = seasonFor(game, today, draft.period);
   const valid = !!start && !!end && start <= end;
@@ -97,16 +97,8 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   }
 
   function save() {
-    const awards = { ...settings.awards };
-    for (const [id, entry] of Object.entries(entries)) {
-      const award = { ...awards[id] };
-      if (entry.points !== undefined) award.points = entry.points ? Number(entry.points) : undefined;
-      if (entry.usd !== undefined) award.cents = entry.usd ? Math.round(Number(entry.usd) * 100) : undefined;
-      if (award.points == null && award.cents == null) delete awards[id];
-      else awards[id] = award;
-    }
     try {
-      onSave({ ...draft, awards });
+      onSave(draft, entries);
     } catch {
       setFailed(true);
     }
