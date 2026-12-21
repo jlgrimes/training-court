@@ -238,6 +238,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "Molto sfavorevole: 30% o meno",
   "matchups.favorabilityGuide.title": "Valutazioni degli abbinamenti",
   "matchups.favorabilityGuide.unfavorable": "Sfavorevole: dal 30,01% al 45%",
+  "matchups.noDeck.label": "Nessun mazzo impostato",
+  "matchups.noDeck.hint": "Partite di tornei o registri in cui non hai scelto un mazzo. Imposta il mazzo nel torneo per spostarle.",
   "pocket.addMatch.button": "Aggiungi una partita",
   "pocket.addMatch.myDeck": "Il mio mazzo",
   "pocket.addMatch.opponentsDeck": "Mazzo dell'avversario",

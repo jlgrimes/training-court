@@ -238,6 +238,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "非常に不利: 30%以下",
   "matchups.favorabilityGuide.title": "マッチアップ評価",
   "matchups.favorabilityGuide.unfavorable": "不利: 30.01%から45%",
+  "matchups.noDeck.label": "デッキ未設定",
+  "matchups.noDeck.hint": "デッキを選んでいない大会やログの対戦です。大会でデッキを設定すると移動します。",
   "pocket.addMatch.button": "対戦を追加",
   "pocket.addMatch.myDeck": "自分のデッキ",
   "pocket.addMatch.opponentsDeck": "相手のデッキ",

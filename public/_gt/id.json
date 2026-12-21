@@ -238,6 +238,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "Sangat tidak diunggulkan: 30% atau kurang",
   "matchups.favorabilityGuide.title": "Penilaian matchup",
   "matchups.favorabilityGuide.unfavorable": "Tidak diunggulkan: 30,01% hingga 45%",
+  "matchups.noDeck.label": "Dek belum diatur",
+  "matchups.noDeck.hint": "Game dari turnamen atau log yang deknya belum Anda pilih. Atur dek di turnamen untuk memindahkannya.",
   "pocket.addMatch.button": "Tambahkan pertandingan",
   "pocket.addMatch.myDeck": "Dek saya",
   "pocket.addMatch.opponentsDeck": "Dek lawan",

@@ -238,6 +238,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "매우 불리: 30% 이하",
   "matchups.favorabilityGuide.title": "매치업 평가",
   "matchups.favorabilityGuide.unfavorable": "불리: 30.01%~45%",
+  "matchups.noDeck.label": "덱 미설정",
+  "matchups.noDeck.hint": "덱을 선택하지 않은 대회나 로그의 게임입니다. 대회에서 덱을 설정하면 이동됩니다.",
   "pocket.addMatch.button": "대전 추가",
   "pocket.addMatch.myDeck": "내 덱",
   "pocket.addMatch.opponentsDeck": "상대 덱",

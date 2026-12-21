@@ -238,6 +238,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "Muy desfavorable: 30 % o menos",
   "matchups.favorabilityGuide.title": "Valoraciones de enfrentamientos",
   "matchups.favorabilityGuide.unfavorable": "Desfavorable: 30,01 % a 45 %",
+  "matchups.noDeck.label": "Sin mazo asignado",
+  "matchups.noDeck.hint": "Partidas de torneos o registros en los que no elegiste un mazo. Asigna el mazo en el torneo para moverlas.",
   "pocket.addMatch.button": "Agregar partida",
   "pocket.addMatch.myDeck": "Mi mazo",
   "pocket.addMatch.opponentsDeck": "Mazo del oponente",

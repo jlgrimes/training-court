@@ -7,8 +7,10 @@ import { useState } from "react";
 import { Sprite } from "@/components/archetype/sprites/Sprite";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { capitalizeName } from "@/components/battle-logs/utils/battle-log.utils";
 import { MatchupsTable } from "./MatchupsTable";
+import { T } from "gt-react";
+import { isNoDeck } from "./CombinedMatchups/CombinedMatchups.utils";
+import { useMatchupDeckLabel } from "./useMatchupDeckLabel";
 
 interface DeckMatchupDetailProps {
   deckName: string;
@@ -17,6 +19,7 @@ interface DeckMatchupDetailProps {
 }
 
 export const DeckMatchupsDetail = (props: DeckMatchupDetailProps) => {
+  const deckLabel = useMatchupDeckLabel();
   return (
     <div>
       <Card>
@@ -26,7 +29,12 @@ export const DeckMatchupsDetail = (props: DeckMatchupDetailProps) => {
           </Button>
         </div>
         <CardHeader className="items-start">
-          <CardTitle className="flex items-center gap-4 dark:text-gray-100"><Sprite name={props.deckName} />{capitalizeName(props.deckName)}</CardTitle>
+          <CardTitle className="flex items-center gap-4 dark:text-gray-100"><Sprite name={props.deckName} />{deckLabel(props.deckName)}</CardTitle>
+          {isNoDeck(props.deckName) && (
+            <p className="text-sm text-muted-foreground">
+              <T id="matchups.noDeck.hint">Games from tournaments or logs where you didn&apos;t pick a deck. Set the deck on the tournament to move them.</T>
+            </p>
+          )}
         </CardHeader>
       <CardContent>
       <MatchupsTable

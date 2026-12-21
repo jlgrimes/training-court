@@ -238,6 +238,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "เสียเปรียบมาก: 30% หรือต่ำกว่า",
   "matchups.favorabilityGuide.title": "ระดับความได้เปรียบในการจับคู่",
   "matchups.favorabilityGuide.unfavorable": "เสียเปรียบ: 30.01% ถึง 45%",
+  "matchups.noDeck.label": "ไม่ได้ตั้งเด็ค",
+  "matchups.noDeck.hint": "เกมจากทัวร์นาเมนต์หรือบันทึกการต่อสู้ที่คุณไม่ได้เลือกเด็ค ตั้งเด็คในทัวร์นาเมนต์เพื่อย้ายเกมเหล่านี้",
   "pocket.addMatch.button": "เพิ่มแมตช์",
   "pocket.addMatch.myDeck": "เด็คของฉัน",
   "pocket.addMatch.opponentsDeck": "เด็คของคู่แข่ง",
