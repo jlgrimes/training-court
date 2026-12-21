@@ -182,7 +182,7 @@ export function SeasonWallet({ userId, games }: { userId: string; games: GameId[
   if (!cards.length) return null;
   return (
     <div
-      className={`relative isolate mx-auto grid w-full max-w-[680px] lg:max-w-[782px] ${next ? 'select-none pt-11 [touch-action:pan-y_pinch-zoom]' : ''}`}
+      className={`relative isolate mx-auto grid w-full max-w-[calc(35%+24rem)] ${next ? 'select-none pt-11 [touch-action:pan-y_pinch-zoom]' : ''}`}
       onPointerDown={event => {
         if (!next || event.button !== 0 || !event.isPrimary ||
           !event.currentTarget.contains(event.target as Node) || (event.target as Element).closest('button')) return;
