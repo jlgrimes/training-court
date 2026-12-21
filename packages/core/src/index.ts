@@ -2,6 +2,7 @@
 // Keep this package free of React, Next, DOM, and React Native imports.
 export * from './i18n/battle-log';
 export * from './i18n/pokemon';
+export * from './i18n/pokemon-names';
 export * from './ptcgl-username';
 export * from './archetype/archetype.utils';
 export * from './battle-log/battle-log.types';

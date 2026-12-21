@@ -8,7 +8,7 @@ import { t } from '@/i18n';
 import { env } from '@/lib/env';
 import { hairline, Icon, layout, radius, replayMat, size, space, Text, useTheme } from '@/ui';
 
-import { cardImageUrl, type CardsByKey } from './card-images';
+import { cardImageUrl, cardLanguage, localizedCardImageUrl, type CardsByKey } from './card-images';
 import { groupHand } from './replay-model';
 
 /** Pokémon TCG card proportions (63 x 88 mm). */
@@ -74,15 +74,19 @@ function CardBack({ width }: { width: number }) {
   return <Image source={{ uri: cardBackUrl() }} style={{ width, height: width * ASPECT, borderRadius: Math.max(3, width * 0.06), backgroundColor: MAT.back }} contentFit="fill" accessibilityIgnoresInvertColors />;
 }
 
-/** One card: its art from the website's card lookup, or its name on a plain face while that loads. */
+/**
+ * One card: its art in the device's language when that printing exists, else the English art from the
+ * website's card lookup, or its name on a plain face while that loads.
+ */
 export function CardFace({ card, width, cards, onInspect, count, badge }: { card: ReplayCard; width: number; cards: CardsByKey; onInspect?: Inspect; count?: number; badge?: string }) {
-  const url = cardImageUrl(cards[replayCardKey(card)]);
-  const [failed, setFailed] = useState<string>();
+  const catalogCard = cards[replayCardKey(card)];
+  const [failed, setFailed] = useState<string[]>([]);
+  const url = [localizedCardImageUrl(catalogCard, cardLanguage()), cardImageUrl(catalogCard)].find((u) => !!u && !failed.includes(u));
   const h = width * ASPECT;
   const r = Math.max(3, width * 0.06);
   const face =
-    url && url !== failed ? (
-      <Image source={{ uri: url }} style={{ width, height: h, borderRadius: r }} contentFit="cover" transition={120} onError={() => setFailed(url)} accessibilityIgnoresInvertColors />
+    url ? (
+      <Image source={{ uri: url }} style={{ width, height: h, borderRadius: r }} contentFit="cover" transition={120} onError={() => setFailed((f) => [...f, url])} accessibilityIgnoresInvertColors />
     ) : (
       <View style={[styles.fallback, { width, height: h, borderRadius: r }]}>
         <Text variant="caption" numberOfLines={4} align="center" style={{ color: MAT.faceInk, fontSize: Math.max(8, Math.min(11, width / 7)), lineHeight: Math.max(10, Math.min(13, width / 6)) }}>

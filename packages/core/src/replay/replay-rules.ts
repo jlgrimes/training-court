@@ -5,7 +5,17 @@ export const REPLAY_PARSER_VERSION = '2.0.0';
 export type EnergyType = 'Grass' | 'Fire' | 'Water' | 'Lightning' | 'Psychic' | 'Fighting' | 'Darkness' | 'Metal' | 'Fairy' | 'Colorless';
 export interface ReplayRules {
   version: string;
-  attachmentSources: Record<string, 'deck' | 'discard'>;
+  /**
+   * Where an attached card comes from, keyed by the played Trainer ("crispin") or by the
+   * Pokemon's effect (ruleKey: "elgyem:slight shift"). 'board' moves the card from another
+   * of the receiving player's Pokemon; the log only names the new holder.
+   */
+  attachmentSources: Record<string, 'deck' | 'discard' | 'board'>;
+  /**
+   * Effects that put an in-play Pokemon and its attached cards into the hand. 'self' is the
+   * Pokemon whose attack or Ability it is (Tuck Tail); 'listed' is the Pokemon the log lists.
+   */
+  handFromBoard?: Record<string, 'self' | 'listed'>;
   attacks: Record<string, { cost: EnergyType[]; benchCounters?: boolean; tera?: boolean }>;
   abilities: Record<string, { energy: EnergyType; oncePerTurn: boolean; transferToOpponent?: boolean }>;
   specialEnergy: Record<string, EnergyType[]>;
@@ -15,8 +25,9 @@ export interface ReplayRules {
 }
 /** Offline, versioned rule coverage. Unknown effects stay unsupported, never guessed. */
 export const DEFAULT_REPLAY_RULES: ReplayRules = {
-  version: '2026-11-08.1',
-  attachmentSources: { crispin: 'deck', "rosa's encouragement": 'discard' },
+  version: '2026-12-21.1',
+  attachmentSources: { crispin: 'deck', "rosa's encouragement": 'discard', 'elgyem:slight shift': 'board' },
+  handFromBoard: { 'meowth ex:tuck tail': 'self', 'scoop up cyclone': 'listed' },
   attacks: {
     'dragapult ex:jet headbutt': { cost: ['Colorless'], tera: true },
     'dragapult ex:phantom dive': { cost: ['Fire', 'Psychic'], benchCounters: true, tera: true },

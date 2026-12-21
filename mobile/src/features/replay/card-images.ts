@@ -1,9 +1,17 @@
 import { replayCardKey, type ReplayCard, type ReplayCardEvidence, type ReplayPrintingContext } from '@training-court/core';
 import { useQuery } from '@tanstack/react-query';
+import { getLocales } from 'expo-localization';
 
 import { env } from '@/lib/env';
 
-export type CatalogCard = { id: string; name: string; imageUrl?: string; imageUrlHiRes?: string };
+export type CatalogCard = {
+  id: string;
+  name: string;
+  imageUrl?: string;
+  imageUrlHiRes?: string;
+  /** The printing (the website's replay lookup returns it), used to find the same card in another language. */
+  metadata?: { setCode?: string; number?: string };
+};
 export type CardsByKey = Record<string, CatalogCard | null>;
 
 const base = () => env.webUrl.replace(/\/$/, '');
@@ -13,6 +21,58 @@ export function cardImageUrl(card: CatalogCard | null | undefined, hiRes = false
   const url = hiRes ? card?.imageUrlHiRes || card?.imageUrl : card?.imageUrl || card?.imageUrlHiRes;
   if (!url) return undefined;
   return url.startsWith('/') ? base() + url : url;
+}
+
+/** Card languages the website's /card-art route serves (lib/language-preferences.ts cardCatalogs). */
+const ARTWORK_LANGUAGES = ['fr', 'es', 'de', 'ja', 'ko', 'pt', 'zh-Hans', 'zh-Hant', 'it', 'id', 'th'] as const;
+
+type DeviceLocale = { languageCode: string | null; languageScriptCode?: string | null; regionCode?: string | null };
+
+/**
+ * The card language for the device's preferred languages, like the website's default ("follow the system",
+ * resolveSystemCardLanguage): the first language that has card art, or English.
+ */
+export function resolveCardLanguage(locales: DeviceLocale[]): string {
+  for (const l of locales) {
+    const code = l.languageCode?.toLowerCase();
+    if (!code) continue;
+    if (code === 'en') return 'en';
+    if (code === 'zh') {
+      return l.languageScriptCode === 'Hant' || (!l.languageScriptCode && ['TW', 'HK', 'MO'].includes(l.regionCode ?? '')) ? 'zh-Hant' : 'zh-Hans';
+    }
+    const language = code === 'in' ? 'id' : code; // legacy Android code for Indonesian
+    if ((ARTWORK_LANGUAGES as readonly string[]).includes(language)) return language;
+  }
+  return 'en';
+}
+
+let deviceCardLanguage: string | undefined;
+/** Tests only: pretend the device prefers this card language (undefined reads the device again). */
+export function setCardLanguageForTests(language: string | undefined) {
+  deviceCardLanguage = language;
+}
+
+export function cardLanguage() {
+  if (deviceCardLanguage === undefined) {
+    try {
+      deviceCardLanguage = resolveCardLanguage(getLocales());
+    } catch {
+      deviceCardLanguage = 'en';
+    }
+  }
+  return deviceCardLanguage;
+}
+
+/** The same printing in the card language, from the website's /card-art route (it 404s when there is none). */
+export function localizedCardImageUrl(card: CatalogCard | null | undefined, language: string) {
+  const { setCode, number } = card?.metadata ?? {};
+  if (!card || language === 'en' || !(ARTWORK_LANGUAGES as readonly string[]).includes(language) || !setCode || !number) return undefined;
+  const set = setCode.toUpperCase();
+  const params: Record<string, string> = { lang: language, set, number, name: card.name };
+  // Same cache key as the website (lib/language-preferences.ts localizedImageUrl).
+  if (set === 'MEG' && /^99[1-8]$/.test(number)) params.v = '2';
+  const query = Object.entries(params).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  return base() + '/card-art?' + query;
 }
 
 /**

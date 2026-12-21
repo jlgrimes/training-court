@@ -191,10 +191,20 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
     }
   };
 
-  type AttachmentSource = 'hand' | 'deck' | 'discard';
+  type AttachmentSource = 'hand' | 'deck' | 'discard' | 'board';
   const attachCardToPokemon = (player: ReplayPlayerState, cardName: string, pokemonName: string, zone: string, source: AttachmentSource, knowledge: ReplayHandKnowledge, context: ActionContext) => {
     const target = findPokemonInZone(player, pokemonName, zone);
     if (!target) return;
+    if (source === 'board') {
+      // A move: the card leaves another of this player's Pokemon, it is not a new card.
+      const holders = [...(player.active ? [player.active] : []), ...player.bench]
+        .filter((pokemon) => pokemon !== target && pokemon.attachments.some((card) => matchesReplayCard(card, cardName)));
+      const holder = holders.length ? runtime.pick(holders, 'attachment-source') : undefined;
+      const index = holder ? holder.attachments.findIndex((card) => matchesReplayCard(card, cardName)) : -1;
+      if (!holder || index < 0) { runtime.report('missing-attachment', 'error'); target.attachments.push(makeCard(cardName)); return; }
+      target.attachments.push(holder.attachments.splice(index, 1)[0]);
+      return;
+    }
     const discardIndex = source === 'discard' ? player.discard.findIndex((card) => matchesReplayCard(card, cardName)) : -1;
     const card = source === 'hand' ? removeCardFromHand(player, cardName, knowledge)
       : discardIndex >= 0 ? player.discard.splice(discardIndex, 1)[0] : makeCard(cardName);
@@ -262,6 +272,15 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
     if (line.includes(' Prize card')) return 'prize';
     if (line.includes(' played ')) return 'play';
     return 'text';
+  };
+
+  /** The rule key of the action's own effect: a played Trainer's name, or "pokemon:effect" for an attack or Ability. */
+  const actionEffect = (board: ReplayBoardState, title: string | undefined) => {
+    const played = title?.match(/^.+ played (.+)\.$/)?.[1];
+    if (played) return { key: normalizeCardNameForLookup(normalizeReplayCardName(played)), played: true };
+    const used = title?.match(/^(.+?) used (.+?)(?: on .+)?\.$/);
+    const reference = used ? pokemonReference(board, used[1]) : null;
+    return reference ? { key: ruleKey(normalizeReplayCardName(reference.name), used![2]), played: false, user: reference } : null;
   };
 
   const mutateLine = (board: ReplayBoardState, rawLine: string, players: string[], lines: string[], index: number, stadiumDiscards: Set<string>, knowledge: ReplayHandKnowledge, context: ActionContext) => {
@@ -469,10 +488,10 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
       const targetName = attachedMatch[3].startsWith(`${owner?.name}'s `)
         ? attachedMatch[3].slice(owner.name.length + 3)
         : attachedMatch[3];
-      const playedCard = lines[0]?.match(/^.+ played (.+)\.$/)?.[1];
-      const effect = playedCard ? normalizeCardNameForLookup(normalizeReplayCardName(playedCard)) : '';
-      let source: AttachmentSource = runtime.rules.attachmentSources[effect] ?? 'hand';
-      if (effect && !runtime.rules.attachmentSources[effect]) {
+      const effect = actionEffect(board, lines[0]);
+      let source: AttachmentSource = (effect && runtime.rules.attachmentSources[effect.key]) ?? 'hand';
+      // An unlisted Trainer is ambiguous; an unlisted attack or Ability keeps the hand default.
+      if (effect?.played && !runtime.rules.attachmentSources[effect.key]) {
         runtime.report('unsupported-attachment-source');
         source = runtime.pick([{ id: 'hand' as const }, { id: 'deck' as const }, { id: 'discard' as const }], 'attachment-source')!.id;
       }
@@ -576,9 +595,48 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
     if (movedToHandMatch) {
       const owner = board.players[movedToHandMatch[2]];
       if (owner) {
-        const discardIndex = owner.discard.findIndex((card) => matchesReplayCard(card, movedToHandMatch[3]));
-        const card = discardIndex >= 0 ? owner.discard.splice(discardIndex, 1)[0] : makeCard(movedToHandMatch[3]);
-        owner.hand.knownCards.push(card);
+        // "moved P's 4 cards to their hand." names the cards on the next line.
+        const count = movedToHandMatch[3].match(/^(\d+) cards?$/);
+        const names = count ? getFollowingCardList(lines, index) : [movedToHandMatch[3]];
+        if (count && names.length !== Number(count[1])) runtime.report('card-list-mismatch');
+        // Cards that come off the board with a returned Pokemon (Tuck Tail, Scoop Up Cyclone);
+        // anything else comes back from the discard pile (Lana's Aid, Energy Retrieval, ...).
+        const effect = actionEffect(board, lines[0]);
+        const fromBoard = effect ? runtime.rules.handFromBoard?.[effect.key] : undefined;
+        const returned: ReplayCard[] = [];
+        if (fromBoard) {
+          const inPlay = [...(owner.active ? [owner.active] : []), ...owner.bench];
+          // Live lists the returned Pokemon's top card first, then its attachments and lower Stages.
+          const named = fromBoard === 'self'
+            ? (effect?.user?.player === owner ? inPlay.filter((pokemon) => matchesReplayCard(pokemon, effect.user!.name)) : [])
+            : inPlay.filter((pokemon) => !!names[0] && matchesReplayCard(pokemon, names[0]));
+          // Between copies, keep the Pokemon whose cards (stack and attachments) differ least from the list.
+          const mismatch = (pokemon: ReplayPokemon) => {
+            const remaining = [...names];
+            let extra = 0;
+            [...(pokemon.stack ?? [pokemon]), ...pokemon.attachments].forEach((card) => {
+              const at = remaining.findIndex((name) => matchesReplayCard(card, name));
+              if (at < 0) extra++;
+              else remaining.splice(at, 1);
+            });
+            return extra + remaining.length;
+          };
+          const best = Math.min(...named.map(mismatch));
+          const candidates = named.filter((pokemon) => mismatch(pokemon) === best);
+          const pokemon = candidates.length ? runtime.pick(candidates, 'remove') : undefined;
+          if (pokemon) {
+            detachPokemon(owner, pokemon);
+            returned.push(...(pokemon.stack ?? [{ id: pokemon.id, name: pokemon.name, identifier: pokemon.identifier, known: true }]), ...pokemon.attachments);
+          } else runtime.report('missing-pokemon', 'error');
+        }
+        names.forEach((name) => {
+          const returnedIndex = returned.findIndex((card) => matchesReplayCard(card, name));
+          if (returnedIndex >= 0) { owner.hand.knownCards.push(returned.splice(returnedIndex, 1)[0]); return; }
+          const discardIndex = owner.discard.findIndex((card) => matchesReplayCard(card, name));
+          owner.hand.knownCards.push(discardIndex >= 0 ? owner.discard.splice(discardIndex, 1)[0] : makeCard(name));
+        });
+        // The whole Pokemon goes to the hand even if the log listed fewer cards than the replay tracked.
+        if (returned.length) { runtime.report('card-list-mismatch'); owner.hand.knownCards.push(...returned); }
       }
       return;
     }
