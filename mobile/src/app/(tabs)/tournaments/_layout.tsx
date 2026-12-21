@@ -2,9 +2,9 @@ import { router, Stack } from 'expo-router';
 import { Platform, View } from 'react-native';
 
 import { HeaderButton } from '@/features/header-button';
-import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
+import { detailScreenOptions, symbol, tabStackOptions } from '@/features/stack-options';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
-import { headerIcon, iconSource, useTheme } from '@/ui';
+import { useTheme } from '@/ui';
 import { requestTournamentShare } from '@/features/tournaments/share-tournament';
 import { t } from '@/i18n';
 
@@ -21,7 +21,8 @@ export default function TournamentsLayout() {
                     unstable_headerRightItems: () => [
                       {
                         type: 'button' as const,
-                        ...headerIcon('plus'),
+                        label: t('tournaments.newTournament', 'New Tournament'),
+                        icon: symbol('plus'),
                         accessibilityLabel: t('tournaments.newTournament', 'New Tournament'),
                         tintColor: colors.accent,
                         onPress: newTournament,
@@ -46,19 +47,20 @@ export default function TournamentsLayout() {
                       type: 'button' as const,
                       label: t('mobile.tournaments.screenshot', 'Tournament screenshot'),
                       accessibilityLabel: t('mobile.tournaments.screenshot', 'Tournament screenshot'),
-                      icon: { type: 'sfSymbol' as const, name: 'camera.viewfinder' as const },
+                      icon: symbol('camera.viewfinder'),
                       tintColor: colors.accent,
                       onPress: () => requestTournamentShare(p.id ?? ''),
                     },
                     {
                       type: 'menu' as const,
-                      ...headerIcon('ellipsis'),
+                      label: t('mobile.logs.more', 'More options'),
+                      icon: symbol('ellipsis'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
                       tintColor: colors.accent,
                       menu: {
                         items: [
-                          { type: 'action' as const, label: t('mobile.tournaments.edit', 'Edit tournament'), icon: { type: 'image' as const, source: iconSource('pencil') }, onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
-                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text') }, onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
+                          { type: 'action' as const, label: t('mobile.tournaments.edit', 'Edit tournament'), icon: symbol('pencil'), onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: symbol('note.text'), onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
                         ],
                       },
                     },

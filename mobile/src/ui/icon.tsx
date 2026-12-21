@@ -16,19 +16,11 @@ export type IconProps = {
 };
 
 /**
- * PNG of a Lucide icon, only for native surfaces that accept nothing but images: the tab bar and iOS
- * menu items. These load asynchronously after an over-the-air update, so everything else uses the font.
+ * PNG of a Lucide icon, only for the native tab bar, which cannot draw a font glyph. Images load
+ * asynchronously after an over-the-air update, so don't use them anywhere else.
  */
 export function iconSource(name: IconImageName): ImageSourcePropType {
   return iconImages[name];
-}
-
-/**
- * Lucide icon as an iOS native header button. The glyph is the button's title in the icon font, so it
- * draws in the same frame as the bar. (An image icon arrives late and shows the text label until then.)
- */
-export function headerIcon(name: IconName, size: number = sizes.icon.md) {
-  return { label: iconGlyphs[name], labelStyle: { fontFamily: fonts.icons, fontSize: size } };
 }
 
 /**

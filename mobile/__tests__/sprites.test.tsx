@@ -1,12 +1,13 @@
 import { render, screen } from '@testing-library/react-native';
-import { Image } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
+import { Image, Platform } from 'react-native';
 
 import { DeckSprites, spriteFallbackUrl, spriteUrl } from '@/ui';
 
 const R2 = 'https://r2.limitlesstcg.net/pokemon/gen9/';
 
 // Sprite URLs that "404" in this suite. The stand-in sprite reports them through onError, the way the
-// native sprite does when Image.getSize can't load the source.
+// native sprite does when its source can't be measured.
 const mockMissing = new Set<string>();
 jest.mock('@/ui/pixel-sprite-native', () => {
   const { useEffect } = require('react');
@@ -79,6 +80,8 @@ describe('native PixelSprite', () => {
 
   it('reports a source that cannot be loaded, and remembers it for the next row', async () => {
     const getSize = jest.spyOn(Image, 'getSize').mockImplementation((_uri, _ok, fail) => fail?.(new Error('404')));
+    const loadAsync = jest.fn(async () => Promise.reject(new Error('404')));
+    ExpoImage.loadAsync = loadAsync as never;
     const uri = `${R2}golurk-mega.png`;
     const onError = jest.fn();
     const first = await render(<RealPixelSprite uri={uri} size={44} onError={onError} />);
@@ -88,6 +91,17 @@ describe('native PixelSprite', () => {
     const again = jest.fn();
     await render(<RealPixelSprite uri={uri} size={44} onError={again} />);
     expect(again).toHaveBeenCalledTimes(1);
-    expect(getSize).toHaveBeenCalledTimes(1);
+    // iOS must never measure through React Native's image queue: the tab bar icons wait in it.
+    expect(getSize).toHaveBeenCalledTimes(Platform.OS === 'ios' ? 0 : 1);
+    expect(loadAsync).toHaveBeenCalledTimes(Platform.OS === 'ios' ? 1 : 0);
+  });
+
+  it('measures each source once, in pixels', async () => {
+    jest.spyOn(Image, 'getSize').mockImplementation((_uri, ok) => ok(68, 56));
+    const release = jest.fn();
+    ExpoImage.loadAsync = jest.fn(async () => ({ width: 34, height: 28, scale: 2, release })) as never;
+    const { measureImage } = jest.requireActual('@/ui/measure-image');
+    await expect(measureImage(`${R2}gardevoir.png`)).resolves.toEqual({ w: 68, h: 56 });
+    expect(release).toHaveBeenCalledTimes(Platform.OS === 'ios' ? 1 : 0);
   });
 });

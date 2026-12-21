@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Image, PixelRatio, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PixelRatio, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { PixelSpriteView } from '../../modules/pixel-sprite';
+import { measureImage } from './measure-image';
 
 /**
  * Sizing copied from trainingcourt.app (SpriteFromUrl): every sprite is fit into a size x size box
@@ -26,21 +27,16 @@ function useSourceSize(uri: string, onError?: () => void) {
       return;
     }
     let live = true;
-    try {
-      Image.getSize(
-        uri,
-        (w, h) => {
-          known.set(uri, { w, h });
-          if (live) setSize({ w, h });
-        },
-        () => {
-          missing.add(uri);
-          if (live) onError?.();
-        },
-      );
-    } catch {
-      // No image loader (tests): the sprite just doesn't draw.
-    }
+    measureImage(uri).then(
+      (measured) => {
+        known.set(uri, measured);
+        if (live) setSize(measured);
+      },
+      () => {
+        missing.add(uri);
+        if (live) onError?.();
+      },
+    );
     return () => {
       live = false;
     };

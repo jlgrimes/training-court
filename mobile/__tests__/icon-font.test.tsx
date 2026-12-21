@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { StyleSheet } from 'react-native';
 
-import { fontAssets, fonts, headerIcon, Icon } from '@/ui';
+import { fontAssets, fonts, Icon } from '@/ui';
 import { iconGlyphs } from '@/ui/icon-glyphs.generated';
 
 const mobile = path.resolve(__dirname, '..');
@@ -51,7 +51,10 @@ describe('icon font', () => {
     expect(node.props.allowFontScaling).toBe(false);
   });
 
-  it('gives native header buttons the glyph as their title, never readable text', () => {
-    expect(headerIcon('ellipsis')).toEqual({ label: iconGlyphs.ellipsis, labelStyle: { fontFamily: fonts.icons, fontSize: 20 } });
+  // react-native-screens loads image icons asynchronously: buttons flash their label, menu items stay blank.
+  it.each(['(logs)', 'tournaments'])('uses system symbols, never images, in the %s header', (tab) => {
+    const src = fs.readFileSync(path.join(mobile, 'src/app/(tabs)', tab, '_layout.tsx'), 'utf8');
+    expect(src).not.toMatch(/type: 'image'|iconSource/);
+    expect(src).toContain("icon: symbol('plus')");
   });
 });

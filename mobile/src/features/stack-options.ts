@@ -27,3 +27,8 @@ export const detailScreenOptions = (title: string) =>
     title: Platform.OS === 'android' ? title : '',
     headerLargeTitleEnabled: false,
   }) as const;
+/**
+ * Icon for an iOS header button or its menu items. Always a system symbol: react-native-screens loads image
+ * icons asynchronously after an over-the-air update, so buttons flash their text label and menu items stay blank.
+ */
+export const symbol = <N extends string>(name: N) => ({ type: 'sfSymbol' as const, name });

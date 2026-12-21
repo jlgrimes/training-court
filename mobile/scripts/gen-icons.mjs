@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Generates the few Training Court icons that must be images: the native tab bar and iOS menu items take
-// nothing else. Every other icon comes from the icon font (scripts/gen-icon-font.py, which reads ICONS
+// Generates the few Training Court icons that must be images: the native tab bar can't draw a font glyph. Every other icon comes from the icon font (scripts/gen-icon-font.py, which reads ICONS
 // below). From Lucide 0.427.0 (the icon set trainingcourt.app uses), rendered as black template PNGs
 // (only alpha matters; the app tints them) at 1x/2x/3x. Stroke width stays Lucide's default of 2 on the 24-unit grid, so the
 // stroke scales with the icon exactly as it does on the website.
@@ -71,8 +70,8 @@ const ICONS = {
   share: 'Share (share image feature)',
 };
 
-// Icons native surfaces need as images -> display size in points (tab bar 25, menu items 20).
-const IMAGES = { 'scroll-text': 25, trophy: 25, 'chart-bar-decreasing': 25, 'circle-user-round': 25, pencil: 20, 'notepad-text': 20 };
+// Tab bar icons -> display size in points.
+const IMAGES = { 'scroll-text': 25, trophy: 25, 'chart-bar-decreasing': 25, 'circle-user-round': 25 };
 const SCALES = [1, 2, 3];
 
 function iconNode(lucideDir, name) {

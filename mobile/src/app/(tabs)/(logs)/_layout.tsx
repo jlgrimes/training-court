@@ -5,8 +5,8 @@ import { HeaderButton } from '@/features/header-button';
 import { openLogDecks, openLogNotes } from '@/features/logs/log-detail';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
 import { importRequests } from '@/features/logs/import-events';
-import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
-import { headerIcon, iconSource, useTheme } from '@/ui';
+import { detailScreenOptions, symbol, tabStackOptions } from '@/features/stack-options';
+import { useTheme } from '@/ui';
 import { t } from '@/i18n';
 
 // Every header option is static or comes from route params, so the native header is complete
@@ -21,7 +21,8 @@ export default function LogsLayout() {
                     unstable_headerRightItems: () => [
                       {
                         type: 'button' as const,
-                        ...headerIcon('plus'),
+                        label: t('mobile.logs.import', 'Import battle log'),
+                        icon: symbol('plus'),
                         accessibilityLabel: t('mobile.logs.import', 'Import battle log'),
                         tintColor: colors.accent,
                         onPress: importRequests.emit,
@@ -43,13 +44,14 @@ export default function LogsLayout() {
                   unstable_headerRightItems: () => [
                     {
                       type: 'menu' as const,
-                      ...headerIcon('ellipsis'),
+                      label: t('mobile.logs.more', 'More options'),
+                      icon: symbol('ellipsis'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
                       tintColor: colors.accent,
                       menu: {
                         items: [
-                          { type: 'action' as const, label: t('mobile.logs.editDecks', 'Edit decks'), icon: { type: 'image' as const, source: iconSource('pencil') }, onPress: () => openLogDecks(p.id ?? '') },
-                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text') }, onPress: () => openLogNotes(p.id ?? '') },
+                          { type: 'action' as const, label: t('mobile.logs.editDecks', 'Edit decks'), icon: symbol('pencil'), onPress: () => openLogDecks(p.id ?? '') },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: symbol('note.text'), onPress: () => openLogNotes(p.id ?? '') },
                         ],
                       },
                     },

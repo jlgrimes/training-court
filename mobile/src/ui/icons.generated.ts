@@ -4,8 +4,6 @@ import type { ImageSourcePropType } from 'react-native';
 export const iconImages = {
   'chart-bar-decreasing': require('../../assets/icons/chart-bar-decreasing-25.png'),
   'circle-user-round': require('../../assets/icons/circle-user-round-25.png'),
-  'notepad-text': require('../../assets/icons/notepad-text-20.png'),
-  'pencil': require('../../assets/icons/pencil-20.png'),
   'scroll-text': require('../../assets/icons/scroll-text-25.png'),
   'trophy': require('../../assets/icons/trophy-25.png'),
 } as const satisfies Record<string, ImageSourcePropType>;
