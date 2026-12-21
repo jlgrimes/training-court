@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "% punti incontro",
-  "wallet.tieCredit": "Un pareggio vale ⅓ di una vittoria (TPCi).",
+  "wallet.tieRule": "Pareggi nella percentuale di vittorie",
+  "wallet.zero": "Conta come zero vittorie",
+  "wallet.ignore": "Ignora i pareggi",
+  "wallet.third": "Conta come ⅓ di vittoria (TPCi)",
+  "wallet.half": "Conta come ½ vittoria",
+  "wallet.halfRate": "Vittorie (½ per pareggio)",
+  "wallet.noTieRate": "Vittorie (senza pareggi)",
   "wallet.tcg": "GCC Pokémon",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Miglior piazzamento",

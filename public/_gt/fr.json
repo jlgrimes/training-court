@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "% de points de match",
-  "wallet.tieCredit": "Un nul vaut ⅓ de victoire (TPCi).",
+  "wallet.tieRule": "Nuls dans le taux de victoire",
+  "wallet.zero": "Compter comme zéro victoire",
+  "wallet.ignore": "Ignorer les nuls",
+  "wallet.third": "Compter comme ⅓ de victoire (TPCi)",
+  "wallet.half": "Compter comme ½ victoire",
+  "wallet.halfRate": "Taux de victoire (½ nul)",
+  "wallet.noTieRate": "Taux de victoire (hors nuls)",
   "wallet.tcg": "JCC Pokémon",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Meilleur résultat",

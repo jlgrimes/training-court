@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
 import { PeriodPicker, selectStyle } from './PeriodPicker';
-import { metricsFor, seasonFor, shown, type CardSettings } from './season';
+import { metricsFor, seasonFor, shown, tieRuleFor, type CardSettings } from './season';
 
 type Scan = { id: string; name: string; imageUrl?: string; imageUrlHiRes?: string };
 
@@ -154,16 +154,16 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               </div>
             )}
             {cp && !draft.individual && shown(game, draft, 'winRate') && (
-              <div className="flex items-center justify-between gap-3">
-                <label htmlFor="use-match-points" className="flex-1 cursor-pointer">
-                  <T id="wallet.matchPointsPct">Match points %</T>
-                  <span className="block text-xs text-muted-foreground">
-                    <T id="wallet.tieCredit">Count a tie as ⅓ of a win (TPCi).</T>
-                  </span>
-                </label>
-                <Switch id="use-match-points" checked={!!draft.useMatchPoints}
-                  onCheckedChange={useMatchPoints => update({ useMatchPoints })} />
-              </div>
+              <label className="block font-medium">
+                <T id="wallet.tieRule">Ties in win rate</T>
+                <select id="tie-rule" className={selectStyle} value={tieRuleFor(game, draft)}
+                  onChange={e => update({ tieRule: e.target.value as CardSettings['tieRule'], useMatchPoints: undefined })}>
+                  <option value="zero">{gt('Count as zero wins', { $id: 'wallet.zero' })}</option>
+                  <option value="ignore">{gt('Ignore ties', { $id: 'wallet.ignore' })}</option>
+                  <option value="third">{gt('Count as ⅓ win (TPCi)', { $id: 'wallet.third' })}</option>
+                  <option value="half">{gt('Count as ½ win', { $id: 'wallet.half' })}</option>
+                </select>
+              </label>
             )}
           </fieldset>
           <details onToggle={revealSection} className="border-b py-3">

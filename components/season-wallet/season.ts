@@ -16,6 +16,8 @@ export type CardSettings = {
   period?: Period;
   circuit?: 'tpci' | 'tpc';
   individual?: boolean;
+  tieRule?: 'zero' | 'ignore' | 'third' | 'half';
+  /** Legacy preference from the original TPCi switch. */
   useMatchPoints?: boolean;
   visible?: Partial<Record<Metric, boolean>>;
   artwork?: string;
@@ -52,8 +54,9 @@ export function bestFinish(events: SeasonEvent[]) {
   return ranks.find(rank => placements.has(rank));
 }
 
-export function usesMatchPoints(game: GameId, settings: CardSettings) {
-  return game === 'pokemon-tcg' && settings.circuit !== 'tpc' && !settings.individual && !!settings.useMatchPoints;
+export function tieRuleFor(game: GameId, settings: CardSettings) {
+  if (game !== 'pokemon-tcg' || settings.circuit === 'tpc' || settings.individual) return 'zero';
+  return settings.tieRule ?? (settings.useMatchPoints ? 'third' : 'zero');
 }
 
 export function summarize(events: SeasonEvent[], settings: CardSettings, locale = 'en-US', game: GameId = 'pokemon-tcg') {
@@ -68,8 +71,9 @@ export function summarize(events: SeasonEvent[], settings: CardSettings, locale 
     return individual ? played.flatMap(round => round.result.map(value => ({ result: [value] }))) : played;
   });
   const { wins, losses, ties } = getRecordObj(rounds);
-  const matches = wins + losses + ties;
-  const credit = usesMatchPoints(game, settings) ? wins + ties / 3 : wins;
+  const rule = tieRuleFor(game, settings);
+  const matches = wins + losses + (rule === 'ignore' ? 0 : ties);
+  const credit = wins + (rule === 'third' ? ties / 3 : rule === 'half' ? ties / 2 : 0);
   return {
     winRate: matches ? (credit / matches).toLocaleString(locale, { style: 'percent' }) : '—',
     points,

@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "Matchpunkte in %",
-  "wallet.tieCredit": "Ein Unentschieden zählt als ⅓ Sieg (TPCi).",
+  "wallet.tieRule": "Unentschieden in der Siegquote",
+  "wallet.zero": "Als 0 Siege zählen",
+  "wallet.ignore": "Unentschieden ignorieren",
+  "wallet.third": "Als ⅓ Sieg zählen (TPCi)",
+  "wallet.half": "Als ½ Sieg zählen",
+  "wallet.halfRate": "Siegquote (½ je Remis)",
+  "wallet.noTieRate": "Siegquote (ohne Remis)",
   "wallet.tcg": "Pokémon-Sammelkartenspiel",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Beste Platzierung",

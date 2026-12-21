@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "对局积分获得率",
-  "wallet.tieCredit": "平局按获胜的三分之一计分（TPCi）。",
+  "wallet.tieRule": "胜率中的平局处理",
+  "wallet.zero": "按 0 胜计算",
+  "wallet.ignore": "忽略平局",
+  "wallet.third": "按 ⅓ 胜计算（TPCi）",
+  "wallet.half": "按 ½ 胜计算",
+  "wallet.halfRate": "胜率（平局算半胜）",
+  "wallet.noTieRate": "胜率（不含平局）",
   "wallet.tcg": "宝可梦集换式卡牌游戏",
   "wallet.pocket": "宝可梦卡牌口袋版",
   "wallet.finish": "最佳成绩",

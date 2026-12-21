@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "% de puntos de partida",
-  "wallet.tieCredit": "Un empate vale ⅓ de una victoria (TPCi).",
+  "wallet.tieRule": "Empates en la tasa de victorias",
+  "wallet.zero": "Contar como cero victorias",
+  "wallet.ignore": "Ignorar empates",
+  "wallet.third": "Contar como ⅓ de victoria (TPCi)",
+  "wallet.half": "Contar como ½ victoria",
+  "wallet.halfRate": "Victorias (½ por empate)",
+  "wallet.noTieRate": "Victorias (sin empates)",
   "wallet.tcg": "JCC Pokémon",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Mejor puesto",

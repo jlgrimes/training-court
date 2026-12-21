@@ -15,7 +15,7 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
-import { bestFinish, metricsFor, shown, seasonFor, summarize, usesMatchPoints, type CardSettings } from './season';
+import { bestFinish, metricsFor, shown, seasonFor, summarize, tieRuleFor, type CardSettings } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -60,10 +60,14 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
       : finish ? gt('Top {rank}', { rank: finish.slice(1), $id: 'wallet.top' }) : '—',
   };
   const [primary, ...secondary] = metricsFor(game, settings).filter(metric => shown(game, settings, metric));
+  const tieRule = tieRuleFor(game, settings);
   const labels = {
     ...metrics,
     record: settings.individual ? gamesPlayed : matches,
-    winRate: usesMatchPoints(game, settings) ? gt('Match points %', { $id: 'wallet.matchPointsPct' }) : metrics.winRate,
+    winRate: tieRule === 'third' ? gt('Match points %', { $id: 'wallet.matchPointsPct' })
+      : tieRule === 'half' ? gt('Win rate (½ ties)', { $id: 'wallet.halfRate' })
+      : tieRule === 'ignore' ? gt('Win rate (no ties)', { $id: 'wallet.noTieRate' })
+      : metrics.winRate,
   };
   const theme = themes[game];
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });

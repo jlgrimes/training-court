@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "% poin pertandingan",
-  "wallet.tieCredit": "Hasil seri dihitung sebagai ⅓ kemenangan (TPCi).",
+  "wallet.tieRule": "Hasil seri dalam persentase kemenangan",
+  "wallet.zero": "Hitung sebagai 0 kemenangan",
+  "wallet.ignore": "Abaikan hasil seri",
+  "wallet.third": "Hitung sebagai ⅓ kemenangan (TPCi)",
+  "wallet.half": "Hitung sebagai ½ kemenangan",
+  "wallet.halfRate": "Menang (½ per seri)",
+  "wallet.noTieRate": "Menang (tanpa seri)",
   "wallet.tcg": "Pokémon TCG",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Peringkat terbaik",

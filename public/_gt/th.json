@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "เปอร์เซ็นต์คะแนนแมตช์",
-  "wallet.tieCredit": "ผลเสมอคิดเป็น ⅓ ของชัยชนะ (TPCi)",
+  "wallet.tieRule": "ผลเสมอในอัตราชนะ",
+  "wallet.zero": "นับเป็นชนะ 0 ครั้ง",
+  "wallet.ignore": "ไม่นับผลเสมอ",
+  "wallet.third": "นับเป็นชนะ ⅓ ครั้ง (TPCi)",
+  "wallet.half": "นับเป็นชนะ ½ ครั้ง",
+  "wallet.halfRate": "อัตราชนะ (เสมอ ½)",
+  "wallet.noTieRate": "อัตราชนะ (ไม่รวมเสมอ)",
   "wallet.tcg": "โปเกมอนเทรดดิ้งการ์ดเกม",
   "wallet.pocket": "โปเกมอน พ็อกเก็ต",
   "wallet.finish": "อันดับดีที่สุด",

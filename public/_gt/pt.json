@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "% de pontos de partida",
-  "wallet.tieCredit": "Um empate vale ⅓ de uma vitória (TPCi).",
+  "wallet.tieRule": "Empates na taxa de vitórias",
+  "wallet.zero": "Contar como zero vitórias",
+  "wallet.ignore": "Ignorar empates",
+  "wallet.third": "Contar como ⅓ de vitória (TPCi)",
+  "wallet.half": "Contar como ½ vitória",
+  "wallet.halfRate": "Vitórias (½ por empate)",
+  "wallet.noTieRate": "Vitórias (sem empates)",
   "wallet.tcg": "Pokémon Estampas Ilustradas",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Melhor colocação",

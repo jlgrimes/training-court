@@ -81,3 +81,17 @@ test('TPCi match points credit ties without changing CP, record or individual ga
   expect(summarize([event('a', ['T'])], settings).winRate).toBe('33%');
   expect(summarize([], settings).winRate).toBe('—');
 });
+
+test.each([
+  ['zero', '50%'], ['ignore', '67%'], ['third', '58%'], ['half', '63%'],
+] as const)('tie rule %s overrides legacy scoring and preserves the record', (tieRule, winRate) => {
+  const events = [event('a', ['W'], ['W'], ['L'], ['T'])];
+  const settings = { tieRule, useMatchPoints: true };
+  expect(summarize(events, settings)).toMatchObject({ winRate, record: '2-1-1' });
+  expect(summarize(events, { ...settings, individual: true }).winRate).toBe('50%');
+});
+
+test('ignoring ties leaves an all-tie record without a percentage', () => {
+  expect(summarize([event('a', ['T'])], { tieRule: 'ignore' }))
+    .toMatchObject({ winRate: '—', record: '0-0-1' });
+});

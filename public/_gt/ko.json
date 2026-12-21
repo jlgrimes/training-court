@@ -1,6 +1,12 @@
 {
   "wallet.matchPointsPct": "매치 포인트 획득률",
-  "wallet.tieCredit": "무승부를 승리의 ⅓로 계산합니다(TPCi).",
+  "wallet.tieRule": "승률 계산 시 무승부 처리",
+  "wallet.zero": "0승으로 계산",
+  "wallet.ignore": "무승부 제외",
+  "wallet.third": "⅓승으로 계산 (TPCi)",
+  "wallet.half": "½승으로 계산",
+  "wallet.halfRate": "승률 (무승부 ½승)",
+  "wallet.noTieRate": "승률 (무승부 제외)",
   "wallet.tcg": "포켓몬 카드 게임",
   "wallet.pocket": "포켓몬 포켓",
   "wallet.finish": "최고 성적",
