@@ -1,4 +1,4 @@
-import { seasonFor, summarize, type SeasonEvent } from '../components/season-wallet/season';
+import { bestFinish, metricsFor, seasonFor, summarize, type SeasonEvent } from '../components/season-wallet/season';
 import { fetchSeason } from '../components/season-wallet/fetch-season';
 import { createClient } from '../utils/supabase/client';
 
@@ -9,7 +9,7 @@ const event = (id: string, ...results: string[][]): SeasonEvent => ({
 });
 
 test('the Pokémon season includes the start and last day and stops at today', async () => {
-  expect(await fetchSeason('me', 'pokemon-tcg', '2026-08-31')).toEqual([]);
+  expect(await fetchSeason('me', 'pokemon-tcg', '2026-08-31', 2027)).toEqual([]);
   expect(createClient).not.toHaveBeenCalled();
   expect(seasonFor('pokemon-tcg', '2026-09-01')).toEqual({
     start: '2026-09-01', end: '2027-08-30', through: '2026-09-01',
@@ -46,4 +46,26 @@ test.each(['pokemon-tcg', 'pokemon-pocket'] as const)('pages %s independently of
   expect(query.gte).toHaveBeenCalledWith('date_from', game === 'pokemon-tcg' ? '2026-09-01' : '2026-01-01');
   expect(query.lte).toHaveBeenCalledWith('date_from', '2026-12-19T23:59:59.999999Z');
   expect(query.range).toHaveBeenLastCalledWith(200, 399);
+});
+
+test('season presets roll forward, fixed years and custom dates stay pinned', () => {
+  expect(seasonFor('pokemon-tcg', '2027-09-01').end).toBe('2028-08-30');
+  expect(seasonFor('pokemon-tcg', '2027-09-01', 2026).start).toBe('2025-09-01');
+  expect(seasonFor('pokemon-pocket', '2027-09-01', 2026).end).toBe('2026-12-31');
+  expect(seasonFor('pokemon-tcg', '2026-10-10', { start: '2026-10-01', end: '2026-10-31' }))
+    .toEqual({ start: '2026-10-01', end: '2026-10-31', through: '2026-10-10' });
+});
+
+test('game mode counts each result and changes win rate without changing event awards', () => {
+  const data = [event('a', ['W','L','W'], ['T'], [])];
+  expect(summarize(data, {}).record).toBe('1-0-1');
+  expect(summarize(data, { individual: true, awards: { a: { points: 50 } } }))
+    .toMatchObject({ record: '2-1-1', winRate: '50%', points: 50, tournaments: 1 });
+});
+
+test('TPC uses the best saved placement and Pocket never offers CP', () => {
+  expect(bestFinish(['t16', 'dropped', 't8', 'no placement'].map(placement => ({ ...event(placement), placement })))).toBe('t8');
+  expect(bestFinish([event('a')])).toBeUndefined();
+  expect(metricsFor('pokemon-tcg', { circuit: 'tpc' })[0]).toBe('finish');
+  expect(metricsFor('pokemon-pocket', {})).not.toContain('cp');
 });

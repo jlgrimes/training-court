@@ -1,9 +1,9 @@
 import { createClient } from '../../utils/supabase/client';
 import type { GameId } from '@/lib/game-preferences';
-import { seasonFor, type SeasonEvent } from './season';
+import { seasonFor, type Period, type SeasonEvent } from './season';
 
-export async function fetchSeason(userId: string, game: GameId, today: string) {
-  const { start, through } = seasonFor(game, today);
+export async function fetchSeason(userId: string, game: GameId, today: string, period?: Period) {
+  const { start, through } = seasonFor(game, today, period);
   if (through < start) return [];
 
   const client = createClient();
@@ -16,8 +16,8 @@ export async function fetchSeason(userId: string, game: GameId, today: string) {
     const { data, error } = await client
       .from(pocket ? 'pocket_tournaments' : 'tournaments')
       .select(pocket
-        ? 'id,name,date_from,rounds:pocket_tournament_rounds(result)'
-        : 'id,name,date_from,rounds:"tournament rounds"(result)')
+        ? 'id,name,date_from,placement,rounds:pocket_tournament_rounds(result)'
+        : 'id,name,date_from,placement,rounds:"tournament rounds"(result)')
       .eq('user', userId)
       .eq('rounds.user', userId)
       .gte('date_from', start)

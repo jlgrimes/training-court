@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
-import { T } from 'gt-react';
+import { T, useGT, useLocale } from 'gt-react';
 import { ChevronDown, MoreHorizontal } from 'lucide-react';
 import useSWR from 'swr';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
-import { seasonFor, summarize, type CardSettings } from './season';
+import { useWalletLabels } from './labels';
+import { bestFinish, metricsFor, shown, seasonFor, summarize, type CardSettings } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -32,16 +33,29 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   const [settings, setSettings] = useState(() => readSettings(key));
   const [open, setOpen] = useState(false);
   const today = format(new Date(), 'yyyy-MM-dd');
-  const { start, end } = seasonFor(game, today);
+  const gt = useGT();
+  const locale = useLocale();
+  const { games, metrics, gamesPlayed, matches } = useWalletLabels();
+  const { start, end } = seasonFor(game, today, settings.period);
   const { data, error, mutate } = useSWR(
-    ['season', userId, game, today],
-    () => fetchSeason(userId, game, today),
+    ['season', userId, game, today, start, end],
+    () => fetchSeason(userId, game, today, settings.period),
   );
-  const label = GAME_OPTIONS.find(option => option.id === game)!.label;
+  const label = games[game];
   const isTcg = game === 'pokemon-tcg';
-  const stats = summarize(data ?? [], settings);
+  const stats = summarize(data ?? [], settings, locale);
+  const finish = bestFinish(data ?? []);
+  const values = {
+    ...stats,
+    cp: <>{stats.points.toLocaleString(locale)} <span className="text-xl sm:text-2xl">CP</span></>,
+    finish: finish === 'champion' ? gt('Champion', { $id: 'wallet.champion' })
+      : finish === 'finalist' ? gt('Finalist', { $id: 'wallet.finalist' })
+      : finish ? gt('Top {rank}', { rank: finish.slice(1), $id: 'wallet.top' }) : '—',
+  };
+  const [primary, ...secondary] = metricsFor(game, settings).filter(metric => shown(game, settings, metric));
+  const labels = { ...metrics, record: settings.individual ? gamesPlayed : matches };
   const theme = themes[game];
-  const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 
   return (
     <Card className={`relative h-full overflow-hidden rounded-2xl border-0 text-white shadow-md ${theme.color}`}>
@@ -56,8 +70,8 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
       <div className={`absolute inset-0 bg-gradient-to-r ${isTcg ? 'from-blue-950 via-blue-950/80' : 'from-emerald-950 via-emerald-950/80'} to-transparent`} />
       <CardContent className="relative flex h-full min-h-56 sm:min-h-[252px] flex-col justify-between gap-4 bg-gradient-to-t from-black/90 via-black/10 to-black/35 p-4 tabular-nums sm:px-7 sm:pb-6">
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="font-semibold sm:text-lg">{label}</h2>
+          <div className="min-w-0">
+            <h2 className="truncate font-semibold sm:text-lg">{label}</h2>
             <p className="mt-1 text-xs text-white/85">{dates.format(parseISO(start))} – {dates.format(parseISO(end))}</p>
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
@@ -68,7 +82,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
                 <span className="sr-only"><T id="wallet.edit">Edit card</T></span>
               </Button>
             </DialogTrigger>
-            {open && <CardEditor game={game} events={data} settings={settings} onSave={next => {
+            {open && <CardEditor game={game} today={today} userId={userId} settings={settings} onSave={next => {
               localStorage.setItem(key, JSON.stringify(next));
               setSettings(next);
               setOpen(false);
@@ -83,19 +97,17 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
           <Skeleton className="h-24 bg-white/10" />
         ) : (
           <>
-            <div>
-              <div className="text-4xl sm:text-5xl font-semibold tracking-tight">
-                {isTcg ? <>{stats.points} <span className="text-xl sm:text-2xl">CP</span></> : stats.winRate}
-              </div>
-              <div className="text-xs text-white/85">
-                {isTcg ? <T id="wallet.cp">Championship Points</T> : <T id="wallet.winRate">Win rate</T>}
-              </div>
-            </div>
-            <dl className="flex justify-between gap-2 sm:text-sm sm:[&_dd]:text-lg text-xs [&_dd]:mt-0.5 [&_dd]:text-base [&_dd]:font-semibold [&_dt]:text-white/80">
-              <div><dt><T id="wallet.record">Record</T></dt><dd>{stats.record}</dd></div>
-              <div><dt><T id="sidebar.tournaments">Tournaments</T></dt><dd>{stats.tournaments}</dd></div>
-              <div><dt><T id="wallet.prizes">Prize money</T></dt><dd>{stats.prizes}</dd></div>
-            </dl>
+            {primary && <div>
+              <div className="break-words text-4xl sm:text-5xl font-semibold tracking-tight">{values[primary]}</div>
+              <div className="text-xs text-white/90">{labels[primary]}</div>
+            </div>}
+            {secondary.length > 0 && (
+              <dl className={`gap-2 text-xs sm:text-sm [&_dd]:mt-0.5 [&_dd]:text-base sm:[&_dd]:text-lg [&_dd]:font-semibold [&_dt]:text-white/90 ${secondary.length === 4 ? 'grid grid-cols-2 sm:flex sm:justify-between' : 'flex flex-wrap justify-between'}`}>
+                {secondary.map(metric => <div key={metric} className="min-w-0 break-words">
+                  <dt>{labels[metric]}</dt><dd>{values[metric]}</dd>
+                </div>)}
+              </dl>
+            )}
           </>
         )}
       </CardContent>
@@ -107,7 +119,8 @@ const behind = 'translateY(-44px) perspective(1300px) rotateX(0deg) scaleX(0.96)
 const flat = 'translateY(0) perspective(1300px) rotateX(0deg) scaleX(1)';
 
 export function SeasonWallet({ userId, games }: { userId: string; games: GameId[] }) {
-  const cards = GAME_OPTIONS.filter(card => games.includes(card.id));
+  const { games: names } = useWalletLabels();
+  const cards = GAME_OPTIONS.filter(card => card.available && games.includes(card.id) && card.id in themes);
   const preference = 'season-front:' + userId;
   const [selected, setSelected] = useState(() => {
     try { return localStorage.getItem(preference); } catch { return null; }
@@ -168,7 +181,7 @@ export function SeasonWallet({ userId, games }: { userId: string; games: GameId[
       {next && (
         <Button
           variant="ghost"
-          aria-label={next.label}
+          aria-label={names[next.id]}
           className="absolute inset-x-[2%] top-0 z-10 h-11 justify-end rounded-t-2xl text-white hover:bg-white/10 hover:text-white"
           onClick={flip}
           onKeyDown={event => {
