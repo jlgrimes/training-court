@@ -1,8 +1,9 @@
 import { Stack } from 'expo-router';
 
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
+import { statsDeckLabel } from '@/features/stats/stats-view';
 import { t } from '@/i18n';
-import { archetypeLabel, useTheme } from '@/ui';
+import { useTheme } from '@/ui';
 
 // Static / route-param header options only: the header is complete on the first frame.
 export default function StatsLayout() {
@@ -13,7 +14,7 @@ export default function StatsLayout() {
       <Stack.Screen
         name="[deck]"
         options={({ route }) => ({
-          ...detailScreenOptions(archetypeLabel((route.params as { deck?: string } | undefined)?.deck)),
+          ...detailScreenOptions(statsDeckLabel((route.params as { deck?: string } | undefined)?.deck)),
         })}
       />
     </Stack>

@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "Impossibile creare l'immagine.",
   "mobile.account.signedInAs": "Accesso effettuato come {email}",
   "mobile.account.missingData": "Mancano dati che avevi salvato? Potrebbero essere su un'altra email.",
-  "mobile.account.useDifferentEmail": "Accedi con un'altra email"
+  "mobile.account.useDifferentEmail": "Accedi con un'altra email",
+  "mobile.stats.noDeck": "Nessun mazzo impostato",
+  "mobile.stats.noDeckHint": "Partite di tornei o registri in cui non hai scelto un mazzo. Imposta il mazzo nel torneo per spostarle."
 }

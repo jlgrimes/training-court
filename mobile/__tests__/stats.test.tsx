@@ -19,7 +19,8 @@ import {
 import { screen, within } from '@testing-library/react-native';
 
 import { demoSource } from '@/data/demo-source';
-import { NO_DECK_PARAM, statsFilter } from '@/features/stats/stats-view';
+import { NO_DECK_PARAM, statsDeckLabel, statsFilter } from '@/features/stats/stats-view';
+import { setLocaleForTests } from '@/i18n';
 import { archetypeLabel } from '@/ui';
 
 import { renderApp, USER } from '../test/app';
@@ -52,7 +53,7 @@ function seed() {
   ]);
 }
 
-const deckRow = (deck: string) => screen.findByLabelText(new RegExp('^' + archetypeLabel(deck) + ', record '));
+const deckRow = (deck: string) => screen.findByLabelText(new RegExp('^' + statsDeckLabel(deck) + ', record '));
 
 describe('matchup math (website Matchups.utils)', () => {
   test('win rate counts a tie as a third of a win; record drops ties only when there are none', () => {
@@ -173,21 +174,50 @@ describe('Stats tab', () => {
     expect(screen.getByText('Opponent decks')).toBeTruthy();
   });
 
-  test('rounds of a tournament with no deck set show as Unknown deck and open like any deck (feedback 973)', async () => {
-    // Anonymized shape of a reporter's event: rounds entered, deck never picked.
+  test('rounds of a tournament with no deck set show as "No deck set" and open like any deck (feedback 973)', async () => {
+    // Anonymized shape of a reporter's event: rounds entered, deck never picked, one opponent deck unset.
     fake.seed('tournaments', [{ id: 't-2', user: USER.id, name: 'Local', date_from: '2026-10-17', date_to: '2026-10-17', category: 'local', placement: null, format: tournamentFormats[0], notes: null, deck: null }]);
     fake.seed('tournament rounds', [
       { id: 'r-1', tournament: 't-2', user: USER.id, round_num: 1, result: ['W', 'W'], deck: 'gardevoir', turn_orders: ['1', '2'], match_end_reason: null },
       { id: 'r-2', tournament: 't-2', user: USER.id, round_num: 2, result: ['L', 'W', 'L'], deck: 'dragapult', turn_orders: ['2', '1', '2'], match_end_reason: null },
+      { id: 'r-3', tournament: 't-2', user: USER.id, round_num: 3, result: ['W'], deck: null, turn_orders: ['1'], match_end_reason: null },
     ]);
     await renderApp('/stats');
-    expect((await deckRow('')).props.accessibilityLabel).toBe(archetypeLabel('') + ', record 3-2, 60.00%, Favorable, 1st 100.00% · 2nd 33.33%');
+    const row = await deckRow('');
+    expect(row.props.accessibilityLabel).toBe('No deck set, record 4-2, 66.67%, Favorable, 1st 100.00% · 2nd 33.33%');
+    expect(within(row).getByText('No deck set')).toBeTruthy();
+    expect(screen.queryByText(archetypeLabel(''))).toBeNull(); // no longer "Unknown deck"
     expect(screen.queryByText('No stats yet')).toBeNull();
-    await press(await deckRow(''));
+    await press(row);
     await waitForRoute('/stats/[deck]');
     expect(nav.top.params.deck).toBe(NO_DECK_PARAM);
+    // Title + the opponent row whose deck was never set; the hint says what the bucket is and how to empty it.
+    expect(screen.getAllByText('No deck set')).toHaveLength(2);
+    expect(screen.getByText("Games from tournaments or logs where you didn't pick a deck. Set the deck on the tournament to move them.")).toBeTruthy();
+    expect((await deckRow('')).props.accessibilityLabel).toMatch(/^No deck set, record 1-0/);
     expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 2-0/);
     expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 1-2/);
+  });
+
+  test('a real deck detail has no "No deck set" hint', async () => {
+    seed();
+    await renderApp('/stats');
+    await press(await deckRow('dragapult'));
+    await waitForRoute('/stats/[deck]');
+    await deckRow('gardevoir');
+    expect(screen.queryByText(/didn't pick a deck/)).toBeNull();
+  });
+
+  test('deck screen title: the no-deck route param reads "No deck set", translated', () => {
+    expect(statsDeckLabel(NO_DECK_PARAM)).toBe('No deck set');
+    expect(statsDeckLabel('')).toBe('No deck set');
+    expect(statsDeckLabel('dragapult')).toBe(archetypeLabel('dragapult'));
+    setLocaleForTests('de');
+    try {
+      expect(statsDeckLabel(NO_DECK_PARAM)).toBe('Kein Deck festgelegt');
+    } finally {
+      setLocaleForTests('en');
+    }
   });
 
   test('empty history explains how to get stats', async () => {

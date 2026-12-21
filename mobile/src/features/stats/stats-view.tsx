@@ -25,6 +25,7 @@ import { t } from '@/i18n';
 import { dayLabel } from '@/lib/dates';
 import {
   archetypeLabel,
+  archetypeParts,
   Card,
   ChoicePicker,
   DeckSprites,
@@ -137,7 +138,7 @@ export function favorabilityLabel(result: ResultTriple) {
 /** One deck's line in the matchups table: sprites, name, last played, record, win rate (+1st/2nd). */
 export function MatchupRow({ deck, result, onPress, last }: { deck: string; result: MatchupResult; onPress?: () => void; last?: boolean }) {
   const { colors } = useTheme();
-  const name = archetypeLabel(deck);
+  const name = statsDeckLabel(deck);
   const firstSecond = t('mobile.stats.firstSecond', '1st {first} · 2nd {second}', { first: pct(result.goingFirst), second: pct(result.goingSecond) });
   const label = [name, t('mobile.stats.recordA11y', 'record {record}', { record: matchupRecord(result.total) }), pct(result.total), favorabilityLabel(result.total), firstSecond].filter(Boolean).join(', ');
   const body = (
@@ -273,6 +274,15 @@ const sorted = (entries: [string, MatchupResult][], by: MatchupsSortBy) => entri
  */
 export const NO_DECK_PARAM = '~';
 
+/** True for the games-with-no-deck bucket (deck '', or its route param). */
+export const isNoDeck = (deck: string | null | undefined) => deck === NO_DECK_PARAM || archetypeParts(deck).length === 0;
+
+/**
+ * Name of a Stats deck (or deck route param). The no-deck bucket reads "No deck set" on both sides of
+ * a matchup, so it never looks like a real archetype; the '?' sprite stays.
+ */
+export const statsDeckLabel = (deck: string | null | undefined) => (isNoDeck(deck) ? t('mobile.stats.noDeck', 'No deck set') : archetypeLabel(deck));
+
 export const openDeckStats = (deck: string) => router.push({ pathname: '/stats/[deck]', params: { deck: deck || NO_DECK_PARAM } });
 
 /** The Stats tab (website /ptcg/stats "Matchups"): filters, overall numbers, one row per deck. */
@@ -318,8 +328,13 @@ export function DeckStatsContent({ deck: param }: { deck: string }) {
       <View style={styles.hero}>
         <DeckSprites archetype={deck} size={size.sprite.lg} />
         <Text variant="title2" align="center">
-          {archetypeLabel(deck)}
+          {statsDeckLabel(deck)}
         </Text>
+        {isNoDeck(deck) ? (
+          <Text variant="footnote" tone="secondary" align="center" style={styles.hint}>
+            {t('mobile.stats.noDeckHint', "Games from tournaments or logs where you didn't pick a deck. Set the deck on the tournament to move them.")}
+          </Text>
+        ) : null}
       </View>
       {opps.length === 0 ? (
         <Text variant="subhead" tone="secondary" style={styles.none}>
@@ -358,4 +373,5 @@ const styles = StyleSheet.create({
   guide: { gap: space.xxs, paddingHorizontal: space.xs, paddingTop: space.md },
   none: { paddingVertical: space.lg, paddingHorizontal: space.xs },
   hero: { alignItems: 'center', gap: space.sm, paddingVertical: space.md },
+  hint: { paddingHorizontal: space.lg },
 });

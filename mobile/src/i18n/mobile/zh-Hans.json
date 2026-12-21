@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "无法生成图片。",
   "mobile.account.signedInAs": "已登录为 {email}",
   "mobile.account.missingData": "找不到之前保存的数据？它们可能保存在另一个邮箱的账号下。",
-  "mobile.account.useDifferentEmail": "使用其他邮箱登录"
+  "mobile.account.useDifferentEmail": "使用其他邮箱登录",
+  "mobile.stats.noDeck": "未设置卡组",
+  "mobile.stats.noDeckHint": "来自未选择卡组的比赛或对战记录的对局。在比赛中设置卡组即可将其移出。"
 }

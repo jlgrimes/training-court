@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "Das Bild konnte nicht erstellt werden.",
   "mobile.account.signedInAs": "Angemeldet als {email}",
   "mobile.account.missingData": "Fehlen Daten, die du gespeichert hast? Sie könnten unter einer anderen E-Mail-Adresse gespeichert sein.",
-  "mobile.account.useDifferentEmail": "Mit anderer E-Mail anmelden"
+  "mobile.account.useDifferentEmail": "Mit anderer E-Mail anmelden",
+  "mobile.stats.noDeck": "Kein Deck festgelegt",
+  "mobile.stats.noDeckHint": "Spiele aus Turnieren oder Kampfprotokollen, bei denen du kein Deck ausgewählt hast. Lege das Deck im Turnier fest, um sie zu verschieben."
 }

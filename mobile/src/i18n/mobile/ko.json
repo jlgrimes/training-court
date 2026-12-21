@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "이미지를 만들지 못했습니다.",
   "mobile.account.signedInAs": "{email}(으)로 로그인됨",
   "mobile.account.missingData": "저장한 데이터가 보이지 않나요? 다른 이메일 계정에 저장되어 있을 수 있습니다.",
-  "mobile.account.useDifferentEmail": "다른 이메일로 로그인"
+  "mobile.account.useDifferentEmail": "다른 이메일로 로그인",
+  "mobile.stats.noDeck": "덱 미설정",
+  "mobile.stats.noDeckHint": "덱을 선택하지 않은 대회나 로그의 게임입니다. 대회에서 덱을 설정하면 이동됩니다."
 }

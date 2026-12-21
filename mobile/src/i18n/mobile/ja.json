@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "画像を作成できませんでした。",
   "mobile.account.signedInAs": "{email} でサインイン中",
   "mobile.account.missingData": "保存したデータが見つかりませんか？別のメールアドレスに保存されている可能性があります。",
-  "mobile.account.useDifferentEmail": "別のメールアドレスでサインイン"
+  "mobile.account.useDifferentEmail": "別のメールアドレスでサインイン",
+  "mobile.stats.noDeck": "デッキ未設定",
+  "mobile.stats.noDeckHint": "デッキを選んでいない大会やログの対戦です。大会でデッキを設定すると移動します。"
 }

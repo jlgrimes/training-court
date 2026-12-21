@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "No se pudo crear la imagen.",
   "mobile.account.signedInAs": "Sesión iniciada como {email}",
   "mobile.account.missingData": "¿Faltan datos que guardaste antes? Puede que estén en otra cuenta de correo.",
-  "mobile.account.useDifferentEmail": "Iniciar sesión con otro correo"
+  "mobile.account.useDifferentEmail": "Iniciar sesión con otro correo",
+  "mobile.stats.noDeck": "Sin mazo asignado",
+  "mobile.stats.noDeckHint": "Partidas de torneos o registros en los que no elegiste un mazo. Asigna el mazo en el torneo para moverlas."
 }

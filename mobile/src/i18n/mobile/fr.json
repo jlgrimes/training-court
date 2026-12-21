@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "Impossible de créer l'image.",
   "mobile.account.signedInAs": "Connecté en tant que {email}",
   "mobile.account.missingData": "Des données enregistrées sont introuvables ? Elles sont peut-être sur une autre adresse e-mail.",
-  "mobile.account.useDifferentEmail": "Se connecter avec une autre adresse e-mail"
+  "mobile.account.useDifferentEmail": "Se connecter avec une autre adresse e-mail",
+  "mobile.stats.noDeck": "Aucun deck défini",
+  "mobile.stats.noDeckHint": "Parties de tournois ou de journaux pour lesquelles vous n'avez pas choisi de deck. Définissez le deck du tournoi pour les déplacer."
 }

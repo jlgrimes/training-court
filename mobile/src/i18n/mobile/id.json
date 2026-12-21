@@ -175,5 +175,7 @@
   "mobile.tournaments.shareFailed": "Gambar tidak dapat dibuat.",
   "mobile.account.signedInAs": "Masuk sebagai {email}",
   "mobile.account.missingData": "Data yang pernah Anda simpan tidak ada? Mungkin tersimpan di email lain.",
-  "mobile.account.useDifferentEmail": "Masuk dengan email lain"
+  "mobile.account.useDifferentEmail": "Masuk dengan email lain",
+  "mobile.stats.noDeck": "Dek belum diatur",
+  "mobile.stats.noDeckHint": "Game dari turnamen atau log yang deknya belum Anda pilih. Atur dek di turnamen untuk memindahkannya."
 }
