@@ -2,6 +2,7 @@ import { BattleLog } from "@/components/battle-logs/utils/battle-log.types";
 import { Database } from "@/database.types";
 import { format, parseISO } from "date-fns";
 import { DateRange } from "react-day-picker";
+import { collapseExactDuplicateRounds, RoundCopyFields } from "@/lib/tournament-round-duplicates";
 
 export const getRecordObj = (rounds: { result: string[] }[]) => {
   const record = {
@@ -65,8 +66,9 @@ export const displayTournamentDateRange = (range: DateRange) => {
   return `${format(fromDate, "LLLL d")}-${format(toDate, "LLLL d, yyyy")}`;
 }
 
-export const getTournamentRoundsFromUserRounds = (allRounds: Database['public']['Tables']['tournament rounds']['Row'][], tournament: Database['public']['Tables']['tournaments']['Row']) => {
-  return allRounds.filter((round) => round.tournament === tournament.id);
+/** One tournament's rounds, without exact copies of a round saved twice (they would count twice in the record). */
+export const getTournamentRoundsFromUserRounds = <R extends RoundCopyFields>(allRounds: R[], tournament: { id: string }) => {
+  return collapseExactDuplicateRounds(allRounds.filter((round) => round.tournament === tournament.id));
 }
 
 export function toUtcNoon(date: Date | null | undefined): Date | null {

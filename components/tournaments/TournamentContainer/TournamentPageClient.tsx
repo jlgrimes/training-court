@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useRecoilValue } from 'recoil';
 import useSWR from 'swr';
@@ -19,6 +19,7 @@ import {
   POCKET_TOURNAMENT_COLUMNS,
   TOURNAMENT_COLUMNS,
 } from '@/lib/tournament-decks';
+import { collapseExactDuplicateRounds } from '@/lib/tournament-round-duplicates';
 
 type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
@@ -52,6 +53,12 @@ export function TournamentPageClient({
   const router = useRouter();
   const tables = TABLES[game];
   const config = game === 'pocket' ? POCKET_TOURNAMENT_CONFIG : PTCG_TOURNAMENT_CONFIG;
+  // Exact copies of a round (saved twice before rounds were unique) stay out of the page's round
+  // cache, so the list, the record and the next round number count each round once.
+  const visibleInitialRounds = useMemo(
+    () => (initialRounds === undefined ? undefined : collapseExactDuplicateRounds(initialRounds)),
+    [initialRounds]
+  );
 
   const { data: tournament, isLoading: tournamentLoading } = useSWR(
     [tables.tournaments, tournamentId],
@@ -84,10 +91,10 @@ export function TournamentPageClient({
         .select('*')
         .eq('tournament', tournamentId)
         .order('round_num', { ascending: true });
-      return ((data ?? []) as RoundRow[]);
+      return collapseExactDuplicateRounds((data ?? []) as RoundRow[]);
     },
-    initialRounds !== undefined
-      ? { ...HISTORICAL_SWR_OPTIONS, fallbackData: initialRounds, revalidateOnMount: false }
+    visibleInitialRounds !== undefined
+      ? { ...HISTORICAL_SWR_OPTIONS, fallbackData: visibleInitialRounds, revalidateOnMount: false }
       : HISTORICAL_SWR_OPTIONS
   );
 
@@ -95,8 +102,8 @@ export function TournamentPageClient({
   // When the page remounts from an older server payload (back button, router cache), the cached
   // list wins over that payload, so "Add round" never offers a number that is already saved.
   const setRounds = useCallback((update: (current: RoundRow[]) => RoundRow[]) => {
-    void mutateRounds(current => update(current ?? initialRounds ?? []), { revalidate: false });
-  }, [mutateRounds, initialRounds]);
+    void mutateRounds(current => collapseExactDuplicateRounds(update(current ?? visibleInitialRounds ?? [])), { revalidate: false });
+  }, [mutateRounds, visibleInitialRounds]);
 
   useEffect(() => {
     if (!tournamentLoading && tournament === null) {

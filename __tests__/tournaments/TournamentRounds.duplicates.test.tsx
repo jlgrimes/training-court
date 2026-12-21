@@ -8,6 +8,7 @@ import { TournamentPageClient } from '../../components/tournaments/TournamentCon
 import TournamentRoundEdit from '../../components/tournaments/AddTournamentRound/TournamentRoundEdit';
 import { userAtom } from '../../app/recoil/atoms/user';
 import { Database } from '../../database.types';
+import { ROUND_COPY_COLUMNS } from '../../lib/tournament-round-duplicates';
 
 type Round = Database['public']['Tables']['tournament rounds']['Row'];
 type Tournament = Database['public']['Tables']['tournaments']['Row'];
@@ -163,12 +164,16 @@ describe('TournamentRoundEdit', () => {
     await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: 'Yes, delete' })); });
 
     await waitFor(() => expect(onDeleted).toHaveBeenCalledWith('dupe-5'));
-    expect(calls).toEqual([{ table: 'tournament rounds', ops: [['delete', []], ['eq', ['id', 'dupe-5']], ['eq', ['tournament', tournament.id]]] }]);
+    expect(calls).toEqual([
+      { table: 'tournament rounds', ops: [['select', [ROUND_COPY_COLUMNS]], ['eq', ['tournament', tournament.id]], ['eq', ['round_num', 5]], ['returns', []]] },
+      { table: 'tournament rounds', ops: [['delete', []], ['in', ['id', ['dupe-5']]], ['eq', ['tournament', tournament.id]]] },
+    ]);
     expect(baseProps.setEditing).toHaveBeenCalledWith(false);
   });
 
   it('keeps the round and explains when the delete fails', async () => {
     const onDeleted = jest.fn();
+    responses.push({ data: [round(5)], error: null });
     responses.push({ data: null, error: { message: 'permission denied' } });
     render(<TournamentRoundEdit {...baseProps} editedRoundNumber={5} existingRound={round(5)} onDeleted={onDeleted} />);
 
@@ -202,5 +207,91 @@ describe('TournamentRoundEdit', () => {
     expect(calls[1].ops.map(([op]) => op)).toEqual(['select', 'eq', 'order', 'returns']);
     expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ title: 'Round already saved' }));
     expect(baseProps.updateClientRounds).not.toHaveBeenCalled();
+  });
+});
+
+describe('exact copies of a round saved twice', () => {
+  // A real production tournament (ids and times anonymized): rounds 1, 2 and 4 were saved again
+  // about 4.5 minutes later; round 3 was saved again with a more specific opponent deck; round 5 is a bye.
+  const at = (seconds: number) => new Date(Date.UTC(2026, 10, 14, 15, 0, seconds)).toISOString();
+  const saved = (id: string, n: number, result: string[], deck: string | null, turns: string[], seconds: number, reason: string | null = null) =>
+    round(n, { id, result, deck, turn_orders: turns, created_at: at(seconds), match_end_reason: reason });
+  const prodPattern = [
+    saved('r1', 1, ['W', 'W'], 'zoroark', ['2', '2'], 0),
+    saved('r1-copy', 1, ['W', 'W'], 'zoroark', ['2', '2'], 273),
+    saved('r2', 2, ['L', 'W', 'W'], 'lopunny-mega,dudunsparce', ['2', '1', '2'], 74),
+    saved('r2-copy', 2, ['L', 'W', 'W'], 'lopunny-mega,dudunsparce', ['2', '1', '2'], 345),
+    saved('r3', 3, ['L', 'W', 'W'], 'raging-bolt,ogerpon', ['2', '1', '2'], 163),
+    saved('r3-other-deck', 3, ['L', 'W', 'W'], 'raging-bolt,ogerpon-wellspring', ['2', '1', '2'], 370),
+    saved('r4', 4, ['L', 'W', 'L'], 'slowbro,kangaskhan-mega', ['2', '1', '2'], 223),
+    saved('r4-copy', 4, ['L', 'W', 'L'], 'slowbro,kangaskhan-mega', ['2', '1', '2'], 392),
+    saved('r5', 5, [], null, [], 468, 'Bye'),
+  ];
+  const renderPage = () => render(
+    <SWRConfig value={{ provider: () => new Map() }}>
+      <RecoilRoot initializeState={({ set }) => set(userAtom, OWNER)}>
+        <TournamentPageClient tournamentId={tournament.id} initialTournament={tournament} initialRounds={prodPattern} />
+      </RecoilRoot>
+    </SWRConfig>
+  );
+  const shownRounds = () => screen.getAllByTestId('round').map(item => item.textContent?.match(/^\d+/)?.[0]);
+  const editProps = { editing: true, setEditing: jest.fn(), tournamentId: tournament.id, userId: OWNER.id, updateClientRounds: jest.fn() };
+
+  it('the page lists each round once and the record counts it once; the same-number round with another deck stays', async () => {
+    renderPage();
+    expect(await screen.findByText('Add round 6')).toBeTruthy();
+    expect(shownRounds()).toEqual(['1', '2', '3', '3', '4', '5']);
+    expect(screen.getByText('4-1-1')).toBeTruthy(); // 6-2-1 with the copies
+    expect(calls).toHaveLength(0);
+  });
+
+  it('a deleted round does not come back as its hidden copy', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByText('delete 1'));
+    expect(shownRounds()).toEqual(['2', '3', '3', '4', '5']);
+    expect(screen.getByText('3-1-1')).toBeTruthy();
+  });
+
+  it('deleting a round deletes its hidden copies too', async () => {
+    const onDeleted = jest.fn();
+    responses.push({ data: prodPattern.filter(r => r.round_num === 1), error: null });
+    render(<TournamentRoundEdit {...editProps} editedRoundNumber={1} existingRound={prodPattern[0]} onDeleted={onDeleted} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete round' }));
+    await act(async () => { fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yes, delete' })); });
+
+    await waitFor(() => expect(onDeleted).toHaveBeenCalledWith('r1'));
+    expect(calls[1].ops).toEqual([['delete', []], ['in', ['id', ['r1', 'r1-copy']]], ['eq', ['tournament', tournament.id]]]);
+  });
+
+  it('editing a round updates its hidden copies too, so none reappears with the old result', async () => {
+    const updateClientRounds = jest.fn();
+    responses.push({ data: prodPattern.filter(r => r.round_num === 1), error: null });
+    responses.push({ data: [{ ...prodPattern[1], result: ['W'] }, { ...prodPattern[0], result: ['W'] }], error: null });
+    render(<TournamentRoundEdit {...editProps} updateClientRounds={updateClientRounds} editedRoundNumber={1} existingRound={prodPattern[0]} />);
+
+    fireEvent.click(screen.getByText('won'));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Update round' })); });
+
+    await waitFor(() => expect(updateClientRounds).toHaveBeenCalledWith(expect.objectContaining({ id: 'r1', result: ['W'] })));
+    expect(calls[1].ops).toEqual([
+      ['update', [{ result: ['W'], deck: 'zoroark', match_end_reason: null, turn_orders: ['2', '2'] }]],
+      ['in', ['id', ['r1', 'r1-copy']]],
+      ['eq', ['tournament', tournament.id]],
+      ['select', []],
+      ['returns', []],
+    ]);
+  });
+
+  it('a round with a different deck under the same number is edited on its own', async () => {
+    responses.push({ data: prodPattern.filter(r => r.round_num === 3), error: null });
+    responses.push({ data: [{ ...prodPattern[5], result: ['W'] }], error: null });
+    render(<TournamentRoundEdit {...editProps} editedRoundNumber={3} existingRound={prodPattern[5]} />);
+
+    fireEvent.click(screen.getByText('won'));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Update round' })); });
+
+    await waitFor(() => expect(editProps.updateClientRounds).toHaveBeenCalled());
+    expect(calls[1].ops[1]).toEqual(['in', ['id', ['r3-other-deck']]]);
   });
 });

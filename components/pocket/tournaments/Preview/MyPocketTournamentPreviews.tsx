@@ -14,6 +14,7 @@ import { usePocketTournamentRounds } from "@/hooks/pocket/tournaments/usePocketT
 import type { PocketTournament, PocketTournamentRound } from "@/lib/server/home-data";
 import { Button } from "@/components/ui/button";
 import { T } from "gt-react";
+import { getTournamentRoundsFromUserRounds } from "@/components/tournaments/utils/tournaments.utils";
 import { AccountHint, TournamentListLoadError } from "@/components/tournaments/Preview/TournamentListStatus";
 
 const TOURNAMENT_PAGE_SIZE = 25;
@@ -157,7 +158,7 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
                   isOwner
                   key={tournament.id}
                   tournament={tournament}
-                  rounds={rounds.filter((round) => round.tournament === tournament.id)}
+                  rounds={getTournamentRoundsFromUserRounds(rounds, tournament)}
                   hatType={tournament.hat_type}
                 />
               ) : null
@@ -172,7 +173,7 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
                   isOwner
                   key={tournament.id}
                   tournament={tournament}
-                  rounds={rounds.filter((round) => round.tournament === tournament.id)}
+                  rounds={getTournamentRoundsFromUserRounds(rounds, tournament)}
                   hatType={tournament.hat_type}
                   />
                 ) : null
