@@ -121,4 +121,46 @@ describe('POST /api/ptcg/cards/import', () => {
       expect.objectContaining({ name: 'Fire Energy', qty: 12 }),
     ]));
   });
+
+  it('imports PTCG Live and Limitless basic Energy lines, including SVE printings the catalog lacks', async () => {
+    const energy = (name: string, setCode: string, number: string, releaseDate: string, energyKind?: 'Basic') => ({
+      ...makeCatalogCard(name, setCode, number, 'Energy'),
+      id: `${setCode}-${number}`,
+      metadata: { ...makeCatalogCard(name, setCode, number, 'Energy').metadata, setReleaseDate: releaseDate, energyKind },
+    });
+    (getAllDeckbuilderCards as jest.Mock).mockResolvedValue([
+      energy('Darkness Energy', 'CRZ', '158', '2023-01-20', 'Basic'),
+      energy('Darkness Energy', 'RS', '93', '2003-07-01'), // old special Energy with a basic name
+      energy('Basic Darkness Energy', 'MEG', '997', '2025-09-26', 'Basic'),
+      energy('Basic Psychic Energy', 'MEG', '995', '2025-09-26', 'Basic'),
+      energy('Basic {G} Energy', 'PAL', '278', '2023-06-09', 'Basic'),
+      energy('Basic Grass Energy', 'MEG', '991', '2025-09-26', 'Basic'),
+      makeCatalogCard('Radiant Charizard', 'CRZ', 'TG05', 'Pokemon'),
+    ]);
+
+    const response = await POST({
+      json: async () => ({
+        decklist: [
+          'Pokémon: 1',
+          '1 Radiant Charizard CRZ TG05',
+          'Energy: 22',
+          '9 Basic {D} Energy SVE 7',
+          '5 Basic {P} Energy MEE 5',
+          '4 Basic {G} Energy SVE 1',
+          '3 Darkness Energy CRZ 158',
+          'Total Cards: 23',
+        ].join('\n'),
+      }),
+    } as Request);
+    const payload = await response.json();
+
+    expect(payload.unresolved).toEqual([]);
+    expect(payload.entries.map((entry: { id: string; qty: number }) => [entry.id, entry.qty])).toEqual([
+      ['CRZ-TG05-radiant-charizard', 1],
+      ['MEG-997', 9],
+      ['MEG-995', 5],
+      ['MEG-991', 4],
+      ['CRZ-158', 3],
+    ]);
+  });
 });

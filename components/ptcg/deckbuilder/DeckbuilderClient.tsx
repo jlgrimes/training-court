@@ -23,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useToast } from '@/components/ui/use-toast';
 import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
+import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
 import { MAX_SAVED_DECKLISTS } from './deckbuilder.constants';
 import { T, useGT } from 'gt-react';
 
@@ -450,8 +451,10 @@ const sortDeckEntriesForExport = (entries: DeckEntry[]): DeckEntry[] => {
 };
 
 const formatDecklistLine = (entry: DeckEntry): string => {
-  const setCode = (entry.metadata?.setCode ?? entry.metadata?.setId ?? '').toUpperCase();
-  const number = entry.metadata?.number ?? entry.localId ?? '';
+  const { setCode, number } = toPtcgLivePrinting(
+    (entry.metadata?.setCode ?? entry.metadata?.setId ?? '').toUpperCase(),
+    entry.metadata?.number ?? entry.localId ?? ''
+  );
   const cardName = formatDecklistName(entry.name);
   return `${entry.qty} ${cardName}${setCode && number ? ` ${setCode} ${number}` : ''}`;
 };

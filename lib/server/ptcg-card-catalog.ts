@@ -1,8 +1,9 @@
+import { normalizeCardNameForLookup } from '@/lib/ptcg/card-name';
 import { parseCardMoves, type CardMove } from '@/lib/ptcg/card-printing';
 
 const CARD_DATA_SOURCE_URL = 'https://dillonzer.github.io/data/cards.json';
 const CATALOG_TTL_MS = 30 * 60 * 1000;
-const CATALOG_CACHE_VERSION = 4;
+const CATALOG_CACHE_VERSION = 5;
 
 type JsonObject = Record<string, unknown>;
 
@@ -167,6 +168,11 @@ const parseCardCategory = (card: JsonObject): string => {
     return 'Energy';
   }
 
+  // Some new special Energy (e.g. Bubbly {W} Energy) ship without a type at all.
+  if (!type && /\benergy$/i.test(toString(card.name) ?? '')) {
+    return 'Energy';
+  }
+
   return 'Unknown';
 };
 
@@ -187,6 +193,8 @@ const parseCardSubtypes = (card: JsonObject): string[] => {
   }).filter(Boolean);
 };
 
+const BASIC_ENERGY_NAME = /^basic (grass|fire|water|lightning|psychic|fighting|darkness|metal|fairy) energy$/;
+
 const parseEnergyKind = (card: JsonObject): 'Basic' | 'Special' | undefined => {
   if (parseCardCategory(card).toLowerCase() !== 'energy') {
     return undefined;
@@ -196,6 +204,19 @@ const parseEnergyKind = (card: JsonObject): 'Basic' | 'Special' | undefined => {
     return 'Basic';
   }
   if (subtypes.includes('special')) {
+    return 'Special';
+  }
+  if (subtypes.length > 0) {
+    return undefined;
+  }
+
+  // Untyped "Energy" entries: "Basic Psychic Energy" is basic; any other "... Energy"
+  // name that is not a plain basic type (e.g. Bubbly {W} Energy) is special.
+  const name = toString(card.name) ?? '';
+  if (/^basic\s/i.test(name)) {
+    return 'Basic';
+  }
+  if (/\benergy$/i.test(name) && !BASIC_ENERGY_NAME.test(normalizeCardNameForLookup(name))) {
     return 'Special';
   }
   return undefined;
