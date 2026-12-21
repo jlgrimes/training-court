@@ -355,5 +355,10 @@
   "patreonBanner.link": "PatreonでTraining Courtを支援する",
   "patreonBanner.dismiss": "Patreonのお知らせを閉じる",
   "auth.resetEmailCooldown": "約{seconds}秒待ってからもう一度お試しください。リセットメールはすでに送信されている可能性があります。受信トレイと迷惑メールフォルダをご確認ください。",
-  "auth.resetEmailRateLimited": "現在、リセットのリクエストが多すぎます。しばらくしてからもう一度お試しください。"
+  "auth.resetEmailRateLimited": "現在、リセットのリクエストが多すぎます。しばらくしてからもう一度お試しください。",
+  "tournaments.loadError": "トーナメントを読み込めませんでした。データは削除されていません。接続を確認してもう一度お試しください。",
+  "common.retry": "再試行",
+  "account.signedInAs": "{email} でサインイン中",
+  "account.missingData": "保存したデータが見つかりませんか？別のメールアドレスに保存されている可能性があります。",
+  "account.useDifferentEmail": "別のメールアドレスでサインイン"
 }

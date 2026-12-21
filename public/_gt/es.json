@@ -355,5 +355,10 @@
   "patreonBanner.link": "Apoya a Training Court en Patreon",
   "patreonBanner.dismiss": "Cerrar el aviso de Patreon",
   "auth.resetEmailCooldown": "Espera unos {seconds} segundos antes de volver a intentarlo. Es posible que ya se haya enviado un correo de restablecimiento; revisa tu bandeja de entrada y la carpeta de spam.",
-  "auth.resetEmailRateLimited": "Demasiadas solicitudes de restablecimiento en este momento. Inténtalo de nuevo más tarde."
+  "auth.resetEmailRateLimited": "Demasiadas solicitudes de restablecimiento en este momento. Inténtalo de nuevo más tarde.",
+  "tournaments.loadError": "No se pudieron cargar tus torneos. No se ha borrado nada: revisa tu conexión e inténtalo de nuevo.",
+  "common.retry": "Reintentar",
+  "account.signedInAs": "Sesión iniciada como {email}",
+  "account.missingData": "¿Faltan datos que guardaste antes? Puede que estén en otra cuenta de correo.",
+  "account.useDifferentEmail": "Iniciar sesión con otro correo"
 }

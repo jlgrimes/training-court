@@ -355,5 +355,10 @@
   "patreonBanner.link": "Apoie o Training Court no Patreon",
   "patreonBanner.dismiss": "Fechar o aviso do Patreon",
   "auth.resetEmailCooldown": "Aguarde cerca de {seconds} segundos antes de tentar novamente. Um e-mail de redefinição pode já estar a caminho; verifique sua caixa de entrada e a pasta de spam.",
-  "auth.resetEmailRateLimited": "Muitas solicitações de redefinição no momento. Tente novamente mais tarde."
+  "auth.resetEmailRateLimited": "Muitas solicitações de redefinição no momento. Tente novamente mais tarde.",
+  "tournaments.loadError": "Não foi possível carregar seus torneios. Nada foi excluído: verifique sua conexão e tente novamente.",
+  "common.retry": "Tentar novamente",
+  "account.signedInAs": "Conectado como {email}",
+  "account.missingData": "Faltam dados que você salvou? Eles podem estar em outro e-mail.",
+  "account.useDifferentEmail": "Entrar com outro e-mail"
 }
