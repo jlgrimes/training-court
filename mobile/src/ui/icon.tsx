@@ -1,44 +1,54 @@
-import { Image } from 'expo-image';
-import type { ColorValue, ImageSourcePropType, ImageStyle, StyleProp } from 'react-native';
+import { Text, type ColorValue, type ImageSourcePropType, type StyleProp, type TextStyle } from 'react-native';
 
-import { ICON_SIZES, icons, type IconName } from './icons.generated';
-import { size as sizes, useTheme } from './theme';
+import { iconGlyphs, type IconName } from './icon-glyphs.generated';
+import { iconImages, type IconImageName } from './icons.generated';
+import { fonts, size as sizes, useTheme } from './theme';
 
 export type { IconName };
 
 export type IconProps = {
   /** Lucide icon name, the same set trainingcourt.app uses. */
   name: IconName;
-  /** Display size in points. Picks the PNG rendered for the nearest generated size. */
+  /** Display size in points. */
   size?: number;
   color?: ColorValue;
-  style?: StyleProp<ImageStyle>;
+  style?: StyleProp<TextStyle>;
 };
 
-function nearestSize(points: number) {
-  let best: (typeof ICON_SIZES)[number] = ICON_SIZES[0];
-  for (const s of ICON_SIZES) if (Math.abs(s - points) < Math.abs(best - points)) best = s;
-  return best;
+/**
+ * PNG of a Lucide icon, only for native surfaces that accept nothing but images: the tab bar and iOS
+ * menu items. These load asynchronously after an over-the-air update, so everything else uses the font.
+ */
+export function iconSource(name: IconImageName): ImageSourcePropType {
+  return iconImages[name];
 }
 
 /**
- * Image source of a Lucide icon, for native surfaces that take images instead of React views:
- * native tab bar icons, iOS native header items and menu items. The PNGs are black templates, so
- * those surfaces tint them with their own colour.
+ * Lucide icon as an iOS native header button. The glyph is the button's title in the icon font, so it
+ * draws in the same frame as the bar. (An image icon arrives late and shows the text label until then.)
  */
-export function iconSource(name: IconName, size: number = sizes.icon.lg): ImageSourcePropType {
-  return icons[name][nearestSize(size)] as ImageSourcePropType;
+export function headerIcon(name: IconName, size: number = sizes.icon.md) {
+  return { label: iconGlyphs[name], labelStyle: { fontFamily: fonts.icons, fontSize: size } };
 }
 
-/** Lucide icon (stroke 2, as on the website), identical on iOS and Android. */
+/**
+ * Lucide icon (stroke 2, as on the website), identical on iOS and Android. Drawn from the icon font,
+ * which loads with the text fonts before the splash hides, so it never appears later than its row.
+ */
 export function Icon({ name, size = sizes.icon.md, color, style }: IconProps) {
   const { colors } = useTheme();
   return (
-    <Image
-      source={iconSource(name, size) as number}
-      tintColor={(color ?? colors.text) as string}
-      contentFit="contain"
-      style={[{ width: size, height: size }, style]}
-    />
+    <Text
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+      allowFontScaling={false}
+      selectable={false}
+      style={[
+        { width: size, height: size, fontFamily: fonts.icons, fontSize: size, lineHeight: size, textAlign: 'center', includeFontPadding: false, color: color ?? colors.text },
+        style,
+      ]}>
+      {iconGlyphs[name]}
+    </Text>
   );
 }

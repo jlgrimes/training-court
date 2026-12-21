@@ -1,4 +1,4 @@
-// Training Court UI kit. Platform-agnostic: React Native primitives + expo-image (Lucide icons),
+// Training Court UI kit. Platform-agnostic: React Native primitives + a Lucide icon font,
 // with platform-specific files (*.ios.tsx, *.web.ts) only where a native capability differs.
 // Keep app/data concerns out of this folder so it can move into packages/ui for desktop targets.
 export * from './theme';

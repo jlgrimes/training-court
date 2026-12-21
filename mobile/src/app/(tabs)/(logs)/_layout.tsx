@@ -6,17 +6,8 @@ import { openLogDecks, openLogNotes } from '@/features/logs/log-detail';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
 import { importRequests } from '@/features/logs/import-events';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
-import { iconSource, size, useTheme } from '@/ui';
+import { headerIcon, iconSource, useTheme } from '@/ui';
 import { t } from '@/i18n';
-
-// Menu items draw the Lucide image at 20 pt.
-const MENU_ICON = size.icon.md;
-// iOS bar buttons use SF Symbols: react-native-screens loads image-source icons asynchronously in release
-// builds and shows the button's title text until the image arrives, so every tab switch flashed
-// "Import battle log" / "New Tournament" in the glass button. System symbols resolve synchronously.
-const HEADER_PLUS = { type: 'sfSymbol' as const, name: 'plus' as const };
-const HEADER_MORE = { type: 'sfSymbol' as const, name: 'ellipsis' as const };
-
 
 // Every header option is static or comes from route params, so the native header is complete
 // before the screen's first frame (nothing is set from an effect after data loads).
@@ -30,9 +21,8 @@ export default function LogsLayout() {
                     unstable_headerRightItems: () => [
                       {
                         type: 'button' as const,
-                        label: t('mobile.logs.import', 'Import battle log'),
+                        ...headerIcon('plus'),
                         accessibilityLabel: t('mobile.logs.import', 'Import battle log'),
-                        icon: HEADER_PLUS,
                         tintColor: colors.accent,
                         onPress: importRequests.emit,
                       },
@@ -53,14 +43,13 @@ export default function LogsLayout() {
                   unstable_headerRightItems: () => [
                     {
                       type: 'menu' as const,
-                      label: t('mobile.logs.more', 'More options'),
+                      ...headerIcon('ellipsis'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
-                      icon: HEADER_MORE,
                       tintColor: colors.accent,
                       menu: {
                         items: [
-                          { type: 'action' as const, label: t('mobile.logs.editDecks', 'Edit decks'), icon: { type: 'image' as const, source: iconSource('pencil', MENU_ICON) }, onPress: () => openLogDecks(p.id ?? '') },
-                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text', MENU_ICON) }, onPress: () => openLogNotes(p.id ?? '') },
+                          { type: 'action' as const, label: t('mobile.logs.editDecks', 'Edit decks'), icon: { type: 'image' as const, source: iconSource('pencil') }, onPress: () => openLogDecks(p.id ?? '') },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text') }, onPress: () => openLogNotes(p.id ?? '') },
                         ],
                       },
                     },

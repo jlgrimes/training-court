@@ -10,7 +10,7 @@ import { moreStyle } from './more-menu-button';
 
 /**
  * Three-dot button that opens the system SwiftUI Menu: it morphs into the glass list anchored to the button.
- * Icons are the website's Lucide set (the same PNGs the Android and web menus use), hosted as React Native
+ * Icons are the website's Lucide set (the icon font), hosted as React Native
  * views inside SwiftUI.
  */
 export function MoreMenuButton({ actions }: { id: string; actions: MoreMenuAction[] }) {

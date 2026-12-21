@@ -4,17 +4,9 @@ import { Platform, View } from 'react-native';
 import { HeaderButton } from '@/features/header-button';
 import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { MoreMenuButton } from '@/features/logs/more-menu-button';
-import { iconSource, size, useTheme } from '@/ui';
+import { headerIcon, iconSource, useTheme } from '@/ui';
 import { requestTournamentShare } from '@/features/tournaments/share-tournament';
 import { t } from '@/i18n';
-
-// Menu items draw the Lucide image at 20 pt.
-const MENU_ICON = size.icon.md;
-// iOS bar buttons use SF Symbols: react-native-screens loads image-source icons asynchronously in release
-// builds and shows the button's title text until the image arrives, so every tab switch flashed
-// "Import battle log" / "New Tournament" in the glass button. System symbols resolve synchronously.
-const HEADER_PLUS = { type: 'sfSymbol' as const, name: 'plus' as const };
-const HEADER_MORE = { type: 'sfSymbol' as const, name: 'ellipsis' as const };
 
 const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
 
@@ -29,9 +21,8 @@ export default function TournamentsLayout() {
                     unstable_headerRightItems: () => [
                       {
                         type: 'button' as const,
-                        label: t('tournaments.newTournament', 'New Tournament'),
+                        ...headerIcon('plus'),
                         accessibilityLabel: t('tournaments.newTournament', 'New Tournament'),
-                        icon: HEADER_PLUS,
                         tintColor: colors.accent,
                         onPress: newTournament,
                       },
@@ -61,14 +52,13 @@ export default function TournamentsLayout() {
                     },
                     {
                       type: 'menu' as const,
-                      label: t('mobile.logs.more', 'More options'),
+                      ...headerIcon('ellipsis'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
-                      icon: HEADER_MORE,
                       tintColor: colors.accent,
                       menu: {
                         items: [
-                          { type: 'action' as const, label: t('mobile.tournaments.edit', 'Edit tournament'), icon: { type: 'image' as const, source: iconSource('pencil', MENU_ICON) }, onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
-                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text', MENU_ICON) }, onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
+                          { type: 'action' as const, label: t('mobile.tournaments.edit', 'Edit tournament'), icon: { type: 'image' as const, source: iconSource('pencil') }, onPress: () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg', id: p.id ?? '' } }) },
+                          { type: 'action' as const, label: t('battleLogs.notes.title', 'Notes'), icon: { type: 'image' as const, source: iconSource('notepad-text') }, onPress: () => router.push({ pathname: '/notes-edit', params: { kind: 'tournament', id: p.id ?? '' } }) },
                         ],
                       },
                     },

@@ -25,6 +25,8 @@ export const fonts = {
   /** Geist Mono (the website's mono), bundled so iOS and Android draw the same glyphs. */
   mono: 'GeistMono-Regular',
   monoSemibold: 'GeistMono-SemiBold',
+  /** Lucide icons as a font (scripts/gen-icon-font.py). */
+  icons: 'TCIcons',
 };
 
 /** Font files to load at startup (expo-font). */
@@ -35,6 +37,7 @@ export const fontAssets = {
   'Geist-Bold': require('../../assets/fonts/Geist-Bold.ttf'),
   'GeistMono-Regular': require('../../assets/fonts/GeistMono-Regular.ttf'),
   'GeistMono-SemiBold': require('../../assets/fonts/GeistMono-SemiBold.ttf'),
+  TCIcons: require('../../assets/fonts/TCIcons.ttf'),
 };
 
 export function fontForWeight(weight: string | undefined, mono = false) {
