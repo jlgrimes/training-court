@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { MatchupProps } from "./Matchups.types";
 import { DeckMatchupsDetail } from "./DeckMatchupsDetail";
 import { MatchupsTable } from "./MatchupsTable";
@@ -10,7 +10,7 @@ import { flattenMatchupsToDeckSummary } from "./Matchups.utils";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { tournamentFormats } from "@/components/tournaments/Format/tournament-format.types";
+import { getMatchupFormatOptions } from "./CombinedMatchups/CombinedMatchups.utils";
 import { DecklistSelect } from "@/components/ptcg/deckbuilder/DecklistSelect";
 import { decklistFilterAtom, detailDeckAtom, formatFilterAtom, rawMatchupsAtom, sourceFilterAtom } from "./recoil-matchups/deckMatchupAtom";
 import { transformedMatchupsSelector } from "./recoil-matchups/deckMatchupSelector";
@@ -34,6 +34,14 @@ export const MatchupsOverview = (props: MatchupProps) => {
   const detailDeck = useRecoilValue(detailDeckAtom);
   const setDetailDeck = useSetRecoilState(detailDeckAtom);
   const transformed = useRecoilValue(transformedMatchupsSelector);
+  // Only formats the player has games in (including legacy ones like 'Standard'), plus the current
+  // pick so the select never goes blank.
+  const formatOptions = useMemo(() => {
+    const options = getMatchupFormatOptions(data ?? []);
+    return formatFilter && formatFilter !== 'All' && !options.includes(formatFilter)
+      ? [...options, formatFilter]
+      : options;
+  }, [data, formatFilter]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -110,7 +118,7 @@ export const MatchupsOverview = (props: MatchupProps) => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={"All"}>All formats</SelectItem>
-              {tournamentFormats.map((format) => (
+              {formatOptions.map((format) => (
                 <SelectItem key={format} value={format}>
                   {format}
                 </SelectItem>
