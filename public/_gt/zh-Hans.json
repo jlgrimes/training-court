@@ -1,7 +1,7 @@
 {
   "wallet.matchPointsPct": "对局积分获得率",
   "wallet.tieRule": "胜率中的平局处理",
-  "wallet.zero": "按 0 胜计算",
+  "wallet.zero": "将平局计为负场",
   "wallet.ignore": "忽略平局",
   "wallet.third": "按 ⅓ 胜计算",
   "wallet.half": "按 ½ 胜计算",

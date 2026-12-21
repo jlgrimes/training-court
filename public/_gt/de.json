@@ -1,7 +1,7 @@
 {
   "wallet.matchPointsPct": "Matchpunkte in %",
   "wallet.tieRule": "Unentschieden in der Siegquote",
-  "wallet.zero": "Als 0 Siege zählen",
+  "wallet.zero": "Unentschieden als Niederlagen zählen",
   "wallet.ignore": "Unentschieden ignorieren",
   "wallet.third": "Als ⅓ Sieg zählen",
   "wallet.half": "Als ½ Sieg zählen",

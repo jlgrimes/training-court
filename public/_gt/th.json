@@ -1,7 +1,7 @@
 {
   "wallet.matchPointsPct": "เปอร์เซ็นต์คะแนนแมตช์",
   "wallet.tieRule": "ผลเสมอในอัตราชนะ",
-  "wallet.zero": "นับเป็นชนะ 0 ครั้ง",
+  "wallet.zero": "นับผลเสมอเป็นแพ้",
   "wallet.ignore": "ไม่นับผลเสมอ",
   "wallet.third": "นับเป็นชนะ ⅓ ครั้ง",
   "wallet.half": "นับเป็นชนะ ½ ครั้ง",

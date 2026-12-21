@@ -1,7 +1,7 @@
 {
   "wallet.matchPointsPct": "% de points de match",
   "wallet.tieRule": "Nuls dans le taux de victoire",
-  "wallet.zero": "Compter comme zéro victoire",
+  "wallet.zero": "Compter les matchs nuls comme des défaites",
   "wallet.ignore": "Ignorer les nuls",
   "wallet.third": "Compter comme ⅓ de victoire",
   "wallet.half": "Compter comme ½ victoire",

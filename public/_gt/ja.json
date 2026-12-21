@@ -1,7 +1,7 @@
 {
   "wallet.matchPointsPct": "マッチポイント獲得率",
   "wallet.tieRule": "勝率での引き分けの扱い",
-  "wallet.zero": "0勝として計算",
+  "wallet.zero": "引き分けを負けとして計算",
   "wallet.ignore": "引き分けを除外",
   "wallet.third": "⅓勝として計算",
   "wallet.half": "½勝として計算",

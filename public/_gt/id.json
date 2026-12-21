@@ -1,7 +1,7 @@
 {
   "wallet.matchPointsPct": "% poin pertandingan",
   "wallet.tieRule": "Hasil seri dalam persentase kemenangan",
-  "wallet.zero": "Hitung sebagai 0 kemenangan",
+  "wallet.zero": "Hitung hasil seri sebagai kekalahan",
   "wallet.ignore": "Abaikan hasil seri",
   "wallet.third": "Hitung sebagai ⅓ kemenangan",
   "wallet.half": "Hitung sebagai ½ kemenangan",
