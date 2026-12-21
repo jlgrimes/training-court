@@ -1,4 +1,6 @@
 {
+  "wallet.matchPointsPct": "% de points de match",
+  "wallet.tieCredit": "Un nul vaut ⅓ de victoire (TPCi).",
   "wallet.tcg": "JCC Pokémon",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Meilleur résultat",

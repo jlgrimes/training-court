@@ -153,6 +153,18 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                 ))}
               </div>
             )}
+            {cp && !draft.individual && shown(game, draft, 'winRate') && (
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="use-match-points" className="flex-1 cursor-pointer">
+                  <T id="wallet.matchPointsPct">Match points %</T>
+                  <span className="block text-xs text-muted-foreground">
+                    <T id="wallet.tieCredit">Count a tie as ⅓ of a win (TPCi).</T>
+                  </span>
+                </label>
+                <Switch id="use-match-points" checked={!!draft.useMatchPoints}
+                  onCheckedChange={useMatchPoints => update({ useMatchPoints })} />
+              </div>
+            )}
           </fieldset>
           <details onToggle={revealSection} className="border-b py-3">
             <summary className="cursor-pointer font-medium"><T id="wallet.awards">Tournament awards</T></summary>

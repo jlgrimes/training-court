@@ -1,4 +1,6 @@
 {
+  "wallet.matchPointsPct": "매치 포인트 획득률",
+  "wallet.tieCredit": "무승부를 승리의 ⅓로 계산합니다(TPCi).",
   "wallet.tcg": "포켓몬 카드 게임",
   "wallet.pocket": "포켓몬 포켓",
   "wallet.finish": "최고 성적",

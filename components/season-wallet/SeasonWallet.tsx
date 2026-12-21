@@ -15,7 +15,7 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
-import { bestFinish, metricsFor, shown, seasonFor, summarize, type CardSettings } from './season';
+import { bestFinish, metricsFor, shown, seasonFor, summarize, usesMatchPoints, type CardSettings } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -50,7 +50,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   );
   const label = games[game];
   const isTcg = game === 'pokemon-tcg';
-  const stats = summarize(data ?? [], settings, locale);
+  const stats = summarize(data ?? [], settings, locale, game);
   const finish = bestFinish(data ?? []);
   const values = {
     ...stats,
@@ -60,7 +60,11 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
       : finish ? gt('Top {rank}', { rank: finish.slice(1), $id: 'wallet.top' }) : '—',
   };
   const [primary, ...secondary] = metricsFor(game, settings).filter(metric => shown(game, settings, metric));
-  const labels = { ...metrics, record: settings.individual ? gamesPlayed : matches };
+  const labels = {
+    ...metrics,
+    record: settings.individual ? gamesPlayed : matches,
+    winRate: usesMatchPoints(game, settings) ? gt('Match points %', { $id: 'wallet.matchPointsPct' }) : metrics.winRate,
+  };
   const theme = themes[game];
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 

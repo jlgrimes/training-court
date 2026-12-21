@@ -1,4 +1,6 @@
 {
+  "wallet.matchPointsPct": "マッチポイント獲得率",
+  "wallet.tieCredit": "引き分けを勝利の3分の1として計算します（TPCi）。",
   "wallet.tcg": "ポケモンカードゲーム",
   "wallet.pocket": "ポケポケ",
   "wallet.finish": "最高成績",

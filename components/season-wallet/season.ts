@@ -16,6 +16,7 @@ export type CardSettings = {
   period?: Period;
   circuit?: 'tpci' | 'tpc';
   individual?: boolean;
+  useMatchPoints?: boolean;
   visible?: Partial<Record<Metric, boolean>>;
   artwork?: string;
   awards?: Record<string, { points?: number; cents?: number }>;
@@ -51,7 +52,12 @@ export function bestFinish(events: SeasonEvent[]) {
   return ranks.find(rank => placements.has(rank));
 }
 
-export function summarize(events: SeasonEvent[], { awards, individual }: CardSettings, locale = 'en-US') {
+export function usesMatchPoints(game: GameId, settings: CardSettings) {
+  return game === 'pokemon-tcg' && settings.circuit !== 'tpc' && !settings.individual && !!settings.useMatchPoints;
+}
+
+export function summarize(events: SeasonEvent[], settings: CardSettings, locale = 'en-US', game: GameId = 'pokemon-tcg') {
+  const { awards, individual } = settings;
   let points = 0;
   let cents = 0;
   const rounds = events.flatMap(event => {
@@ -63,8 +69,9 @@ export function summarize(events: SeasonEvent[], { awards, individual }: CardSet
   });
   const { wins, losses, ties } = getRecordObj(rounds);
   const matches = wins + losses + ties;
+  const credit = usesMatchPoints(game, settings) ? wins + ties / 3 : wins;
   return {
-    winRate: matches ? (wins / matches).toLocaleString(locale, { style: 'percent' }) : '—',
+    winRate: matches ? (credit / matches).toLocaleString(locale, { style: 'percent' }) : '—',
     points,
     prizes: (cents / 100).toLocaleString(locale, {
       style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0,

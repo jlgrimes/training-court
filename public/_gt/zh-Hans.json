@@ -1,4 +1,6 @@
 {
+  "wallet.matchPointsPct": "对局积分获得率",
+  "wallet.tieCredit": "平局按获胜的三分之一计分（TPCi）。",
   "wallet.tcg": "宝可梦集换式卡牌游戏",
   "wallet.pocket": "宝可梦卡牌口袋版",
   "wallet.finish": "最佳成绩",

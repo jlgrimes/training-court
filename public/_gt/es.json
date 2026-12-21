@@ -1,4 +1,6 @@
 {
+  "wallet.matchPointsPct": "% de puntos de partida",
+  "wallet.tieCredit": "Un empate vale ⅓ de una victoria (TPCi).",
   "wallet.tcg": "JCC Pokémon",
   "wallet.pocket": "Pokémon Pocket",
   "wallet.finish": "Mejor puesto",

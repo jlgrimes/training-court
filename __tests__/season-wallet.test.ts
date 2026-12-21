@@ -69,3 +69,15 @@ test('TPC uses the best saved placement and Pocket never offers CP', () => {
   expect(metricsFor('pokemon-tcg', { circuit: 'tpc' })[0]).toBe('finish');
   expect(metricsFor('pokemon-pocket', {})).not.toContain('cp');
 });
+
+test('TPCi match points credit ties without changing CP, record or individual game results', () => {
+  const events = [event('a', ['W'], ['W'], ['L'], ['T'])];
+  const settings = { useMatchPoints: true, awards: { a: { points: 80 } } };
+  expect(summarize(events, {}).winRate).toBe('50%');
+  expect(summarize(events, settings)).toMatchObject({ winRate: '58%', record: '2-1-1', points: 80 });
+  expect(summarize(events, { ...settings, individual: true }).winRate).toBe('50%');
+  expect(summarize(events, { ...settings, circuit: 'tpc' }).winRate).toBe('50%');
+  expect(summarize(events, settings, 'en', 'pokemon-pocket').winRate).toBe('50%');
+  expect(summarize([event('a', ['T'])], settings).winRate).toBe('33%');
+  expect(summarize([], settings).winRate).toBe('—');
+});
