@@ -82,10 +82,9 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
             <Popover open={active && choosingPeriod} onOpenChange={setChoosingPeriod}>
               <PopoverTrigger asChild>
                 <button type="button" tabIndex={active ? 0 : -1}
-                  className="-ml-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
+                  className="-ml-1.5 rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
                   <span className="sr-only"><T id="wallet.period">Date range</T> </span>
                   {dates.format(parseISO(start))} – {dates.format(parseISO(end))}
-                  <ChevronDown size={14} className="shrink-0" />
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'wallet.period' })}
