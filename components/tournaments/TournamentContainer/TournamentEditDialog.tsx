@@ -16,7 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { T, useGT } from "gt-react";
+import { useCardSettings } from "@/components/season-wallet/useCardSettings";
 import { Input } from "../../ui/input";
 import { Button } from "../../ui/button";
 import { createClient } from "@/utils/supabase/client";
@@ -72,6 +74,13 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   const { toast } = useToast();
   const config = props.config ?? PTCG_TOURNAMENT_CONFIG;
 
+  const gt = useGT();
+  const { settings, saveSettings } = useCardSettings(props.user?.id ?? '', config.gameId);
+  const canEditPoints = config.gameId === 'pokemon-tcg' && !!props.user?.id;
+  const points = settings.awards?.[props.tournamentId]?.points;
+  const [pointsDraft, setPointsDraft] = useState<string>();
+  const pointsInput = useRef<HTMLInputElement>(null);
+
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -91,73 +100,99 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   useEffect(() => setDecklistId(props.tournamentDecklistId), [props.tournamentDecklistId]);
 
   const handleUpdateTournament = useCallback(async () => {
-    if (!tournamentDate?.from) return;
+    if (!tournamentDate?.from || saving || pointsInput.current?.reportValidity() === false) return;
 
-    // optimistic update
-    const prev = {
-      name: props.tournamentName,
-      date: props.tournamentDateRange,
-      category: props.tournamentCategory,
-      placement: props.tournamentPlacement,
-      format: props.tournamentFormat,
-      deck: props.tournamentDeck,
-      decklistId: props.tournamentDecklistId,
-    };
-    props.updateClientTournament(
-      tournamentName,
-      tournamentDate as DateRange,
-      tournamentCategory,
-      tournamentPlacement,
-      tournamentFormat,
-      decklistId
-    );
+    const changedPoints = canEditPoints && pointsDraft !== undefined && pointsDraft !== String(points ?? '');
+    const pointsOnly = changedPoints &&
+      tournamentName === props.tournamentName &&
+      tournamentDate.from.getTime() === props.tournamentDateRange.from?.getTime() &&
+      tournamentDate.to?.getTime() === props.tournamentDateRange.to?.getTime() &&
+      tournamentCategory === props.tournamentCategory &&
+      tournamentPlacement === props.tournamentPlacement &&
+      tournamentFormat === props.tournamentFormat &&
+      decklistId === props.tournamentDecklistId;
 
-    setSaving(true);
-    const supabase = createClient();
-
-    const fromNoonUTC = toUtcNoon(tournamentDate.from);
-    const toNoonUTC = toUtcNoon(tournamentDate.to ?? tournamentDate.from);
-
-    const { error } = await supabase
-      .from(config.tournamentsTable)
-      .update({
-        name: tournamentName,
-        date_from: fromNoonUTC?.toISOString(),
-        date_to: toNoonUTC?.toISOString(),
-        category: tournamentCategory,
-        placement: tournamentPlacement,
-        format: tournamentFormat,
-        ...(config.gameId === 'pokemon-tcg'
-          ? {
-              decklist_id: decklistId,
-            }
-          : {}),
-      })
-      .eq('id', props.tournamentId);
-
-    setSaving(false);
-
-    if (error) {
-      // rollback on failure
+    if (!pointsOnly) {
+      // optimistic update
+      const prev = {
+        name: props.tournamentName,
+        date: props.tournamentDateRange,
+        category: props.tournamentCategory,
+        placement: props.tournamentPlacement,
+        format: props.tournamentFormat,
+        deck: props.tournamentDeck,
+        decklistId: props.tournamentDecklistId,
+      };
       props.updateClientTournament(
-        prev.name,
-        prev.date,
-        prev.category,
-        prev.placement,
-        prev.format,
-        prev.decklistId
+        tournamentName,
+        tournamentDate as DateRange,
+        tournamentCategory,
+        tournamentPlacement,
+        tournamentFormat,
+        decklistId
       );
-      toast({
-        variant: "destructive",
-        title: "Couldn’t save changes",
-        description: error.message,
-      });
-      return;
+
+      setSaving(true);
+      const supabase = createClient();
+
+      const fromNoonUTC = toUtcNoon(tournamentDate.from);
+      const toNoonUTC = toUtcNoon(tournamentDate.to ?? tournamentDate.from);
+
+      const { error } = await supabase
+        .from(config.tournamentsTable)
+        .update({
+          name: tournamentName,
+          date_from: fromNoonUTC?.toISOString(),
+          date_to: toNoonUTC?.toISOString(),
+          category: tournamentCategory,
+          placement: tournamentPlacement,
+          format: tournamentFormat,
+          ...(config.gameId === 'pokemon-tcg'
+            ? {
+                decklist_id: decklistId,
+              }
+            : {}),
+        })
+        .eq('id', props.tournamentId);
+
+      setSaving(false);
+
+      if (error) {
+        // rollback on failure
+        props.updateClientTournament(
+          prev.name,
+          prev.date,
+          prev.category,
+          prev.placement,
+          prev.format,
+          prev.decklistId
+        );
+        toast({
+          variant: "destructive",
+          title: "Couldn’t save changes",
+          description: error.message,
+        });
+        return;
+      }
     }
 
+    if (changedPoints) {
+      try {
+        saveSettings({}, { [props.tournamentId]: { points: pointsDraft } });
+      } catch {
+        toast({
+          variant: "destructive",
+          title: gt('Championship Points', { $id: 'wallet.cp' }),
+          description: gt('Could not save in this browser.', { $id: 'wallet.saveError' }),
+        });
+        return;
+      }
+    }
+    setPointsDraft(undefined);
     toast({ title: "Tournament changes saved." });
     setOpen(false);
   }, [
+    canEditPoints, points, pointsDraft, saveSettings, gt, saving,
     tournamentName,
     tournamentDate,
     tournamentCategory,
@@ -179,6 +214,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   ]);
 
   const resetLocal = () => {
+    setPointsDraft(undefined);
     setTournamentName(props.tournamentName);
     setTournamentDate(props.tournamentDateRange);
     setTournamentCategory(props.tournamentCategory);
@@ -205,7 +241,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
         className="
           w-[min(92vw,560px)]
           p-0
-          overflow-hidden
+          max-h-[90dvh] overflow-y-auto
           sm:rounded-2xl
         "
       >
@@ -265,6 +301,25 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
               value={tournamentPlacement}
               onChange={(p: TournamentPlacement) => setTournamentPlacement(p)}
             />
+
+            {canEditPoints && (
+              <label className="flex items-center justify-between gap-3 text-sm font-medium">
+                <span><T id="wallet.cp">Championship Points</T> (CP)</span>
+                <Input
+                  ref={pointsInput}
+                  name="championship-points"
+                  className="w-24 shrink-0 tabular-nums"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={9999}
+                  step={1}
+                  disabled={saving}
+                  value={pointsDraft ?? points ?? ''}
+                  onChange={event => setPointsDraft(event.target.value)}
+                />
+              </label>
+            )}
 
             {config.gameId === 'pokemon-tcg' && props.user?.id && (
               <DecklistSelect
