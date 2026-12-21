@@ -209,9 +209,18 @@ export const getIfLineCouldContainArchetype = (line: string, playerName: string,
     }
     case 'de':
       return (line.includes(playerName) && line.includes(' auf der Bank zu ') && line.includes('entwickelt')) || (line.includes(`${playerName} hat`) && line.includes(BattleLogDetectedStrings.de.benched));
-    case 'fr':
-      return (line.includes(`${playerName} a joué`) && line.includes(BattleLogDetectedStrings.fr.benched))
-      || (line.includes(` de ${playerName} a utilisé `));
+    case 'fr': {
+      // The same kinds of lines as English: putting a Pokémon in play (Bench or Active Spot), evolving
+      // or attaching to it, its Abilities and attacks that don't target a Pokémon, and its KOs.
+      // An attack line also names the target ("… sur Zorua de N de <opponent> et a infligé 20 dégâts"),
+      // so reading it would give the attacker the opponent's deck.
+      const possessive = ` de ${playerName} `;
+      const used = line.indexOf(`${possessive}a utilisé `);
+      return (line.includes(`${playerName} a joué `) && (line.includes(BattleLogDetectedStrings.fr.benched) || line.includes('sur le Poste Actif')))
+        || [`${playerName} a fait évoluer `, `${playerName} a attaché `].some((text) => line.includes(text))
+        || (used >= 0 && !line.includes('dégâts') && !line.slice(used).includes(' sur '))
+        || line.includes(`${possessive}a été mis K.O.`);
+    }
     case 'it': {
       // Pokémon keep their English names in Italian logs. Read the same kinds of lines as English:
       // "<player> ha giocato X in panchina/in posizione attiva", "ha fatto evolvere", "ha assegnato ... a X",
