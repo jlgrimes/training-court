@@ -1,5 +1,6 @@
 import { getIfLineCouldContainArchetype, Language } from "@/lib/i18n/battle-log";
 import { getEnglishPokemon, getPokemonToFind } from "@/lib/i18n/pokemon";
+import { hasLocalizedPokemonNames, toEnglishPokemonNames } from "@/lib/i18n/pokemon-names";
 
 const pngMap = {
   'bloodmoon ursaluna': 'ursaluna-bloodmoon',
@@ -134,12 +135,14 @@ export const withoutPlayerName = (line: string, playerName: string) => {
 const dehyphenate = (text: string) => text.replace(/-/g, ' ');
 
 export const determineArchetype = (log: string[], playerName: string, language: Language): string | undefined => {
+  // French logs name cards in French: read them with English Pokémon names and match the English list.
+  const nameLanguage: Language = hasLocalizedPokemonNames(language) ? 'en' : language;
   const drawnCardsLines = log
     .filter((line) => getIfLineCouldContainArchetype(line, playerName, language))
-    .map((line) => withoutPlayerName(line, playerName));
+    .map((line) => toEnglishPokemonNames(withoutPlayerName(line, playerName), language));
   const searchLines = drawnCardsLines.map(dehyphenate);
 
-  const pokemonToFind = getPokemonToFind(language);
+  const pokemonToFind = getPokemonToFind(nameLanguage);
   const logHas = (needle: string) => searchLines.some((line) => line.includes(dehyphenate(needle.toLowerCase())));
   const partMatches = (part: string | readonly string[]) => (typeof part === 'string' ? logHas(part) : part.some(logHas));
   const partLabel = (part: string | readonly string[]) => (typeof part === 'string' ? part : part[0]);
@@ -154,5 +157,5 @@ export const determineArchetype = (log: string[], playerName: string, language: 
     return Object.entries(pngMap)[foundMapTypeIdx][1]
   };
 
-  return getEnglishPokemon(archetype, language);
+  return getEnglishPokemon(archetype, nameLanguage);
 }
