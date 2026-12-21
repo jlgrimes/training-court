@@ -12,7 +12,10 @@ export const fetchLimitlessSprites = async (): Promise<string[]> => {
     const json = await res.json();
 
     if (json['code'] !== 200) return customSpriteUrls;
-    return [...(json['pokedex'] as string[]), ...customSpriteUrls];
+    const pokedex = json['pokedex'] as string[];
+    // The API now includes custom sprites; keep this fallback without duplicating them.
+    const extras = customSpriteUrls.filter((url) => !pokedex.includes(url));
+    return [...pokedex, ...extras];
   } catch {
     return customSpriteUrls;
   }
