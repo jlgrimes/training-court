@@ -157,11 +157,15 @@ const IMMEDIATE_MATCH_END_REASONS = new Set(['ID', 'No show', 'Bye']);
 /** IDs, no-shows and byes never count toward matchups (website isImmediateMatchEndReason). */
 export const isImmediateMatchEndReason = (reason: string | null | undefined) => !!reason && IMMEDIATE_MATCH_END_REASONS.has(reason);
 
-/** Same grouping as the website's aggregateMatchupRows and the aggregates RPC. */
+/**
+ * Same grouping as the website's aggregateMatchupRows and the aggregates RPC. Games with no deck set
+ * (a tournament whose deck was never picked) are kept under deck '' — the Stats tab shows them as
+ * the unknown deck — instead of vanishing (feedback 973, 1055).
+ */
 export function aggregateMatchupRows(rows: MatchupRow[]): MatchupAggregateRow[] {
   const grouped = new Map<string, MatchupAggregateRow>();
   for (const row of rows) {
-    if (!row.deck || isImmediateMatchEndReason(row.match_end_reason)) continue;
+    if (isImmediateMatchEndReason(row.match_end_reason)) continue;
     const decklistId = row.decklist_id ?? null;
     const key = JSON.stringify([row.source, row.deck, decklistId, row.opp_deck, row.format]);
     const a: MatchupAggregateRow = grouped.get(key) ?? {

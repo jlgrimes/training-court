@@ -267,7 +267,13 @@ export function FavorabilityGuide() {
 
 const sorted = (entries: [string, MatchupResult][], by: MatchupsSortBy) => entries.slice().sort(sortMatchupResults(by, 'desc'));
 
-export const openDeckStats = (deck: string) => router.push({ pathname: '/stats/[deck]', params: { deck } });
+/**
+ * Route param for the games with no deck set (deck ''): a route can't take an empty segment. Any
+ * other value is a normalized archetype, which never contains '~'.
+ */
+export const NO_DECK_PARAM = '~';
+
+export const openDeckStats = (deck: string) => router.push({ pathname: '/stats/[deck]', params: { deck: deck || NO_DECK_PARAM } });
 
 /** The Stats tab (website /ptcg/stats "Matchups"): filters, overall numbers, one row per deck. */
 export function StatsContent() {
@@ -301,7 +307,8 @@ export function StatsContent() {
 }
 
 /** One deck's matchups (website DeckMatchupsDetail): the same table over opponent decks. */
-export function DeckStatsContent({ deck }: { deck: string }) {
+export function DeckStatsContent({ deck: param }: { deck: string }) {
+  const deck = param === NO_DECK_PARAM ? '' : param;
   const { q, f, matchups } = useFilteredMatchups();
   if (q.isPending) return <LoadingState />;
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => q.refetch()} />;

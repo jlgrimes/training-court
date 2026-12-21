@@ -19,7 +19,7 @@ import {
 import { screen, within } from '@testing-library/react-native';
 
 import { demoSource } from '@/data/demo-source';
-import { statsFilter } from '@/features/stats/stats-view';
+import { NO_DECK_PARAM, statsFilter } from '@/features/stats/stats-view';
 import { archetypeLabel } from '@/ui';
 
 import { renderApp, USER } from '../test/app';
@@ -94,6 +94,20 @@ describe('matchup math (website Matchups.utils)', () => {
     expect(filterMatchupRows(rows, { sources: [], format: null })).toEqual([]);
   });
 
+  test('a tournament with no deck set still counts, as the unknown deck (feedback 973, 1055)', () => {
+    const rows = aggregateMatchupRows(
+      matchupRowsFromHistory(
+        [],
+        [{ id: 't', deck: null, date_from: '2026-10-17', format: 'TEF-30C' }],
+        [
+          { tournament: 't', deck: 'dragapult', result: ['W', 'L', 'W'], turn_orders: ['1', '2', '1'] },
+          { tournament: 't', deck: null, result: ['T'], match_end_reason: 'ID' },
+        ],
+      ),
+    );
+    expect(aggregatesToMatchups(rows)['']?.dragapult.total).toEqual([2, 1, 0]);
+  });
+
   test('default sort is most played first', () => {
     const decks = deckSummaries({
       a: { x: { total: [1, 0, 0], goingFirst: [0, 0, 0], goingSecond: [0, 0, 0], lastPlayed: new Date(1) } },
@@ -157,6 +171,23 @@ describe('Stats tab', () => {
     expect((await deckRow('raging-bolt')).props.accessibilityLabel).toMatch(/record 0-2, 0\.00%, Highly unfavorable/);
     expect((await deckRow('charizard,pidgeot')).props.accessibilityLabel).toMatch(/record 1-0/);
     expect(screen.getByText('Opponent decks')).toBeTruthy();
+  });
+
+  test('rounds of a tournament with no deck set show as Unknown deck and open like any deck (feedback 973)', async () => {
+    // Anonymized shape of a reporter's event: rounds entered, deck never picked.
+    fake.seed('tournaments', [{ id: 't-2', user: USER.id, name: 'Local', date_from: '2026-10-17', date_to: '2026-10-17', category: 'local', placement: null, format: tournamentFormats[0], notes: null, deck: null }]);
+    fake.seed('tournament rounds', [
+      { id: 'r-1', tournament: 't-2', user: USER.id, round_num: 1, result: ['W', 'W'], deck: 'gardevoir', turn_orders: ['1', '2'], match_end_reason: null },
+      { id: 'r-2', tournament: 't-2', user: USER.id, round_num: 2, result: ['L', 'W', 'L'], deck: 'dragapult', turn_orders: ['2', '1', '2'], match_end_reason: null },
+    ]);
+    await renderApp('/stats');
+    expect((await deckRow('')).props.accessibilityLabel).toBe(archetypeLabel('') + ', record 3-2, 60.00%, Favorable, 1st 100.00% · 2nd 33.33%');
+    expect(screen.queryByText('No stats yet')).toBeNull();
+    await press(await deckRow(''));
+    await waitForRoute('/stats/[deck]');
+    expect(nav.top.params.deck).toBe(NO_DECK_PARAM);
+    expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 2-0/);
+    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 1-2/);
   });
 
   test('empty history explains how to get stats', async () => {
