@@ -8,9 +8,13 @@ import { iconSource, size, useTheme } from '@/ui';
 import { requestTournamentShare } from '@/features/tournaments/share-tournament';
 import { t } from '@/i18n';
 
-// Native header buttons and menu items draw the Lucide image at 20 pt.
-const HEADER_ICON = size.icon.md;
+// Menu items draw the Lucide image at 20 pt.
 const MENU_ICON = size.icon.md;
+// iOS bar buttons use SF Symbols: react-native-screens loads image-source icons asynchronously in release
+// builds and shows the button's title text until the image arrives, so every tab switch flashed
+// "Import battle log" / "New Tournament" in the glass button. System symbols resolve synchronously.
+const HEADER_PLUS = { type: 'sfSymbol' as const, name: 'plus' as const };
+const HEADER_MORE = { type: 'sfSymbol' as const, name: 'ellipsis' as const };
 
 const newTournament = () => router.push({ pathname: '/tournament-edit', params: { game: 'ptcg' } });
 
@@ -27,7 +31,7 @@ export default function TournamentsLayout() {
                         type: 'button' as const,
                         label: t('tournaments.newTournament', 'New Tournament'),
                         accessibilityLabel: t('tournaments.newTournament', 'New Tournament'),
-                        icon: { type: 'image' as const, source: iconSource('plus', HEADER_ICON) },
+                        icon: HEADER_PLUS,
                         tintColor: colors.accent,
                         onPress: newTournament,
                       },
@@ -59,7 +63,7 @@ export default function TournamentsLayout() {
                       type: 'menu' as const,
                       label: t('mobile.logs.more', 'More options'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
-                      icon: { type: 'image' as const, source: iconSource('ellipsis', HEADER_ICON) },
+                      icon: HEADER_MORE,
                       tintColor: colors.accent,
                       menu: {
                         items: [

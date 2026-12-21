@@ -9,9 +9,13 @@ import { detailScreenOptions, tabStackOptions } from '@/features/stack-options';
 import { iconSource, size, useTheme } from '@/ui';
 import { t } from '@/i18n';
 
-// Native header buttons and menu items draw the Lucide image at 20 pt.
-const HEADER_ICON = size.icon.md;
+// Menu items draw the Lucide image at 20 pt.
 const MENU_ICON = size.icon.md;
+// iOS bar buttons use SF Symbols: react-native-screens loads image-source icons asynchronously in release
+// builds and shows the button's title text until the image arrives, so every tab switch flashed
+// "Import battle log" / "New Tournament" in the glass button. System symbols resolve synchronously.
+const HEADER_PLUS = { type: 'sfSymbol' as const, name: 'plus' as const };
+const HEADER_MORE = { type: 'sfSymbol' as const, name: 'ellipsis' as const };
 
 
 // Every header option is static or comes from route params, so the native header is complete
@@ -28,7 +32,7 @@ export default function LogsLayout() {
                         type: 'button' as const,
                         label: t('mobile.logs.import', 'Import battle log'),
                         accessibilityLabel: t('mobile.logs.import', 'Import battle log'),
-                        icon: { type: 'image' as const, source: iconSource('plus', HEADER_ICON) },
+                        icon: HEADER_PLUS,
                         tintColor: colors.accent,
                         onPress: importRequests.emit,
                       },
@@ -51,7 +55,7 @@ export default function LogsLayout() {
                       type: 'menu' as const,
                       label: t('mobile.logs.more', 'More options'),
                       accessibilityLabel: t('mobile.logs.more', 'More options'),
-                      icon: { type: 'image' as const, source: iconSource('ellipsis', HEADER_ICON) },
+                      icon: HEADER_MORE,
                       tintColor: colors.accent,
                       menu: {
                         items: [
