@@ -409,7 +409,7 @@ function Summary({ data, name, band, height }: SlideProps) {
       </Rise>
       <View style={styles.push} />
       <View>
-        {top ? <Hopper deck={top.deck.split(',')[0]} size={80} order={2} style={[styles.peek, { top: -56 }]} /> : null}
+        {top ? <Hopper deck={top.deck.split(',')[0]} size={height < 620 ? 64 : 80} order={2} style={[styles.peek, { top: height < 620 ? -42 : -56 }]} /> : null}
         <Rise order={1}>
           <WhiteCard>
             <T as="small" color={ink.muted}>
@@ -438,12 +438,18 @@ function Summary({ data, name, band, height }: SlideProps) {
             </View>
             {finish ? (
               <View style={[styles.best, { backgroundColor: band.fill }]}>
-                <T as="small" color={band.soft}>
-                  {t('mobile.wrapped.bestFinish', 'Best finish')}
-                </T>
-                <T as="strong" lines={1} color={band.text}>
-                  {`${placementLabel(finish.placement)} · ${finish.name}`}
-                </T>
+                {finish.deck ? <DeckSprites archetype={finish.deck} size={44} /> : null}
+                <View style={{ flex: 1 }}>
+                  <T as="small" color={band.soft}>
+                    {t('mobile.wrapped.bestFinish', 'Best finish')}
+                  </T>
+                  <T as="strong" fit color={band.text}>
+                    {placementLabel(finish.placement)}
+                  </T>
+                  <T as="small" lines={1} color={band.soft}>
+                    {finish.name}
+                  </T>
+                </View>
               </View>
             ) : null}
           </WhiteCard>
@@ -516,5 +522,5 @@ const styles = StyleSheet.create({
   factValue: { minWidth: 72, maxWidth: '58%' },
   summaryStats: { marginVertical: space.lg, paddingTop: space.lg, borderTopWidth: 1 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  best: { marginTop: space.lg, borderRadius: radius.md, borderCurve: 'continuous', padding: space.md },
+  best: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg, borderRadius: radius.md, borderCurve: 'continuous', padding: space.md },
 });
