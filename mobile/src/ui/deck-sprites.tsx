@@ -59,7 +59,7 @@ function UnknownSprite({ size, style }: { size: number; style?: StyleProp<ViewSt
   const { colors } = useTheme();
   return (
     <View style={[styles.unknown, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surfaceMuted }, style]}>
-      <Text variant="headline" tone="tertiary">
+      <Text variant="headline" tone="tertiary" style={size > 60 ? { fontSize: size * 0.45, lineHeight: size * 0.55 } : undefined}>
         ?
       </Text>
     </View>

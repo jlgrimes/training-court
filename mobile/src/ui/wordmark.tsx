@@ -11,12 +11,12 @@ const LOGO_ASPECT = 3156 / 660;
  * Original Training Court wordmark. The artwork is black on transparent, so it is inverted in dark
  * mode, exactly like the website sidebar (className="dark:invert").
  */
-export function Wordmark({ hero }: { hero?: boolean }) {
+export function Wordmark({ hero, color }: { hero?: boolean; /** Tint on a colored background, in place of the theme's black or white. */ color?: string }) {
   const { dark } = useTheme();
   const width = hero ? size.logoWidthHero : size.logoWidth;
   return (
     <View style={hero ? styles.hero : undefined} accessibilityRole="header" accessibilityLabel="Training Court">
-      <Image source={LOGO} contentFit="contain" tintColor={dark ? '#FFFFFF' : undefined} style={{ width, height: width / LOGO_ASPECT }} />
+      <Image source={LOGO} contentFit="contain" tintColor={color ?? (dark ? '#FFFFFF' : undefined)} style={{ width, height: width / LOGO_ASPECT }} />
     </View>
   );
 }

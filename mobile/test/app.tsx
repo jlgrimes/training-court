@@ -22,6 +22,7 @@ import NotesEditScreen from '@/app/notes-edit';
 import RoundEditScreen from '@/app/round-edit';
 import SignInScreen from '@/app/sign-in';
 import TournamentEditScreen from '@/app/tournament-edit';
+import WrappedScreen from '@/app/wrapped';
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 
 import { fake } from './fake-supabase';
@@ -42,6 +43,7 @@ export const routes: Record<string, ComponentType> = {
   '/log-decks': LogDecksScreen,
   '/tournament-edit': TournamentEditScreen,
   '/round-edit': RoundEditScreen,
+  '/wrapped': WrappedScreen,
 };
 
 function Navigator() {

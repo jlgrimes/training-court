@@ -13,5 +13,6 @@ export const ZoomIn = chain;
 export const LinearTransition = chain;
 export const useSharedValue = (v: any) => ({ value: v });
 export const useAnimatedStyle = (f: () => any) => f();
+export const useReducedMotion = () => true;
 export const withTiming = (v: any) => v;
 export const withSpring = (v: any) => v;

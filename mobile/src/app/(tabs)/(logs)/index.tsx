@@ -1,9 +1,10 @@
+import { localDay } from '@training-court/core';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useDeleteLog, useLogList, usePrefetch } from '@/data/queries';
+import { useDeleteLog, useFlag, useLogList, usePrefetch } from '@/data/queries';
 import type { LogListItem } from '@/data/types';
 import { AccountHint } from '@/features/account-hint';
 import { importRequests } from '@/features/logs/import-events';
@@ -13,6 +14,7 @@ import { SavedToast, useQuickImport } from '@/features/logs/quick-import';
 import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
 import { useIsSplit } from '@/features/split';
+import { hasWrapped, WrappedBanner } from '@/features/wrapped/wrapped-banner';
 import { groupByDay } from '@/lib/dates';
 import { EmptyState, ErrorState, hairline, layout, LoadingState, space, Text, useTheme } from '@/ui';
 import { t } from '@/i18n';
@@ -26,6 +28,7 @@ export default function LogsScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const wrapped = useFlag('tc-wrapped', hasWrapped((logs.data ?? []).map((l) => localDay(l.created_at)))).on;
 
   useEffect(() => importRequests.subscribe(() => void quick.fromClipboard()), [quick]);
   // Warm the newest games' details so opening one shows content on the first frame. Not on
@@ -72,7 +75,14 @@ export default function LogsScreen() {
       <NativeList<LogListItem>
         edges={edges}
         separators
-        header={quick.saved || quick.error ? notices : undefined}
+        header={
+          quick.saved || quick.error || wrapped ? (
+            <>
+              {notices}
+              {wrapped ? <WrappedBanner deck={logs.data[0].archetype} /> : null}
+            </>
+          ) : undefined
+        }
         sections={groupByDay(logs.data, (l) => l.created_at).map((g) => ({ key: g.title, title: g.title, trailing: g.data.length === 1 ? t('mobile.logs.oneGame', '1 game') : t('mobile.logs.games', '{count} games', { count: g.data.length }), data: g.data }))}
         keyOf={(l) => l.id}
         labelOf={logA11yLabel}

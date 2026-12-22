@@ -9,10 +9,13 @@ type Event = 'tournament_created' | 'tournament_edited' | 'tournament_round_adde
   | 'log_import_opened' | 'tournament_editor_opened' | 'round_editor_opened' | 'profile_viewed'
   | 'sign_in_completed' | 'app_opened' | 'app_foregrounded';
 
+/** Only the dedicated Training Court project, and only its public token. */
+export const isPostHogTarget = (config: { token: string; project: string }) =>
+  config.project === '826101' && /^phc_[a-zA-Z0-9_-]+$/.test(config.token) && (Platform.OS === 'ios' || Platform.OS === 'android');
+
 // Explicit capture only: no screen parameters, user-entered text or automatic recording.
 export function createTracker(config: Config, send: typeof fetch) {
-  const enabled = !config.development && config.project === '826101' && /^phc_[a-zA-Z0-9_-]+$/.test(config.token)
-    && (Platform.OS === 'ios' || Platform.OS === 'android');
+  const enabled = !config.development && isPostHogTarget(config);
   return ([mode, userId]: Scope, event: Event) => {
     if (!enabled || mode !== 'live' || !userId) return;
     // Never make a successful save depend on the analytics network request.

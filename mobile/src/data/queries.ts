@@ -1,8 +1,10 @@
 import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { buildWrapped } from '@training-court/core';
 
 import { useAuth } from '@/auth/auth-provider';
 import { track } from '@/lib/analytics';
+import { readFlag, type FlagKey } from '@/lib/flags';
 
 import { usesPagedLogs } from './paging';
 import type { DataSource, Game, ImportLogInput, LogListItem, LogPage, SaveRoundInput, SaveTournamentInput } from './types';
@@ -102,6 +104,26 @@ export function useTournament(id: string, game: Game) {
 export function useMatchups() {
   const { userId, source, scope } = useScope();
   return useQuery({ queryKey: [...scope, 'matchups'], queryFn: () => source.getMatchups(userId!), enabled: !!userId });
+}
+
+/** Whether a feature is on for this player. Off until PostHog answers; the answer is saved on the phone. `ask` skips the request when nothing would show anyway. */
+export function useFlag(key: FlagKey, ask = true) {
+  const { userId, scope } = useScope();
+  const q = useQuery({ queryKey: [...scope, 'flag', key], queryFn: () => readFlag(scope, key), enabled: ask && !!userId, staleTime: 3_600_000 });
+  return { on: ask && q.data === true, isPending: q.isPending };
+}
+
+/** TC Wrapped. Only the finished summary is cached: a full year of rows is too big to keep on the phone. */
+export function useWrapped(year: number, on: boolean) {
+  const { userId, source, scope } = useScope();
+  return useQuery({
+    queryKey: [...scope, 'wrapped', year],
+    queryFn: async () => {
+      const { logs, tournaments, rounds } = await source.getYear(userId!, year);
+      return buildWrapped(year, logs, tournaments, rounds);
+    },
+    enabled: on && !!userId,
+  });
 }
 
 const staleStats = (client: QueryClient, scope: readonly unknown[]) => void client.invalidateQueries({ queryKey: [...scope, 'matchups'] });

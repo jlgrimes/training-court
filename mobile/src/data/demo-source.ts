@@ -1,6 +1,7 @@
 import { aggregateMatchupRows, currentLogFormat, getRecord, matchupRowsFromHistory } from '@training-court/core';
 
 import { DEMO_LOG } from './demo-log';
+import { demoYear } from './demo-year';
 import type { DataSource, Game, LogListItem, LogRow, Round, Tournament } from './types';
 
 /**
@@ -145,6 +146,7 @@ export const demoSource: DataSource = {
     await wait(null);
   },
   getMatchups: () => wait(aggregateMatchupRows(matchupRowsFromHistory(logs, tournaments.ptcg, rounds))),
+  getYear: (_userId, year) => wait(demoYear(year)),
   async deleteLog(id) {
     logs = logs.filter((l) => l.id !== id);
     await wait(null);

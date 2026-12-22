@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { useDeleteTournament, usePrefetch, useTournaments } from '@/data/queries';
+import { useDeleteTournament, useFlag, usePrefetch, useTournaments } from '@/data/queries';
 import type { TournamentWithRecord } from '@/data/types';
 import { t } from '@/i18n';
 import { AccountHint } from '@/features/account-hint';
@@ -10,6 +10,7 @@ import { NativeList } from '@/features/native-list';
 import { Screen } from '@/features/screen';
 import { useIsSplit } from '@/features/split';
 import { TournamentRowBody } from '@/features/tournaments/tournament-card';
+import { hasWrapped, WrappedBanner } from '@/features/wrapped/wrapped-banner';
 import { TournamentDetail } from '@/features/tournaments/tournament-detail';
 import { archetypeLabel, Button, EmptyState, ErrorState, hairline, LoadingState, useTheme } from '@/ui';
 
@@ -23,6 +24,7 @@ export default function TournamentsScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const wrapped = useFlag('tc-wrapped', hasWrapped((q.data ?? []).filter((x) => x.roundCount > 0).map((x) => x.date_from))).on;
   // Warm the newest tournaments' details (not on Android: rows still prefetch on press-in).
   useEffect(() => {
     if (Platform.OS === 'android') return;
@@ -55,6 +57,7 @@ export default function TournamentsScreen() {
       <NativeList<TournamentWithRecord>
         edges={edges}
         cardRows
+        header={wrapped ? <WrappedBanner deck={q.data[0].deck} /> : undefined}
         sections={years.map((y) => {
           const data = q.data.filter((x) => year(x) === y);
           return { key: y, title: y, trailing: String(data.length), data };

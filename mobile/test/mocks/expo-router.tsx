@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
 import { nav, type Entry } from '../nav';
 
@@ -20,6 +20,10 @@ export const usePathname = () => nav.top.pathname;
 export const useFocusEffect = () => undefined;
 export const useIsFocused = () => true;
 export const Link = ({ children }: { children: ReactNode }) => <>{children}</>;
+export const Redirect = ({ href }: { href: string }) => {
+  useEffect(() => nav.replace(href), [href]);
+  return null;
+};
 const Screen = () => null;
 export const Stack = Object.assign(({ children }: { children?: ReactNode }) => <>{children}</>, { Screen, Protected: ({ children }: { children?: ReactNode }) => <>{children}</> });
 export const DefaultTheme = { colors: {} };

@@ -49,6 +49,19 @@ async function roundAndCopyIds(game: Game, tournamentId: string, roundId: string
   return exactRoundCopyIds(rows, roundId);
 }
 
+/** Rows PostgREST returns per request; longer results are cut off without an error. */
+const PAGE = 1000;
+
+/** Every row of a query. `page` must order by a unique column so pages never skip or repeat rows. */
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const next = check(await page(rows.length, rows.length + PAGE - 1)) as T[];
+    rows.push(...next);
+    if (next.length < PAGE) return rows;
+  }
+}
+
 async function withDecks<T extends { id: string }>(game: Game, rows: T[]): Promise<(T & { deck: string | null })[]> {
   void game;
   return attachTournamentDecks(supabase, rows);
@@ -196,6 +209,23 @@ export const supabaseSource: DataSource = {
   async getMatchups() {
     // Same RPC as the website's /api/stats/user-matchups route (scoped to the signed-in user by auth.uid()).
     return (check(await supabase.rpc('get_authenticated_user_matchup_aggregates_v1')) ?? []) as MatchupAggregateRow[];
+  },
+
+  async getYear(userId, year) {
+    // Local midnight, so a game played late on December 31 stays in its own year.
+    const from = new Date(year, 0, 1).toISOString();
+    const to = new Date(year + 1, 0, 1).toISOString();
+    const [logs, events, rounds] = await Promise.all([
+      allRows<LogListItem>((a, b) => supabase.from('logs').select(LOG_LIST_COLUMNS).eq('user', userId).gte('created_at', from).lt('created_at', to).order('id').range(a, b)),
+      allRows<Omit<Tournament, 'deck'>>((a, b) => supabase.from('tournaments').select(TOURNAMENT_COLUMNS).eq('user', userId).gte('date_from', `${year}-01-01`).lt('date_from', `${year + 1}-01-01`).order('id').range(a, b)),
+      allRows<Round>((a, b) => supabase.from('tournament rounds').select(ROUND_COLUMNS).eq('user', userId).order('id').range(a, b)),
+    ]);
+    const ids = new Set(events.map((e) => e.id));
+    return {
+      logs,
+      tournaments: await withDecks('ptcg', events),
+      rounds: collapseExactDuplicateRounds(rounds.filter((r) => ids.has(r.tournament))).map((r) => ({ ...r, result: r.result ?? [] })),
+    };
   },
 
   async deleteLog(id) {

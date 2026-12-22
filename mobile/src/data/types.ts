@@ -1,4 +1,4 @@
-import type { LogRow, MatchupAggregateRow } from '@training-court/core';
+import type { LogRow, MatchupAggregateRow, WrappedLog, WrappedRound, WrappedTournament } from '@training-court/core';
 import { t } from '@/i18n';
 
 export type { LogRow, MatchupAggregateRow };
@@ -96,6 +96,12 @@ export interface LogPage {
   next: string | null;
 }
 
+export interface YearHistory {
+  logs: WrappedLog[];
+  tournaments: WrappedTournament[];
+  rounds: WrappedRound[];
+}
+
 /**
  * Everything the screens read or write. Screens never talk to Supabase directly, so the
  * same screens can run against the demo source (dev previews, screenshots) or, later,
@@ -127,6 +133,8 @@ export interface DataSource {
   updateTournamentNotes(id: string, game: Game, notes: string): Promise<void>;
   /** Stats tab: the website's get_authenticated_user_matchup_aggregates_v1 RPC (/ptcg/stats). */
   getMatchups(userId: string): Promise<MatchupAggregateRow[]>;
+  /** TC Wrapped: every log, tournament and round of one year (no 500-log cap, unlike listLogs). */
+  getYear(userId: string, year: number): Promise<YearHistory>;
   /** Calls the website's /api/account/delete with this session. */
   deleteAccount(): Promise<void>;
 }

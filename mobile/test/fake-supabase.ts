@@ -108,6 +108,7 @@ class Query implements PromiseLike<any> {
   private ranges: [string, 'lt' | 'lte' | 'gte', string][] = [];
   private orderBy: { col: string; asc: boolean } | null = null;
   private max: number | null = null;
+  private window: [number, number] | null = null;
   private mode: 'many' | 'single' | 'maybe' = 'many';
 
   constructor(private db: FakeSupabase, private table: string) {}
@@ -155,6 +156,10 @@ class Query implements PromiseLike<any> {
   }
   order(col: string, opts?: { ascending?: boolean }) {
     this.orderBy = { col, asc: opts?.ascending !== false };
+    return this;
+  }
+  range(from: number, to: number) {
+    this.window = [from, to];
     return this;
   }
   limit(n: number) {
@@ -229,6 +234,7 @@ class Query implements PromiseLike<any> {
         const { col, asc } = this.orderBy;
         result = [...result].sort((a, b) => (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (asc ? 1 : -1));
       }
+      if (this.window) result = result.slice(this.window[0], this.window[1] + 1);
       if (this.max != null) result = result.slice(0, this.max);
     }
     if (this.op !== 'select' && !this.returning) return { data: null, error: null };
