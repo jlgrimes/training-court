@@ -171,7 +171,7 @@ export default function ConfirmPage({
     const next = getConfirmNextPath(firstQueryValue(searchParams.next), type);
 
     return (
-      <div className="flex w-full flex-1 flex-col justify-center gap-2 px-8 py-16 sm:max-w-md">
+      <div className="mx-auto flex w-full flex-1 flex-col justify-center gap-2 px-8 py-16 sm:max-w-md">
         <Image
           src="/logo.png"
           alt="Training Court"
