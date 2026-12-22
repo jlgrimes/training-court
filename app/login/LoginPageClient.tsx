@@ -16,6 +16,7 @@ import {
   getSignUpResultMessage,
   shouldOfferResendConfirmation,
 } from '@/utils/auth-errors';
+import { AuthLogo } from '@/components/auth/AuthLogo';
 import { AuthMessage } from '@/components/general-translation/AuthMessage';
 import { TranslatedText } from '@/components/general-translation/TranslatedText';
 
@@ -122,7 +123,8 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
   };
 
   return (
-    <div className="flex-1 flex flex-col w-full px-8 py-16 sm:max-w-md justify-center gap-2">
+    <div className="flex-1 flex flex-col mx-auto w-full px-8 py-16 sm:max-w-md justify-center gap-2">
+      <AuthLogo />
       <form
         ref={formRef}
         className="flex-1 flex flex-col w-full justify-center gap-2 text-foreground"

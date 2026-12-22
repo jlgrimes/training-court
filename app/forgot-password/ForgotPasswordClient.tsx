@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { getSiteUrl, logAuthError } from '@/utils/auth';
 import { getResetEmailErrorFromError } from '@/utils/auth-errors';
+import { AuthLogo } from '@/components/auth/AuthLogo';
 import { AuthMessage } from '@/components/general-translation/AuthMessage';
 import { TranslatedText } from '@/components/general-translation/TranslatedText';
 
@@ -55,7 +56,8 @@ export function ForgotPasswordClient({ initialMessage }: { initialMessage?: stri
   };
 
   return (
-    <div className="flex flex-col w-full px-8 py-16 sm:max-w-md">
+    <div className="flex flex-col mx-auto w-full px-8 py-16 sm:max-w-md">
+      <AuthLogo />
       <form className="flex-1 flex flex-col w-full justify-center gap-2 mt-6" onSubmit={handleResetPassword}>
         <Label className="text-md" htmlFor="email">
           <TranslatedText id="auth.forgotPassword">Forgot Password?</TranslatedText>
