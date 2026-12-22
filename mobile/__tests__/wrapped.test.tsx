@@ -6,6 +6,7 @@ import { supabaseSource } from '@/data/supabase-source';
 import { hasWrapped, wrappedYear } from '@/features/wrapped/wrapped-banner';
 import { BANDS, LOSS_CARD, WIN_CARD } from '@/features/wrapped/wrapped-parts';
 import { deckGrid, wrappedSlides } from '@/features/wrapped/wrapped-slides';
+import { track } from '@/lib/analytics';
 
 import { renderApp, USER } from '../test/app';
 import { fake } from '../test/fake-supabase';
@@ -165,6 +166,8 @@ test('getYear reads past the 1000-row page limit', async () => {
   expect((await supabaseSource.getYear(USER.id, 2026)).logs).toHaveLength(2300);
 });
 
+jest.mock('@/lib/analytics', () => ({ ...jest.requireActual('@/lib/analytics'), track: jest.fn() }));
+
 describe('the story', () => {
   const open = async (params: Record<string, string> = { still: '0' }) => {
     const year = wrappedYear() ?? new Date().getFullYear();
@@ -212,5 +215,22 @@ describe('the story', () => {
     await open();
     await act(async () => fireEvent.press(screen.getByTestId('story-close', { includeHiddenElements: false })));
     await waitFor(() => expect(nav.top.pathname).toBe('/'));
+  });
+
+  test('sends opened and finished once each', async () => {
+    const wrappedEvents = () => jest.mocked(track).mock.calls.filter(([, event]) => event.startsWith('wrapped_'));
+    jest.mocked(track).mockClear();
+    await open();
+    expect(wrappedEvents()).toEqual([[['live', USER.id], 'wrapped_opened']]);
+    const total = bars().length;
+    for (let i = 1; i < total; i++) {
+      await tap();
+      await at(i + 1);
+    }
+    await tap(5);
+    await at(total - 1);
+    await tap();
+    await at(total);
+    expect(wrappedEvents()).toEqual([[['live', USER.id], 'wrapped_opened'], [['live', USER.id], 'wrapped_finished']]);
   });
 });

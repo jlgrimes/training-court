@@ -7,6 +7,7 @@ type Event = 'tournament_created' | 'tournament_edited' | 'tournament_round_adde
   | 'battle_log_imported' | 'battle_log_save_failed' | 'stats_viewed' | 'deck_stats_viewed'
   | 'battle_logs_viewed' | 'battle_log_viewed' | 'tournaments_viewed' | 'tournament_viewed'
   | 'log_import_opened' | 'tournament_editor_opened' | 'round_editor_opened' | 'profile_viewed'
+  | 'wrapped_opened' | 'wrapped_finished' | 'wrapped_saved' | 'wrapped_shared'
   | 'sign_in_completed' | 'app_opened' | 'app_foregrounded';
 
 /** Only the dedicated Training Court project, and only its public token. */

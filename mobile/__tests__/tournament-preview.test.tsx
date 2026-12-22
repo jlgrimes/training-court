@@ -60,3 +60,21 @@ if (Platform.OS === 'ios') it('keeps sharing available after Photos access is de
   expect(alert).toHaveBeenCalled();
   expect(screen.getByText('Share')).toBeEnabled();
 });
+
+it('reports a save or share only once it really happened', async () => {
+  const onSaved = jest.fn();
+  const onShared = jest.fn();
+  jest.mocked(requestPermissionsAsync).mockResolvedValue({ granted: true } as Awaited<ReturnType<typeof requestPermissionsAsync>>);
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.dismissedAction, activityType: undefined });
+  await render(<TournamentPreview uri={uri} title="Cup" onClose={jest.fn()} onSaved={onSaved} onShared={onShared} />);
+  if (Platform.OS === 'ios') {
+    await fireEvent.press(screen.getByText('Share'));
+    expect(onShared).not.toHaveBeenCalled();
+    share.mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+  }
+  await fireEvent.press(screen.getByText('Share'));
+  expect(onShared).toHaveBeenCalledTimes(1);
+  expect(onSaved).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Save to Photos'));
+  expect(onSaved).toHaveBeenCalledTimes(1);
+});

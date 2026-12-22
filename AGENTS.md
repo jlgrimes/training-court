@@ -8,6 +8,16 @@ For Training Court mobile work, start with [the mobile playbook](mobile/AGENTS.m
 - Before builds and large installs, check `df -h /System/Volumes/Data`. Below 60 GiB free, warn Jared and prefer incremental work. Below 20 GiB, pause large writes until Jared approves proceeding.
 - Cleanup is part of every task, including failures and interruptions. Follow the [mobile cleanup checklist](mobile/AGENTS.md#device-and-build-cleanup). Never use global shutdown, erase, prune or clean commands on this shared Mac. Leave other sessions and uncommitted work intact.
 
+## Telemetry
+
+Every new feature ships with telemetry in the same change. It isn't done until we can see how many people find it, use it and finish it.
+
+- App: add event names to `mobile/src/lib/analytics.ts` and send them with `track`. They go to PostHog. Website: use `track` from `@vercel/analytics`.
+- Name events `feature_action` (`wrapped_opened`, `wrapped_shared`). Send each one once, after the thing actually happened.
+- Never send names, emails, screen names, notes, battle logs or anything else people type. Sending a new kind of data needs the privacy policy and store privacy answers updated first.
+- Test that each event is sent, and only once.
+- When reporting a finished feature, list the events you added, or say why it needs none.
+
 ## General Translation
 
 - This app uses `gt-react` for inline translations and stores generated locale files in `public/_gt`.

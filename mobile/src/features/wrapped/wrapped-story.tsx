@@ -38,13 +38,14 @@ const CARD = { width: 405, height: 720, top: 76, bottom: 60 };
 /** Dev checks of screens a simulator can't show: lay the story out as if the window were this. */
 export type Frame = { width: number; height: number; insets: { top: number; right: number; bottom: number; left: number } };
 
-type Props = { data: Wrapped; name: string | null; onClose: () => void; /** Dev screenshots: open on this slide, finished and paused. */ still?: number; /** Dev export run: share right away and hand over the picture. */ onExport?: (uri: string) => void; frame?: Frame };
+export type WrappedEvent = 'wrapped_opened' | 'wrapped_finished' | 'wrapped_saved' | 'wrapped_shared';
+type Props = { onEvent?: (event: WrappedEvent) => void; data: Wrapped; name: string | null; onClose: () => void; /** Dev screenshots: open on this slide, finished and paused. */ still?: number; /** Dev export run: share right away and hand over the picture. */ onExport?: (uri: string) => void; frame?: Frame };
 
 /**
  * Full-screen story: tap right or left to move, hold to pause, share any slide as a picture.
  * Swipe down anywhere, tap past the last slide or use the X to close it.
  */
-export function WrappedStory({ data, name, onClose, still, onExport, frame }: Props) {
+export function WrappedStory({ data, name, onClose, still, onExport, frame, onEvent }: Props) {
   const slides = useMemo(() => wrappedSlides(data), [data]);
   // `from` is the slide on its way out, and the center of what's mounted until this one has settled.
   const [{ index, from }, setAt] = useState(() => {
@@ -75,6 +76,15 @@ export function WrappedStory({ data, name, onClose, still, onExport, frame }: Pr
   const short = window.height < SHORT_WINDOW && window.width > window.height;
 
   const last = index === slides.length - 1;
+  // Opened and finished count once per visit, however often someone goes back and forth.
+  const sent = useRef(new Set<WrappedEvent>());
+  useEffect(() => {
+    for (const event of last ? (['wrapped_opened', 'wrapped_finished'] as const) : (['wrapped_opened'] as const)) {
+      if (sent.current.has(event)) continue;
+      sent.current.add(event);
+      onEvent?.(event);
+    }
+  }, [last, onEvent]);
   const paused = still !== undefined || held || dragging || reader || sharing || !!capture;
   const bands = slides.map((s): Band => BANDS[s.band]);
   const band = bands[index];
@@ -331,7 +341,7 @@ export function WrappedStory({ data, name, onClose, still, onExport, frame }: Pr
         </View>
       ) : null}
 
-      {capture ? <TournamentPreview uri={capture.startsWith('file://') ? capture : 'file://' + capture} title={title} onClose={() => setCapture(null)} /> : null}
+      {capture ? <TournamentPreview uri={capture.startsWith('file://') ? capture : 'file://' + capture} title={title} onClose={() => setCapture(null)} onSaved={() => onEvent?.('wrapped_saved')} onShared={() => onEvent?.('wrapped_shared')} /> : null}
     </View>
   );
 }

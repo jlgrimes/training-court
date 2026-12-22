@@ -1,12 +1,15 @@
+import { useCallback } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/auth/auth-provider';
 import { useFlag, useName, useWrapped } from '@/data/queries';
 import { wrappedYear } from '@/features/wrapped/wrapped-banner';
 import { BANDS } from '@/features/wrapped/wrapped-parts';
-import { WrappedStory, type Frame } from '@/features/wrapped/wrapped-story';
+import { WrappedStory, type Frame, type WrappedEvent } from '@/features/wrapped/wrapped-story';
 import { t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { firstName } from '@/lib/first-name';
 import { EmptyState, ErrorState, Icon, size, space, useTheme } from '@/ui';
 
@@ -21,6 +24,8 @@ export default function WrappedScreen() {
   // Without a name it's "Your 2026", never the screen name.
   const name = firstName(saved.data);
   const { colors } = useTheme();
+  const { userId, isDemo } = useAuth();
+  const onEvent = useCallback((event: WrappedEvent) => track([isDemo ? 'demo' : 'live', userId], event), [isDemo, userId]);
 
   if (__DEV__ && qa) {
     // Required here so the made-up players never ship in a release bundle.
@@ -41,7 +46,7 @@ export default function WrappedScreen() {
       </View>
     );
   }
-  if (!loading && q.data && q.data.games > 0) return <WrappedStory data={q.data} name={name} onClose={close} still={__DEV__ && still ? Number(still) : undefined} />;
+  if (!loading && q.data && q.data.games > 0) return <WrappedStory data={q.data} name={name} onClose={close} still={__DEV__ && still ? Number(still) : undefined} onEvent={onEvent} />;
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: loading ? BANDS.indigo.fill : colors.background }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.close', 'Close')} onPress={close} style={styles.close}>

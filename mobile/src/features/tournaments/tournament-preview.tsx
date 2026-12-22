@@ -12,9 +12,9 @@ import { fonts, Icon, opacity, palette, radius, space } from '@/ui';
 
 const colors = palette.dark;
 
-type Props = { uri: string; title: string; onClose: () => void };
+type Props = { uri: string; title: string; onClose: () => void; onSaved?: () => void; /** iOS: only when it was really sent. Android can't tell, so whenever the share sheet was used. */ onShared?: () => void };
 
-export function TournamentPreview({ uri, title, onClose }: Props) {
+export function TournamentPreview({ uri, title, onClose, onSaved, onShared }: Props) {
   const reduced = useReducedMotion();
   const [motion] = useState(() => ({
     card: new Animated.Value(reduced ? 1 : 0),
@@ -63,6 +63,7 @@ export function TournamentPreview({ uri, title, onClose }: Props) {
         await Asset.create(uri);
       }
       setSaved(true);
+      onSaved?.();
     } catch {
       Alert.alert(t('mobile.tournaments.saveError', "Couldn't save the image"));
     } finally {
@@ -74,7 +75,8 @@ export function TournamentPreview({ uri, title, onClose }: Props) {
     setBusy(true);
     try {
       if (Platform.OS === 'android') await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: title });
-      else await Share.share({ url: uri });
+      else if ((await Share.share({ url: uri }))?.action !== Share.sharedAction) return;
+      onShared?.();
     } catch {
       Alert.alert(t('mobile.tournaments.shareError', "Couldn't share the image"));
     } finally {

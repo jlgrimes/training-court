@@ -230,7 +230,8 @@ describe('battle log list, detail, edit, delete', () => {
     await renderApp('/');
     await pressLabel(new RegExp('^Edit: .*' + archetypeLabel('gardevoir')));
     await waitForRoute('/log-decks');
-    await pressLabel(/^Opponent's deck: /);
+    // Wait for the log to load: tapping sooner opens the picker without the saved deck.
+    await pressLabel("Opponent's deck: " + archetypeLabel('gardevoir'));
     await pressLabel(/^Remove /);
     await pickDeck('lugia', 'archeops');
     await waitForRoute('/log-decks');
