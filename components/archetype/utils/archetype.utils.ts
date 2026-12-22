@@ -1,3 +1,4 @@
+import { megaLast } from "./mega-names";
 import { getIfLineCouldContainArchetype, Language } from "@/lib/i18n/battle-log";
 import { getEnglishPokemon, getPokemonToFind } from "@/lib/i18n/pokemon";
 import { hasLocalizedPokemonNames, toEnglishPokemonNames } from "@/lib/i18n/pokemon-names";
@@ -34,7 +35,7 @@ const pngMap = {
 export const normalizeArchetype = (deck: string | null | undefined): string =>
   (deck ?? '')
     .split(/[,/]/)
-    .map((part) => part.trim().toLowerCase().replace(/\s+/g, '-'))
+    .map((part) => megaLast(part.trim().toLowerCase().replace(/\s+/g, '-')))
     .filter(Boolean)
     .join(',');
 

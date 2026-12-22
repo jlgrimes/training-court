@@ -1,3 +1,4 @@
+import { megaFirst, megaLast } from "../../archetype/utils/mega-names";
 import { samePtcglUsername } from "@/lib/ptcgl-username";
 import { BattleLogDetectedStrings, detectBattleLogLanguage, determineWinnerFromLine, getPlayerNameFromSetup, getPlayerNameFromTurnLine, getPrizesTakenFromLine, Language } from "@/lib/i18n/battle-log";
 import { determineArchetype } from "../../archetype/utils/archetype.utils";
@@ -342,12 +343,12 @@ export function parseBattleLog(log: string, id: string, created_at: string, user
 
 export const capitalizeName = (name: string) => {
   try {
-    return name.split(',').map((word) => word.split('-').map((part) => `${part[0].toUpperCase()}${part.slice(1)}`).join(' ')).join(' / ');
+    return name.split(',').map((word) => megaFirst(word.trim()).split('-').map((part) => `${part[0].toUpperCase()}${part.slice(1)}`).join(' ')).join(' / ');
   } catch {
     return name;
   }
 };
 
 export const uncapitalizeName = (name: string) => {
-  return name.split(' / ').map((word) => word.split(' ').map((part) => part.toLowerCase()).join('-')).join(',');
+  return name.split(' / ').map((word) => word.split(' ').map((part) => part.toLowerCase()).join('-')).join(',').split(',').map((part) => megaLast(part.trim())).join(',');
 };
