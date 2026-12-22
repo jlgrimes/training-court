@@ -6,7 +6,7 @@ import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { locale, t } from '@/i18n';
 import { archetypeLabel, DeckSprites, radius, space, Wordmark } from '@/ui';
 
-import { Bar, CountUp, Hopper, ink, n, pct, Pill, rateColors, LOSS_CARD, recordText, Rise, T, WhiteCard, WIN_CARD, type Backdrop, type Band, type BandName, type CardTone } from './wrapped-parts';
+import { Bar, CountUp, Hopper, ink, n, pct, Pill, LOSS_CARD, recordText, ResultBar, Rise, T, WhiteCard, WIN_CARD, type Backdrop, type Band, type BandName, type CardTone } from './wrapped-parts';
 
 export interface SlideProps {
   data: Wrapped;
@@ -175,7 +175,7 @@ function TopDeck({ data, width, height }: SlideProps) {
 
 function DeckRecords({ data, height }: SlideProps) {
   // As many decks as fit, so a short phone never cuts a row in half. A few decks get taller rows.
-  const room = height - 190;
+  const room = height - 212;
   const shown = data.decks.slice(0, Math.max(4, Math.floor(room / 60)));
   const row = Math.min(84, Math.max(54, Math.floor(room / shown.length) - 6));
   const more = data.decks.length - shown.length;
@@ -207,20 +207,26 @@ function DeckRecords({ data, height }: SlideProps) {
 }
 
 function DeckRow({ deck, height }: { deck: WrappedDeck; height: number }) {
-  const tone = rateColors(deck.winRate);
   return (
-    <View style={[styles.row, { height, backgroundColor: tone.fill }]}>
+    <View style={[styles.row, { height }]}>
       <View style={styles.rowSprite}>
-        <DeckSprites archetype={deck.deck} size={Math.min(44, height * 0.66)} />
+        <DeckSprites archetype={deck.deck} size={Math.min(48, height * 0.72)} />
       </View>
-      <T as="strong" lines={2} style={styles.rowName}>
-        {archetypeLabel(deck.deck)}
-      </T>
-      <View style={styles.rowEnd}>
-        <T as="strong">{recordText(deck.record)}</T>
-        <T as="small" color={tone.text}>
-          {pct(deck.winRate)}
-        </T>
+      <View style={styles.rowBody}>
+        <View style={styles.rowLine}>
+          <T as="strong" fit style={styles.rowName}>
+            {archetypeLabel(deck.deck)}
+          </T>
+          <T as="small" color={ink.muted}>
+            {recordText(deck.record)}
+          </T>
+        </View>
+        <View style={styles.rowLine}>
+          <ResultBar record={deck.record} height={Math.min(24, Math.round(height * 0.3))} />
+          <T as="strong" fit style={styles.rowRate}>
+            {pct(deck.winRate)}
+          </T>
+        </View>
       </View>
     </View>
   );
@@ -493,10 +499,12 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center', alignSelf: 'center' },
   gridCell: { alignItems: 'center', justifyContent: 'center' },
   statRow: { flexDirection: 'row', gap: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, borderCurve: 'continuous' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingRight: space.sm },
   rowSprite: { width: 74, alignItems: 'center' },
-  rowName: { flex: 1, fontSize: 16, lineHeight: 19 },
-  rowEnd: { alignItems: 'flex-end' },
+  rowBody: { flex: 1, gap: 4 },
+  rowLine: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  rowName: { flex: 1, fontSize: 16, lineHeight: 20 },
+  rowRate: { width: 46, textAlign: 'right' },
   matchup: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   matchupSprite: { alignItems: 'center' },
   matchupStats: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.xs },

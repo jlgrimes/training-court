@@ -152,6 +152,30 @@ export function Bar({ height, color, order }: { height: number; color: string; o
   return <Animated.View style={{ height, borderRadius: radius.xxs, backgroundColor: color, transformOrigin: 'bottom', transform: [{ scaleY: grow }] }} />;
 }
 
+/** Wins in green, ties in gray and losses in red. The wins fill in from the left. */
+export function ResultBar({ record: [wins, losses, ties], height }: { record: ResultTriple; height: number }) {
+  const motion = useContext(MotionContext);
+  const [grow] = useState(() => new Animated.Value(motion === 'done' ? 1 : 0));
+  useEffect(() => {
+    if (motion === 'done') return grow.setValue(1);
+    if (motion === 'wait') return;
+    const a = Animated.timing(grow, { toValue: 1, delay: 650, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [motion, grow]);
+  const kept = wins + ties;
+  return (
+    <View style={[styles.result, { height, borderRadius: height / 2, backgroundColor: LOSS_CARD.fill }]}>
+      {kept ? (
+        <Animated.View style={[styles.resultKept, { width: `${(100 * kept) / (kept + losses)}%`, borderRightWidth: losses ? 2 : 0, transform: [{ scaleX: grow }] }]}>
+          <View style={{ flex: wins, backgroundColor: WIN_CARD.fill }} />
+          <View style={{ flex: ties, backgroundColor: '#CBD5E1' }} />
+        </Animated.View>
+      ) : null}
+    </View>
+  );
+}
+
 export interface CardTone {
   fill: string;
   border: string;
@@ -179,15 +203,9 @@ export function Pill({ children, fill = palette.light.surfaceMuted, color = ink.
   );
 }
 
-/** The website's result colors for a win rate: winning, losing or even. */
-export function rateColors(rate: number) {
-  const c = palette.light;
-  if (rate > 0.505) return { fill: c.rowWin, text: c.rowWinText };
-  if (rate < 0.495) return { fill: c.rowLoss, text: c.rowLossText };
-  return { fill: c.rowTie, text: c.rowTieText };
-}
-
 const styles = StyleSheet.create({
   card: { backgroundColor: ink.card, borderRadius: radius.lg, borderCurve: 'continuous', padding: space.xl, boxShadow: '0 12px 28px rgba(2,8,23,0.22)' },
+  result: { flex: 1, overflow: 'hidden' },
+  resultKept: { height: '100%', flexDirection: 'row', borderRightColor: ink.card, transformOrigin: 'left' },
   pill: { borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 5 },
 });
