@@ -1,6 +1,6 @@
 /** PostHog feature flags: off unless PostHog says yes, and TC Wrapped stays hidden while its flag is off. */
-import { screen, waitFor } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
+import { AppState, Platform } from 'react-native';
 
 import { createFlagReader, readFlag } from '@/lib/flags';
 
@@ -70,6 +70,29 @@ describe('TC Wrapped behind its flag', () => {
     flag.mockReset().mockResolvedValue(true);
     await renderApp('/');
     await screen.findByText('Your 2026 Wrapped', {}, { timeout: 8000 });
+  });
+
+  test('turned on while the app was away: the banner shows on return, with one request', async () => {
+    const listeners = new Set<(state: string) => void>();
+    // Swapped by hand: it's already a mock, and restoring a spy on it would leave it returning nothing.
+    const original = AppState.addEventListener;
+    AppState.addEventListener = ((_: string, listener: (state: string) => void) => {
+      listeners.add(listener);
+      return { remove: () => listeners.delete(listener) };
+    }) as never;
+    try {
+      flag.mockReset().mockResolvedValue(false);
+      await renderApp('/');
+      await screen.findByText(/1 game/, {}, { timeout: 8000 });
+      await waitFor(() => expect(flag).toHaveBeenCalled());
+      expect(screen.queryByText('Your 2026 Wrapped')).toBeNull();
+      flag.mockClear().mockResolvedValue(true);
+      await act(async () => listeners.forEach((listener) => listener('active')));
+      await screen.findByText('Your 2026 Wrapped', {}, { timeout: 8000 });
+      expect(flag).toHaveBeenCalledTimes(1);
+    } finally {
+      AppState.addEventListener = original;
+    }
   });
 
   test('PostHog unreachable: stays hidden and the list still loads', async () => {

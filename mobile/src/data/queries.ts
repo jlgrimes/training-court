@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { AppState } from 'react-native';
 import { buildWrapped } from '@training-court/core';
 
 import { useAuth } from '@/auth/auth-provider';
@@ -121,10 +122,20 @@ export function useMatchups() {
   return useQuery({ queryKey: [...scope, 'matchups'], queryFn: () => source.getMatchups(userId!), enabled: !!userId });
 }
 
-/** Whether a feature is on for this player. Off until PostHog answers; the answer is saved on the phone. `ask` skips the request when nothing would show anyway. */
+/** Whether a feature is on for this player. The saved answer shows right away, and PostHog is asked again on every launch and return to the app. `ask` skips the request when nothing would show anyway. */
 export function useFlag(key: FlagKey, ask = true) {
   const { userId, scope } = useScope();
-  const q = useQuery({ queryKey: [...scope, 'flag', key], queryFn: () => readFlag(scope, key), enabled: ask && !!userId, staleTime: 3_600_000 });
+  const enabled = ask && !!userId;
+  const q = useQuery({ queryKey: [...scope, 'flag', key], queryFn: () => readFlag(scope, key), enabled, staleTime: 0 });
+  const { refetch } = q;
+  useEffect(() => {
+    if (!enabled) return;
+    // Several screens can use the same flag: they share one request.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refetch({ cancelRefetch: false });
+    });
+    return () => sub.remove();
+  }, [enabled, refetch]);
   return { on: ask && q.data === true, isPending: q.isPending };
 }
 
