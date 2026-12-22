@@ -101,6 +101,7 @@ function RootNavigator() {
           <Stack.Screen name="tournament-edit" options={sheet([1])} />
           <Stack.Screen name="round-edit" options={sheet([0.7, 1])} />
           <Stack.Screen name="notes-edit" options={sheet([1])} />
+          <Stack.Screen name="name-edit" options={sheet([0.6, 1])} />
           <Stack.Screen name="wrapped" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
         </Stack.Protected>
         <Stack.Protected guard={!userId}>

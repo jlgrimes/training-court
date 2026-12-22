@@ -2,11 +2,12 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useFlag, useUserData, useWrapped } from '@/data/queries';
+import { useFlag, useName, useWrapped } from '@/data/queries';
 import { wrappedYear } from '@/features/wrapped/wrapped-banner';
 import { BANDS } from '@/features/wrapped/wrapped-parts';
 import { WrappedStory, type Frame } from '@/features/wrapped/wrapped-story';
 import { t } from '@/i18n';
+import { firstName } from '@/lib/first-name';
 import { EmptyState, ErrorState, Icon, size, space, useTheme } from '@/ui';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -16,7 +17,9 @@ export default function WrappedScreen() {
   const window = useWindowDimensions();
   const flag = useFlag('tc-wrapped');
   const q = useWrapped(wrappedYear() ?? new Date().getFullYear(), flag.on);
-  const user = useUserData();
+  const saved = useName(flag.on);
+  // Without a name it's "Your 2026", never the screen name.
+  const name = firstName(saved.data);
   const { colors } = useTheme();
 
   if (__DEV__ && qa) {
@@ -27,18 +30,18 @@ export default function WrappedScreen() {
   }
   if (!flag.on && !flag.isPending) return <Redirect href="/" />;
   // A saved copy can be days old: wait for the new numbers, and use the saved ones only when offline.
-  const loading = q.isPending || q.isFetching;
+  const loading = q.isPending || q.isFetching || saved.isPending;
   if (__DEV__ && frame && q.data) {
     // frame=width,height,top,right,bottom,left
     const [width, height, top, right, bottom, left] = frame.split(',').map(Number);
     const box: Frame = { width, height, insets: { top, right, bottom, left } };
     return (
       <View style={{ width, height, transformOrigin: 'top left', transform: [{ scale: Math.min(window.width / width, window.height / height) }] }}>
-        <WrappedStory data={q.data} name={user.data?.live_screen_name ?? null} onClose={close} still={Number(still ?? 0)} frame={box} />
+        <WrappedStory data={q.data} name={name} onClose={close} still={Number(still ?? 0)} frame={box} />
       </View>
     );
   }
-  if (!loading && q.data && q.data.games > 0) return <WrappedStory data={q.data} name={user.data?.live_screen_name ?? null} onClose={close} still={__DEV__ && still ? Number(still) : undefined} />;
+  if (!loading && q.data && q.data.games > 0) return <WrappedStory data={q.data} name={name} onClose={close} still={__DEV__ && still ? Number(still) : undefined} />;
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: loading ? BANDS.indigo.fill : colors.background }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.close', 'Close')} onPress={close} style={styles.close}>

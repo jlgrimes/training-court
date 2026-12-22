@@ -89,6 +89,21 @@ export function useUserData() {
   return useQuery({ queryKey: [...scope, 'user-data'], queryFn: () => source.getUserData(userId!), enabled: !!userId });
 }
 
+/** The player's own name, private to them. */
+export function useName(ask = true) {
+  const { userId, source, scope } = useScope();
+  return useQuery({ queryKey: [...scope, 'name'], queryFn: () => source.getName(userId!), enabled: ask && !!userId });
+}
+
+export function useSaveName() {
+  const { userId, source, scope } = useScope();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => source.saveName(userId!, name),
+    onSuccess: (_r, name) => client.setQueryData([...scope, 'name'], name || null),
+  });
+}
+
 export function useTournaments(game: Game) {
   const { userId, source, scope } = useScope();
   return useQuery({ queryKey: [...scope, 'tournaments', game], queryFn: () => source.listTournaments(userId!, game), enabled: !!userId });

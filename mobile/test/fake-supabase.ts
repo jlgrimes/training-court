@@ -124,6 +124,11 @@ class Query implements PromiseLike<any> {
     this.values = Array.isArray(values) ? values : [values];
     return this;
   }
+  /** Replaces the row with the same id, or adds it. Recorded as an insert. */
+  upsert(values: Row) {
+    this.db.tables[this.table] = this.db.rows(this.table).filter((r) => r.id !== values.id);
+    return this.insert(values);
+  }
   update(patch: Row) {
     this.op = 'update';
     this.patch = patch;

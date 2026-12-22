@@ -95,6 +95,16 @@ export const supabaseSource: DataSource = {
     return check(await supabase.from('user data').select('id,live_screen_name,avatar').eq('id', userId).maybeSingle()) as UserData | null;
   },
 
+  async getName(userId) {
+    const row = check(await supabase.from('player_names').select('name').eq('id', userId).maybeSingle()) as { name: string } | null;
+    return row?.name ?? null;
+  },
+
+  async saveName(userId, name) {
+    const table = supabase.from('player_names');
+    check(await (name ? table.upsert({ id: userId, name }) : table.delete().eq('id', userId)));
+  },
+
   async importLog(userId, input) {
     // Same insert as the website's AddBattleLogInput.
     const saved = check(

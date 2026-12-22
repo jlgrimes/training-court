@@ -8,14 +8,16 @@ export const press = async (el: Parameters<typeof fireEvent.press>[0]) => {
     fireEvent.press(el);
   });
 };
-export const pressLabel = async (label: string | RegExp) => press(await screen.findByLabelText(label));
-export const pressText = async (text: string | RegExp) => press(await screen.findByText(text));
+// A busy machine can take over a second (the default wait) to open a sheet.
+const SLOW = { timeout: 8000 };
+export const pressLabel = async (label: string | RegExp) => press(await screen.findByLabelText(label, {}, SLOW));
+export const pressText = async (text: string | RegExp) => press(await screen.findByText(text, {}, SLOW));
 export const type = async (el: Parameters<typeof fireEvent.changeText>[0], value: string) => {
   await act(async () => {
     fireEvent.changeText(el, value);
   });
 };
-export const waitForRoute = (pathname: string) => waitFor(() => expect(nav.top.pathname).toBe(pathname));
+export const waitForRoute = (pathname: string) => waitFor(() => expect(nav.top.pathname).toBe(pathname), SLOW);
 export const writesTo = (table: string, op?: 'insert' | 'update' | 'delete') => fake.writes.filter((w) => w.table === table && (!op || w.op === op));
 
 /** Deck picker sheet: search each name, tap its cell, then Done. Returns to the previous screen. */

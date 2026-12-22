@@ -1,9 +1,10 @@
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-provider';
-import { useUserData } from '@/data/queries';
+import { useFlag, useName, useUserData } from '@/data/queries';
 import { Screen } from '@/features/screen';
 import { t } from '@/i18n';
 import { env } from '@/lib/env';
@@ -23,6 +24,9 @@ export function avatarUrl(file: string) {
 export default function ProfileScreen() {
   const { email, isDemo, signOut, source } = useAuth();
   const user = useUserData();
+  // Only TC Wrapped uses the name, so only ask players who have it.
+  const asksName = useFlag('tc-wrapped').on;
+  const ownName = useName(asksName);
   const { colors } = useTheme();
   const [deleting, setDeleting] = useState(false);
   const name = user.data?.live_screen_name;
@@ -77,6 +81,7 @@ export default function ProfileScreen() {
 
       <SectionHeader title={t('preferences.tabs.account', 'Account')} />
       <Card padded={false}>
+        {asksName ? <ListRow label={t('mobile.profile.name', 'Name')} value={ownName.data || t('mobile.profile.notSet', 'Not set')} onPress={() => router.push('/name-edit')} /> : null}
         <ListRow label={t('mobile.profile.username', 'PTCGL username')} value={name || t('mobile.profile.notSet', 'Not set')} />
         <ListRow label="trainingcourt.app" onPress={() => open(env.webUrl)} last />
       </Card>

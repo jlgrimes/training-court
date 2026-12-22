@@ -116,6 +116,10 @@ export interface DataSource {
   listLogsPage(userId: string, before: string | null): Promise<LogPage>;
   getLog(id: string): Promise<LogRow | null>;
   getUserData(userId: string): Promise<UserData | null>;
+  /** The player's own name. Private: only they can read it ("user data" is readable by everyone). */
+  getName(userId: string): Promise<string | null>;
+  /** An empty name removes it. */
+  saveName(userId: string, name: string): Promise<void>;
   importLog(userId: string, input: ImportLogInput): Promise<{ id: string; usernameSaved: boolean }>;
   listTournaments(userId: string, game: Game): Promise<TournamentWithRecord[]>;
   getTournament(id: string, game: Game): Promise<{ tournament: Tournament; rounds: Round[] } | null>;

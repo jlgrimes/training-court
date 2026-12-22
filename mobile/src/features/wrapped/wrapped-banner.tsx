@@ -35,7 +35,7 @@ export function WrappedBanner({ deck }: { deck: string | null }) {
       <DeckSprites archetype={deck?.split(',')[0] ?? null} size={size.sprite.md} />
       <View style={styles.text}>
         <T as="strong" color={BANDS.indigo.text}>{t('mobile.wrapped.title', 'Your {year} Wrapped', { year })}</T>
-        <T as="small" color={BANDS.indigo.soft}>
+        <T as="small" fit color={BANDS.indigo.soft}>
           {t('mobile.wrapped.bannerBody', 'Your decks, records and best finishes')}
         </T>
       </View>
@@ -46,5 +46,6 @@ export function WrappedBanner({ deck }: { deck: string | null }) {
 
 const styles = StyleSheet.create({
   banner: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, paddingRight: space.lg, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: BANDS.indigo.fill },
-  text: { flex: 1, gap: space.xxs },
+  // Grows from nothing: inside the iOS list header, flex: 1 lets long translations push the arrow out.
+  text: { width: 0, flexGrow: 1, gap: space.xxs },
 });

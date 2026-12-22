@@ -124,9 +124,18 @@ test('several versions of one deck do not repeat the same Pokémon', async () =>
   const year = wrappedYear() ?? new Date().getFullYear();
   const decks = ['dragapult', 'dragapult,dusknoir', 'dragapult,blaziken'];
   fake.seed('logs', decks.flatMap((archetype, d) => Array.from({ length: 5 - d }, () => ({ user: USER.id, archetype, opp_archetype: 'gardevoir', result: 'W', turn_order: '1', created_at: `${year}-01-05T10:00:00.000Z` }))));
-  await renderApp(PAUSED, { screenName: 'Ash' });
-  await screen.findByText(/Let's go, Ash/, {}, { timeout: 8000 });
+  fake.seed('player_names', [{ id: USER.id, name: 'Ash Ketchum' }]);
+  await renderApp(PAUSED, { screenName: 'pallet_town_01' });
+  await screen.findByText(/Let's go, Ash\.$/, {}, { timeout: 8000 });
   for (const face of ['Dragapult', 'Dusknoir', 'Blaziken']) expect(screen.getByLabelText(face, { exact: true })).toBeTruthy();
+});
+
+test('without a name it says "your", never the screen name', async () => {
+  const year = wrappedYear() ?? new Date().getFullYear();
+  fake.seed('logs', [{ user: USER.id, archetype: 'dragapult', opp_archetype: 'gardevoir', result: 'W', turn_order: '1', created_at: `${year}-01-05T10:00:00.000Z` }]);
+  await renderApp({ pathname: '/wrapped', params: { still: '99' } }, { screenName: 'pallet_town_01' });
+  await screen.findByText(`Your ${year}`, {}, { timeout: 8000 });
+  expect(screen.queryByText(/pallet_town_01/)).toBeNull();
 });
 
 test('neighboring slides never share a color, even when slides are left out', () => {

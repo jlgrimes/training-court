@@ -10,7 +10,7 @@ export function SheetHeader({ title, onCancel, cancelLabel = t('common.cancel', 
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.bar, { borderBottomColor: colors.border }]}>
       <Pressable accessibilityRole="button" hitSlop={hitSlop.md} onPress={onCancel} style={styles.side}>
-        <Text variant="body" style={{ color: colors.accent }}>
+        <Text variant="body" numberOfLines={1} style={{ color: colors.accent }}>
           {cancelLabel}
         </Text>
       </Pressable>
@@ -27,7 +27,7 @@ export function SheetHeader({ title, onCancel, cancelLabel = t('common.cancel', 
               haptics.tap();
               onAction?.();
             }}>
-            <Text variant="body" weight="semibold" style={{ color: actionDisabled ? colors.textSecondary : colors.accent }}>
+            <Text variant="body" weight="semibold" numberOfLines={1} style={{ color: actionDisabled ? colors.textSecondary : colors.accent }}>
               {actionLabel}
             </Text>
           </Pressable>
@@ -39,7 +39,8 @@ export function SheetHeader({ title, onCancel, cancelLabel = t('common.cancel', 
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md, borderBottomWidth: hairline },
-  side: { width: size.sheetActionWidth },
+  // Longer in some languages ("Abbrechen", "Speichern"), so it can grow.
+  side: { minWidth: size.sheetActionWidth },
   right: { alignItems: 'flex-end' },
   title: { flex: 1, textAlign: 'center' },
 });
