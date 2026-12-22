@@ -97,7 +97,6 @@
   "mobile.profile.exitDemo": "退出演示",
   "mobile.profile.name": "姓名",
   "mobile.profile.nameError": "无法保存姓名，请重试。",
-  "mobile.profile.nameHint": "选填，仅自己可见。空格前的部分会显示在你的 Wrapped 和分享的图片上。",
   "mobile.profile.notSet": "未设置",
   "mobile.profile.privacy": "隐私政策",
   "mobile.profile.support": "支持",

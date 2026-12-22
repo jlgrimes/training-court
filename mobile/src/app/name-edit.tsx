@@ -52,7 +52,6 @@ export default function NameEditScreen() {
           <TextField
             testID="name-field"
             accessibilityLabel={t('mobile.profile.name', 'Name')}
-            placeholder={t('mobile.profile.name', 'Name')}
             value={draft ?? saved}
             onChangeText={setDraft}
             onSubmitEditing={submit}
@@ -64,9 +63,6 @@ export default function NameEditScreen() {
             returnKeyType="done"
             maxLength={NAME_MAX}
           />
-          <Text variant="footnote" tone="secondary">
-            {t('mobile.profile.nameHint', 'Optional and private. Your first name appears on your Wrapped and on any pictures of it you share.')}
-          </Text>
           {save.isError ? (
             <Text variant="footnote" tone="loss">
               {t('mobile.profile.nameError', 'Could not save your name. Please try again.')}

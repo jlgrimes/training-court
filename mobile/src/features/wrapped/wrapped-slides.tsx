@@ -112,11 +112,21 @@ function Games({ data, height }: SlideProps) {
   );
 }
 
+/** The biggest squares that fit every deck. Past about 40 decks they'd be too small to make out, so the least played are left out. */
+export function deckGrid(count: number, width: number, height: number) {
+  for (let shown = count; ; shown--) {
+    const gap = shown > 9 ? space.sm : space.md;
+    const options = [2, 3, 4, 5, 6, 7, 8].map((columns) => ({ shown, gap, columns, cell: Math.floor(Math.min((width - (columns - 1) * gap) / columns, height / Math.ceil(shown / columns) - gap)) }));
+    const best = options.reduce((a, b) => (b.cell > a.cell ? b : a));
+    if (best.cell >= 40 || shown <= 9) return best;
+  }
+}
+
 function DeckCount({ data, width, height }: SlideProps) {
-  const shown = data.decks.slice(0, 9);
-  const columns = shown.length < 5 ? 2 : 3;
-  const rows = Math.ceil(shown.length / columns);
-  const cell = Math.floor(Math.min((width - (columns - 1) * space.md) / columns, (height - 270) / rows - space.md));
+  const { shown: count, gap, columns, cell } = deckGrid(data.decks.length, width, height - 270);
+  const shown = data.decks.slice(0, count);
+  // However many there are, the last one lands about when the ninth used to.
+  const pace = Math.min(1, 9 / count);
   const faces = deckFaces(shown.map((d) => d.deck));
   const favorite = data.decks[0].games > data.decks[1].games ? data.decks[0] : null;
   return (
@@ -129,10 +139,10 @@ function DeckCount({ data, width, height }: SlideProps) {
         <T as="title" fit>{t('mobile.wrapped.decksUnit', 'different decks.')}</T>
       </Rise>
       <View style={styles.push} />
-      <View style={[styles.grid, { width: columns * cell + (columns - 1) * space.md }]}>
+      <View style={[styles.grid, { gap, width: columns * cell + (columns - 1) * gap }]}>
         {shown.map((d, i) => (
           <View key={d.deck} style={[styles.gridCell, { width: cell, height: cell }]}>
-            <Hopper deck={faces[i].face} size={cell * 0.86} order={2 + i} />
+            <Hopper deck={faces[i].face} size={cell * (count > 9 ? 0.94 : 0.86)} order={2 + i * pace} />
           </View>
         ))}
       </View>
@@ -502,7 +512,7 @@ const styles = StyleSheet.create({
   onBar: { alignSelf: 'center', marginBottom: -2, width: 48 },
   monthLabels: { flexDirection: 'row', gap: 5, marginTop: space.sm },
   monthLabel: { flex: 1, textAlign: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center', alignSelf: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignSelf: 'center' },
   gridCell: { alignItems: 'center', justifyContent: 'center' },
   statRow: { flexDirection: 'row', gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingRight: space.sm },

@@ -5,7 +5,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-
 import { supabaseSource } from '@/data/supabase-source';
 import { hasWrapped, wrappedYear } from '@/features/wrapped/wrapped-banner';
 import { BANDS, LOSS_CARD, WIN_CARD } from '@/features/wrapped/wrapped-parts';
-import { wrappedSlides } from '@/features/wrapped/wrapped-slides';
+import { deckGrid, wrappedSlides } from '@/features/wrapped/wrapped-slides';
 
 import { renderApp, USER } from '../test/app';
 import { fake } from '../test/fake-supabase';
@@ -128,6 +128,14 @@ test('several versions of one deck do not repeat the same Pokémon', async () =>
   await renderApp(PAUSED, { screenName: 'pallet_town_01' });
   await screen.findByText(/Let's go, Ash\.$/, {}, { timeout: 8000 });
   for (const face of ['Dragapult', 'Dusknoir', 'Blaziken']) expect(screen.getByLabelText(face, { exact: true })).toBeTruthy();
+});
+
+test.each([2, 9, 10, 17, 25, 40])('the decks slide shows all %i decks, inside its space', (count) => {
+  // The folded iPhone Duo has the least room.
+  const { shown, columns, cell, gap } = deckGrid(count, 387, 314);
+  expect(shown).toBe(count);
+  expect(columns * cell + (columns - 1) * gap).toBeLessThanOrEqual(387);
+  expect(Math.ceil(count / columns) * (cell + gap)).toBeLessThanOrEqual(314);
 });
 
 test('without a name it says "your", never the screen name', async () => {

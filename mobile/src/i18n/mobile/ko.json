@@ -97,7 +97,6 @@
   "mobile.profile.exitDemo": "데모 종료",
   "mobile.profile.name": "이름",
   "mobile.profile.nameError": "이름을 저장하지 못했습니다. 다시 시도해 주세요.",
-  "mobile.profile.nameHint": "선택 사항이며 비공개입니다. 띄어쓰기 앞부분이 Wrapped와 공유하는 이미지에 표시됩니다.",
   "mobile.profile.notSet": "설정 안 됨",
   "mobile.profile.privacy": "개인정보 처리방침",
   "mobile.profile.support": "지원",
