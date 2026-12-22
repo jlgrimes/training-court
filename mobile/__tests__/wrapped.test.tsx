@@ -1,6 +1,6 @@
 /** TC Wrapped: the year math (packages/core/src/stats/wrapped.ts), which slides show, and moving through them. */
 import { buildWrapped, type WrappedLog, type WrappedRound, type WrappedTournament } from '@training-court/core';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { supabaseSource } from '@/data/supabase-source';
 import { hasWrapped, wrappedYear } from '@/features/wrapped/wrapped-banner';
@@ -9,6 +9,8 @@ import { wrappedSlides } from '@/features/wrapped/wrapped-slides';
 
 import { renderApp, USER } from '../test/app';
 import { fake } from '../test/fake-supabase';
+import { router } from '../test/mocks/expo-router';
+import { nav } from '../test/nav';
 
 const log = (opp: string, result: string, turn: string, at: string, deck = 'dragapult'): WrappedLog => ({ archetype: deck, opp_archetype: opp, result, turn_order: turn, created_at: at, format: null });
 const event = (id: string, category: string, placement: string | null, date = '2026-05-09', deck: string | null = 'dragapult'): WrappedTournament => ({ id, name: id, date_from: date, date_to: date, category, placement, format: null, deck });
@@ -146,24 +148,52 @@ test('getYear reads past the 1000-row page limit', async () => {
   expect((await supabaseSource.getYear(USER.id, 2026)).logs).toHaveLength(2300);
 });
 
-test('tapping moves forward and back through the slides', async () => {
-  const year = wrappedYear() ?? new Date().getFullYear();
-  fake.seed('logs', Array.from({ length: 12 }, (_, i) => ({ user: USER.id, archetype: 'dragapult', opp_archetype: 'gardevoir', result: 'W', turn_order: i % 2 ? '1' : '2', created_at: `${year}-01-05T10:00:00.000Z` })));
-  await renderApp(PAUSED, { screenName: 'Ash' });
-  await screen.findByText(/Let's go, Ash/, {}, { timeout: 8000 });
-  const tap = async (pageX: number) => {
-    const area = screen.getByLabelText('Next');
+describe('the story', () => {
+  const open = async (params: Record<string, string> = { still: '0' }) => {
+    const year = wrappedYear() ?? new Date().getFullYear();
+    fake.seed('logs', Array.from({ length: 12 }, () => ({ user: USER.id, archetype: 'dragapult', opp_archetype: 'gardevoir', result: 'W', turn_order: '1', created_at: `${year}-01-05T10:00:00.000Z` })));
+    await renderApp({ pathname: '/', params: {} }, { screenName: 'Ash' });
+    await act(async () => nav.push({ pathname: '/wrapped', params }));
+    await screen.findByLabelText(/^Slide \d+ of/, { includeHiddenElements: false }, { timeout: 8000 });
+  };
+  const at = (slide: number) => screen.findByLabelText(new RegExp(`^Slide ${slide} of`), { includeHiddenElements: false });
+  const tap = async (pageX = 700) => {
+    const areas = screen.getAllByLabelText(/^(Next|Close)$/, { includeHiddenElements: false });
+    const area = areas.find((x) => x.props.testID === 'story-tap') ?? areas[0];
     await act(async () => {
       fireEvent(area, 'pressIn');
       fireEvent.press(area, { nativeEvent: { pageX } });
       fireEvent(area, 'pressOut');
     });
   };
-  const on = (slide: number) => screen.findByLabelText(new RegExp(`^Slide ${slide} of`), { includeHiddenElements: false });
-  await screen.findByLabelText(/^Slide 1 of/, { includeHiddenElements: false }, { timeout: 8000 });
-  await tap(700);
-  await on(2);
-  await screen.findByText('This year you played', { includeHiddenElements: false });
-  await tap(5);
-  await on(1);
+  // Both copies of the bars (white and navy) are drawn; look at the visible one.
+  const bars = () => within(screen.getByLabelText(/^Slide \d+ of/, { includeHiddenElements: false })).getAllByTestId(/^bar-/).map((b) => b.props.testID.slice(4));
+
+  test('tapping moves forward and back, and every bar before the current one is full', async () => {
+    await open();
+    const total = bars().length;
+    const expected = (now: number) => Array.from({ length: total }, (_, i) => (i < now ? 'full' : i === now ? 'now' : 'empty'));
+    for (let i = 0; i < total - 1; i++) {
+      expect(bars()).toEqual(expected(i));
+      await tap();
+      await at(i + 2);
+    }
+    expect(bars()).toEqual(expected(total - 1));
+    await tap(5);
+    await at(total - 1);
+    expect(bars()).toEqual(expected(total - 2));
+  });
+
+  test('tapping past the last slide closes the story, once', async () => {
+    await open({ still: '99' });
+    await tap();
+    await waitFor(() => expect(nav.top.pathname).toBe('/'));
+    expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
+  test('the X closes it from any slide', async () => {
+    await open();
+    await act(async () => fireEvent.press(screen.getByTestId('story-close', { includeHiddenElements: false })));
+    await waitFor(() => expect(nav.top.pathname).toBe('/'));
+  });
 });

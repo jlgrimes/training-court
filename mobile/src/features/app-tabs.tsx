@@ -1,5 +1,6 @@
+import { usePathname } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { bottomSurfaceSupported, TransportHostContext } from '@/features/replay/replay-transport';
 import { fonts, iconSource, typeScale, useTheme } from '@/ui';
@@ -15,6 +16,7 @@ const TAB_LABEL = { fontFamily: fonts.medium, fontSize: typeScale.caption.fontSi
 
 export default function AppTabs() {
   const { colors } = useTheme();
+  const behindWrapped = usePathname() === '/wrapped';
   // Leave the system glass appearance on iOS; Android otherwise uses wallpaper-derived colors.
   const appearance = Platform.OS === 'android'
     ? {
@@ -28,7 +30,7 @@ export default function AppTabs() {
         },
       }
     : { labelStyle: TAB_LABEL };
-  return (
+  const tabs = (
     <TransportHostContext.Provider value={bottomSurfaceSupported}>
       <NativeTabs
         tintColor={colors.accent}
@@ -53,5 +55,12 @@ export default function AppTabs() {
         </NativeTabs.Trigger>
       </NativeTabs>
     </TransportHostContext.Provider>
+  );
+  if (Platform.OS !== 'android') return tabs;
+  // Wrapped is see-through, so Android's screen reader would also read the tabs behind it.
+  return (
+    <View collapsable={false} style={{ flex: 1 }} importantForAccessibility={behindWrapped ? 'no-hide-descendants' : 'auto'}>
+      {tabs}
+    </View>
   );
 }

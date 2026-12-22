@@ -123,6 +123,10 @@ export function useWrapped(year: number, on: boolean) {
       return buildWrapped(year, logs, tournaments, rounds);
     },
     enabled: on && !!userId,
+    staleTime: 300_000,
+    // Never swap the numbers while the story is playing.
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
   });
 }
 
