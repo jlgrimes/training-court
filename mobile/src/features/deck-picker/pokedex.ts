@@ -1,3 +1,4 @@
+import { megaFirst } from '@training-court/core';
 import { defaultShouldDehydrateQuery, queryOptions, useQuery, useQueryClient, type Query } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
@@ -39,3 +40,12 @@ export function useRefreshPokedexOnLaunch(ready: boolean) {
 }
 
 export const normalizeQuery = (q: string) => q.trim().toLowerCase().replace(/[\s.']+/g, '-');
+
+/** Names matching a search, best first. Either order finds a Mega: "mega rayquaza" or "rayquaza mega". */
+export function searchPokedex(names: string[], query: string): string[] {
+  const q = normalizeQuery(query);
+  if (!q) return [];
+  const starts = names.filter((n) => n.startsWith(q) || megaFirst(n).startsWith(q));
+  const contains = names.filter((n) => !starts.includes(n) && (n.includes(q) || megaFirst(n).includes(q)));
+  return [...starts, ...contains];
+}

@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanim
 
 import { useLogs } from '@/data/queries';
 import { resolveDeckPicker } from '@/features/deck-picker/store';
-import { normalizeQuery, usePokedex } from '@/features/deck-picker/pokedex';
+import { searchPokedex, usePokedex } from '@/features/deck-picker/pokedex';
 import { SheetHeader } from '@/features/sheet-header';
 import { t } from '@/i18n';
 import { archetypeLabel, archetypeParts, Card, DeckSprites, haptics, Icon, layout, ListRow, PokemonSprite, radius, SectionHeader, size, space, Text, TextField, useTheme } from '@/ui';
@@ -30,13 +30,7 @@ export default function DeckPickerScreen() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([a]) => a);
   }, [logs.data]);
 
-  const results = useMemo(() => {
-    const q = normalizeQuery(query);
-    if (!q || !pokedex.data) return [];
-    const starts = pokedex.data.filter((n) => n.startsWith(q));
-    const contains = pokedex.data.filter((n) => !n.startsWith(q) && n.includes(q));
-    return [...starts, ...contains].slice(0, 60);
-  }, [query, pokedex.data]);
+  const results = useMemo(() => searchPokedex(pokedex.data ?? [], query).slice(0, 60), [query, pokedex.data]);
 
   const toggle = (name: string) => {
     setPicked((prev) => {
@@ -79,11 +73,11 @@ export default function DeckPickerScreen() {
                 return (
                   <Animated.View key={i} layout={LinearTransition} style={[styles.slot, { backgroundColor: colors.surfaceMuted, borderColor: name ? colors.accent : colors.border }]}>
                     {name ? (
-                      <Pressable accessibilityLabel={`Remove ${name}`} onPress={() => toggle(name)} style={styles.slotInner}>
+                      <Pressable accessibilityLabel={`Remove ${archetypeLabel(name)}`} onPress={() => toggle(name)} style={styles.slotInner}>
                         <Animated.View entering={FadeIn} exiting={FadeOut}>
                           <PokemonSprite name={name} size={size.sprite.lg} />
                         </Animated.View>
-                        <Text variant="caption" weight="semibold" numberOfLines={1}>
+                        <Text variant="caption" weight="semibold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                           {archetypeLabel(name)}
                         </Text>
                         <View style={[styles.remove, { backgroundColor: colors.surface }]}>
@@ -129,7 +123,7 @@ export default function DeckPickerScreen() {
               onPress={() => toggle(item)}
               style={[styles.cell, { backgroundColor: selected ? colors.accentSoft : colors.surface, borderColor: selected ? colors.accent : 'transparent' }]}>
               <PokemonSprite name={item} size={size.deckCell} />
-              <Text variant="caption" numberOfLines={1} align="center">
+              <Text variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} align="center">
                 {archetypeLabel(item)}
               </Text>
             </Pressable>
