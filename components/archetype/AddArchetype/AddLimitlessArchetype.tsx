@@ -16,6 +16,7 @@ import { Check, ChevronsUpDown, XIcon } from "lucide-react";
 import { DetailedHTMLProps, HTMLAttributes, JSX, ReactNode, Ref, RefAttributes, useEffect, useState } from "react";
 import { AddArchetypeProps } from "./AddArchetype";
 import { imgSrcToPkmnName, pkmnToImgSrc } from "../sprites/sprites.utils";
+import { megaFirst } from "../utils/mega-names";
 import { SpriteFromUrl } from "../sprites/SpriteFromUrl";
 import { cn } from "@/lib/utils";
 import { useLimitlessSprites } from "../sprites/sprites.hooks";
@@ -29,7 +30,7 @@ const PokemonLabel = (props: PokemonLabelProps) => {
   return (
    <div className='flex items-center gap-2'>
       <SpriteFromUrl url={props.url} />
-      {imgSrcToPkmnName(props.url)}
+      {megaFirst(imgSrcToPkmnName(props.url))}
     </div>
   )
 }
@@ -91,8 +92,10 @@ export const AddLimitlessArchetype = (props: AddArchetypeProps) => {
       </PopoverTrigger>
       <PopoverContent className="p-0 w-[300px]">
         <Command   filter={(value, search) => {
-          if (imgSrcToPkmnName(value).includes(search.toLowerCase().replace(' ', '-'))) return 1
-          return 0
+          // Either order finds a Mega: "mega rayquaza" or "rayquaza mega".
+          const name = imgSrcToPkmnName(value);
+          const query = search.trim().toLowerCase().replace(/\s+/g, '-');
+          return name.includes(query) || megaFirst(name).includes(query) ? 1 : 0
         }}>
           <CommandInput placeholder="Search pokemon..."/>
           <CommandList>
