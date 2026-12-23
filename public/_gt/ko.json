@@ -360,5 +360,9 @@
   "common.retry": "다시 시도",
   "account.signedInAs": "{email}(으)로 로그인됨",
   "account.missingData": "저장한 데이터가 보이지 않나요? 다른 이메일 계정에 저장되어 있을 수 있습니다.",
-  "account.useDifferentEmail": "다른 이메일로 로그인"
+  "account.useDifferentEmail": "다른 이메일로 로그인",
+  "appBanner.label": "Training Court 앱 받기",
+  "appBanner.appStore": "App Store에서 받기",
+  "appBanner.googlePlay": "Google Play에서 받기",
+  "appBanner.get": "받기"
 }

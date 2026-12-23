@@ -360,5 +360,9 @@
   "common.retry": "Coba lagi",
   "account.signedInAs": "Masuk sebagai {email}",
   "account.missingData": "Data yang pernah Anda simpan tidak ada? Mungkin tersimpan di email lain.",
-  "account.useDifferentEmail": "Masuk dengan email lain"
+  "account.useDifferentEmail": "Masuk dengan email lain",
+  "appBanner.label": "Dapatkan aplikasi Training Court",
+  "appBanner.appStore": "Di App Store",
+  "appBanner.googlePlay": "Tersedia di Google Play",
+  "appBanner.get": "Dapatkan"
 }

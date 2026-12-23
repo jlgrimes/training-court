@@ -360,5 +360,9 @@
   "common.retry": "Riprova",
   "account.signedInAs": "Accesso effettuato come {email}",
   "account.missingData": "Mancano dati che avevi salvato? Potrebbero essere su un'altra email.",
-  "account.useDifferentEmail": "Accedi con un'altra email"
+  "account.useDifferentEmail": "Accedi con un'altra email",
+  "appBanner.label": "Scarica l’app Training Court",
+  "appBanner.appStore": "Sull’App Store",
+  "appBanner.googlePlay": "Disponibile su Google Play",
+  "appBanner.get": "Ottieni"
 }

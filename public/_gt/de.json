@@ -360,5 +360,9 @@
   "common.retry": "Erneut versuchen",
   "account.signedInAs": "Angemeldet als {email}",
   "account.missingData": "Fehlen Daten, die du gespeichert hast? Sie könnten unter einer anderen E-Mail-Adresse gespeichert sein.",
-  "account.useDifferentEmail": "Mit anderer E-Mail anmelden"
+  "account.useDifferentEmail": "Mit anderer E-Mail anmelden",
+  "appBanner.label": "Hol dir die Training Court App",
+  "appBanner.appStore": "Im App Store",
+  "appBanner.googlePlay": "Jetzt bei Google Play",
+  "appBanner.get": "Laden"
 }

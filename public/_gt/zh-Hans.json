@@ -360,5 +360,9 @@
   "common.retry": "重试",
   "account.signedInAs": "已登录为 {email}",
   "account.missingData": "找不到之前保存的数据？它们可能保存在另一个邮箱的账号下。",
-  "account.useDifferentEmail": "使用其他邮箱登录"
+  "account.useDifferentEmail": "使用其他邮箱登录",
+  "appBanner.label": "获取 Training Court 应用",
+  "appBanner.appStore": "在 App Store 获取",
+  "appBanner.googlePlay": "在 Google Play 获取",
+  "appBanner.get": "获取"
 }

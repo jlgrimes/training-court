@@ -360,5 +360,9 @@
   "common.retry": "Reintentar",
   "account.signedInAs": "Sesión iniciada como {email}",
   "account.missingData": "¿Faltan datos que guardaste antes? Puede que estén en otra cuenta de correo.",
-  "account.useDifferentEmail": "Iniciar sesión con otro correo"
+  "account.useDifferentEmail": "Iniciar sesión con otro correo",
+  "appBanner.label": "Consigue la app de Training Court",
+  "appBanner.appStore": "En el App Store",
+  "appBanner.googlePlay": "Disponible en Google Play",
+  "appBanner.get": "Obtener"
 }

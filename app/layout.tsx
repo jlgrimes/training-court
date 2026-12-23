@@ -10,6 +10,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
+import { AppBanner } from '@/components/AppBanner';
 import { HideOnAuthPages } from '@/components/auth/HideOnAuthPages';
 import { RecoilProvider } from './recoil/recoil-provider';
 import { RealtimeProvider } from './recoil/providers/RealtimeProvider';
@@ -53,6 +54,7 @@ export default function RootLayout({
                   <AppSidebar />
                 </HideOnAuthPages>
                 <main className='min-h-screen h-full w-full min-w-0'>
+                  <AppBanner />
                   <HideOnAuthPages>
                     <header className='sticky top-0 z-50 flex flex-col gap-2 bg-white dark:bg-zinc-900'>
                       <div className='flex px-4 py-4 gap-4 items-center'>
