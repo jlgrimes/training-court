@@ -40,9 +40,8 @@ export function PeriodPicker({ game, today, settings, onChange }: PeriodProps) {
       </div>
       {!custom && (
         <select aria-label={gt('Season', { $id: 'wallet.season' })} className={selectStyle}
-          value={String(period ?? 'current')}
-          onChange={e => onChange({ period: e.target.value === 'current' ? 'current' : Number(e.target.value) })}>
-          <option value="current">{gt('Current season', { $id: 'wallet.current' })} · {year}</option>
+          value={typeof period === 'number' ? period : year}
+          onChange={e => onChange({ period: Number(e.target.value) })}>
           {Array.from({ length: year - 1998 }, (_, i) => year - i).map(y => (
             <option key={y} value={y}>{gt('{year} season', { year: String(y), $id: 'wallet.namedSeason' })}</option>
           ))}

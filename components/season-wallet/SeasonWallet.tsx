@@ -15,7 +15,7 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
-import { bestFinish, metricsFor, shown, seasonFor, summarize, tieRuleFor } from './season';
+import { bestFinish, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -25,13 +25,19 @@ const themes = {
 import { useCardSettings } from './useCardSettings';
 
 function SeasonCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
-  const { settings, saveSettings } = useCardSettings(userId, game);
+  const { settings: saved, saveSettings } = useCardSettings(userId, game);
   const [open, setOpen] = useState(false);
   const [choosingPeriod, setChoosingPeriod] = useState(false);
   const today = format(new Date(), 'yyyy-MM-dd');
   const gt = useGT();
   const locale = useLocale();
   const { games, metrics, gamesPlayed, matches } = useWalletLabels();
+  const year = seasonYear(game, today);
+  const settings = {
+    ...saved,
+    period: !saved.period || saved.period === 'current' ? year : saved.period,
+    lastSeason: typeof saved.lastSeason === 'number' ? saved.lastSeason : year,
+  };
   const { start, end } = seasonFor(game, today, settings.period);
   const { data, error, mutate } = useSWR(
     ['season', userId, game, today, start, end],
