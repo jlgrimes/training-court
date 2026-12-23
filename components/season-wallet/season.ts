@@ -9,6 +9,8 @@ export type SeasonEvent = {
   rounds: { result: string[] }[];
 };
 
+export const FIRST_SEASON = 2020;
+
 export type Period = 'current' | number | { start: string; end: string };
 export type Metric = 'cp' | 'finish' | 'record' | 'tournaments' | 'prizes' | 'winRate';
 

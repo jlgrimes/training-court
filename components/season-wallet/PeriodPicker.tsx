@@ -5,7 +5,7 @@ import { T, useGT, useLocale } from 'gt-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { GameId } from '@/lib/game-preferences';
-import { seasonFor, seasonYear, switchPeriod, type PeriodSettings } from './season';
+import { FIRST_SEASON, seasonFor, seasonYear, switchPeriod, type PeriodSettings } from './season';
 
 export const selectStyle = 'mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm font-normal';
 
@@ -42,7 +42,7 @@ export function PeriodPicker({ game, today, settings, onChange }: PeriodProps) {
         <select aria-label={gt('Season', { $id: 'wallet.season' })} className={selectStyle}
           value={typeof period === 'number' ? period : year}
           onChange={e => onChange({ period: Number(e.target.value) })}>
-          {Array.from({ length: year - 1998 }, (_, i) => year - i).map(y => (
+          {Array.from({ length: year - FIRST_SEASON + 1 }, (_, i) => year - i).map(y => (
             <option key={y} value={y}>{gt('{year} season', { year: String(y), $id: 'wallet.namedSeason' })}</option>
           ))}
         </select>

@@ -15,7 +15,7 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
-import { bestFinish, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
+import { FIRST_SEASON, bestFinish, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -33,10 +33,14 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   const locale = useLocale();
   const { games, metrics, gamesPlayed, matches } = useWalletLabels();
   const year = seasonYear(game, today);
+  // Preserve an older saved range as custom dates without offering it as a preset.
+  const legacy = typeof saved.period === 'number' && saved.period < FIRST_SEASON
+    ? seasonFor(game, today, saved.period) : null;
   const settings = {
     ...saved,
-    period: !saved.period || saved.period === 'current' ? year : saved.period,
-    lastSeason: typeof saved.lastSeason === 'number' ? saved.lastSeason : year,
+    period: legacy ? { start: legacy.start, end: legacy.end }
+      : !saved.period || saved.period === 'current' ? year : saved.period,
+    lastSeason: typeof saved.lastSeason === 'number' && saved.lastSeason >= FIRST_SEASON ? saved.lastSeason : year,
   };
   const { start, end } = seasonFor(game, today, settings.period);
   const { data, error, mutate } = useSWR(
