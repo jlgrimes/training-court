@@ -17,6 +17,11 @@ jest.mock('../../components/battle-logs/BattleLogsHome/BattleLogsHomePreview', (
 jest.mock('../../components/tournaments/TournamentsHome/TournamentsHomePreview', () => ({
   TournamentsHomePreview: () => <div data-testid="tournaments-preview" />,
 }));
+jest.mock('../../components/season-wallet/SeasonWallet', () => ({
+  SeasonWallet: ({ userId, games }: { userId: string; games: string[] }) => (
+    <div data-testid="season-wallet">{[userId, ...games].join(':')}</div>
+  ),
+}));
 jest.mock('../../components/PatreonBanner', () => ({ PatreonBanner: () => null }));
 jest.mock('../../components/TrainingCourtWelcome', () => ({ TrainingCourtWelcome: () => null }));
 jest.mock('../../components/preferences/GamePreferences', () => ({ GamePreferences: () => null }));
@@ -48,6 +53,15 @@ describe('Home page Statler suggestions', () => {
     render(<Home />);
     expect(screen.queryByTestId('statler-suggestions')).toBeNull();
     expect(screen.getByTestId('pocket-logs')).toBeTruthy();
+  });
+
+  it('passes enabled games to the wallet and hides it until a game is chosen', () => {
+    mockUsePreferredGames.mockReturnValue({ preferredGames: [], loading: false });
+    const { rerender } = render(<Home />);
+    expect(screen.queryByTestId('season-wallet')).toBeNull();
+    mockUsePreferredGames.mockReturnValue({ preferredGames: ['pokemon-pocket', 'pokemon-tcg'], loading: false });
+    rerender(<Home />);
+    expect(screen.getByTestId('season-wallet').textContent).toBe('user-1:pokemon-pocket:pokemon-tcg');
   });
 
   it('renders nothing while auth is loading', () => {
