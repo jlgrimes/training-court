@@ -14,6 +14,7 @@ import { ImmediateMatchEndScenarios, MATCH_END_REASONS } from "../TournamentCons
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useGT } from "gt-react";
+import { exactRoundCopyIds, ROUND_COPY_COLUMNS, RoundCopyFields } from "@/lib/tournament-round-duplicates";
 
 type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
 
@@ -44,6 +45,20 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const [loading, setLoading] = useState(false);
   const saving = useRef(false);
   const newRoundId = useRef<string>();
+
+  // The round plus its hidden exact copies (saved twice before rounds were unique; see
+  // lib/tournament-round-duplicates). Edits and deletes cover all of them, so no copy reappears as a
+  // second round with the old result.
+  const roundAndCopyIds = async (supabase: ReturnType<typeof createClient>, round: RoundRow) => {
+    const { data, error } = await supabase
+      .from(roundsTable)
+      .select(ROUND_COPY_COLUMNS)
+      .eq('tournament', props.tournamentId)
+      .eq('round_num', round.round_num)
+      .returns<RoundCopyFields[]>();
+    if (error) throw new Error(error.message);
+    return exactRoundCopyIds(data ?? [], round.id);
+  };
 
   const ifChangesWereMade: boolean = useMemo(() => {
     return !props.existingRound || (props.existingRound.deck !== deck) || (props.existingRound.result.join() !== result.join()) || (props.existingRound.match_end_reason !== immediateMatchEnd) || ((props.existingRound.turn_orders?.join() ?? '') !== turnOrders.join());
@@ -79,6 +94,13 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
     }
   }, [props.existingRound?.turn_orders, props.existingRound?.result]);
 
+  const finishSave = (saved: RoundRow) => {
+    props.updateClientRounds(saved);
+    setResult([]);
+    setImmediateMatchEnd(null);
+    props.setEditing(false);
+  };
+
   const handleRoundEdit = async () => {
     if (saving.current) return;
     saving.current = true;
@@ -86,20 +108,41 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
 
     try {
       const supabase = createClient();
-      const table = supabase.from(roundsTable);
       const details = { result, deck, match_end_reason: immediateMatchEnd, turn_orders: turnOrders };
-      const request = props.existingRound
-        ? table.update(details).eq('id', props.existingRound.id).eq('tournament', props.tournamentId)
-        : table.insert({
+
+      if (props.existingRound) {
+        const existingRound = props.existingRound;
+        const ids = await roundAndCopyIds(supabase, existingRound);
+        // Not .single(): with copies the update returns several rows.
+        const { data: updated, error: updateError } = await supabase
+          .from(roundsTable)
+          .update(details)
+          .in('id', ids)
+          .eq('tournament', props.tournamentId)
+          .select()
+          .returns<RoundRow[]>();
+        if (updateError) throw new Error(updateError.message);
+        const saved = updated?.find(round => round.id === existingRound.id);
+        if (!saved) throw new Error("An unexpected error occurred.");
+
+        finishSave(saved);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from(roundsTable)
+        .insert({
           ...details,
           id: newRoundId.current ??= crypto.randomUUID(),
           tournament: props.tournamentId,
           round_num: props.editedRoundNumber,
           user: props.userId,
-        });
-      const { data, error } = await request.select().returns<RoundRow[]>().single();
+        })
+        .select()
+        .returns<RoundRow[]>()
+        .single();
 
-      if (!props.existingRound && error?.code === '23505') {
+      if (error?.code === '23505') {
         const { data: currentRounds, error: refreshError } = await supabase
           .from(roundsTable)
           .select('*')
@@ -124,10 +167,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
 
       if (error) throw new Error(error.message);
 
-      props.updateClientRounds(data);
-      setResult([]);
-      setImmediateMatchEnd(null);
-      props.setEditing(false);
+      finishSave(data);
     } catch (error) {
       toast({
         variant: "destructive",
@@ -147,10 +187,12 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
     setLoading(true);
 
     try {
-      const { error } = await createClient()
+      const supabase = createClient();
+      const ids = await roundAndCopyIds(supabase, round);
+      const { error } = await supabase
         .from(roundsTable)
         .delete()
-        .eq('id', round.id)
+        .in('id', ids)
         .eq('tournament', props.tournamentId);
       if (error) throw new Error(error.message);
 

@@ -83,6 +83,9 @@ export { aggregateMatchupRows } from '../../../../packages/core/src/stats/matchu
  */
 export const UNKNOWN_DECK = 'unknown';
 
+/** True for the no-deck bucket, which the UI labels "No deck set" rather than as an archetype. */
+export const isNoDeck = (deck: string | null | undefined) => !deck || deck === UNKNOWN_DECK;
+
 export const convertAggregatesToMatchups = (rows: MatchupAggregateRow[]): Matchups => {
   return rows.reduce((matchups, row) => {
     // "Greninja Mega,dudunsparce" and "greninja-mega,dudunsparce" are the same deck.

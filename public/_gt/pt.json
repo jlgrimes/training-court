@@ -244,6 +244,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "Muito desfavorável: 30% ou menos",
   "matchups.favorabilityGuide.title": "Avaliações dos confrontos",
   "matchups.favorabilityGuide.unfavorable": "Desfavorável: 30,01% a 45%",
+  "matchups.noDeck.label": "Nenhum deck definido",
+  "matchups.noDeck.hint": "Partidas de torneios ou registros em que você não escolheu um deck. Defina o deck no torneio para movê-las.",
   "pocket.addMatch.button": "Adicionar partida",
   "pocket.addMatch.myDeck": "Meu baralho",
   "pocket.addMatch.opponentsDeck": "Baralho do oponente",

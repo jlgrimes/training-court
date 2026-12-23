@@ -5,12 +5,13 @@ import { SortColHeader } from "./sort/SortColHeader";
 import { useCallback, useState } from "react";
 import { MatchupsSortBy, MatchupsSortState } from "./sort/sort.types";
 import { Sprite } from "@/components/archetype/sprites/Sprite";
-import { capitalizeName } from "@/components/battle-logs/utils/battle-log.utils";
 import { getMatchupRecord, getMatchupWinRate, getResultsLength } from "./Matchups.utils";
 import { sortMatchupResults } from "./sort/sort.utils";
 import { MatchupResult } from "./Matchups.types";
 import { convertBattleLogDateIntoDay } from "@/components/battle-logs/BattleLogGroups/battle-log-groups.utils";
 import { ChevronDown, ChevronUp, ChevronsDown, ChevronsUp } from "lucide-react";
+import { isNoDeck } from "./CombinedMatchups/CombinedMatchups.utils";
+import { useMatchupDeckLabel } from "./useMatchupDeckLabel";
 
 interface MatchupsTableProps {
   matchups: [string, MatchupResult][];
@@ -66,6 +67,7 @@ const MatchupWinRateCell = ({ result }: { result: [number, number, number] }) =>
 }
 
 export const MatchupsTable = (props: MatchupsTableProps) => {
+  const deckLabel = useMatchupDeckLabel();
   const [sort, setSort] = useState<MatchupsSortState>({
     by: 'amount-played',
     type: 'desc'
@@ -128,7 +130,8 @@ export const MatchupsTable = (props: MatchupsTableProps) => {
           <TableRow key={`matchup-root-${deck}`} className="cursor-pointer" onClick={() => props.onRowClick?.(deck)}>
             <TableCell className="flex items-center gap-4 min-w-[64px]">
               <Sprite name={deck} />
-              <span className="hidden md:block">{capitalizeName(deck)}</span>  
+              {/* The no-deck bucket keeps its label on small screens too: a lone "?" would read as a deck. */}
+              <span className={isNoDeck(deck) ? "text-xs text-muted-foreground md:text-sm" : "hidden md:block"}>{deckLabel(deck)}</span>
             </TableCell>
             <TableCell className="hidden sm:table-cell">
               {convertBattleLogDateIntoDay(result.lastPlayed)}

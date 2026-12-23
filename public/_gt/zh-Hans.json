@@ -244,6 +244,8 @@
   "matchups.favorabilityGuide.highlyUnfavorable": "大劣势：30% 及以下",
   "matchups.favorabilityGuide.title": "对局优劣势评级",
   "matchups.favorabilityGuide.unfavorable": "劣势：30.01% 至 45%",
+  "matchups.noDeck.label": "未设置卡组",
+  "matchups.noDeck.hint": "来自未选择卡组的比赛或对战记录的对局。在比赛中设置卡组即可将其移出。",
   "pocket.addMatch.button": "添加对局",
   "pocket.addMatch.myDeck": "我的卡组",
   "pocket.addMatch.opponentsDeck": "对手卡组",
