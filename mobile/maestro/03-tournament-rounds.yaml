@@ -1,0 +1,66 @@
+# Create a tournament, add a bye round, edit it to an ID, edit the tournament deck.
+appId: app.trainingcourt.mobile
+name: Tournament create, round add/edit, deck edit
+---
+- runFlow: _launch-demo.yaml
+- tapOn: "Tournaments"
+- extendedWaitUntil:
+    visible: "New Tournament"
+    timeout: 15000
+- tapOn: "New Tournament"
+- extendedWaitUntil:
+    visible: "Create tournament"
+    timeout: 10000
+- tapOn: "Tournament name"
+- inputText: "Maestro Cup"
+- hideKeyboard
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "No rounds yet"
+    timeout: 15000
+- assertVisible: "Maestro Cup"
+- assertVisible: "0-0"
+# Add round 1 as a bye: the website stores it as a win.
+- tapOn: "Add round 1"
+- extendedWaitUntil:
+    visible: "Round 1"
+    timeout: 10000
+- tapOn: "Bye"
+- tapOn: "Add round"
+- extendedWaitUntil:
+    visible: "1-0"
+    timeout: 15000
+- assertVisible: "Add round 2"
+# Edit round 1 to an ID: the record becomes a tie.
+- tapOn: "Round 1.*"
+- extendedWaitUntil:
+    visible: "Save round"
+    timeout: 10000
+- tapOn: "ID"
+- tapOn: "Save round"
+- extendedWaitUntil:
+    visible: "0-0-1"
+    timeout: 15000
+# Tournament deck edit: Edit tournament lives in the header three-dot menu, with Notes.
+- tapOn: "More options"
+- extendedWaitUntil:
+    visible: "Edit tournament"
+    timeout: 5000
+- tapOn: "Edit tournament"
+- extendedWaitUntil:
+    visible: "Edit tournament"
+    timeout: 10000
+- tapOn: ".*Pick your deck.*"
+- tapOn: "Search Pokémon.*"
+- inputText: "dragapult"
+- tapOn:
+    text: "Dragapult"
+    index: 0
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Save changes"
+    timeout: 10000
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "0-0-1"
+    timeout: 15000

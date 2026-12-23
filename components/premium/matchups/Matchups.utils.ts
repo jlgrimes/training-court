@@ -3,6 +3,7 @@ import { BattleLog } from "@/components/battle-logs/utils/battle-log.types";
 import { DeckMatchup, MatchupResult, Matchups } from "./Matchups.types";
 import { Database } from "@/database.types";
 import { isAfter, isBefore, Match, parseISO } from "date-fns";
+import { isImmediateMatchEndReason } from '../../../packages/core/src/stats/matchups';
 
 export const EMPTY_MATCHUP_RESULT: MatchupResult = {
   total: [0, 0, 0],
@@ -11,11 +12,7 @@ export const EMPTY_MATCHUP_RESULT: MatchupResult = {
   lastPlayed: new Date(100)
 }
 
-const IMMEDIATE_MATCH_END_REASONS = new Set(["ID", "No show", "Bye"]);
-
-export const isImmediateMatchEndReason = (reason: string | null | undefined) => {
-  return !!reason && IMMEDIATE_MATCH_END_REASONS.has(reason);
-}
+export { isImmediateMatchEndReason };
 
 export const appendLogToMatchupResult = (log: BattleLog, existingResult: MatchupResult): MatchupResult => {
   let newTotal: [number, number, number] = [...existingResult.total];

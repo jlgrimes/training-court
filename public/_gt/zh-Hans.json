@@ -3,7 +3,13 @@
   "preferences.languages.app": "应用语言",
   "preferences.languages.system": "跟随系统",
   "preferences.languages.cards": "卡牌语言",
-  "preferences.languages.attribution": ["感谢 dillonzer 和 ",{"c":"CardCorpus"}," 提供卡牌扫描图。"],
+  "preferences.languages.attribution": [
+    "感谢 dillonzer 和 ",
+    {
+      "c": "CardCorpus"
+    },
+    " 提供卡牌扫描图。"
+  ],
   "tournaments.deck.statler.view": "在 Statler 上查看",
   "tournaments.deck.statler.remove": "使用其他卡组",
   "tournaments.statler.status.upcoming": "即将开始",
@@ -364,5 +370,13 @@
   "appBanner.label": "获取 Training Court 应用",
   "appBanner.appStore": "在 App Store 获取",
   "appBanner.googlePlay": "在 Google Play 获取",
-  "appBanner.get": "获取"
+  "appBanner.get": "获取",
+  "mobile.tournaments.screenshot": "赛事截图",
+  "mobile.tournaments.shareAction": "分享",
+  "mobile.tournaments.savePhoto": "存储到照片",
+  "mobile.tournaments.saved": "已存储",
+  "mobile.tournaments.shareError": "无法分享图片",
+  "mobile.tournaments.saveError": "无法保存图片",
+  "mobile.tournaments.photosAccess": "请在设置中允许 Training Court 添加照片。",
+  "mobile.tournaments.settings": "设置"
 }

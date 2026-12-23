@@ -3,7 +3,13 @@
   "preferences.languages.app": "ภาษาของแอป",
   "preferences.languages.system": "ตามระบบ",
   "preferences.languages.cards": "ภาษาของการ์ด",
-  "preferences.languages.attribution": ["ขอบคุณ dillonzer และ ",{"c":"CardCorpus"}," สำหรับภาพสแกนการ์ด"],
+  "preferences.languages.attribution": [
+    "ขอบคุณ dillonzer และ ",
+    {
+      "c": "CardCorpus"
+    },
+    " สำหรับภาพสแกนการ์ด"
+  ],
   "tournaments.deck.statler.view": "ดูบน Statler",
   "tournaments.deck.statler.remove": "ใช้เด็คอื่น",
   "tournaments.statler.status.upcoming": "กำลังจะมาถึง",
@@ -364,5 +370,13 @@
   "appBanner.label": "ดาวน์โหลดแอป Training Court",
   "appBanner.appStore": "ใน App Store",
   "appBanner.googlePlay": "ดาวน์โหลดได้ที่ Google Play",
-  "appBanner.get": "รับ"
+  "appBanner.get": "รับ",
+  "mobile.tournaments.screenshot": "ภาพหน้าจอการแข่งขัน",
+  "mobile.tournaments.shareAction": "แชร์",
+  "mobile.tournaments.savePhoto": "บันทึกไปยังรูปภาพ",
+  "mobile.tournaments.saved": "บันทึกแล้ว",
+  "mobile.tournaments.shareError": "แชร์รูปภาพไม่ได้",
+  "mobile.tournaments.saveError": "บันทึกรูปภาพไม่ได้",
+  "mobile.tournaments.photosAccess": "อนุญาตให้ Training Court เพิ่มรูปภาพในการตั้งค่า",
+  "mobile.tournaments.settings": "การตั้งค่า"
 }

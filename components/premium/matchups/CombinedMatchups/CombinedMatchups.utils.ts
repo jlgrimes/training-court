@@ -73,64 +73,8 @@ export const convertRpcRetToMatchups = (rpcRet: MatchupRow[]) => {
   }, {});
 }
 
-/**
- * Mirrors get_authenticated_user_matchup_aggregates_v1: IDs, no-shows and byes are dropped, but games
- * with no deck set are kept (they show as the unknown deck) instead of vanishing from Stats.
- */
-export const aggregateMatchupRows = (rows: MatchupRow[]): MatchupAggregateRow[] => {
-  const grouped = new Map<string, MatchupAggregateRow>();
-
-  for (const row of rows) {
-    if (isImmediateMatchEndReason(row.match_end_reason)) continue;
-
-    const decklistId = row.decklist_id ?? null;
-    const key = JSON.stringify([row.source, row.deck, decklistId, row.opp_deck, row.format]);
-    const aggregate = grouped.get(key) ?? {
-      source: row.source,
-      deck: row.deck,
-      decklist_id: decklistId,
-      opp_deck: row.opp_deck,
-      format: row.format,
-      wins: 0,
-      losses: 0,
-      ties: 0,
-      going_first_wins: 0,
-      going_first_losses: 0,
-      going_first_ties: 0,
-      going_second_wins: 0,
-      going_second_losses: 0,
-      going_second_ties: 0,
-      last_played: row.date,
-    };
-
-    const resultField = row.result === 'W' ? 'wins' : row.result === 'L' ? 'losses' : 'ties';
-    aggregate[resultField] += 1;
-
-    if (row.turn_order === '1') {
-      const firstField = row.result === 'W'
-        ? 'going_first_wins'
-        : row.result === 'L'
-          ? 'going_first_losses'
-          : 'going_first_ties';
-      aggregate[firstField] += 1;
-    } else if (row.turn_order === '2') {
-      const secondField = row.result === 'W'
-        ? 'going_second_wins'
-        : row.result === 'L'
-          ? 'going_second_losses'
-          : 'going_second_ties';
-      aggregate[secondField] += 1;
-    }
-
-    if (new Date(row.date).getTime() > new Date(aggregate.last_played).getTime()) {
-      aggregate.last_played = row.date;
-    }
-
-    grouped.set(key, aggregate);
-  }
-
-  return Array.from(grouped.values());
-};
+/** Mirrors get_authenticated_user_matchup_aggregates_v1. Shared with the app. */
+export { aggregateMatchupRows } from '../../../../packages/core/src/stats/matchups';
 
 /**
  * Key for games whose deck was never set (a tournament with no deck picked, or a round with no

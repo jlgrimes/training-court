@@ -1,0 +1,36 @@
+# Review-sheet import. The Logs "+" button is a one-tap import (flow 02), so open the sheet through its
+# own route (trainingcourt://import-log), load the sample log, review the detected decks, save, view it.
+appId: app.trainingcourt.mobile
+name: Battle log import via review sheet
+---
+- runFlow: _launch-demo.yaml
+- openLink: "trainingcourt://import-log"
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Use the sample log"
+    timeout: 20000
+- tapOn: "Use the sample log"
+- extendedWaitUntil:
+    visible: "Review battle log"
+    timeout: 10000
+- assertVisible: ".*Bassoonboy135.*Oyauguru.*|.*Oyauguru.*Bassoonboy135.*"
+- assertVisible: "Decks are detected from the log. Tap one to change it."
+# The sheet header's Save (the "Save to my logs" button sits below the sheet's first detent).
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "All turns"
+    timeout: 15000
+# Edit decks lives in the log page's more menu (three dots), with Notes.
+- tapOn: "More options"
+- extendedWaitUntil:
+    visible: "Edit decks"
+    timeout: 5000
+# The iOS system menu has no Cancel: tap outside it to dismiss.
+- tapOn:
+    point: "20%, 55%"
+- waitForAnimationToEnd
+- assertNotVisible: "Edit decks"

@@ -1,0 +1,12 @@
+{
+  "name": "training-court-updates-server",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted Expo Updates (protocol v1) server for the Training Court app, at updates.trainingcourt.app",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}
