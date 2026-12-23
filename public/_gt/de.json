@@ -1,9 +1,4 @@
 {
-  "wallet.up": "Über der Gesamtsiegquote",
-  "wallet.down": "Unter der Gesamtsiegquote",
-  "wallet.flat": "Wie die Gesamtsiegquote",
-  "wallet.pending": "Zu wenige Ergebnisse",
-  "wallet.lastTen": "Letzte 10",
   "wallet.resultsFrom": "Ergebnisse aus",
   "wallet.season": "Saison",
   "wallet.namedSeason": "Saison {year}",

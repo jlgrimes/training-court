@@ -133,28 +133,12 @@ test('switching periods leaves manually entered CP uncapped', () => {
   expect(summarize(events, { awards, period: { start: '2026-09-01', end: '2026-09-30' } }).points).toBe(300);
 });
 
-test('last ten orders by round number across tournaments and uses the overall tie rule', () => {
-  const newer = event('new', ['W'], ['T']);
-  const older = event('old', ...Array(4).fill(['L']), ...Array(8).fill(['W']));
-  older.rounds = older.rounds.map((round, i) => ({ ...round, round_num: i + 1 }));
-  const stats = summarize([newer, older], { lastTen: true, tieRule: 'half' });
-  expect(stats.winRate).toBe('68%');
-  expect(stats.trend).toBe('up');
-});
-
-test('individual games take the latest games within a match and handle short histories', () => {
-  const data = [event('a', ...Array(3).fill(['W','W','W']), ['L','L','W'])];
-  expect(summarize(data, { lastTen: true, individual: true }).trend).toBe('up');
-  expect(summarize(data, { lastTen: true }).trend).toBe('pending');
-});
-
-test('logs replace tournament results only and compare to the whole period', () => {
-  const logs = [...Array(10).fill('L'), ...Array(10).fill('W')].map(result => ({ result, created_at: '2026-10-15' }));
-  const settings = { source: 'logs' as const, lastTen: true, awards: { a: { points: 70, cents: 100 } } };
+test('logs replace tournament results while preserving tournament awards', () => {
+  const logs = [...Array(10).fill('L'), ...Array(10).fill('W')].map(result => ({ result }));
+  const settings = { source: 'logs' as const, awards: { a: { points: 70, cents: 100 } } };
   expect(summarize([event('a', ['W'])], settings, 'en-US', 'pokemon-tcg', logs))
-    .toMatchObject({ points: 70, prizes: '$1', tournaments: 1, record: '10-10', winRate: '50%',
-      trend: 'down' });
-  expect(summarize([], { ...settings, tieRule: 'ignore' }, 'en-US', 'pokemon-tcg', Array(10).fill({ result: 'T', created_at: '2026-10-15' })).trend).toBe('pending');
+    .toMatchObject({ points: 70, prizes: '$1', tournaments: 1, record: '10-10', winRate: '50%' });
+  expect(summarize([], { ...settings, tieRule: 'ignore' }, 'en-US', 'pokemon-tcg', Array(10).fill({ result: 'T' })).winRate).toBe('—');
 });
 
 test('season logs query only the owner and known outcomes, newest first', async () => {
@@ -169,20 +153,17 @@ test('season logs query only the owner and known outcomes, newest first', async 
   expect(results).toHaveLength(1001);
   expect(results[1000].result).toBe('T');
   expect(query.eq).toHaveBeenCalledWith('user', 'me');
-  expect(query.select).toHaveBeenCalledWith('result,created_at');
+  expect(query.select).toHaveBeenCalledWith('result');
   expect(query.order).toHaveBeenCalledWith('created_at', { ascending: false });
   expect(query.lt).toHaveBeenCalledWith('created_at', new Date(2026, 2, 1).toISOString());
 });
 
-test('last ten is independent and combines both sources in chronological order', () => {
-  const settings = { source: 'both' as const, visible: { winRate: false, lastTen: true }, awards: { a: { points: 45 } } };
+test('combined records work with win rate hidden', () => {
+  const settings = { source: 'both' as const, visible: { winRate: false }, awards: { a: { points: 45 } } };
   expect(shown('pokemon-tcg', settings, 'winRate')).toBe(false);
-  expect(shown('pokemon-tcg', settings, 'lastTen')).toBe(true);
-  expect(shown('pokemon-pocket', {} , 'lastTen')).toBe(false);
   const tournaments = [event('a', ...Array(5).fill(['W', 'W'])), { ...event('b', ...Array(5).fill(['L'])), date_from: '2026-08-01' }];
-  const logs = [...Array(5).fill({ result: 'W', created_at: '2026-10-02' }), ...Array(5).fill({ result: 'L', created_at: '2026-08-20' })];
+  const logs = [...Array(5).fill({ result: 'W' }), ...Array(5).fill({ result: 'L' })];
   expect(summarize(tournaments, settings, 'en', 'pokemon-tcg', logs))
-    .toMatchObject({ record: '10-10', trend: 'up', points: 45, tournaments: 2 });
+    .toMatchObject({ record: '10-10', points: 45, tournaments: 2 });
   expect(summarize(tournaments, { ...settings, individual: true }, 'en', 'pokemon-tcg', logs).record).toBe('15-10');
-  expect(summarize([event('a', ...Array(12).fill(['W']))], settings).trend).toBe('flat');
 });

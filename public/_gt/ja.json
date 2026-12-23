@@ -1,9 +1,4 @@
 {
-  "wallet.up": "全体の勝率より高い",
-  "wallet.down": "全体の勝率より低い",
-  "wallet.flat": "全体の勝率と同じ",
-  "wallet.pending": "結果が不足しています",
-  "wallet.lastTen": "直近10件",
   "wallet.resultsFrom": "集計対象",
   "wallet.season": "シーズン",
   "wallet.namedSeason": "{year}シーズン",

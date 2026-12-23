@@ -16,8 +16,8 @@ export async function fetchSeason(userId: string, game: GameId, today: string, p
     const { data, error } = await client
       .from(pocket ? 'pocket_tournaments' : 'tournaments')
       .select(pocket
-        ? 'id,name,date_from,rounds:pocket_tournament_rounds(result,round_num)'
-        : 'id,name,date_from,rounds:"tournament rounds"(result,round_num)')
+        ? 'id,name,date_from,rounds:pocket_tournament_rounds(result)'
+        : 'id,name,date_from,rounds:"tournament rounds"(result)')
       .eq('user', userId)
       .eq('rounds.user', userId)
       .gte('date_from', start)
@@ -42,7 +42,7 @@ export async function fetchSeasonLogs(userId: string, start: string, through: st
   const size = 1000;
   for (let offset = 0; ; offset += size) {
     const { data, error } = await client.from('logs')
-      .select('result,created_at')
+      .select('result')
       .eq('user', userId)
       .gte('created_at', new Date(start + 'T00:00:00').toISOString())
       .lt('created_at', until.toISOString())
@@ -50,8 +50,8 @@ export async function fetchSeasonLogs(userId: string, start: string, through: st
       .order('id')
       .range(offset, offset + size - 1);
     if (error) throw error;
-    for (const { result, created_at } of data ?? []) {
-      if (result === 'W' || result === 'L' || result === 'T') results.push({ result, created_at });
+    for (const { result } of data ?? []) {
+      if (result === 'W' || result === 'L' || result === 'T') results.push({ result });
     }
     if (!data || data.length < size) return results;
   }

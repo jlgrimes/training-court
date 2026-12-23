@@ -1,9 +1,4 @@
 {
-  "wallet.up": "Au-dessus du taux global",
-  "wallet.down": "En dessous du taux global",
-  "wallet.flat": "Identique au taux global",
-  "wallet.pending": "Résultats insuffisants",
-  "wallet.lastTen": "10 derniers",
   "wallet.resultsFrom": "Source des résultats",
   "wallet.season": "Saison",
   "wallet.namedSeason": "Saison {year}",

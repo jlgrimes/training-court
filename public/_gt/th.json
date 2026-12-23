@@ -1,9 +1,4 @@
 {
-  "wallet.up": "สูงกว่าอัตราชนะรวม",
-  "wallet.down": "ต่ำกว่าอัตราชนะรวม",
-  "wallet.flat": "เท่ากับอัตราชนะรวม",
-  "wallet.pending": "ผลการแข่งขันไม่เพียงพอ",
-  "wallet.lastTen": "10 ครั้งล่าสุด",
   "wallet.resultsFrom": "ผลการแข่งขันจาก",
   "wallet.season": "ฤดูกาล",
   "wallet.namedSeason": "ฤดูกาล {year}",

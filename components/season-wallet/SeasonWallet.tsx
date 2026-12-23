@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { T, useGT, useLocale } from 'gt-react';
-import { ArrowDown, ArrowUp, ChevronDown, Minus, MoreHorizontal } from 'lucide-react';
+import { ChevronDown, MoreHorizontal } from 'lucide-react';
 import useSWR from 'swr';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -52,24 +52,12 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   const fromLogs = isTcg && settings.source === 'logs';
   const combined = isTcg && settings.source === 'both';
   const needsLogs = (fromLogs || combined) && (shown(game, settings, 'record') ||
-    shown(game, settings, 'winRate') || shown(game, settings, 'lastTen'));
+    shown(game, settings, 'winRate'));
   const logs = useSWR(needsLogs ? ['season-logs', userId, start, through] : null,
     () => fetchSeasonLogs(userId, start, through));
   const stats = summarize(data ?? [], settings, locale, game, logs.data);
-  const trend = stats.trend;
-  const trendLabel = trend === 'up' ? gt('Above overall win rate', { $id: 'wallet.up' })
-    : trend === 'down' ? gt('Below overall win rate', { $id: 'wallet.down' })
-    : trend === 'flat' ? gt('Same as overall win rate', { $id: 'wallet.flat' })
-    : gt('Not enough results', { $id: 'wallet.pending' });
-  const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
   const values = {
     ...stats,
-    lastTen: (
-      <span role="img" title={trendLabel} aria-label={trendLabel} className="flex items-center">
-        <TrendIcon strokeWidth={3} size="1.25em" className={trend === 'up' ? 'text-green-400'
-          : trend === 'down' ? 'text-red-400' : 'text-white/70'} />
-      </span>
-    ),
     cp: <>{stats.points.toLocaleString(locale)} <span className="text-xl sm:text-2xl">CP</span></>,
   };
   const [primary, ...secondary] = metricsFor(game).filter(metric => shown(game, settings, metric));
@@ -149,7 +137,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
               <div className={primary === 'cp' ? 'sr-only' : 'text-xs text-white/90'}>{labels[primary]}</div>
             </div>}
             {secondary.length > 0 && (
-              <dl className={`gap-2 text-xs sm:text-sm [&_dd]:mt-0.5 [&_dd]:text-base sm:[&_dd]:text-lg [&_dd]:font-semibold [&_dt]:text-white/90 ${secondary.length === 5 ? 'grid grid-cols-3 sm:flex sm:justify-between' : secondary.length === 4 ? 'grid grid-cols-2 sm:flex sm:justify-between' : 'flex flex-wrap justify-between'}`}>
+              <dl className={`gap-2 text-xs sm:text-sm [&_dd]:mt-0.5 [&_dd]:text-base sm:[&_dd]:text-lg [&_dd]:font-semibold [&_dt]:text-white/90 ${secondary.length === 4 ? 'grid grid-cols-2 sm:flex sm:justify-between' : 'flex flex-wrap justify-between'}`}>
                 {secondary.map(metric => <div key={metric} className="min-w-0 break-words">
                   <dt>{labels[metric]}</dt><dd>{values[metric]}</dd>
                 </div>)}

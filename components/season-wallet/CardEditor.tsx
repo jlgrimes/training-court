@@ -107,7 +107,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   const date = (value: string) => dates.format(new Date(value.slice(0, 10)));
   const isTcg = game === 'pokemon-tcg';
   const fromLogs = isTcg && draft.source === 'logs';
-  const showRates = shown(game, draft, 'winRate') || shown(game, draft, 'lastTen');
+  const showRates = shown(game, draft, 'winRate');
   const showResults = shown(game, draft, 'record') || showRates;
   const update = (patch: Partial<CardSettings>) => setDraft(prev => ({ ...prev, ...patch }));
 
