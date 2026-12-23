@@ -1,4 +1,8 @@
 {
+  "wallet.lastTen": "최근 10개",
+  "wallet.delta": "{delta}%p",
+  "wallet.compare": "최근 10개와 전체 승률 비교",
+  "wallet.resultsFrom": "결과 출처",
   "wallet.season": "시즌",
   "wallet.namedSeason": "{year} 시즌",
   "wallet.matchPointsPct": "매치 포인트 획득률",

@@ -5,7 +5,7 @@ export type SeasonEvent = {
   id: string;
   name: string;
   date_from: string;
-  rounds: { result: string[] }[];
+  rounds: { result: string[]; round_num?: number }[];
 };
 
 export const FIRST_SEASON = 2020;
@@ -31,6 +31,8 @@ export function switchPeriod(game: GameId, today: string, settings: PeriodSettin
 
 export type CardSettings = PeriodSettings & {
   individual?: boolean;
+  source?: 'tournaments' | 'logs';
+  lastTen?: boolean;
   tieRule?: 'zero' | 'ignore' | 'third' | 'half';
   /** Legacy preference from the original TPCi switch. */
   useMatchPoints?: boolean;
@@ -67,23 +69,49 @@ export function tieRuleFor(game: GameId, settings: CardSettings) {
   return settings.tieRule ?? (settings.useMatchPoints ? 'third' : 'zero');
 }
 
-export function summarize(events: SeasonEvent[], settings: CardSettings, locale = 'en-US', game: GameId = 'pokemon-tcg') {
+type Result = { result: string[] };
+
+function rate(rounds: Result[], rule: ReturnType<typeof tieRuleFor>) {
+  const { wins, losses, ties } = getRecordObj(rounds);
+  const matches = wins + losses + (rule === 'ignore' ? 0 : ties);
+  const credit = wins + (rule === 'third' ? ties / 3 : rule === 'half' ? ties / 2 : 0);
+  return matches ? credit / matches : null;
+}
+
+export function summarize(events: SeasonEvent[], settings: CardSettings, locale = 'en-US', game: GameId = 'pokemon-tcg', logs: string[] = []) {
   const { awards, individual } = settings;
+  const fromLogs = game === 'pokemon-tcg' && settings.source === 'logs';
   let points = 0;
   let cents = 0;
-  const rounds = events.flatMap(event => {
+  // Both queries return newest first. Within a tournament, take the last round
+  // first and reverse games inside that round only for individual-game stats.
+  const rounds: Result[] = fromLogs ? logs.map(result => ({ result: [result] })) : [];
+  for (const event of events) {
     const award = awards?.[event.id];
     points += award?.points ?? 0;
     cents += award?.cents ?? 0;
-    const played = event.rounds.filter(round => round.result?.length);
-    return individual ? played.flatMap(round => round.result.map(value => ({ result: [value] }))) : played;
-  });
-  const { wins, losses, ties } = getRecordObj(rounds);
+    if (fromLogs) continue;
+    const played = event.rounds.filter(round => round.result?.length)
+      .sort((a, b) => (b.round_num ?? 0) - (a.round_num ?? 0));
+    for (const round of played) {
+      if (individual) {
+        for (const result of [...round.result].reverse()) {
+          if (['W', 'L', 'T'].includes(result)) rounds.push({ result: [result] });
+        }
+      } else rounds.push(round);
+    }
+  }
   const rule = tieRuleFor(game, settings);
-  const matches = wins + losses + (rule === 'ignore' ? 0 : ties);
-  const credit = wins + (rule === 'third' ? ties / 3 : rule === 'half' ? ties / 2 : 0);
+  const overall = rate(rounds, rule);
+  const recent = settings.lastTen && rounds.length >= 10 ? rate(rounds.slice(0, 10), rule) : null;
+  const percent = (value: number | null) => value == null ? '—' : value.toLocaleString(locale, { style: 'percent' });
   return {
-    winRate: matches ? (credit / matches).toLocaleString(locale, { style: 'percent' }) : '—',
+    winRate: percent(overall),
+    trend: settings.lastTen ? {
+      count: Math.min(rounds.length, 10),
+      winRate: percent(recent),
+      delta: recent == null || overall == null ? null : Math.round(recent * 100) - Math.round(overall * 100),
+    } : undefined,
     points,
     prizes: (cents / 100).toLocaleString(locale, {
       style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0,

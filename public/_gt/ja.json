@@ -1,4 +1,8 @@
 {
+  "wallet.lastTen": "直近10件",
+  "wallet.delta": "{delta}ポイント",
+  "wallet.compare": "直近10件と全体の勝率を比較",
+  "wallet.resultsFrom": "集計対象",
   "wallet.season": "シーズン",
   "wallet.namedSeason": "{year}シーズン",
   "wallet.matchPointsPct": "マッチポイント獲得率",

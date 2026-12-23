@@ -1,4 +1,8 @@
 {
+  "wallet.lastTen": "10 terakhir",
+  "wallet.delta": "{delta} poin persentase",
+  "wallet.compare": "10 terakhir vs. persentase kemenangan total",
+  "wallet.resultsFrom": "Sumber hasil",
   "wallet.season": "Musim",
   "wallet.namedSeason": "Musim {year}",
   "wallet.matchPointsPct": "% poin pertandingan",

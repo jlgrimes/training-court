@@ -1,4 +1,8 @@
 {
+  "wallet.lastTen": "10 derniers",
+  "wallet.delta": "{delta} pts",
+  "wallet.compare": "10 derniers résultats et taux global",
+  "wallet.resultsFrom": "Source des résultats",
   "wallet.season": "Saison",
   "wallet.namedSeason": "Saison {year}",
   "wallet.matchPointsPct": "% de points de match",

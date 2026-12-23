@@ -1,4 +1,8 @@
 {
+  "wallet.lastTen": "Ultimi 10",
+  "wallet.delta": "{delta} p.p.",
+  "wallet.compare": "Ultimi 10 e percentuale di vittorie complessiva",
+  "wallet.resultsFrom": "Origine dei risultati",
   "wallet.season": "Stagione",
   "wallet.namedSeason": "Stagione {year}",
   "wallet.matchPointsPct": "% punti incontro",

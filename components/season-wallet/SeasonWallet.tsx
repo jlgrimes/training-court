@@ -13,7 +13,7 @@ import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
-import { fetchSeason } from './fetch-season';
+import { fetchSeason, fetchSeasonLogs } from './fetch-season';
 import { useWalletLabels } from './labels';
 import { FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
@@ -42,29 +42,50 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
       : !saved.period || saved.period === 'current' ? year : saved.period,
     lastSeason: typeof saved.lastSeason === 'number' && saved.lastSeason >= FIRST_SEASON ? saved.lastSeason : year,
   };
-  const { start, end } = seasonFor(game, today, settings.period);
+  const { start, end, through } = seasonFor(game, today, settings.period);
   const { data, error, mutate } = useSWR(
     ['season', userId, game, today, start, end],
     () => fetchSeason(userId, game, today, settings.period),
   );
   const label = games[game];
   const isTcg = game === 'pokemon-tcg';
-  const stats = summarize(data ?? [], settings, locale, game);
+  const fromLogs = isTcg && settings.source === 'logs';
+  const needsLogs = fromLogs && (shown(game, settings, 'record') || shown(game, settings, 'winRate'));
+  const logs = useSWR(needsLogs ? ['season-logs', userId, start, through] : null,
+    () => fetchSeasonLogs(userId, start, through));
+  const stats = summarize(data ?? [], settings, locale, game, logs.data);
+  const trend = stats.trend;
+  const comparison = trend && (
+    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs font-medium tracking-normal text-white/90">
+      <T id="wallet.lastTen">Last 10</T>
+      <span>{trend.count < 10 ? trend.count + '/10' : trend.winRate}</span>
+      {trend.delta != null && (
+        <span className={trend.delta > 0 ? 'text-emerald-200' : trend.delta < 0 ? 'text-rose-200' : 'text-white/80'}>
+          {gt('{delta} pp', {
+            delta: trend.delta.toLocaleString(locale, { signDisplay: 'exceptZero' }),
+            $id: 'wallet.delta',
+          })}
+        </span>
+      )}
+    </span>
+  );
   const values = {
     ...stats,
     cp: <>{stats.points.toLocaleString(locale)} <span className="text-xl sm:text-2xl">CP</span></>,
   };
   const [primary, ...secondary] = metricsFor(game).filter(metric => shown(game, settings, metric));
   const tieRule = tieRuleFor(game, settings);
+  const logLabel = gt('Battle logs', { $id: 'sidebar.tcg.battleLogs' });
   const labels = {
     ...metrics,
-    record: settings.individual ? gamesPlayed : matches,
-    winRate: tieRule === 'third' && settings.individual ? gt('Win rate (⅓ ties)', { $id: 'wallet.thirdRate' })
+    record: fromLogs ? logLabel : settings.individual ? gamesPlayed : matches,
+    winRate: tieRule === 'third' && (settings.individual || fromLogs) ? gt('Win rate (⅓ ties)', { $id: 'wallet.thirdRate' })
       : tieRule === 'third' ? gt('Match points %', { $id: 'wallet.matchPointsPct' })
       : tieRule === 'half' ? gt('Win rate (½ ties)', { $id: 'wallet.halfRate' })
       : tieRule === 'ignore' ? gt('Win rate (no ties)', { $id: 'wallet.noTieRate' })
       : metrics.winRate,
   };
+  if (fromLogs && !shown(game, settings, 'record')) labels.winRate += ' · ' + logLabel;
   const theme = themes[game];
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 
@@ -116,22 +137,23 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
             }} />}
           </Dialog>
         </div>
-        {error ? (
-          <Button variant="secondary" className="self-start" tabIndex={active ? 0 : -1} onClick={() => mutate()}>
+        {error || logs.error ? (
+          <Button variant="secondary" className="self-start" tabIndex={active ? 0 : -1} onClick={() => { if (error) mutate(); if (logs.error) logs.mutate(); }}>
             <T id="wallet.retry">Retry loading results</T>
           </Button>
-        ) : !data ? (
+        ) : !data || (needsLogs && !logs.data) ? (
           <Skeleton className="h-24 bg-white/10" />
         ) : (
           <>
             {primary && <div>
               <div className="break-words text-4xl sm:text-5xl font-semibold tracking-tight">{values[primary]}</div>
               <div className={primary === 'cp' ? 'sr-only' : 'text-xs text-white/90'}>{labels[primary]}</div>
+              {primary === 'winRate' && comparison}
             </div>}
             {secondary.length > 0 && (
               <dl className={`gap-2 text-xs sm:text-sm [&_dd]:mt-0.5 [&_dd]:text-base sm:[&_dd]:text-lg [&_dd]:font-semibold [&_dt]:text-white/90 ${secondary.length === 4 ? 'grid grid-cols-2 sm:flex sm:justify-between' : 'flex flex-wrap justify-between'}`}>
                 {secondary.map(metric => <div key={metric} className="min-w-0 break-words">
-                  <dt>{labels[metric]}</dt><dd>{values[metric]}</dd>
+                  <dt>{labels[metric]}</dt><dd>{values[metric]}{metric === 'winRate' && comparison}</dd>
                 </div>)}
               </dl>
             )}

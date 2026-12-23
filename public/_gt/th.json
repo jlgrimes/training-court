@@ -1,4 +1,8 @@
 {
+  "wallet.lastTen": "10 ครั้งล่าสุด",
+  "wallet.delta": "{delta} จุดเปอร์เซ็นต์",
+  "wallet.compare": "เทียบ 10 ครั้งล่าสุดกับอัตราชนะรวม",
+  "wallet.resultsFrom": "ผลการแข่งขันจาก",
   "wallet.season": "ฤดูกาล",
   "wallet.namedSeason": "ฤดูกาล {year}",
   "wallet.matchPointsPct": "เปอร์เซ็นต์คะแนนแมตช์",

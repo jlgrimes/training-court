@@ -106,6 +106,8 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const date = (value: string) => dates.format(new Date(value.slice(0, 10)));
   const isTcg = game === 'pokemon-tcg';
+  const fromLogs = isTcg && draft.source === 'logs';
+  const showResults = shown(game, draft, 'record') || shown(game, draft, 'winRate');
   const update = (patch: Partial<CardSettings>) => setDraft(prev => ({ ...prev, ...patch }));
 
   function revealSection(event: React.SyntheticEvent<HTMLDetailsElement>) {
@@ -141,7 +143,31 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                   onCheckedChange={value => update({ visible: { ...draft.visible, [metric]: value } })} />
               </div>
             ))}
-            {(shown(game, draft, 'record') || shown(game, draft, 'winRate')) && (
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="show-last-ten" className="flex-1 cursor-pointer">
+                <T id="wallet.compare">Last 10 vs. overall win rate</T>
+              </label>
+              <Switch id="show-last-ten" checked={!!draft.lastTen && shown(game, draft, 'winRate')}
+                onCheckedChange={value => update({
+                  lastTen: value,
+                  ...(value && { visible: { ...draft.visible, winRate: true } }),
+                })} />
+            </div>
+            {isTcg && showResults && (
+              <div role="group" aria-label={gt('Results from', { $id: 'wallet.resultsFrom' })} className="space-y-1">
+                <span className="text-sm font-medium"><T id="wallet.resultsFrom">Results from</T></span>
+                <div className="flex rounded-lg bg-muted p-1">
+                  {(['tournaments', 'logs'] as const).map(source => (
+                    <Button key={source} type="button" size="sm" variant="ghost"
+                      className="h-auto min-h-8 flex-1 whitespace-normal px-1 text-xs text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+                      aria-pressed={(draft.source ?? 'tournaments') === source} onClick={() => update({ source })}>
+                      {source === 'logs' ? gt('Battle logs', { $id: 'sidebar.tcg.battleLogs' }) : metrics.tournaments}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {showResults && !fromLogs && (
               <div role="group" aria-label={metrics.record} className="flex rounded-lg bg-muted p-1">
                 {[false, true].map(individual => (
                   <Button key={String(individual)} type="button" size="sm" variant="ghost"

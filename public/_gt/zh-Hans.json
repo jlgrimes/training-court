@@ -1,4 +1,8 @@
 {
+  "wallet.lastTen": "最近10场",
+  "wallet.delta": "{delta} 个百分点",
+  "wallet.compare": "最近10场与总体胜率对比",
+  "wallet.resultsFrom": "战绩来源",
   "wallet.season": "赛季",
   "wallet.namedSeason": "{year} 赛季",
   "wallet.matchPointsPct": "对局积分获得率",
