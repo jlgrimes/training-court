@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import type { GameId } from '@/lib/game-preferences';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Switch } from '@/components/ui/switch';
 import type { AwardEdits } from './useCardSettings';
 import { fetchSeason } from './fetch-season';
@@ -34,10 +35,7 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
   return (
     <form className="space-y-2 pt-2" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); }}>
       <div className="flex gap-2">
-        <label className="min-w-0 flex-1 text-sm font-medium">
-          <T id="wallet.art">Card artwork</T>
-          <Input value={query} onChange={e => setQuery(e.target.value)} className="mt-1" />
-        </label>
+        <Input aria-labelledby="wallet-artwork" className="min-w-0 flex-1" value={query} onChange={e => setQuery(e.target.value)} />
         <Button variant="outline" className="self-end" disabled={!query.trim()}>
           <T id="wallet.search">Search</T>
         </Button>
@@ -109,17 +107,16 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
         <DialogTitle><T id="wallet.edit">Edit card</T> · {games[game]}</DialogTitle>
         <DialogDescription><T id="wallet.storage">Settings and awards are saved in this browser only.</T></DialogDescription>
       </DialogHeader>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-5 text-sm">
-        <form id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
+      <ScrollArea className="min-h-0 flex-1 text-sm [&_[data-radix-scroll-area-viewport]]:overscroll-contain [&_[data-radix-scroll-area-viewport]>div]:!block">
+        <form className="px-5" id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
           <div className="space-y-3 border-b py-4">
             <PeriodPicker game={game} today={today} settings={draft} onChange={update} />
           </div>
-          <fieldset className="space-y-3 border-b py-4">
-            <legend className="float-left mb-3 w-full font-semibold"><T id="wallet.display">Show on card</T></legend>
+          <div className="space-y-3 border-b py-4">
             {metricsFor(game).map(metric => (
-              <div key={metric} className="clear-both flex items-center justify-between gap-2">
+              <div key={metric} className="flex items-center justify-between gap-2">
                 <label htmlFor={'show-' + metric} className="flex-1 cursor-pointer">
-                  {metrics[metric]}{metric === 'prizes' && ' (USD)'}
+                  {metrics[metric]}
                 </label>
                 <Switch id={'show-' + metric} checked={shown(game, draft, metric)}
                   onCheckedChange={value => update({ visible: { ...draft.visible, [metric]: value } })} />
@@ -148,7 +145,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                 </select>
               </label>
             )}
-          </fieldset>
+          </div>
           <details onToggle={revealSection} className="border-b py-3">
             <summary className="cursor-pointer font-medium"><T id="wallet.awards">Tournament awards</T></summary>
             {error ? <Button type="button" variant="link" onClick={() => mutate()}><T id="wallet.retry">Retry loading results</T></Button>
@@ -182,11 +179,11 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               </table>}
           </details>
         </form>
-        <details onToggle={revealSection} className="py-3">
-          <summary className="cursor-pointer font-medium"><T id="wallet.art">Card artwork</T></summary>
+        <details onToggle={revealSection} className="px-5 py-3">
+          <summary id="wallet-artwork" className="cursor-pointer font-medium"><T id="wallet.art">Card artwork</T></summary>
           <ArtworkPicker value={draft.artwork} onChange={artwork => update({ artwork })} />
         </details>
-      </div>
+      </ScrollArea>
       <div className="border-t px-5 py-3">
         {failed && <p role="alert" className="text-sm text-destructive"><T id="wallet.saveError">Could not save in this browser.</T></p>}
         <Button type="submit" form="wallet-settings" disabled={!valid} className="w-full"><T id="battleLogs.notes.save">Save</T></Button>

@@ -11,7 +11,7 @@ export function useWalletLabels() {
     cp: gt('Championship Points', { $id: 'wallet.cp' }),
     record: gt('Record', { $id: 'wallet.record' }),
     tournaments: gt('Tournaments', { $id: 'sidebar.tournaments' }),
-    prizes: gt('Prize money', { $id: 'wallet.prizes' }),
+    prizes: gt('Money Earned', { $id: 'wallet.prizes' }),
     winRate: gt('Win rate', { $id: 'wallet.winRate' }),
   };
   const gamesPlayed = gt('Individual games', { $id: 'wallet.individual' });
