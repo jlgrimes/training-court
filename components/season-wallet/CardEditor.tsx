@@ -5,7 +5,7 @@ import { T, useGT, useLocale } from 'gt-react';
 import { Check, Loader2 } from 'lucide-react';
 import useSWR from 'swr';
 import { Button } from '@/components/ui/button';
-import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import type { GameId } from '@/lib/game-preferences';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -124,10 +124,9 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   }
 
   return (
-    <DialogContent closeLabel={gt('Close', { $id: 'common.close' })} className="flex h-[45rem] max-h-[90dvh] w-[94vw] max-w-[30.8rem] flex-col gap-0 overflow-hidden rounded-xl p-0">
+    <DialogContent aria-describedby={undefined} closeLabel={gt('Close', { $id: 'common.close' })} className="flex h-[45rem] max-h-[90dvh] w-[94vw] max-w-[30.8rem] flex-col gap-0 overflow-hidden rounded-xl p-0">
       <DialogHeader className="border-b pl-5 pr-9 py-4 text-left">
         <DialogTitle><T id="wallet.edit">Edit card</T> · {games[game]}</DialogTitle>
-        <DialogDescription><T id="wallet.storage">Settings and awards are saved in this browser only.</T></DialogDescription>
       </DialogHeader>
       <ScrollArea className="min-h-0 flex-1 text-sm [&_[data-radix-scroll-area-viewport]]:overscroll-contain [&_[data-radix-scroll-area-viewport]>div]:!block">
         <form className="px-5" id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
