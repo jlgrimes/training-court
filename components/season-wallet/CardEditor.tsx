@@ -113,7 +113,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-5 text-sm">
         <form id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
           <div className="space-y-3 border-b py-4">
-            <PeriodPicker game={game} today={today} period={draft.period} onChange={period => update({ period })} />
+            <PeriodPicker game={game} today={today} settings={draft} onChange={update} />
             {isTcg && <label className="block font-medium">
               <T id="wallet.system">Rating system</T>
               <select className={selectStyle} value={draft.circuit ?? 'tpci'}

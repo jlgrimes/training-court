@@ -1,4 +1,6 @@
 {
+  "wallet.season": "ฤดูกาล",
+  "wallet.namedSeason": "ฤดูกาล {year}",
   "wallet.matchPointsPct": "เปอร์เซ็นต์คะแนนแมตช์",
   "wallet.tieRule": "ผลเสมอในอัตราชนะ",
   "wallet.zero": "นับผลเสมอเป็นแพ้",

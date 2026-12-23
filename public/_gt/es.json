@@ -1,4 +1,6 @@
 {
+  "wallet.season": "Temporada",
+  "wallet.namedSeason": "Temporada {year}",
   "wallet.matchPointsPct": "% de puntos de partida",
   "wallet.tieRule": "Empates en la tasa de victorias",
   "wallet.zero": "Contar los empates como derrotas",

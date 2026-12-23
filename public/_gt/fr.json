@@ -1,4 +1,6 @@
 {
+  "wallet.season": "Saison",
+  "wallet.namedSeason": "Saison {year}",
   "wallet.matchPointsPct": "% de points de match",
   "wallet.tieRule": "Nuls dans le taux de victoire",
   "wallet.zero": "Compter les matchs nuls comme des défaites",

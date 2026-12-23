@@ -1,4 +1,6 @@
 {
+  "wallet.season": "시즌",
+  "wallet.namedSeason": "{year} 시즌",
   "wallet.matchPointsPct": "매치 포인트 획득률",
   "wallet.tieRule": "승률 계산 시 무승부 처리",
   "wallet.zero": "무승부를 패배로 계산",

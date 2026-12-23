@@ -1,4 +1,6 @@
 {
+  "wallet.season": "赛季",
+  "wallet.namedSeason": "{year} 赛季",
   "wallet.matchPointsPct": "对局积分获得率",
   "wallet.tieRule": "胜率中的平局处理",
   "wallet.zero": "将平局计为负场",

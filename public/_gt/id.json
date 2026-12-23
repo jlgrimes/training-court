@@ -1,4 +1,6 @@
 {
+  "wallet.season": "Musim",
+  "wallet.namedSeason": "Musim {year}",
   "wallet.matchPointsPct": "% poin pertandingan",
   "wallet.tieRule": "Hasil seri dalam persentase kemenangan",
   "wallet.zero": "Hitung hasil seri sebagai kekalahan",

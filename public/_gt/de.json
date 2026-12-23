@@ -1,4 +1,6 @@
 {
+  "wallet.season": "Saison",
+  "wallet.namedSeason": "Saison {year}",
   "wallet.matchPointsPct": "Matchpunkte in %",
   "wallet.tieRule": "Unentschieden in der Siegquote",
   "wallet.zero": "Unentschieden als Niederlagen zählen",

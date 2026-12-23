@@ -12,8 +12,23 @@ export type SeasonEvent = {
 export type Period = 'current' | number | { start: string; end: string };
 export type Metric = 'cp' | 'finish' | 'record' | 'tournaments' | 'prizes' | 'winRate';
 
-export type CardSettings = {
+export type PeriodSettings = {
   period?: Period;
+  lastSeason?: number | 'current';
+  customDates?: { start: string; end: string };
+};
+
+export function switchPeriod(game: GameId, today: string, settings: PeriodSettings): PeriodSettings {
+  const { period = 'current', lastSeason = 'current', customDates } = settings;
+  if (typeof period === 'object') {
+    const valid = period.start && period.end && period.start <= period.end;
+    return { period: lastSeason, customDates: valid ? period : customDates };
+  }
+  const { start, end } = seasonFor(game, today, period);
+  return { period: customDates ?? { start, end }, lastSeason: period };
+}
+
+export type CardSettings = PeriodSettings & {
   circuit?: 'tpci' | 'tpc';
   individual?: boolean;
   tieRule?: 'zero' | 'ignore' | 'third' | 'half';

@@ -82,13 +82,15 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
                 <button type="button" tabIndex={active ? 0 : -1}
                   className="-ml-1.5 rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
                   <span className="sr-only"><T id="wallet.period">Date range</T> </span>
-                  {dates.format(parseISO(start))} – {dates.format(parseISO(end))}
+                  {typeof settings.period === 'object'
+                    ? dates.format(parseISO(start)) + ' – ' + dates.format(parseISO(end))
+                    : gt('{year} season', { year: end.slice(0, 4), $id: 'wallet.namedSeason' })}
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'wallet.period' })}
                 className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
-                {choosingPeriod && <QuickPeriodForm game={game} today={today} period={settings.period} onChange={period => {
-                  saveSettings({ period });
+                {choosingPeriod && <QuickPeriodForm game={game} today={today} settings={settings} onChange={patch => {
+                  saveSettings(patch);
                   setChoosingPeriod(false);
                 }} />}
               </PopoverContent>

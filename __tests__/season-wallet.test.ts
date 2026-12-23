@@ -1,5 +1,5 @@
 import { mergeAwards } from '../components/season-wallet/useCardSettings';
-import { bestFinish, metricsFor, seasonFor, summarize, type SeasonEvent } from '../components/season-wallet/season';
+import { bestFinish, metricsFor, seasonFor, switchPeriod, summarize, type SeasonEvent } from '../components/season-wallet/season';
 import { fetchSeason } from '../components/season-wallet/fetch-season';
 import { createClient } from '../utils/supabase/client';
 
@@ -112,4 +112,22 @@ test('tournament and card edits replace CP, preserving prizes and unrelated even
 
 test.each(['-1', '1.5', '10000', 'x'])('rejects invalid CP %s', points => {
   expect(() => mergeAwards({}, { a: { points } })).toThrow();
+});
+
+test('a fixed season and custom dates survive switching and a season rollover', () => {
+  const game = 'pokemon-tcg';
+  const today = '2026-12-22';
+  const custom = switchPeriod(game, today, { period: 2027 });
+  expect(custom.period).toEqual({ start: '2026-09-01', end: '2027-08-30' });
+  const period = { start: '2026-10-01', end: '2026-10-31' };
+  const fixed = switchPeriod(game, '2027-09-01', { ...custom, period });
+  expect(fixed.period).toBe(2027);
+  expect(switchPeriod(game, today, fixed).period).toEqual(period);
+});
+
+test('switching periods leaves manually entered CP uncapped', () => {
+  const events = Array.from({ length: 6 }, (_, i) => event(String(i)));
+  const awards = Object.fromEntries(events.map(item => [item.id, { points: 50 }]));
+  expect(summarize(events, { awards, period: 2027 }).points).toBe(300);
+  expect(summarize(events, { awards, period: { start: '2026-09-01', end: '2026-09-30' } }).points).toBe(300);
 });

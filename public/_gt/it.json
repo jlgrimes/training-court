@@ -1,4 +1,6 @@
 {
+  "wallet.season": "Stagione",
+  "wallet.namedSeason": "Stagione {year}",
   "wallet.matchPointsPct": "% punti incontro",
   "wallet.tieRule": "Pareggi nella percentuale di vittorie",
   "wallet.zero": "Conta i pareggi come sconfitte",

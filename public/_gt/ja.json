@@ -1,4 +1,6 @@
 {
+  "wallet.season": "シーズン",
+  "wallet.namedSeason": "{year}シーズン",
   "wallet.matchPointsPct": "マッチポイント獲得率",
   "wallet.tieRule": "勝率での引き分けの扱い",
   "wallet.zero": "引き分けを負けとして計算",
