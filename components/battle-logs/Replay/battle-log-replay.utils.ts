@@ -191,13 +191,15 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
     }
   };
 
-  type AttachmentSource = 'hand' | 'deck' | 'discard' | 'board';
-  const attachCardToPokemon = (player: ReplayPlayerState, cardName: string, pokemonName: string, zone: string, source: AttachmentSource, knowledge: ReplayHandKnowledge, context: ActionContext) => {
+  type AttachmentSource = 'hand' | 'deck' | 'discard' | 'board' | 'user';
+  const attachCardToPokemon = (player: ReplayPlayerState, cardName: string, pokemonName: string, zone: string, source: AttachmentSource, knowledge: ReplayHandKnowledge, userName?: string) => {
     const target = findPokemonInZone(player, pokemonName, zone);
     if (!target) return;
-    if (source === 'board') {
+    if (source === 'board' || source === 'user') {
       // A move: the card leaves another of this player's Pokemon, it is not a new card.
-      const holders = [...(player.active ? [player.active] : []), ...player.bench]
+      // Bench first: when several could be the holder, the board shown keeps the Active Pokemon's Energy.
+      const inPlay = [...player.bench, ...(player.active ? [player.active] : [])];
+      const holders = (source === 'user' ? inPlay.filter((pokemon) => !!userName && pokemon === player.active && matchesReplayCard(pokemon, userName)) : inPlay)
         .filter((pokemon) => pokemon !== target && pokemon.attachments.some((card) => matchesReplayCard(card, cardName)));
       const holder = holders.length ? runtime.pick(holders, 'attachment-source') : undefined;
       const index = holder ? holder.attachments.findIndex((card) => matchesReplayCard(card, cardName)) : -1;
@@ -495,7 +497,7 @@ function reconstruct(battleLog: BattleLog, perspectivePlayerName: string | null 
         runtime.report('unsupported-attachment-source');
         source = runtime.pick([{ id: 'hand' as const }, { id: 'deck' as const }, { id: 'discard' as const }], 'attachment-source')!.id;
       }
-      if (owner) attachCardToPokemon(owner, attachedMatch[2], targetName, attachedMatch[4], source, knowledge, context);
+      if (owner) attachCardToPokemon(owner, attachedMatch[2], targetName, attachedMatch[4], source, knowledge, effect?.user?.name);
       return;
     }
 
