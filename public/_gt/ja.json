@@ -360,5 +360,9 @@
   "common.retry": "再試行",
   "account.signedInAs": "{email} でサインイン中",
   "account.missingData": "保存したデータが見つかりませんか？別のメールアドレスに保存されている可能性があります。",
-  "account.useDifferentEmail": "別のメールアドレスでサインイン"
+  "account.useDifferentEmail": "別のメールアドレスでサインイン",
+  "appBanner.label": "Training Courtアプリを入手",
+  "appBanner.appStore": "App Storeで入手",
+  "appBanner.googlePlay": "Google Playで手に入れよう",
+  "appBanner.get": "入手"
 }

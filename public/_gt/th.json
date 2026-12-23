@@ -360,5 +360,9 @@
   "common.retry": "ลองอีกครั้ง",
   "account.signedInAs": "ลงชื่อเข้าใช้เป็น {email}",
   "account.missingData": "ข้อมูลที่เคยบันทึกไว้หายไปใช่ไหม อาจถูกบันทึกไว้ในอีเมลอื่น",
-  "account.useDifferentEmail": "ลงชื่อเข้าใช้ด้วยอีเมลอื่น"
+  "account.useDifferentEmail": "ลงชื่อเข้าใช้ด้วยอีเมลอื่น",
+  "appBanner.label": "ดาวน์โหลดแอป Training Court",
+  "appBanner.appStore": "ใน App Store",
+  "appBanner.googlePlay": "ดาวน์โหลดได้ที่ Google Play",
+  "appBanner.get": "รับ"
 }

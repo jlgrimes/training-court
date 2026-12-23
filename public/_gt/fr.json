@@ -360,5 +360,9 @@
   "common.retry": "Réessayer",
   "account.signedInAs": "Connecté en tant que {email}",
   "account.missingData": "Des données enregistrées sont introuvables ? Elles sont peut-être sur une autre adresse e-mail.",
-  "account.useDifferentEmail": "Se connecter avec une autre adresse e-mail"
+  "account.useDifferentEmail": "Se connecter avec une autre adresse e-mail",
+  "appBanner.label": "Obtenir l’app Training Court",
+  "appBanner.appStore": "Dans l’App Store",
+  "appBanner.googlePlay": "Disponible sur Google Play",
+  "appBanner.get": "Obtenir"
 }
