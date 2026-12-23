@@ -76,3 +76,56 @@ it('returns a Pokémon with no attachments named on the line for Scoop Up Cyclon
   expect(inPlay(board.players.You).map((pokemon) => pokemon.name)).toEqual(['Dunsparce']);
   expect(board.players.You.hand.knownCards.map((card) => card.name)).toEqual(['Meowth ex']);
 });
+
+// Feedback 1095: Mega Venusaur ex's Solar Transfer attached new Energy instead of moving it.
+// Lines are from the reporter's log, names replaced.
+it('moves Energy between your own Pokémon for Solar Transfer instead of adding it', () => {
+  const setup = [
+    action('You played Mega Venusaur ex to the Active Spot.'), action('You played Teal Mask Ogerpon ex to the Bench.'), action('You played Regigigas to the Bench.'),
+    action('You attached Basic Grass Energy to Teal Mask Ogerpon ex on the Bench.'), action('You attached Basic Grass Energy to Teal Mask Ogerpon ex on the Bench.'),
+  ];
+  const toActive = action("You's Mega Venusaur ex used Solar Transfer.",
+    '- You attached Basic Grass Energy to Mega Venusaur ex in the Active Spot.', '- You attached Basic Grass Energy to Mega Venusaur ex in the Active Spot.');
+  const back = action("You's Mega Venusaur ex used Solar Transfer.", '- You attached Basic Grass Energy to Regigigas on the Bench.');
+
+  expect(inPlay(last([...setup, toActive]).players.You).map(describe_))
+    .toEqual(['Mega Venusaur ex: Basic Grass Energy, Basic Grass Energy', 'Teal Mask Ogerpon ex: ', 'Regigigas: ']);
+  const board = last([...setup, toActive, back]);
+  expect(inPlay(board.players.You).map(describe_)).toEqual(['Mega Venusaur ex: Basic Grass Energy', 'Teal Mask Ogerpon ex: ', 'Regigigas: Basic Grass Energy']);
+  expect(board.players.You.hand.knownCards).toEqual([]);
+});
+
+it("moves Energy for Energy Switch, keeping the Active Pokémon's own when a Benched one could be the source", () => {
+  const board = last([
+    action('You played Mega Rayquaza ex to the Active Spot.'), action('You played Dunsparce to the Bench.'), action('You played Regigigas to the Bench.'),
+    action('You attached Basic Fire Energy to Mega Rayquaza ex in the Active Spot.'), action('You attached Basic Fire Energy to Dunsparce on the Bench.'),
+    action('You played Energy Switch.', '- You attached Basic Fire Energy to Regigigas on the Bench.'),
+  ]);
+
+  expect(inPlay(board.players.You).map(describe_)).toEqual(['Mega Rayquaza ex: Basic Fire Energy', 'Dunsparce: ', 'Regigigas: Basic Fire Energy']);
+});
+
+it('takes the Energy from the attacker itself for Volt Cyclone', () => {
+  const board = last([
+    action('You played Iron Thorns ex to the Active Spot.'), action('You played Dunsparce to the Bench.'), action('You played Regigigas to the Bench.'),
+    action('Opponent played Elgyem to the Active Spot.'),
+    action('You attached Basic Lightning Energy to Iron Thorns ex in the Active Spot.'), action('You attached Basic Lightning Energy to Dunsparce on the Bench.'),
+    action("You's Iron Thorns ex used Volt Cyclone on Opponent's Elgyem for 140 damage.", '- You attached Basic Lightning Energy to Regigigas on the Bench.'),
+  ]);
+
+  expect(inPlay(board.players.You).map(describe_)).toEqual(['Iron Thorns ex: ', 'Dunsparce: Basic Lightning Energy', 'Regigigas: Basic Lightning Energy']);
+});
+
+it('attaches from the discard pile or the deck without using up a copy in hand', () => {
+  const start = [
+    action('You played Regigigas to the Active Spot.'), action('You played Metang to the Bench.'),
+    action('You drew Basic Psychic Energy.'), action('You drew Basic Metal Energy.'),
+  ];
+  const patch = last([...start, action('You discarded Basic Psychic Energy.'), action('You drew Basic Psychic Energy.'),
+    action('You played Wondrous Patch.', '- You attached Basic Psychic Energy to Metang on the Bench.')]).players.You;
+  expect(patch.discard.map((card) => card.name)).toEqual(['Wondrous Patch']);
+  expect(patch.hand.knownCards.map((card) => card.name)).toEqual(['Basic Metal Energy', 'Basic Psychic Energy']);
+
+  const maker = last([...start, action("You's Metang used Metal Maker.", '- You attached Basic Metal Energy to Metang on the Bench.')]).players.You;
+  expect(maker.hand.knownCards.map((card) => card.name)).toEqual(['Basic Psychic Energy', 'Basic Metal Energy']);
+});
