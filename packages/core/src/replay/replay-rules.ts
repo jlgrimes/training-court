@@ -8,9 +8,11 @@ export interface ReplayRules {
   /**
    * Where an attached card comes from, keyed by the played Trainer ("crispin") or by the
    * Pokemon's effect (ruleKey: "elgyem:slight shift"). 'board' moves the card from another
-   * of the receiving player's Pokemon; the log only names the new holder.
+   * of the receiving player's Pokemon; the log only names the new holder. 'user' moves it
+   * from the attacking Pokemon itself (Volt Cyclone). Effects that attach from the hand
+   * (Teal Dance, Golden Flame) need no entry.
    */
-  attachmentSources: Record<string, 'deck' | 'discard' | 'board'>;
+  attachmentSources: Record<string, 'deck' | 'discard' | 'board' | 'user'>;
   /**
    * Effects that put an in-play Pokemon and its attached cards into the hand. 'self' is the
    * Pokemon whose attack or Ability it is (Tuck Tail); 'listed' is the Pokemon the log lists.
@@ -25,8 +27,22 @@ export interface ReplayRules {
 }
 /** Offline, versioned rule coverage. Unknown effects stay unsupported, never guessed. */
 export const DEFAULT_REPLAY_RULES: ReplayRules = {
-  version: '2026-12-21.1',
-  attachmentSources: { crispin: 'deck', "rosa's encouragement": 'discard', 'elgyem:slight shift': 'board' },
+  version: '2026-12-23.1',
+  attachmentSources: {
+    // Moves between Pokemon in play. Reading these as new cards doubles the Energy on the board.
+    'elgyem:slight shift': 'board', 'mega venusaur ex:solar transfer': 'board', 'iron leaves ex:rapid vernier': 'board', 'energy switch': 'board',
+    'iron thorns ex:volt cyclone': 'user', 'yanmega ex:jet cyclone': 'user',
+    // Searched from the deck.
+    crispin: 'deck', "janine's secret art": 'deck', "misty's vitality": 'deck',
+    'metang:metal maker': 'deck', "mega rayquaza ex:ruler's roar": 'deck', 'toxtricity:sinister surge': 'deck',
+    'azurill:bouncy-bounce charge': 'deck', 'flareon ex:burning charge': 'deck', "marnie's grimmsnarl ex:punk up": 'deck',
+    'mega audino ex:kaleidowaltz': 'deck', 'smoochum:delightful kiss': 'deck', "steven's metagross ex:x-boot": 'deck',
+    'yanmega ex:buzzing boost': 'deck', 'joltik:jolting charge': 'deck', 'cinderace:turbo flare': 'deck',
+    // Attached from the discard pile.
+    "rosa's encouragement": 'discard', 'wondrous patch': 'discard', "n's pp up": 'discard', 'glass trumpet': 'discard',
+    'mega lucario ex:aura jab': 'discard', 'blaziken ex:seething spirit': 'discard', 'archaludon ex:assemble alloy': 'discard',
+    'eelektrik:dynamotor': 'discard', "team rocket's spidops:charging up": 'discard', 'gardevoir ex:psychic embrace': 'discard',
+  },
   handFromBoard: { 'meowth ex:tuck tail': 'self', 'scoop up cyclone': 'listed' },
   attacks: {
     'dragapult ex:jet headbutt': { cost: ['Colorless'], tera: true },
