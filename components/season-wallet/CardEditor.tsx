@@ -145,26 +145,24 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               </div>
             ))}
             {isTcg && showResults && (
-              <div role="group" aria-label={gt('Results from', { $id: 'wallet.resultsFrom' })} className="space-y-1">
-                <span className="text-sm font-medium"><T id="wallet.resultsFrom">Results from</T></span>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['tournaments', 'logs'] as const).map(source => {
-                    const selected = draft.source ?? 'tournaments';
-                    const checked = selected === 'both' || selected === source;
-                    const other = source === 'logs' ? 'tournaments' : 'logs';
-                    return (
-                      <Button key={source} type="button" size="sm" variant="outline"
-                        className="h-auto min-h-9 gap-1 whitespace-normal px-1 text-xs aria-pressed:border-primary aria-pressed:bg-muted"
-                        aria-pressed={checked} aria-disabled={selected === source}
-                        onClick={() => {
-                          if (selected !== source) update({ source: checked ? other : 'both' });
-                        }}>
-                        {checked && <Check size={14} aria-hidden />}
-                        {source === 'logs' ? gt('Battle logs', { $id: 'sidebar.tcg.battleLogs' }) : metrics.tournaments}
-                      </Button>
-                    );
-                  })}
+              <div role="group" aria-labelledby="wallet-results-from" className="space-y-3 border-t pt-3">
+                <div id="wallet-results-from" className="text-sm font-medium">
+                  <T id="wallet.resultsFrom">Results from</T>
                 </div>
+                {(['tournaments', 'logs'] as const).map(source => {
+                  const selected = draft.source ?? 'tournaments';
+                  const other = source === 'logs' ? 'tournaments' : 'logs';
+                  return (
+                    <div key={source} className="flex items-center justify-between gap-2">
+                      <label htmlFor={'source-' + source} className="flex-1">
+                        {source === 'logs' ? gt('Battle logs', { $id: 'sidebar.tcg.battleLogs' }) : metrics.tournaments}
+                      </label>
+                      <Switch id={'source-' + source} checked={selected !== other}
+                        disabled={selected === source}
+                        onCheckedChange={enabled => update({ source: enabled ? 'both' : other })} />
+                    </div>
+                  );
+                })}
               </div>
             )}
             {showResults && !fromLogs && (
@@ -197,7 +195,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               : !events ? valid && <Loader2 className="mt-2 animate-spin" size={18} />
               : !events.length ? <p className="pt-2 text-muted-foreground"><T id="wallet.noEvents">No tournaments in this period yet.</T></p>
               : <table className="mt-3 w-full table-fixed text-left">
-                <thead><tr><th>{metrics.tournaments}</th>{isTcg && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
+                <thead><tr><th scope="col"><span className="sr-only">{metrics.tournaments}</span></th>{isTcg && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
                 <tbody>{events.map(event => {
                   const id = event.id;
                   const award = settings.awards?.[id];
