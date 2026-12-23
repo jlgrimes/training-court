@@ -89,7 +89,6 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const date = (value: string) => dates.format(new Date(value.slice(0, 10)));
   const isTcg = game === 'pokemon-tcg';
-  const cp = isTcg && draft.circuit !== 'tpc';
   const update = (patch: Partial<CardSettings>) => setDraft(prev => ({ ...prev, ...patch }));
 
   function revealSection(event: React.SyntheticEvent<HTMLDetailsElement>) {
@@ -114,18 +113,10 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
         <form id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
           <div className="space-y-3 border-b py-4">
             <PeriodPicker game={game} today={today} settings={draft} onChange={update} />
-            {isTcg && <label className="block font-medium">
-              <T id="wallet.system">Rating system</T>
-              <select className={selectStyle} value={draft.circuit ?? 'tpci'}
-                onChange={e => update({ circuit: e.target.value === 'tpc' ? 'tpc' : 'tpci' })}>
-                <option value="tpci">TPCi · {gt('International', { $id: 'wallet.world' })} · CP</option>
-                <option value="tpc">TPC · {gt('Japan', { $id: 'wallet.japan' })} · {metrics.finish}</option>
-              </select>
-            </label>}
           </div>
           <fieldset className="space-y-3 border-b py-4">
             <legend className="float-left mb-3 w-full font-semibold"><T id="wallet.display">Show on card</T></legend>
-            {metricsFor(game, draft).map(metric => (
+            {metricsFor(game).map(metric => (
               <div key={metric} className="clear-both flex items-center justify-between gap-2">
                 <label htmlFor={'show-' + metric} className="flex-1 cursor-pointer">
                   {metrics[metric]}{metric === 'prizes' && ' (USD)'}
@@ -145,7 +136,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                 ))}
               </div>
             )}
-            {cp && shown(game, draft, 'winRate') && (
+            {isTcg && shown(game, draft, 'winRate') && (
               <label className="block font-medium">
                 <T id="wallet.tieRule">Ties in win rate</T>
                 <select id="tie-rule" className={selectStyle} value={tieRuleFor(game, draft)}
@@ -164,7 +155,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               : !events ? valid && <Loader2 className="mt-2 animate-spin" size={18} />
               : !events.length ? <p className="pt-2 text-muted-foreground"><T id="wallet.noEvents">No tournaments in this period yet.</T></p>
               : <table className="mt-3 w-full table-fixed text-left">
-                <thead><tr><th>{metrics.tournaments}</th>{cp && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
+                <thead><tr><th>{metrics.tournaments}</th>{isTcg && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
                 <tbody>{events.map(event => {
                   const id = event.id;
                   const award = settings.awards?.[id];
@@ -173,7 +164,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                     <td className="break-words py-2 pr-1">{event.name}<div className="text-xs text-muted-foreground">{date(event.date_from)}</div></td>
                     {(['points', 'usd'] as const).map(field => {
                       const points = field === 'points';
-                      if (points && !cp) return null;
+                      if (points && !isTcg) return null;
                       const initial = points ? award?.points : award?.cents == null ? '' : award.cents / 100;
                       return <td key={field} className="pr-1">
                         <Input className="px-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"

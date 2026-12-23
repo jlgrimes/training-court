@@ -5,14 +5,13 @@ export type SeasonEvent = {
   id: string;
   name: string;
   date_from: string;
-  placement?: string | null;
   rounds: { result: string[] }[];
 };
 
 export const FIRST_SEASON = 2020;
 
 export type Period = 'current' | number | { start: string; end: string };
-export type Metric = 'cp' | 'finish' | 'record' | 'tournaments' | 'prizes' | 'winRate';
+export type Metric = 'cp' | 'record' | 'tournaments' | 'prizes' | 'winRate';
 
 export type PeriodSettings = {
   period?: Period;
@@ -31,7 +30,6 @@ export function switchPeriod(game: GameId, today: string, settings: PeriodSettin
 }
 
 export type CardSettings = PeriodSettings & {
-  circuit?: 'tpci' | 'tpc';
   individual?: boolean;
   tieRule?: 'zero' | 'ignore' | 'third' | 'half';
   /** Legacy preference from the original TPCi switch. */
@@ -54,10 +52,9 @@ export function seasonFor(game: GameId, today: string, period: Period = 'current
   return { start, end, through: today < end ? today : end };
 }
 
-export function metricsFor(game: GameId, settings: CardSettings): Metric[] {
-  const main = settings.circuit === 'tpc' ? 'finish' : 'cp';
+export function metricsFor(game: GameId): Metric[] {
   return game === 'pokemon-tcg'
-    ? [main, 'record', 'tournaments', 'prizes', 'winRate']
+    ? ['cp', 'record', 'tournaments', 'prizes', 'winRate']
     : ['winRate', 'record', 'tournaments', 'prizes'];
 }
 
@@ -65,14 +62,8 @@ export function shown(game: GameId, settings: CardSettings, metric: Metric) {
   return settings.visible?.[metric] ?? (game === 'pokemon-pocket' || metric !== 'winRate');
 }
 
-export function bestFinish(events: SeasonEvent[]) {
-  const ranks = ['champion', 'finalist', 't4', 't8', 't16', 't32', 't64', 't128', 't256', 't512', 't1024'];
-  const placements = new Set(events.map(event => event.placement));
-  return ranks.find(rank => placements.has(rank));
-}
-
 export function tieRuleFor(game: GameId, settings: CardSettings) {
-  if (game !== 'pokemon-tcg' || settings.circuit === 'tpc') return 'zero';
+  if (game !== 'pokemon-tcg') return 'zero';
   return settings.tieRule ?? (settings.useMatchPoints ? 'third' : 'zero');
 }
 

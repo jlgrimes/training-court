@@ -9,7 +9,6 @@ export function useWalletLabels() {
   };
   const metrics = {
     cp: gt('Championship Points', { $id: 'wallet.cp' }),
-    finish: gt('Best finish', { $id: 'wallet.finish' }),
     record: gt('Record', { $id: 'wallet.record' }),
     tournaments: gt('Tournaments', { $id: 'sidebar.tournaments' }),
     prizes: gt('Prize money', { $id: 'wallet.prizes' }),

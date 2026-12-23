@@ -1,5 +1,5 @@
 import { mergeAwards } from '../components/season-wallet/useCardSettings';
-import { bestFinish, metricsFor, seasonFor, switchPeriod, summarize, type SeasonEvent } from '../components/season-wallet/season';
+import { metricsFor, shown, seasonFor, switchPeriod, summarize, type SeasonEvent } from '../components/season-wallet/season';
 import { fetchSeason } from '../components/season-wallet/fetch-season';
 import { createClient } from '../utils/supabase/client';
 
@@ -64,11 +64,13 @@ test('game mode counts each result and changes win rate without changing event a
     .toMatchObject({ record: '2-1-1', winRate: '50%', points: 50, tournaments: 1 });
 });
 
-test('TPC uses the best saved placement and Pocket never offers CP', () => {
-  expect(bestFinish(['t16', 'dropped', 't8', 'no placement'].map(placement => ({ ...event(placement), placement })))).toBe('t8');
-  expect(bestFinish([event('a')])).toBeUndefined();
-  expect(metricsFor('pokemon-tcg', { circuit: 'tpc' })[0]).toBe('finish');
-  expect(metricsFor('pokemon-pocket', {})).not.toContain('cp');
+test('CP is the default TCG stat and can be hidden independently of scoring', () => {
+  expect(metricsFor('pokemon-tcg')[0]).toBe('cp');
+  expect(shown('pokemon-tcg', {}, 'cp')).toBe(true);
+  const settings = { visible: { cp: false }, awards: { a: { points: 30 } } };
+  expect(shown('pokemon-tcg', settings, 'cp')).toBe(false);
+  expect(summarize([event('a')], settings).points).toBe(30);
+  expect(metricsFor('pokemon-pocket')).not.toContain('cp');
 });
 
 test('TPCi match points credit ties without changing CP or record', () => {
@@ -77,7 +79,6 @@ test('TPCi match points credit ties without changing CP or record', () => {
   expect(summarize(events, {}).winRate).toBe('50%');
   expect(summarize(events, settings)).toMatchObject({ winRate: '58%', record: '2-1-1', points: 80 });
   expect(summarize(events, { ...settings, individual: true }).winRate).toBe('58%');
-  expect(summarize(events, { ...settings, circuit: 'tpc' }).winRate).toBe('50%');
   expect(summarize(events, settings, 'en', 'pokemon-pocket').winRate).toBe('50%');
   expect(summarize([event('a', ['T'])], settings).winRate).toBe('33%');
   expect(summarize([], settings).winRate).toBe('—');

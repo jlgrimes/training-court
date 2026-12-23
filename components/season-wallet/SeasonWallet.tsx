@@ -15,7 +15,7 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
 import { fetchSeason } from './fetch-season';
 import { useWalletLabels } from './labels';
-import { FIRST_SEASON, bestFinish, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
+import { FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -50,15 +50,11 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   const label = games[game];
   const isTcg = game === 'pokemon-tcg';
   const stats = summarize(data ?? [], settings, locale, game);
-  const finish = bestFinish(data ?? []);
   const values = {
     ...stats,
     cp: <>{stats.points.toLocaleString(locale)} <span className="text-xl sm:text-2xl">CP</span></>,
-    finish: finish === 'champion' ? gt('Champion', { $id: 'wallet.champion' })
-      : finish === 'finalist' ? gt('Finalist', { $id: 'wallet.finalist' })
-      : finish ? gt('Top {rank}', { rank: finish.slice(1), $id: 'wallet.top' }) : '—',
   };
-  const [primary, ...secondary] = metricsFor(game, settings).filter(metric => shown(game, settings, metric));
+  const [primary, ...secondary] = metricsFor(game).filter(metric => shown(game, settings, metric));
   const tieRule = tieRuleFor(game, settings);
   const labels = {
     ...metrics,

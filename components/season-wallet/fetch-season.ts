@@ -16,8 +16,8 @@ export async function fetchSeason(userId: string, game: GameId, today: string, p
     const { data, error } = await client
       .from(pocket ? 'pocket_tournaments' : 'tournaments')
       .select(pocket
-        ? 'id,name,date_from,placement,rounds:pocket_tournament_rounds(result)'
-        : 'id,name,date_from,placement,rounds:"tournament rounds"(result)')
+        ? 'id,name,date_from,rounds:pocket_tournament_rounds(result)'
+        : 'id,name,date_from,rounds:"tournament rounds"(result)')
       .eq('user', userId)
       .eq('rounds.user', userId)
       .gte('date_from', start)
