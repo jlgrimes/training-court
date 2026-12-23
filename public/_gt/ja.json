@@ -3,7 +3,13 @@
   "preferences.languages.app": "アプリの言語",
   "preferences.languages.system": "システム設定",
   "preferences.languages.cards": "カードの言語",
-  "preferences.languages.attribution": ["カード画像を提供してくれたdillonzerと",{"c":"CardCorpus"},"に感謝します。"],
+  "preferences.languages.attribution": [
+    "カード画像を提供してくれたdillonzerと",
+    {
+      "c": "CardCorpus"
+    },
+    "に感謝します。"
+  ],
   "tournaments.deck.statler.view": "Statlerで見る",
   "tournaments.deck.statler.remove": "別のデッキを使う",
   "tournaments.statler.status.upcoming": "開催予定",
@@ -364,5 +370,13 @@
   "appBanner.label": "Training Courtアプリを入手",
   "appBanner.appStore": "App Storeで入手",
   "appBanner.googlePlay": "Google Playで手に入れよう",
-  "appBanner.get": "入手"
+  "appBanner.get": "入手",
+  "mobile.tournaments.screenshot": "大会のスクリーンショット",
+  "mobile.tournaments.shareAction": "共有",
+  "mobile.tournaments.savePhoto": "写真に保存",
+  "mobile.tournaments.saved": "保存済み",
+  "mobile.tournaments.shareError": "画像を共有できませんでした",
+  "mobile.tournaments.saveError": "画像を保存できませんでした",
+  "mobile.tournaments.photosAccess": "設定でTraining Courtによる写真の追加を許可してください。",
+  "mobile.tournaments.settings": "設定"
 }

@@ -3,7 +3,13 @@
   "preferences.languages.app": "앱 언어",
   "preferences.languages.system": "시스템 설정",
   "preferences.languages.cards": "카드 언어",
-  "preferences.languages.attribution": ["카드 이미지를 제공한 dillonzer와 ",{"c":"CardCorpus"},"에 감사드립니다."],
+  "preferences.languages.attribution": [
+    "카드 이미지를 제공한 dillonzer와 ",
+    {
+      "c": "CardCorpus"
+    },
+    "에 감사드립니다."
+  ],
   "tournaments.deck.statler.view": "Statler에서 보기",
   "tournaments.deck.statler.remove": "다른 덱 사용",
   "tournaments.statler.status.upcoming": "예정",
@@ -364,5 +370,13 @@
   "appBanner.label": "Training Court 앱 받기",
   "appBanner.appStore": "App Store에서 받기",
   "appBanner.googlePlay": "Google Play에서 받기",
-  "appBanner.get": "받기"
+  "appBanner.get": "받기",
+  "mobile.tournaments.screenshot": "대회 스크린샷",
+  "mobile.tournaments.shareAction": "공유",
+  "mobile.tournaments.savePhoto": "사진에 저장",
+  "mobile.tournaments.saved": "저장됨",
+  "mobile.tournaments.shareError": "이미지를 공유할 수 없습니다",
+  "mobile.tournaments.saveError": "이미지를 저장할 수 없습니다",
+  "mobile.tournaments.photosAccess": "설정에서 Training Court가 사진을 추가하도록 허용하세요.",
+  "mobile.tournaments.settings": "설정"
 }

@@ -3,7 +3,13 @@
   "preferences.languages.app": "Lingua dell’app",
   "preferences.languages.system": "Sistema",
   "preferences.languages.cards": "Lingua delle carte",
-  "preferences.languages.attribution": ["Grazie a dillonzer e a ",{"c":"CardCorpus"}," per le scansioni delle carte."],
+  "preferences.languages.attribution": [
+    "Grazie a dillonzer e a ",
+    {
+      "c": "CardCorpus"
+    },
+    " per le scansioni delle carte."
+  ],
   "tournaments.deck.statler.view": "Vedi su Statler",
   "tournaments.deck.statler.remove": "Usa un altro mazzo",
   "tournaments.statler.status.upcoming": "In arrivo",
@@ -364,5 +370,13 @@
   "appBanner.label": "Scarica l’app Training Court",
   "appBanner.appStore": "Sull’App Store",
   "appBanner.googlePlay": "Disponibile su Google Play",
-  "appBanner.get": "Ottieni"
+  "appBanner.get": "Ottieni",
+  "mobile.tournaments.screenshot": "Screenshot del torneo",
+  "mobile.tournaments.shareAction": "Condividi",
+  "mobile.tournaments.savePhoto": "Salva in Foto",
+  "mobile.tournaments.saved": "Salvato",
+  "mobile.tournaments.shareError": "Impossibile condividere l’immagine",
+  "mobile.tournaments.saveError": "Impossibile salvare l’immagine",
+  "mobile.tournaments.photosAccess": "Consenti a Training Court di aggiungere foto in Impostazioni.",
+  "mobile.tournaments.settings": "Impostazioni"
 }

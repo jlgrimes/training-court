@@ -1,5 +1,23 @@
 # Repository Agent Instructions
 
+For Training Court mobile work, start with [the mobile playbook](mobile/AGENTS.md) and [the shared handoff](mobile/HANDOFF.md). For builds and updates, also read [the release procedure](mobile/RELEASING.md).
+
+## One repo, one branch
+
+The website, the mobile app and the code they share live together and ship from `main`.
+
+- Website: the repo root (`app/`, `components/`, `lib/`). Mobile app: `mobile/`. Shared code: `packages/core`. Update server: `updates-server/`.
+- Branch from `main` and open every pull request against `main`. There is no staging branch and no long-lived app branch. Merge often: a branch open for days is how the two apps drifted apart.
+- Shared logic (log parser, replay, deck names, stats, formats, tournament records) is written once, in `packages/core/src`. The website's old paths only re-export it. `__tests__/core/core-shims.test.ts` fails if a second copy appears.
+- A change to `packages/core` or `public/_gt` affects both apps. Fix it once, and check both test suites.
+- Merging to `main` deploys the website. It never sends anything to phones: app updates still go out with `mobile/scripts/ship-ota.mjs`, run from `main`.
+
+## Shared Mac: disk and process limits
+
+- Reuse the current checkout and compatible devices. Ask Jared before creating a worktree, copying the project, provisioning a simulator or emulator, or installing a runtime.
+- Before builds and large installs, check `df -h /System/Volumes/Data`. Below 60 GiB free, warn Jared and prefer incremental work. Below 20 GiB, pause large writes until Jared approves proceeding.
+- Cleanup is part of every task, including failures and interruptions. Follow the [mobile cleanup checklist](mobile/AGENTS.md#device-and-build-cleanup). Never use global shutdown, erase, prune or clean commands on this shared Mac. Leave other sessions and uncommitted work intact.
+
 ## Telemetry
 
 Every new feature ships with telemetry in the same change. It isn't done until we can see how many people find it, use it and finish it.
