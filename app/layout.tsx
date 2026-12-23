@@ -29,6 +29,8 @@ export const metadata = {
     default: 'Training Court',
   },
   description: 'Your favorite PTCG testing companion.',
+  // Shows Safari's App Store banner on iPhone and iPad, like the marketing site.
+  itunes: { appId: '6845843711' },
 };
 
 export default function RootLayout({
