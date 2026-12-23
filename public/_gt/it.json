@@ -1,7 +1,9 @@
 {
+  "wallet.up": "Sopra la percentuale di vittorie complessiva",
+  "wallet.down": "Sotto la percentuale di vittorie complessiva",
+  "wallet.flat": "Pari alla percentuale di vittorie complessiva",
+  "wallet.pending": "Risultati insufficienti",
   "wallet.lastTen": "Ultimi 10",
-  "wallet.delta": "{delta} p.p.",
-  "wallet.compare": "Ultimi 10 e percentuale di vittorie complessiva",
   "wallet.resultsFrom": "Origine dei risultati",
   "wallet.season": "Stagione",
   "wallet.namedSeason": "Stagione {year}",

@@ -1,7 +1,9 @@
 {
+  "wallet.up": "전체 승률보다 높음",
+  "wallet.down": "전체 승률보다 낮음",
+  "wallet.flat": "전체 승률과 같음",
+  "wallet.pending": "결과 부족",
   "wallet.lastTen": "최근 10개",
-  "wallet.delta": "{delta}%p",
-  "wallet.compare": "최근 10개와 전체 승률 비교",
   "wallet.resultsFrom": "결과 출처",
   "wallet.season": "시즌",
   "wallet.namedSeason": "{year} 시즌",

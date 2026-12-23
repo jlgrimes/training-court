@@ -1,6 +1,6 @@
 import { createClient } from '../../utils/supabase/client';
 import type { GameId } from '@/lib/game-preferences';
-import { seasonFor, type Period, type SeasonEvent } from './season';
+import { seasonFor, type Period, type SeasonLog, type SeasonEvent } from './season';
 
 export async function fetchSeason(userId: string, game: GameId, today: string, period?: Period) {
   const { start, through } = seasonFor(game, today, period);
@@ -36,13 +36,13 @@ export async function fetchSeason(userId: string, game: GameId, today: string, p
 export async function fetchSeasonLogs(userId: string, start: string, through: string) {
   if (through < start) return [];
   const client = createClient();
-  const results: string[] = [];
+  const results: SeasonLog[] = [];
   const until = new Date(through + 'T00:00:00');
   until.setDate(until.getDate() + 1);
   const size = 1000;
   for (let offset = 0; ; offset += size) {
     const { data, error } = await client.from('logs')
-      .select('result')
+      .select('result,created_at')
       .eq('user', userId)
       .gte('created_at', new Date(start + 'T00:00:00').toISOString())
       .lt('created_at', until.toISOString())
@@ -50,8 +50,8 @@ export async function fetchSeasonLogs(userId: string, start: string, through: st
       .order('id')
       .range(offset, offset + size - 1);
     if (error) throw error;
-    for (const { result } of data ?? []) {
-      if (result === 'W' || result === 'L' || result === 'T') results.push(result);
+    for (const { result, created_at } of data ?? []) {
+      if (result === 'W' || result === 'L' || result === 'T') results.push({ result, created_at });
     }
     if (!data || data.length < size) return results;
   }

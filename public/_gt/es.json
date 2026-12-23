@@ -1,7 +1,9 @@
 {
+  "wallet.up": "Por encima del porcentaje global",
+  "wallet.down": "Por debajo del porcentaje global",
+  "wallet.flat": "Igual al porcentaje global",
+  "wallet.pending": "Faltan resultados",
   "wallet.lastTen": "Últimos 10",
-  "wallet.delta": "{delta} pp",
-  "wallet.compare": "Últimos 10 frente al porcentaje global",
   "wallet.resultsFrom": "Origen de los resultados",
   "wallet.season": "Temporada",
   "wallet.namedSeason": "Temporada {year}",

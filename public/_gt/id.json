@@ -1,7 +1,9 @@
 {
+  "wallet.up": "Di atas rasio menang keseluruhan",
+  "wallet.down": "Di bawah rasio menang keseluruhan",
+  "wallet.flat": "Sama dengan rasio menang keseluruhan",
+  "wallet.pending": "Hasil belum cukup",
   "wallet.lastTen": "10 terakhir",
-  "wallet.delta": "{delta} poin persentase",
-  "wallet.compare": "10 terakhir vs. persentase kemenangan total",
   "wallet.resultsFrom": "Sumber hasil",
   "wallet.season": "Musim",
   "wallet.namedSeason": "Musim {year}",

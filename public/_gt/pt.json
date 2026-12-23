@@ -1,7 +1,9 @@
 {
+  "wallet.up": "Acima da taxa de vitória geral",
+  "wallet.down": "Abaixo da taxa de vitória geral",
+  "wallet.flat": "Igual à taxa de vitória geral",
+  "wallet.pending": "Resultados insuficientes",
   "wallet.lastTen": "Últimos 10",
-  "wallet.delta": "{delta} p.p.",
-  "wallet.compare": "Últimos 10 vs. taxa de vitória geral",
   "wallet.resultsFrom": "Origem dos resultados",
   "wallet.season": "Temporada",
   "wallet.namedSeason": "Temporada {year}",

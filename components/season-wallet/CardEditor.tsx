@@ -107,7 +107,8 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   const date = (value: string) => dates.format(new Date(value.slice(0, 10)));
   const isTcg = game === 'pokemon-tcg';
   const fromLogs = isTcg && draft.source === 'logs';
-  const showResults = shown(game, draft, 'record') || shown(game, draft, 'winRate');
+  const showRates = shown(game, draft, 'winRate') || shown(game, draft, 'lastTen');
+  const showResults = shown(game, draft, 'record') || showRates;
   const update = (patch: Partial<CardSettings>) => setDraft(prev => ({ ...prev, ...patch }));
 
   function revealSection(event: React.SyntheticEvent<HTMLDetailsElement>) {
@@ -143,27 +144,26 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                   onCheckedChange={value => update({ visible: { ...draft.visible, [metric]: value } })} />
               </div>
             ))}
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor="show-last-ten" className="flex-1 cursor-pointer">
-                <T id="wallet.compare">Last 10 vs. overall win rate</T>
-              </label>
-              <Switch id="show-last-ten" checked={!!draft.lastTen && shown(game, draft, 'winRate')}
-                onCheckedChange={value => update({
-                  lastTen: value,
-                  ...(value && { visible: { ...draft.visible, winRate: true } }),
-                })} />
-            </div>
             {isTcg && showResults && (
               <div role="group" aria-label={gt('Results from', { $id: 'wallet.resultsFrom' })} className="space-y-1">
                 <span className="text-sm font-medium"><T id="wallet.resultsFrom">Results from</T></span>
-                <div className="flex rounded-lg bg-muted p-1">
-                  {(['tournaments', 'logs'] as const).map(source => (
-                    <Button key={source} type="button" size="sm" variant="ghost"
-                      className="h-auto min-h-8 flex-1 whitespace-normal px-1 text-xs text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
-                      aria-pressed={(draft.source ?? 'tournaments') === source} onClick={() => update({ source })}>
-                      {source === 'logs' ? gt('Battle logs', { $id: 'sidebar.tcg.battleLogs' }) : metrics.tournaments}
-                    </Button>
-                  ))}
+                <div className="grid grid-cols-2 gap-2">
+                  {(['tournaments', 'logs'] as const).map(source => {
+                    const selected = draft.source ?? 'tournaments';
+                    const checked = selected === 'both' || selected === source;
+                    const other = source === 'logs' ? 'tournaments' : 'logs';
+                    return (
+                      <Button key={source} type="button" size="sm" variant="outline"
+                        className="h-auto min-h-9 gap-1 whitespace-normal px-1 text-xs aria-pressed:border-primary aria-pressed:bg-muted"
+                        aria-pressed={checked} aria-disabled={selected === source}
+                        onClick={() => {
+                          if (selected !== source) update({ source: checked ? other : 'both' });
+                        }}>
+                        {checked && <Check size={14} aria-hidden />}
+                        {source === 'logs' ? gt('Battle logs', { $id: 'sidebar.tcg.battleLogs' }) : metrics.tournaments}
+                      </Button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -178,7 +178,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                 ))}
               </div>
             )}
-            {isTcg && shown(game, draft, 'winRate') && (
+            {isTcg && showRates && (
               <label className="block font-medium">
                 <T id="wallet.tieRule">Ties in win rate</T>
                 <select id="tie-rule" className={selectStyle} value={tieRuleFor(game, draft)}

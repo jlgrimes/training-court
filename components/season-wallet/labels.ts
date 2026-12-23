@@ -12,6 +12,7 @@ export function useWalletLabels() {
     record: gt('Record', { $id: 'wallet.record' }),
     tournaments: gt('Tournaments', { $id: 'sidebar.tournaments' }),
     prizes: gt('Money Earned', { $id: 'wallet.prizes' }),
+    lastTen: gt('Last 10', { $id: 'wallet.lastTen' }),
     winRate: gt('Win rate', { $id: 'wallet.winRate' }),
   };
   const gamesPlayed = gt('Individual games', { $id: 'wallet.individual' });

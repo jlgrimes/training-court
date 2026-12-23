@@ -1,7 +1,9 @@
 {
+  "wallet.up": "高于总体胜率",
+  "wallet.down": "低于总体胜率",
+  "wallet.flat": "与总体胜率相同",
+  "wallet.pending": "结果不足",
   "wallet.lastTen": "最近10场",
-  "wallet.delta": "{delta} 个百分点",
-  "wallet.compare": "最近10场与总体胜率对比",
   "wallet.resultsFrom": "战绩来源",
   "wallet.season": "赛季",
   "wallet.namedSeason": "{year} 赛季",
