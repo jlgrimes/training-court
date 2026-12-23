@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { T, useGT, useLocale } from 'gt-react';
 import { Check, Loader2 } from 'lucide-react';
 import useSWR from 'swr';
@@ -9,6 +9,7 @@ import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/c
 import { Input } from '@/components/ui/input';
 import type { GameId } from '@/lib/game-preferences';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import type { AwardEdits } from './useCardSettings';
 import { fetchSeason } from './fetch-season';
@@ -25,32 +26,50 @@ async function findScans(url: string): Promise<Scan[]> {
   return cards.filter((card: Scan) => card.imageUrlHiRes || card.imageUrl);
 }
 
+function ArtworkThumbnail({ src, alt }: { src: string; alt: string }) {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  return (
+    <>
+      {status === 'loading' && <Skeleton aria-hidden className="absolute inset-0 motion-reduce:animate-none" />}
+      <img src={src} alt={alt} loading="lazy"
+        className={`absolute inset-0 h-full w-full rounded object-contain transition-opacity duration-200 motion-reduce:transition-none ${status === 'loading' ? 'opacity-0' : 'opacity-100'}`}
+        onLoad={() => setStatus('ready')} onError={() => setStatus('failed')} />
+    </>
+  );
+}
+
 function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: string) => void }) {
+  const form = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const { data, isLoading, error, mutate } = useSWR(
     search ? '/api/ptcg/cards/search?limit=32&query=' + encodeURIComponent(search) : null,
     findScans, { revalidateOnFocus: false },
   );
+  useEffect(() => {
+    if (search) form.current?.scrollIntoView({ block: 'nearest' });
+  }, [search]);
   return (
-    <form className="space-y-2 pt-2" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); }}>
+    <form ref={form} className="space-y-2 pt-2" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); }}>
       <div className="flex gap-2">
         <Input aria-labelledby="wallet-artwork" className="min-w-0 flex-1" value={query} onChange={e => setQuery(e.target.value)} />
         <Button variant="outline" className="self-end" disabled={!query.trim()}>
           <T id="wallet.search">Search</T>
         </Button>
       </div>
-      {isLoading && <Loader2 size={18} className="animate-spin" />}
       {error && <Button type="button" variant="link" onClick={() => mutate()}><T id="wallet.retry">Retry loading results</T></Button>}
       {data?.length === 0 && <p className="text-sm"><T id="wallet.empty">No cards found</T></p>}
-      {data && data.length > 0 && (
-        <div className="grid max-h-48 grid-cols-4 gap-1 overflow-y-auto">
-          {data.map(scan => {
+      {(isLoading || !!data?.length) && (
+        <div key={search} aria-busy={isLoading} className="grid h-48 grid-cols-4 content-start gap-2 overflow-y-auto">
+          {isLoading ? Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} aria-hidden className="aspect-[5/7] w-full motion-reduce:animate-none" />
+          )) : data?.map(scan => {
             const url = scan.imageUrlHiRes || scan.imageUrl;
+            if (!url) return null;
             return (
-              <button key={scan.id} type="button" className="relative rounded-md border-2 border-transparent aria-pressed:border-primary"
+              <button key={scan.id} type="button" className="relative aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent aria-pressed:border-primary"
                 aria-pressed={value === url} onClick={() => onChange(url)}>
-                <img src={scan.imageUrl || url} alt={scan.name + ' ' + scan.id} loading="lazy" />
+                <ArtworkThumbnail key={scan.imageUrl || url} src={scan.imageUrl || url} alt={scan.name + ' ' + scan.id} />
                 {value === url && <Check className="absolute right-1 top-1 rounded-full bg-primary p-1 text-primary-foreground" />}
               </button>
             );
