@@ -10,7 +10,7 @@ import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
 import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
-import { archetypeLabel, Button, Card, ChoicePicker, DateField, DeckSprites, haptics, Icon, PressableCard, size, space, Text, TextField, useTheme } from '@/ui';
+import { archetypeLabel, Card, ChoicePicker, DateField, DeckSprites, haptics, Icon, PressableCard, size, space, Text, TextField, useTheme } from '@/ui';
 
 /** Stored dates are the picked calendar day at 12:00 UTC; show that same day locally. */
 export const storedDay = (iso: string) => {
@@ -79,7 +79,7 @@ export default function TournamentEditScreen() {
 
   return (
     <>
-      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={title} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel={t('battleLogs.notes.save', 'Save')} actionDisabled={!canSave} onAction={submit} />}>
+      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={title} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel={save.isPending ? t('mobile.common.saving', 'Saving…') : t('battleLogs.notes.save', 'Save')} actionDisabled={!canSave} onAction={submit} />}>
         <Card style={styles.section}>
           <TextField value={name} onChangeText={setName} placeholder={t('tournaments.create.namePlaceholder', 'Tournament name')} autoFocus={!editing} returnKeyType="done" />
           <DateField
@@ -94,9 +94,9 @@ export default function TournamentEditScreen() {
         </Card>
 
         <Card style={styles.section}>
-          <ChoicePicker label={t('mobile.tournaments.category', 'Category')} placeholder={t('tournaments.create.categoryPlaceholder', 'Select tournament category')} value={category} onChange={setCategory} options={TOURNAMENT_CATEGORIES.map((c) => ({ value: c, label: categoryLabel(c)! }))} />
-          <ChoicePicker label={t('battleLogs.input.format', 'Format')} placeholder={t('common.selectFormat', 'Select format')} value={format} onChange={setFormat} options={formats.map((f) => ({ value: f, label: f }))} />
-          <ChoicePicker label={t('mobile.tournaments.placement', 'Placement')} placeholder={t('mobile.tournaments.noPlacementYet', 'No placement yet')} value={placement} onChange={setPlacement} options={TOURNAMENT_PLACEMENTS.map((p) => ({ value: p, label: placementLabel(p)! }))} />
+          <ChoicePicker label={t('mobile.tournaments.category', 'Category')} placeholder={t('mobile.common.none', 'None')} value={category} onChange={setCategory} options={TOURNAMENT_CATEGORIES.map((c) => ({ value: c, label: categoryLabel(c)! }))} />
+          <ChoicePicker label={t('battleLogs.input.format', 'Format')} placeholder={t('mobile.common.none', 'None')} value={format} onChange={setFormat} options={formats.map((f) => ({ value: f, label: f }))} />
+          <ChoicePicker label={t('mobile.tournaments.placement', 'Placement')} placeholder={t('mobile.common.none', 'None')} value={placement} onChange={setPlacement} options={TOURNAMENT_PLACEMENTS.map((p) => ({ value: p, label: placementLabel(p)! }))} />
         </Card>
 
         <PressableCard onPress={() => openDeckPicker(deck ?? '', t('battleLogs.input.yourDeck', 'Your deck'), (v) => setDeck(v || null))} style={styles.deck}>
@@ -115,7 +115,6 @@ export default function TournamentEditScreen() {
             {t('common.errorTitle', 'Uh oh! Something went wrong.')} {save.error.message}
           </Text>
         ) : null}
-        <Button title={editing ? t('mobile.common.saveChanges', 'Save changes') : t('tournaments.create.add', 'Add tournament')} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
       </Screen>
     </>
   );

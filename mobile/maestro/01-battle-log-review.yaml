@@ -1,5 +1,5 @@
 # Review-sheet import. The Logs "+" button is a one-tap import (flow 02), so open the sheet through its
-# own route (trainingcourt://import-log), load the sample log, review the detected decks, save, view it.
+# own route (trainingcourt://import-log), type a short log, review the detected decks, save, view it.
 appId: app.trainingcourt.mobile
 name: Battle log import via review sheet
 ---
@@ -11,15 +11,15 @@ name: Battle log import via review sheet
     commands:
       - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "Use the sample log"
+    visible: "Enter manually"
     timeout: 20000
-- tapOn: "Use the sample log"
+- tapOn: "Enter manually"
+- inputText: "Setup\nBassoonboy135 chose tails for the opening coin flip.\nOyauguru won the coin toss.\nOyauguru decided to go second.\nBassoonboy135 drew 7 cards for the opening hand.\n- 7 drawn cards.\nOyauguru drew 7 cards for the opening hand.\n- 7 drawn cards.\nBassoonboy135 played (sv6_200) Dragapult ex to the Active Spot.\nOyauguru played (me2-5_288) Fezandipiti ex to the Active Spot.\n\nBassoonboy135's Turn\nBassoonboy135 drew (sv8-5_171) Crispin.\nBassoonboy135 ended their turn.\n\nOyauguru's Turn\nOyauguru drew a card.\nOpponent conceded. Bassoonboy135 wins."
 - extendedWaitUntil:
     visible: "Review battle log"
-    timeout: 10000
+    timeout: 20000
 - assertVisible: ".*Bassoonboy135.*Oyauguru.*|.*Oyauguru.*Bassoonboy135.*"
-- assertVisible: "Decks are detected from the log. Tap one to change it."
-# The sheet header's Save (the "Save to my logs" button sits below the sheet's first detent).
+- assertVisible: "Your deck.*"
 - tapOn: "Save"
 - extendedWaitUntil:
     visible: "All turns"

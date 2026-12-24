@@ -88,7 +88,7 @@ function RootNavigator() {
 
   const base = dark ? DarkTheme : DefaultTheme;
   const navTheme = { ...base, colors: { ...base.colors, primary: colors.accent, background: colors.background, card: colors.background, text: colors.text, border: colors.border } };
-  const sheet = (detents: number[]) => ({ presentation: 'formSheet' as const, sheetAllowedDetents: detents, sheetGrabberVisible: true, sheetCornerRadius: radius.xl, contentStyle: { backgroundColor: colors.background } });
+  const sheet = (detents: number[]) => ({ presentation: 'formSheet' as const, sheetAllowedDetents: detents, sheetGrabberVisible: false, sheetCornerRadius: radius.xl, contentStyle: { backgroundColor: colors.background } });
 
   return (
     <ThemeProvider value={navTheme}>
@@ -99,7 +99,8 @@ function RootNavigator() {
           <Stack.Screen name="deck-picker" options={sheet([0.75, 1])} />
           <Stack.Screen name="log-decks" options={sheet([0.5, 1])} />
           <Stack.Screen name="tournament-edit" options={sheet([1])} />
-          <Stack.Screen name="round-edit" options={sheet([0.7, 1])} />
+          {/* One height only: at full height the folded iPhone Duo's camera and clock cover Save. */}
+          <Stack.Screen name="round-edit" options={sheet([0.7])} />
           <Stack.Screen name="notes-edit" options={sheet([1])} />
           <Stack.Screen name="name-edit" options={sheet([0.6, 1])} />
           <Stack.Screen name="wrapped" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
