@@ -26,7 +26,7 @@ name: Tournament create, round add/edit, deck edit
     visible: "Round 1"
     timeout: 10000
 - tapOn: "Bye"
-- tapOn: "Add round"
+- tapOn: "Save"
 - extendedWaitUntil:
     visible: "1-0"
     timeout: 15000
@@ -34,10 +34,10 @@ name: Tournament create, round add/edit, deck edit
 # Edit round 1 to an ID: the record becomes a tie.
 - tapOn: "Round 1.*"
 - extendedWaitUntil:
-    visible: "Save round"
+    visible: "Save"
     timeout: 10000
 - tapOn: "ID"
-- tapOn: "Save round"
+- tapOn: "Save"
 - extendedWaitUntil:
     visible: "0-0-1"
     timeout: 15000
@@ -58,9 +58,9 @@ name: Tournament create, round add/edit, deck edit
     index: 0
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Save changes"
+    visible: "Save"
     timeout: 10000
-- tapOn: "Save changes"
+- tapOn: "Save"
 - extendedWaitUntil:
     visible: "0-0-1"
     timeout: 15000

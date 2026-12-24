@@ -8,7 +8,8 @@ import type { NativeSegmentedProps } from './native-segmented.types';
 /** SwiftUI segmented Picker (Liquid Glass on iOS 26+). */
 export function NativeSegmented<T extends string>({ options, value, onChange }: NativeSegmentedProps<T>) {
   return (
-    <Host matchContents={{ vertical: true }} style={{ width: '100%', minHeight: size.control.sm }}>
+    // React Native has already laid this out; without ignoreSafeArea a sheet on iPhone Duo insets it twice.
+    <Host matchContents={{ vertical: true }} ignoreSafeArea="container" style={{ width: '100%', minHeight: size.control.sm }}>
       <Picker<string>
         modifiers={[pickerStyle('segmented')]}
         selection={value ?? ''}

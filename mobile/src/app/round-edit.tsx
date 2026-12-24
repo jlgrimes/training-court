@@ -1,7 +1,7 @@
 import { convertGameResultsToRoundResult, isGameLocked, MATCH_END_REASONS, matchEndResult, nextRoundNumber } from '@training-court/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { useSaveRound, useTournament } from '@/data/queries';
@@ -11,19 +11,24 @@ import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
 import { matchEndLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
-import { archetypeLabel, Button, Card, DeckSprites, haptics, Icon, NativeSegmented, opacity, PressableCard, radius, ResultBadge, size, space, Text, useTheme } from '@/ui';
+import { archetypeLabel, Card, DeckSprites, haptics, Icon, NativeSegmented, opacity, PressableCard, radius, ResultBadge, resultTint, size, space, Text, useTheme } from '@/ui';
 
 const uuid = () => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
   const r = (Math.random() * 16) | 0;
   return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
 });
 
-function Toggle({ options, value, onChange, disabled }: { options: { value: string; label: string }[]; value: string | undefined; onChange: (v: string) => void; disabled?: boolean }) {
-  const { colors } = useTheme();
+type ToggleOption = { value: string; label: string; /** Colors when selected (default: neutral, like the segmented control). */ tint?: { fill: string; text: string } };
+
+/** Pill of same-width choices, so the rows of a form line up in columns. Tapping the selected one clears it. */
+function Toggle({ options, value, onChange, disabled, itemWidth }: { options: ToggleOption[]; value: string | undefined; onChange: (v: string) => void; disabled?: boolean; itemWidth: number }) {
+  const { colors, dark } = useTheme();
+  const neutral = { fill: dark ? colors.divider : colors.surface, text: colors.text };
   return (
     <View style={[styles.toggle, { backgroundColor: colors.surfaceMuted, opacity: disabled ? opacity.disabled : 1 }]}>
       {options.map((o) => {
         const selected = o.value === value;
+        const tint = o.tint ?? neutral;
         return (
           <Pressable
             key={o.value}
@@ -34,8 +39,8 @@ function Toggle({ options, value, onChange, disabled }: { options: { value: stri
               haptics.tap();
               onChange(selected ? '' : o.value);
             }}
-            style={[styles.toggleItem, selected && { backgroundColor: colors.accent }]}>
-            <Text variant="subhead" weight="bold" tone={selected ? 'onAccent' : 'primary'}>
+            style={[styles.toggleItem, { width: itemWidth }, selected && { backgroundColor: tint.fill }]}>
+            <Text variant="subhead" weight="bold" tone="secondary" numberOfLines={1} maxFontSizeMultiplier={1.2} style={selected && { color: tint.text }}>
               {o.label}
             </Text>
           </Pressable>
@@ -47,6 +52,10 @@ function Toggle({ options, value, onChange, disabled }: { options: { value: stri
 
 export default function RoundEditScreen() {
   const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
+  // Upright, only the folded iPhone Duo has a side inset, for the camera and clock above this sheet.
+  // Insetting for them would leave an empty strip down the right.
+  const edges: ('left' | 'right')[] = width > height ? ['left', 'right'] : [];
   const params = useLocalSearchParams<{ game?: string; tournamentId: string; roundId?: string; roundNum?: string }>();
   const game: Game = 'ptcg';
   const q = useTournament(params.tournamentId, game);
@@ -124,21 +133,28 @@ export default function RoundEditScreen() {
 
   return (
     <>
-      <Screen contentStyle={styles.content} sheetHeader={<SheetHeader title={`${t('tournaments.rounds.round', 'Round')} ${roundNum}`} onCancel={() => router.back()} cancelLabel={t('common.cancel', 'Cancel')} actionLabel={t('battleLogs.notes.save', 'Save')} actionDisabled={!canSave} onAction={submit} />}>
-        <Card style={styles.section}>
-          <Text variant="overline" tone="secondary">
-            {t('mobile.round.endedEarly', 'Match ended early?')}
-          </Text>
-          <NativeSegmented<string>
-            value={matchEnd ?? 'none'}
-            onChange={(v) => {
-              const next = v === 'none' ? null : v;
-              setMatchEnd(next);
-              setResult(matchEndResult(next));
-            }}
-            options={[{ value: 'none', label: t('mobile.round.played', 'Played') }, ...MATCH_END_REASONS.map((r) => ({ value: r, label: matchEndLabel(r) ?? r }))]}
+      <Screen
+        edges={edges}
+        contentStyle={styles.content}
+        sheetHeader={
+          <SheetHeader
+            edges={edges}
+            title={`${t('tournaments.rounds.round', 'Round')} ${roundNum}`}
+            onCancel={() => router.back()}
+            actionLabel={save.isPending ? t('mobile.common.saving', 'Saving…') : t('battleLogs.notes.save', 'Save')}
+            actionDisabled={!canSave}
+            onAction={submit}
           />
-        </Card>
+        }>
+        <NativeSegmented<string>
+          value={matchEnd ?? 'none'}
+          onChange={(v) => {
+            const next = v === 'none' ? null : v;
+            setMatchEnd(next);
+            setResult(matchEndResult(next));
+          }}
+          options={[{ value: 'none', label: t('mobile.round.played', 'Played') }, ...MATCH_END_REASONS.map((r) => ({ value: r, label: matchEndLabel(r) ?? r }))]}
+        />
 
         {!matchEnd ? (
           <Animated.View entering={FadeIn} exiting={FadeOut} layout={LinearTransition}>
@@ -163,22 +179,27 @@ export default function RoundEditScreen() {
               <Text variant="overline" tone="secondary" style={styles.flex}>
                 {t('tournaments.rounds.result', 'Result')}
               </Text>
-              {roundResult ? <ResultBadge result={roundResult} /> : null}
+              {roundResult ? <ResultBadge result={roundResult} soft /> : null}
             </View>
             {[0, 1, 2].map((pos) => {
-              const off = disabledGame(pos);
-              if (off && pos > 0) return null;
+              // An ID, no show or bye has no games to fill in.
+              if (matchEnd || disabledGame(pos)) return null;
               return (
                 <Animated.View key={pos} entering={FadeIn} exiting={FadeOut} style={styles.game}>
-                  <Text variant="subhead" weight="semibold" style={styles.gameLabel}>
+                  <Text variant="subhead" weight="semibold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.flex}>
                     {t('mobile.round.game', 'Game {n}', { n: pos + 1 })}
                   </Text>
+                  {/* Game 2 can't be a tie. Its pill is one choice shorter, but keeps the full width so 1st / 2nd still line up. */}
+                  <View style={styles.resultColumn}>
+                    <Toggle
+                      itemWidth={RESULT_ITEM}
+                      value={result[pos]}
+                      onChange={(v) => setGame(pos, v)}
+                      options={[{ value: 'W', label: 'W', tint: resultTint('W', colors) }, { value: 'L', label: 'L', tint: resultTint('L', colors) }, ...(pos !== 1 ? [{ value: 'T', label: 'T', tint: resultTint('T', colors) }] : [])]}
+                    />
+                  </View>
                   <Toggle
-                    value={result[pos]}
-                    onChange={(v) => setGame(pos, v)}
-                    options={[{ value: 'W', label: 'W' }, { value: 'L', label: 'L' }, ...(pos !== 1 ? [{ value: 'T', label: 'T' }] : [])]}
-                  />
-                  <Toggle
+                    itemWidth={ORDER_ITEM}
                     value={turnOrders[pos] || undefined}
                     onChange={(v) => setOrder(pos, v)}
                     disabled={!result[pos]}
@@ -202,11 +223,14 @@ export default function RoundEditScreen() {
             {t('common.errorTitle', 'Uh oh! Something went wrong.')} {save.error.message}
           </Text>
         ) : null}
-        <Button title={existing ? t('mobile.round.save', 'Save round') : t('mobile.round.add', 'Add round')} size="lg" disabled={!canSave} loading={save.isPending} onPress={submit} />
       </Screen>
     </>
   );
 }
+
+/** Widths of one W / L / T and one 1st / 2nd choice. */
+const RESULT_ITEM = 40;
+const ORDER_ITEM = 48;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -215,7 +239,7 @@ const styles = StyleSheet.create({
   deck: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   resultHeader: { flexDirection: 'row', alignItems: 'center' },
   game: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  gameLabel: { width: size.formLabelWidth },
-  toggle: { flexDirection: 'row', borderRadius: radius.pill, padding: space.xxs, gap: space.xxs },
-  toggleItem: { minWidth: size.control.sm, paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, alignItems: 'center' },
+  resultColumn: { width: RESULT_ITEM * 3 + space.xxs * 2, alignItems: 'flex-start' },
+  toggle: { flexDirection: 'row', borderRadius: radius.pill, padding: space.xxs },
+  toggleItem: { height: size.control.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

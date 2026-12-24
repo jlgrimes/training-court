@@ -39,7 +39,7 @@ describe('create and edit tournaments', () => {
     await pressText('Pick your deck');
     await pickDeck('dragapult');
     await waitForRoute('/tournament-edit');
-    await pressText('Add tournament');
+    await pressText('Save');
 
     await waitForRoute('/tournaments/[id]');
     const [insert] = writesTo('tournaments', 'insert');
@@ -64,12 +64,12 @@ describe('create and edit tournaments', () => {
 
   test('create needs a name; a one-day event stores the same day for both dates; end before start snaps to start', async () => {
     await renderApp('/tournament-edit');
-    await pressText('Add tournament');
+    await pressText('Save');
     expect(writesTo('tournaments')).toEqual([]);
     await type(screen.getByPlaceholderText('Tournament name'), 'League Cup');
     await type(screen.getByTestId('date-Starts'), '2026-05-02');
     await type(screen.getByTestId('date-Ends'), '2026-05-01');
-    await pressText('Add tournament');
+    await pressText('Save');
     await waitForRoute('/tournaments/[id]');
     expect(writesTo('tournaments', 'insert')[0].values).toMatchObject({ date_from: '2026-05-02T12:00:00.000Z', date_to: '2026-05-02T12:00:00.000Z', category: null, placement: null, format: null });
     // No deck picked: no deck write (deck columns are write-only).
@@ -85,7 +85,7 @@ describe('create and edit tournaments', () => {
     expect(screen.getByText('Placement: Top 32')).toBeTruthy();
     expect(screen.getByText('Category: Regionals')).toBeTruthy();
     await pressLabel('Placement -> Top 8');
-    await pressText('Save changes');
+    await pressText('Save');
     await waitForRoute('/tournaments');
     expect(writesTo('tournaments', 'update')).toEqual([
       { table: 'tournaments', op: 'update', values: { name: 'Las Vegas Regionals', date_from: T1.date_from, date_to: T1.date_to, category: 'regional', placement: 't8', format: T1.format }, filters: [['id', 't-1']] },
@@ -102,7 +102,7 @@ describe('create and edit tournaments', () => {
     await pressLabel(/^Remove /);
     await pickDeck('charizard', 'pidgeot');
     await waitForRoute('/tournament-edit');
-    await pressText('Save changes');
+    await pressText('Save');
     await waitForRoute('/tournaments');
     expect(writesTo('tournaments', 'update')[1]).toEqual({ table: 'tournaments', op: 'update', values: { deck: 'charizard,pidgeot' }, filters: [['id', 't-1']] });
     expect(fake.rows('tournaments')[0].deck).toBe('charizard,pidgeot');
@@ -189,7 +189,7 @@ describe('rounds', () => {
     await press(screen.getAllByText('2nd')[1]);
     await setGame(3, 'W');
     await press(screen.getAllByText('1st')[2]);
-    await pressText('Add round');
+    await pressText('Save');
     await waitForRoute('/tournaments/[id]');
 
     const [insert] = writesTo('tournament rounds', 'insert');
@@ -213,7 +213,7 @@ describe('rounds', () => {
     await renderApp({ pathname: '/round-edit', params: { tournamentId: 't-1', roundNum: '1' } });
     await screen.findByText('Round 1');
     await setGame(1, 'W');
-    await pressText('Add round');
+    await pressText('Save');
     expect(writesTo('tournament rounds')).toEqual([]);
   });
 
@@ -239,7 +239,7 @@ describe('rounds', () => {
     await pressText('Add round 1');
     await waitForRoute('/round-edit');
     await pressLabel('segment ' + reason);
-    await pressText('Add round');
+    await pressText('Save');
     await waitForRoute('/tournaments/[id]');
     expect(writesTo('tournament rounds', 'insert')[0].values).toMatchObject({ result, match_end_reason: reason, round_num: 1 });
     expect(await screen.findByText(record)).toBeTruthy();
@@ -252,10 +252,10 @@ describe('rounds', () => {
     await openTournament();
     await pressLabel(/^Round 1, /);
     await waitForRoute('/round-edit');
-    expect(screen.getByText('Save round')).toBeTruthy();
+    expect(screen.getAllByText('Save')).toHaveLength(1);
     await setGame(2, 'L'); // W L -> game 3 appears
     await setGame(3, 'L');
-    await pressText('Save round');
+    await pressText('Save');
     await waitForRoute('/tournaments/[id]');
     expect(writesTo('tournament rounds', 'update')).toEqual([
       { table: 'tournament rounds', op: 'update', values: { result: ['W', 'L', 'L'], deck: 'gardevoir', match_end_reason: null, turn_orders: ['1', '1'] }, filters: [['id.in', ['r-1']], ['tournament', 't-1']] },
@@ -272,7 +272,7 @@ describe('rounds', () => {
     await pressLabel(/^Remove /);
     await pickDeck('raging-bolt', 'ogerpon');
     await waitForRoute('/round-edit');
-    await pressText('Save round');
+    await pressText('Save');
     await waitFor(() => expect(fake.rows('tournament rounds')[0].deck).toBe('raging-bolt,ogerpon'));
   });
 
@@ -287,7 +287,7 @@ describe('rounds', () => {
     await pressText('Add round 4');
     await waitForRoute('/round-edit');
     await pressLabel('segment Bye');
-    await pressText('Add round');
+    await pressText('Save');
     await waitForRoute('/tournaments/[id]');
     expect(writesTo('tournament rounds', 'insert')[0].values).toMatchObject({ round_num: 4 });
   });
@@ -299,14 +299,14 @@ describe('rounds', () => {
     await waitForRoute('/round-edit');
     fake.seed('tournament rounds', [round(1, ['L'], 'lugia', { id: 'from-phone-2' })]);
     await pressLabel('segment Bye');
-    await pressText('Add round');
+    await pressText('Save');
     expect(await screen.findByText('Round already saved')).toBeTruthy();
     expect(nav.top.pathname).toBe('/round-edit');
     expect(fake.rows('tournament rounds')).toHaveLength(1);
 
     // The draft moves to the next free number, so saving again adds it instead of conflicting forever.
     expect(await screen.findByText('Round 2')).toBeTruthy();
-    await pressText('Add round');
+    await pressText('Save');
     await waitForRoute('/tournaments/[id]');
     expect(fake.rows('tournament rounds').map((r) => [r.id, r.round_num])).toEqual([['from-phone-2', 1], [expect.any(String), 2]]);
     expect(writesTo('tournament rounds', 'insert').at(-1)?.values).toMatchObject({ round_num: 2 });
@@ -366,7 +366,7 @@ describe('rounds', () => {
       await pressLabel(/^Round 4, /);
       await waitForRoute('/round-edit');
       await setGame(3, 'W');
-      await pressText('Save round');
+      await pressText('Save');
       await waitForRoute('/tournaments/[id]');
       expect(writesTo('tournament rounds', 'update')[0].filters).toEqual([['id.in', ['r4', 'r4-copy']], ['tournament', 't-1']]);
       expect(fake.rows('tournament rounds').filter((r) => r.round_num === 4).map((r) => r.result)).toEqual([['L', 'W', 'W'], ['L', 'W', 'W']]);

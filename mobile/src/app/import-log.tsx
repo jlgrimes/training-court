@@ -9,12 +9,10 @@ import {
 } from '@training-court/core';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 
-import { useAuth } from '@/auth/auth-provider';
-import { DEMO_LOG } from '@/data/demo-log';
 import { useImportLog, useUserData } from '@/data/queries';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { FORMAT_KEY } from '@/features/logs/quick-import';
@@ -58,13 +56,11 @@ const looksLikeBattleLog = (text: string) => /Setup|Turn #|'s Turn/.test(text);
 
 export default function ImportLogScreen() {
   const { colors } = useTheme();
-  const { isDemo } = useAuth();
   const user = useUserData();
   const mutation = useImportLog();
   const params = useLocalSearchParams<{ log?: string }>();
   const [text, setLogText] = useState(() => (typeof params.log === 'string' ? params.log : ''));
   const [manual, setManual] = useState(false);
-  const [clipboardHasText, setClipboardHasText] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
   const [pickedFormat, setFormat] = useState<string | null>(null);
@@ -75,17 +71,6 @@ export default function ImportLogScreen() {
   useEffect(() => {
     AsyncStorage.getItem(FORMAT_KEY).then(setLastFormat).catch(() => {});
   }, []);
-
-  // hasStringAsync never triggers the iOS paste prompt, so we can light up the paste
-  // affordance whenever there's text waiting, and re-check when coming back from PTCGL.
-  const checkClipboard = useCallback(() => {
-    Clipboard.hasStringAsync().then(setClipboardHasText).catch(() => setClipboardHasText(false));
-  }, []);
-  useEffect(() => {
-    checkClipboard();
-    const sub = AppState.addEventListener('change', (s) => s === 'active' && checkClipboard());
-    return () => sub.remove();
-  }, [checkClipboard]);
 
   const parsed = useMemo(() => parse(text), [text]);
   const log = parsed && 'log' in parsed ? parsed.log : null;
@@ -165,7 +150,7 @@ export default function ImportLogScreen() {
         title={log ? t('battleLogs.input.reviewTitle', 'Review battle log') : t('battleLogs.input.addLog', 'Add log')}
         onCancel={() => router.back()}
         cancelLabel={t('common.cancel', 'Cancel')}
-        actionLabel={log ? t('battleLogs.notes.save', 'Save') : undefined}
+        actionLabel={!log ? undefined : mutation.isPending ? t('mobile.common.saving', 'Saving…') : t('battleLogs.notes.save', 'Save')}
         actionDisabled={!meta?.result || mutation.isPending}
         onAction={save}
       />}>
@@ -173,22 +158,10 @@ export default function ImportLogScreen() {
           <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.section}>
             <View style={styles.hero}>
               <IconTile name="clipboard-paste" />
-              <Text variant="title2" align="center">
-                {t('battleLogs.input.copyFirst', 'Copy a battle log first.')}
-              </Text>
               <Text variant="subhead" tone="secondary" align="center">
-                {t('mobile.import.howTo', 'In Pokémon TCG Live, open a finished game, tap Export, then come back here.')}
+                {t('mobile.import.howTo', 'Export a game in PTCG Live, then paste it.')}
               </Text>
             </View>
-
-            {clipboardHasText ? (
-              <Animated.View entering={FadeInDown.springify()} style={[styles.ready, { backgroundColor: colors.accentSoft }]}>
-                <Icon name="sparkles" size={size.icon.sm} color={colors.accent} />
-                <Text variant="footnote" weight="semibold" tone="accent">
-                  {t('mobile.import.clipboardReady', "There's something on your clipboard")}
-                </Text>
-              </Animated.View>
-            ) : null}
 
             {nativePaste ? (
               // UIPasteControl: pastes without the "Allow Paste" alert.
@@ -205,7 +178,7 @@ export default function ImportLogScreen() {
                 }}
               />
             ) : (
-              <Button title={t('mobile.import.paste', 'Paste from clipboard')} icon={<Icon name="clipboard-paste" size={size.icon.sm} color={colors.onButtonPrimary} />} size="lg" onPress={pasteFallback} />
+              <Button title={t('mobile.import.paste', 'Paste')} icon={<Icon name="clipboard-paste" size={size.icon.sm} color={colors.onButtonPrimary} />} size="lg" onPress={pasteFallback} />
             )}
             {pasteError ? (
               <Text variant="footnote" tone="loss" align="center">
@@ -216,9 +189,8 @@ export default function ImportLogScreen() {
             {manual ? (
               <TextField multiline value={text} onChangeText={setText} placeholder={t('battleLogs.input.placeholder', 'Paste PTCGL log here')} autoCorrect={false} autoCapitalize="none" autoFocus style={styles.editor} />
             ) : (
-              <Button title={t('mobile.import.manual', 'Type or edit it instead')} variant="ghost" onPress={() => setManual(true)} />
+              <Button title={t('mobile.import.manual', 'Enter manually')} variant="ghost" onPress={() => setManual(true)} />
             )}
-            {isDemo ? <Button title={t('mobile.import.sample', 'Use the sample log')} variant="ghost" onPress={() => setText(DEMO_LOG)} /> : null}
           </Animated.View>
         ) : null}
 
@@ -255,11 +227,6 @@ export default function ImportLogScreen() {
                 {t('battleLogs.input.selectPlayer', 'Which player are you?')}
               </Text>
               <NativeSegmented<string> value={player} onChange={setPlayer} options={names.map((n) => ({ value: n, label: n }))} />
-              {!player ? (
-                <Text variant="footnote" tone="secondary">
-                  {t('battleLogs.input.playerPreference', 'Pick your username and we will remember it next time.')}
-                </Text>
-              ) : null}
             </Card>
 
             {meta?.result ? (
@@ -275,9 +242,6 @@ export default function ImportLogScreen() {
                     </View>
                     <DeckSlot label={t('battleLogs.input.opponentsDeck', "Opponent's deck")} archetype={oppDeck} onPress={() => openDeckPicker(oppDeck, t('battleLogs.input.opponentsDeck', "Opponent's deck"), setOppDeck)} />
                   </View>
-                  <Text variant="caption" tone="secondary" align="center">
-                    {t('mobile.import.decksDetected', 'Decks are detected from the log. Tap one to change it.')}
-                  </Text>
                 </Card>
               </Animated.View>
             ) : null}
@@ -285,7 +249,7 @@ export default function ImportLogScreen() {
             <Card>
               <ChoicePicker
                 label={t('battleLogs.input.format', 'Format')}
-                placeholder={t('common.selectFormat', 'Select format')}
+                placeholder={t('mobile.common.none', 'None')}
                 value={format}
                 onChange={setFormat}
                 options={logFormats.map((f) => ({ value: f, label: f }))}
@@ -297,7 +261,6 @@ export default function ImportLogScreen() {
                 {t('common.errorTitle', 'Uh oh! Something went wrong.')} {mutation.error.message}
               </Text>
             ) : null}
-            <Button title={t('mobile.import.save', 'Save to my logs')} size="lg" disabled={!meta?.result} loading={mutation.isPending} onPress={save} />
           </Animated.View>
         ) : null}
       </Screen>
@@ -341,7 +304,6 @@ const styles = StyleSheet.create({
   content: { gap: space.md },
   section: { gap: space.md },
   hero: { alignItems: 'center', gap: space.sm, paddingTop: space.lg },
-  ready: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: space.sm, borderRadius: radius.pill },
   pasteButton: { height: size.control.lg, width: '100%' },
   editor: { maxHeight: size.editorMaxHeight },
   errorCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: size.borderSelected },

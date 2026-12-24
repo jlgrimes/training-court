@@ -30,7 +30,7 @@ const meta = getBattleLogMetadataFromLog(parsed, ME);
 beforeEach(() => fake.reset());
 
 async function pasteLog(text: string) {
-  await pressText('Type or edit it instead');
+  await pressText('Enter manually');
   await type(await screen.findByPlaceholderText('Paste PTCGL log here'), text);
 }
 
@@ -51,7 +51,7 @@ describe('import a battle log', () => {
     expect(screen.getByText(parsed.sections.length - 1 + ' turns')).toBeTruthy();
 
     // No saved username yet: nothing preselected, so Save is disabled until a player is picked.
-    expect(screen.getByText('Pick your username and we will remember it next time.')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Your deck: /)).toBeNull();
     await pressLabel('segment ' + ME);
 
     // Deck detection (ordered first-match detector) fills both decks.
@@ -59,7 +59,7 @@ describe('import a battle log', () => {
     expect(screen.getByText(meta.turn_order === '1' ? 'Went first' : 'Went second')).toBeTruthy();
 
     await pressLabel('Format -> ' + logFormats[0]);
-    await pressText('Save to my logs');
+    await pressText('Save');
 
     await waitForRoute('/logs/[id]');
     const [insert] = writesTo('logs', 'insert');
@@ -88,10 +88,10 @@ describe('import a battle log', () => {
     await renderApp('/import-log', { screenName: ME.toLowerCase() });
     await pasteLog(DEMO_LOG);
     await screen.findByText('Review battle log');
-    expect(screen.queryByText('Pick your username and we will remember it next time.')).toBeNull();
-    // The picker shows the format that will be saved instead of an empty "Select format".
+    expect(await screen.findByLabelText(/^Your deck: /)).toBeTruthy();
+    // The picker shows the format that will be saved instead of "None".
     expect(screen.getByText('Format: ' + currentLogFormat)).toBeTruthy();
-    await pressText('Save to my logs');
+    await pressText('Save');
     await waitForRoute('/logs/[id]');
     expect(writesTo('logs', 'insert')[0].values).toMatchObject({ result: meta.result, format: currentLogFormat });
     expect(await AsyncStorage.getItem(FORMAT_KEY)).toBe(currentLogFormat);
@@ -104,7 +104,7 @@ describe('import a battle log', () => {
     await pressLabel(/^Remove /); // clear the detected sprite(s)
     await pickDeck('gardevoir');
     await waitForRoute('/import-log');
-    await pressText('Save to my logs');
+    await pressText('Save');
     await waitForRoute('/logs/[id]');
     expect(writesTo('logs', 'insert')[0].values?.archetype).toMatch(/gardevoir/);
   });
@@ -124,7 +124,7 @@ describe('import a battle log', () => {
     await renderApp('/import-log', { screenName: ME });
     await pasteLog(DEMO_LOG);
     fake.failNext = { table: 'logs', op: 'insert', message: 'network down' };
-    await pressText('Save to my logs');
+    await pressText('Save');
     expect(await screen.findByText(/network down/)).toBeTruthy();
     expect(nav.top.pathname).toBe('/import-log');
   });
@@ -171,7 +171,7 @@ describe('format of a new log (feedback #1090)', () => {
     await renderApp('/import-log', { screenName: ME });
     await pasteLog(DEMO_LOG);
     expect(await screen.findByText('Format: Expanded')).toBeTruthy();
-    await pressText('Save to my logs');
+    await pressText('Save');
     await waitForRoute('/logs/[id]');
     expect(writesTo('logs', 'insert')[0].values).toMatchObject({ format: 'Expanded' });
   });

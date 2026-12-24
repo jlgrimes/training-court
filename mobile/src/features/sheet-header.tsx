@@ -5,10 +5,10 @@ import { hairline, haptics, hitSlop, size, space, Text, useTheme } from '@/ui';
 import { t } from '@/i18n';
 
 /** Title bar for formSheet screens (native sheets don't get a stack header). */
-export function SheetHeader({ title, onCancel, cancelLabel = t('common.cancel', 'Cancel'), actionLabel, onAction, actionDisabled }: { title: string; onCancel: () => void; cancelLabel?: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean }) {
+export function SheetHeader({ title, onCancel, cancelLabel = t('common.cancel', 'Cancel'), actionLabel, onAction, actionDisabled, edges = ['left', 'right'] }: { title: string; onCancel: () => void; cancelLabel?: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean; /** Horizontal safe-area edges to inset. */ edges?: ('left' | 'right')[] }) {
   const { colors } = useTheme();
   return (
-    <SafeAreaView edges={['left', 'right']} style={[styles.bar, { borderBottomColor: colors.border }]}>
+    <SafeAreaView edges={edges} style={[styles.bar, { borderBottomColor: colors.border }]}>
       <Pressable accessibilityRole="button" hitSlop={hitSlop.md} onPress={onCancel} style={styles.side}>
         <Text variant="body" numberOfLines={1} style={{ color: colors.accent }}>
           {cancelLabel}
