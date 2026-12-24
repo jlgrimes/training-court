@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { Database } from "@/database.types"
 import TournamentRoundList from "../TournamentRoundList";
 import { User } from "@supabase/supabase-js";
@@ -107,8 +108,9 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
       .update({ hat_type: nextHat })
       .eq('id', props.tournament.id);
     if (error) throw error;
+    trackEvent('tournament_hat_changed', { game: config.gameId });
     setHatType(nextHat);
-  }, [props.tournament.id]);
+  }, [props.tournament.id, config.gameId]);
 
   return (
     <div className="w-full flex justify-center px-4 sm:px-8">

@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -145,6 +146,7 @@ export default function HeaderBreadcrumbs() {
               <ShareIcon
                 onClick={() => {
                   navigator.clipboard.writeText('https://trainingcourt.app' + pathname);
+                  trackEvent('page_link_copied');
                   toast({ title: gt("Copied sharable link to clipboard!", { $id: "breadcrumbs.shareCopied" }) });
                 }}
                 className="mr-2 mb-1 h-4 w-4 cursor-pointer hover:stroke-slate-900"

@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { track } from '@vercel/analytics';
 import { T, useGT } from 'gt-react';
 import { X } from 'lucide-react';
@@ -36,6 +37,7 @@ export function PatreonBanner() {
 
     setVisibility('scheduled');
     track('Patreon Banner Viewed');
+    trackEvent('patreon_banner_viewed');
   }, []);
 
   function handleAction(event: 'Patreon Banner Clicked' | 'Patreon Banner Dismissed') {
@@ -49,6 +51,7 @@ export function PatreonBanner() {
     }
 
     track(event);
+    trackEvent(event === 'Patreon Banner Clicked' ? 'patreon_banner_clicked' : 'patreon_banner_dismissed');
   }
 
   if (visibility === 'hidden') return null;

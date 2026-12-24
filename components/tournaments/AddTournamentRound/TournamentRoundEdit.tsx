@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../ui/button";
 import { Card, CardHeader, CardTitle } from "../../ui/card";
@@ -14,6 +15,7 @@ import { ImmediateMatchEndScenarios, MATCH_END_REASONS } from "../TournamentCons
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useGT } from "gt-react";
+import { POCKET_TOURNAMENT_CONFIG } from "../utils/tournament-game-config";
 
 type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
 
@@ -36,6 +38,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const { toast } = useToast();
   const gt = useGT();
   const roundsTable = props.roundsTableName ?? 'tournament rounds';
+  const game = roundsTable === POCKET_TOURNAMENT_CONFIG.roundsTable ? 'pokemon-pocket' : 'pokemon-tcg';
 
   const [deck, setDeck] = useState<string | undefined>(undefined);
   const [result, setResult] = useState<string[]>([]);
@@ -44,6 +47,10 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const [loading, setLoading] = useState(false);
   const saving = useRef(false);
   const newRoundId = useRef<string>();
+
+  useEffect(() => {
+    if (props.editing) trackEvent('round_editor_opened', { game });
+  }, [props.editing, game]);
 
   const ifChangesWereMade: boolean = useMemo(() => {
     return !props.existingRound || (props.existingRound.deck !== deck) || (props.existingRound.result.join() !== result.join()) || (props.existingRound.match_end_reason !== immediateMatchEnd) || ((props.existingRound.turn_orders?.join() ?? '') !== turnOrders.join());
@@ -112,6 +119,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
 
         // A retry can arrive after the first request saved but lost its response.
         if (currentRounds.some(round => round.id === newRoundId.current)) {
+          trackEvent('tournament_round_added', { game });
           props.setEditing(false);
         } else {
           toast({
@@ -124,6 +132,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
 
       if (error) throw new Error(error.message);
 
+      trackEvent(props.existingRound ? 'tournament_round_edited' : 'tournament_round_added', { game });
       props.updateClientRounds(data);
       setResult([]);
       setImmediateMatchEnd(null);
@@ -154,6 +163,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
         .eq('tournament', props.tournamentId);
       if (error) throw new Error(error.message);
 
+      trackEvent('tournament_round_deleted', { game });
       props.onDeleted?.(round.id);
       props.setEditing(false);
     } catch (error) {

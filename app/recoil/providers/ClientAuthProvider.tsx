@@ -13,6 +13,7 @@ import {
   userDataLoadingAtom,
 } from '../atoms/user';
 import { createClient } from '@/utils/supabase/client';
+import { identifyAnalyticsUser } from '@/lib/analytics';
 
 /**
  * Client-side auth hydration: restores the Supabase session from local
@@ -46,6 +47,7 @@ export function ClientAuthProvider() {
     const applySession = (session: Session | null) => {
       if (cancelled) return;
       const user = session?.user ?? null;
+      identifyAnalyticsUser(user?.id ?? null);
       setUser(user);
       setSession(session?.access_token ?? null);
       setIsAuthenticated(!!user);

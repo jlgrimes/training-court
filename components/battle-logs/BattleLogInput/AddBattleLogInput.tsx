@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useSetRecoilState } from 'recoil';
 import { userDataAtom } from '@/app/recoil/atoms/user';
 import { samePtcglUsername } from '@/lib/ptcgl-username';
@@ -61,7 +62,14 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
   useEffect(() => { setLastSavedUsername(undefined); }, [username, props.userData?.id]);
 
   const reviewLog = (text: string) => {
-    const parsed = parseBattleLog(text, '', '', '', '', null);
+    trackEvent('log_import_opened');
+    let parsed;
+    try {
+      parsed = parseBattleLog(text, '', '', '', '', null);
+    } catch (error) {
+      trackEvent('battle_log_parse_failed');
+      throw error;
+    }
     const names = parsed.players.map((player) => player.name);
     const match = names.find((name) => samePtcglUsername(name, lastSavedUsername ?? username)) ?? '';
     setPlayerNames(names);
@@ -145,6 +153,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
       if (error || !data) throw error ?? new Error('Import failed');
       saved = data;
     } catch (error) {
+      trackEvent('battle_log_save_failed');
       toast({
         variant: "destructive",
         title: gt("Uh oh! Something went wrong.", { $id: "common.errorTitle" }),
@@ -153,6 +162,8 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
       setIsSaving(false);
       return;
     }
+
+    trackEvent('battle_log_imported');
 
     const trimmedUsername = selectedPlayer.trim();
     let usernameSaved = false;

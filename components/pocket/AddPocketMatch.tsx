@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { PlusIcon } from "lucide-react"
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
 import { Button } from "../ui/button"
@@ -54,6 +55,7 @@ export const AddPocketMatch = ({ userId }: { userId: string}) => {
     }
 
     if (data) {
+      trackEvent('pocket_game_added', { game: 'pokemon-pocket' });
       await mutate(
         (key) => Array.isArray(key) && key[0] === 'pocket-games' && key[1] === userId
       );

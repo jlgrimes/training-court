@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/navigation';
 import { LoginPageClient } from '../../app/login/LoginPageClient';
 import { createClient } from '../../utils/supabase/client';
+import { trackEvent } from '../../lib/analytics';
 
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn(),
@@ -18,6 +19,8 @@ jest.mock('next/link', () => ({
 jest.mock('@vercel/analytics', () => ({
   track: jest.fn(),
 }));
+
+jest.mock('../../lib/analytics', () => ({ trackEvent: jest.fn() }));
 
 jest.mock('../../utils/supabase/client', () => ({
   createClient: jest.fn(),
@@ -86,6 +89,24 @@ function fillAuthForm(email = 'player@example.com', password = 'password123') {
 }
 
 describe('LoginPageClient', () => {
+  it.each([
+    ['a sign-in', 'Sign In', { data: { user: { id: 'player' } }, error: null }, ['sign_in_completed']],
+    ['a failed sign-in', 'Sign In', { data: { user: null }, error: { code: 'invalid_credentials', message: '' } }, []],
+    ['a new account waiting for its email', 'Sign Up', { data: { user: { id: 'player', identities: [{}] }, session: null }, error: null }, ['account_created']],
+    ['a new account signed in straight away', 'Sign Up', { data: { user: { id: 'player', identities: [{}] }, session: {} }, error: null }, ['account_created', 'sign_in_completed']],
+    ['an email that already has an account', 'Sign Up', { data: { user: { id: 'made-up', identities: [] }, session: null }, error: null }, []],
+  ])('counts %s correctly', async (_name, button, result, events) => {
+    jest.mocked(trackEvent).mockClear();
+    const auth = mockAuth();
+    auth.signInWithPassword.mockResolvedValue(result);
+    auth.signUp.mockResolvedValue(result);
+    render(<LoginPageClient />);
+    fillAuthForm();
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    await waitFor(() => expect(mockPush.mock.calls.length + document.querySelectorAll('p.text-center.text-sm:not(.mt-4)').length).toBeGreaterThan(0));
+    expect(jest.mocked(trackEvent).mock.calls).toEqual(events.map((event) => [event, { userId: 'player' }]));
+  });
+
   let reportValiditySpy: jest.SpyInstance;
 
   beforeEach(() => {

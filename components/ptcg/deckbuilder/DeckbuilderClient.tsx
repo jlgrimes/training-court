@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
@@ -1070,6 +1071,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return;
     }
 
+    trackEvent(existingById ? 'decklist_edited' : 'decklist_created');
     await cacheDecklist(data);
     const nextDeck = toSavedDeck(data);
     const nextSavedDecks = existingById
@@ -1143,6 +1145,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return;
     }
 
+    trackEvent('decklist_deleted');
     await mutate(decklistCacheKey(props.userId, savedDeck.id), undefined, { revalidate: false });
     const nextSavedDecks = savedDecks.filter((deckItem) => deckItem.id !== savedDeck.id);
     setSavedDecks(nextSavedDecks);
@@ -1235,6 +1238,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         }
       }
 
+      trackEvent('decklist_imported');
       // Import is authoritative: replace current deck contents entirely.
       setDeck({});
       setDeck(importDeckMap);
@@ -1320,6 +1324,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       }
       const decklistText = buildDecklistText(exportEntries);
       await navigator.clipboard.writeText(decklistText);
+      trackEvent('decklist_copied');
       toast({ title: 'Decklist copied to clipboard.' });
     } catch {
       toast({ title: 'Unable to copy decklist to clipboard.' });

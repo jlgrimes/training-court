@@ -1,5 +1,7 @@
 // Shared, platform-agnostic Training Court logic used by the web app (Next.js) and the Expo app.
 // Keep this package free of React, Next, DOM, and React Native imports.
+export * from './analytics/events';
+export * from './analytics/posthog';
 export * from './i18n/battle-log';
 export * from './i18n/pokemon';
 export * from './i18n/pokemon-names';

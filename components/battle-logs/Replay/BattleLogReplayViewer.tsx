@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from "lucide-react";
 import { createPortal } from 'react-dom';
@@ -188,6 +189,7 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
   const [isFullscreen, setIsFullscreen] = useState(false);
   const fullscreenToggleRef = useRef<HTMLButtonElement>(null);
   const hasEnteredFullscreen = useRef(false);
+  const hasStarted = useRef(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const [frameHeight, setFrameHeight] = useState<number>();
   const gt = useGT();
@@ -238,6 +240,7 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
   const cardsByKey = useCardImages(knownCards, cardEvidence, { format: battleLog.format, playedAt: battleLog.date });
 
   useEffect(() => {
+    hasStarted.current = false;
     setCurrentIndex(0);
     setMotionFrame(undefined);
     setIsPlaying(false);
@@ -269,7 +272,14 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
       })
     : currentFrame.event.title;
 
+  // The replay is the first thing a log shows, so count using it rather than seeing it.
+  const trackStart = () => {
+    if (hasStarted.current) return;
+    hasStarted.current = true;
+    trackEvent('battle_log_replay_started');
+  };
   const goToFrame = (index: number, animate = false) => {
+    trackStart();
     const next = Math.max(0, Math.min(replay.frames.length - 1, index));
     setMotionFrame(animate && next === currentIndex + 1 ? next : undefined);
     setCurrentIndex(next);
@@ -296,7 +306,7 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
             <Button type="button" size="icon" variant="outline" aria-label={gt("Previous", { $id: "battleLogs.replay.previous" })} onClick={() => goToFrame(currentIndex - 1)}>
               <StepBack className="h-4 w-4" />
             </Button>
-            <Button type="button" size="icon" aria-label={isPlaying ? gt("Pause", { $id: "battleLogs.replay.pause" }) : gt("Play", { $id: "battleLogs.replay.play" })} onClick={() => setIsPlaying((value) => !value)}>
+            <Button type="button" size="icon" aria-label={isPlaying ? gt("Pause", { $id: "battleLogs.replay.pause" }) : gt("Play", { $id: "battleLogs.replay.play" })} onClick={() => { trackStart(); setIsPlaying((value) => !value); }}>
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </Button>
             <Button type="button" size="icon" variant="outline" aria-label={gt("Next", { $id: "battleLogs.replay.next" })} onClick={() => goToFrame(currentIndex + 1, true)}>
