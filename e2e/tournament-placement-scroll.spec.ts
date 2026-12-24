@@ -15,15 +15,17 @@ test('the best placements can be reached by swiping', async ({ page }) => {
   const champion = page.getByRole('option', { name: 'Champion' });
   await expect(champion).not.toBeInViewport();
 
-  const box = (await list.boundingBox())!;
+  // Input.synthesizeScrollGesture sends no touchmove on Linux, so move the finger step by step.
   const cdp = await page.context().newCDPSession(page);
   await expect(async () => {
-    await cdp.send('Input.synthesizeScrollGesture', {
-      x: box.x + box.width / 2,
-      y: box.y + box.height * 0.7,
-      yDistance: -150,
-      gestureSourceType: 'touch',
-    });
+    const box = (await list.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height * 0.7;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let moved = 15; moved <= 150; moved += 15) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - moved }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect(champion).toBeInViewport({ ratio: 1, timeout: 500 });
   }).toPass({ timeout: 15000 });
 
