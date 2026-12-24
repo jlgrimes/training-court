@@ -183,7 +183,6 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) trackEvent('tournament_editor_opened', { game: config.gameId });
         if (!next) resetLocal();
       }}
     >

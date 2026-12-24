@@ -1,12 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
 import { useRecoilValue } from 'recoil';
 import { userAtom } from '@/app/recoil/atoms/user';
 import { trackEvent } from '@/lib/analytics';
 import { RETURN_AFTER_MS } from '../../packages/core/src/analytics/events';
-import { getPageEvent } from './page-event';
 
 const OPENED_KEY = 'tc-analytics-opened';
 
@@ -21,29 +19,16 @@ function isFirstOpen(userId: string) {
   return true;
 }
 
-/** Opens, returns and page views, named like the app's. */
-export function PageAnalytics() {
+/** Opens and returns, named like the app's. Vercel Analytics counts the page views. */
+export function VisitAnalytics() {
   const userId = useRecoilValue(userAtom)?.id;
-  const pathname = usePathname();
   const openedFor = useRef<string>();
-  const lastView = useRef('');
 
   useEffect(() => {
-    if (!userId) {
-      openedFor.current = undefined;
-      lastView.current = '';
-      return;
-    }
-    if (openedFor.current !== userId) {
-      openedFor.current = userId;
-      lastView.current = '';
-      if (isFirstOpen(userId)) trackEvent('app_opened', { userId });
-    }
-    if (pathname === lastView.current) return;
-    lastView.current = pathname;
-    const page = getPageEvent(pathname);
-    if (page) trackEvent(page.event, { userId, game: page.game });
-  }, [userId, pathname]);
+    if (openedFor.current === userId) return;
+    openedFor.current = userId;
+    if (userId && isFirstOpen(userId)) trackEvent('app_opened', { userId });
+  }, [userId]);
 
   useEffect(() => {
     if (!userId) return;

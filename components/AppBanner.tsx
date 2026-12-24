@@ -42,9 +42,7 @@ export function AppBanner() {
 
   useEffect(() => {
     if (window.matchMedia('(display-mode: standalone)').matches || wasDismissed()) return;
-    const nextPlatform = getPlatform();
-    setPlatform(nextPlatform);
-    if (nextPlatform) trackEvent('app_banner_viewed');
+    setPlatform(getPlatform());
   }, []);
 
   if (!platform) return null;

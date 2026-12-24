@@ -7,15 +7,12 @@ import { takeUpdateRestart } from './update-restart';
 /** Routes that slide over the current screen (app/_layout.tsx). Closing one is not a new view of what's under it. */
 export const SHEETS = ['/import-log', '/deck-picker', '/log-decks', '/tournament-edit', '/round-edit', '/notes-edit', '/name-edit', '/wrapped'];
 
+/** The Logs and Tournaments lists and the editors send nothing: they were 44% of all app events and saves already tell us. */
 function screenEvent(path: string) {
   switch (path) {
-    case '/': return 'battle_logs_viewed';
-    case '/tournaments': return 'tournaments_viewed';
     case '/stats': return 'stats_viewed';
     case '/profile': return 'profile_viewed';
     case '/import-log': return 'log_import_opened';
-    case '/tournament-edit': return 'tournament_editor_opened';
-    case '/round-edit': return 'round_editor_opened';
   }
   if (path.startsWith('/tournaments/')) return 'tournament_viewed';
   if (path.startsWith('/logs/')) return 'battle_log_viewed';

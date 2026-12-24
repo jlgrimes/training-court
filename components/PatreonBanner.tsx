@@ -37,7 +37,6 @@ export function PatreonBanner() {
 
     setVisibility('scheduled');
     track('Patreon Banner Viewed');
-    trackEvent('patreon_banner_viewed');
   }, []);
 
   function handleAction(event: 'Patreon Banner Clicked' | 'Patreon Banner Dismissed') {

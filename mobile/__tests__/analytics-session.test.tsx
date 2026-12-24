@@ -29,7 +29,7 @@ test('sign-in differs from a restored session; route values never leave the devi
   expect(jest.mocked(track).mock.calls).toEqual([
     [['live', 'first'], 'sign_in_completed'], [['live', 'first'], 'app_opened'],
     [['live', 'first'], 'tournament_viewed'], [['live', 'first'], 'deck_stats_viewed'],
-    [['live', 'second'], 'app_opened'], [['live', 'second'], 'battle_logs_viewed'],
+    [['live', 'second'], 'app_opened'],
   ]);
 });
 
@@ -43,17 +43,14 @@ async function visit(paths: string[]) {
   return { unmount };
 }
 
-test('adding a round counts the editor once and not the tournament again', async () => {
+test('adding rounds sends nothing for the editor and does not count the tournament again', async () => {
   await visit(['/tournaments/a', '/round-edit', '/deck-picker', '/round-edit', '/tournaments/a', '/round-edit', '/tournaments/a']);
-  expect(events()).toEqual(['app_opened', 'tournament_viewed', 'round_editor_opened', 'round_editor_opened']);
+  expect(events()).toEqual(['app_opened', 'tournament_viewed']);
 });
 
 test('closing a sheet onto a different screen counts that screen', async () => {
   await visit(['/tournaments', '/tournament-edit', '/deck-picker', '/tournament-edit', '/tournaments', '/tournaments/new', '/tournaments', '/', '/import-log', '/logs/new']);
-  expect(events()).toEqual([
-    'app_opened', 'tournaments_viewed', 'tournament_editor_opened', 'tournament_viewed', 'tournaments_viewed',
-    'battle_logs_viewed', 'log_import_opened', 'battle_log_viewed',
-  ]);
+  expect(events()).toEqual(['app_opened', 'tournament_viewed', 'log_import_opened', 'battle_log_viewed']);
 });
 
 test('every sheet in the navigator is on the list', () => {
@@ -65,12 +62,12 @@ test('every sheet in the navigator is on the list', () => {
 
 test('restarting into an update is not another open, but the next launch is', async () => {
   await rememberUpdateRestart();
-  const restart = await visit(['/', '/stats']);
-  expect(events()).toEqual(['stats_viewed']);
+  const restart = await visit(['/stats', '/profile']);
+  expect(events()).toEqual(['profile_viewed']);
   await restart.unmount();
   jest.mocked(track).mockClear();
-  await visit(['/']);
-  expect(events()).toEqual(['app_opened', 'battle_logs_viewed']);
+  await visit(['/stats']);
+  expect(events()).toEqual(['app_opened', 'stats_viewed']);
 });
 
 test('an old restart marker does not hide a real open', async () => {
@@ -78,8 +75,8 @@ test('an old restart marker does not hide a real open', async () => {
   const clock = jest.spyOn(Date, 'now').mockReturnValue(now - 61_000);
   await rememberUpdateRestart();
   clock.mockRestore();
-  await visit(['/']);
-  expect(events()).toEqual(['app_opened', 'battle_logs_viewed']);
+  await visit(['/stats']);
+  expect(events()).toEqual(['app_opened', 'stats_viewed']);
 });
 
 test('coming back counts only after half an hour away', async () => {

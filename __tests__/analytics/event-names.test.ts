@@ -23,7 +23,7 @@ it('every name is really sent by the website or the app', () => {
   expect(ANALYTICS_EVENTS.filter((event) => !sent.has(event))).toEqual([]);
 });
 
-it('the website sends every event the app does, except Wrapped, which only the app has', () => {
+it('the website sends every action the app does, except Wrapped (app only) and screen views (Vercel counts those)', () => {
   const web = new Set(sentBy(website));
-  expect(sentBy(app).filter((event) => !web.has(event) && !event.startsWith('wrapped_'))).toEqual([]);
+  expect(sentBy(app).filter((event) => !web.has(event) && !event.startsWith('wrapped_') && !event.endsWith('_viewed'))).toEqual([]);
 });
