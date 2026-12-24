@@ -5,11 +5,10 @@ import { usePathname } from 'next/navigation';
 import { useRecoilValue } from 'recoil';
 import { userAtom } from '@/app/recoil/atoms/user';
 import { trackEvent } from '@/lib/analytics';
+import { RETURN_AFTER_MS } from '../../packages/core/src/analytics/events';
 import { getPageEvent } from './page-event';
 
 const OPENED_KEY = 'tc-analytics-opened';
-/** Flicking between tabs isn't coming back. Half an hour away is. */
-const AWAY_MS = 30 * 60 * 1000;
 
 /** Some saves reload the page, so remember the open for as long as this tab lives. */
 function isFirstOpen(userId: string) {
@@ -54,7 +53,7 @@ export function PageAnalytics() {
         hiddenAt = Date.now();
         return;
       }
-      if (hiddenAt !== null && Date.now() - hiddenAt >= AWAY_MS) trackEvent('app_foregrounded', { userId });
+      if (hiddenAt !== null && Date.now() - hiddenAt >= RETURN_AFTER_MS) trackEvent('app_foregrounded', { userId });
       hiddenAt = null;
     };
     document.addEventListener('visibilitychange', onChange);

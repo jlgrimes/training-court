@@ -2,10 +2,12 @@
  * "Update ready" prompt: shows once expo-updates reports a downloaded update, restarts into it,
  * and Later hides it for that update.
  */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { UpdatePrompt } from '@/features/update-prompt';
+import { takeUpdateRestart } from '@/lib/update-restart';
 
 const mockState: { isUpdatePending: boolean; downloadedUpdate?: unknown; isRestarting: boolean } = { isUpdatePending: false, isRestarting: false };
 const mockReload = jest.fn(async () => undefined);
@@ -40,8 +42,22 @@ describe('update prompt', () => {
     await mount();
     expect(screen.getByText('Update ready')).toBeTruthy();
     expect(screen.getByText('Restart to get the latest version.')).toBeTruthy();
+    // The marker has to be saved before the reload, or the restart counts as another open.
+    let marked = false;
+    mockReload.mockImplementationOnce(async () => { marked = await takeUpdateRestart(); return undefined; });
     await fireEvent.press(screen.getByText('Restart'));
-    expect(mockReload).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(marked).toBe(true));
+  });
+
+  it('a restart that fails leaves no marker behind', async () => {
+    mockState.isUpdatePending = true;
+    mockState.downloadedUpdate = { type: 'new', updateId: 'u1', createdAt: new Date(), manifest: {} };
+    mockReload.mockRejectedValueOnce(new Error('could not reload'));
+    await mount();
+    await fireEvent.press(screen.getByText('Restart'));
+    await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
+    await waitFor(async () => expect(await AsyncStorage.getItem('tc.update-restart.v1')).toBeNull());
   });
 
   it('Later hides it for that update, and a newer update shows it again', async () => {

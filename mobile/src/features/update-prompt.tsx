@@ -4,6 +4,7 @@ import { Animated, AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
+import { forgetUpdateRestart, rememberUpdateRestart } from '@/lib/update-restart';
 import { GlassSurface, haptics, hairline, hitSlop, Icon, opacity, pressScale, radius, size, space, Text, useTheme } from '@/ui';
 
 /** Least time between foreground update checks, so returning to the app doesn't hit the server every time. */
@@ -65,8 +66,10 @@ export function UpdatePrompt() {
     haptics.tap();
     setRestarting(true);
     try {
+      await rememberUpdateRestart();
       await Updates.reloadAsync();
     } catch {
+      void forgetUpdateRestart();
       setRestarting(false);
     }
   };
