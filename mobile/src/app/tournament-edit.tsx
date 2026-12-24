@@ -1,4 +1,4 @@
-import { tournamentFormats } from '@training-court/core';
+import { TOURNAMENT_CATEGORIES, TOURNAMENT_PLACEMENTS, tournamentFormats } from '@training-court/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,7 +8,7 @@ import type { Game } from '@/data/types';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
-import { categoryLabel, placementLabel, TOURNAMENT_CATEGORIES, TOURNAMENT_PLACEMENTS } from '@/features/tournaments/labels';
+import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { archetypeLabel, Button, Card, ChoicePicker, DateField, DeckSprites, haptics, Icon, PressableCard, size, space, Text, TextField, useTheme } from '@/ui';
 

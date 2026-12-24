@@ -8,6 +8,7 @@ import {
 	sourceFilterAtom,
 } from "./deckMatchupAtom";
 import { convertAggregatesToMatchups } from "../CombinedMatchups/CombinedMatchups.utils";
+import { filterMatchupRows } from "../../../../packages/core/src/stats/matchups";
 
 // export const deckMatchupsSelector = selector<[string, MatchupResult][]>({
 //   key: 'deckMatchupsSelector',
@@ -35,20 +36,7 @@ export const filteredRowsSelector = selector<MatchupAggregateRow[] | null>({
 		const decklistId = get(decklistFilterAtom);
 
 		if (!rows) return null;
-		if (sources.length === 0) return [];
-
-		return rows.filter((r) => {
-			// source filter
-			if (!sources.includes(r.source)) return false;
-
-			// format filter
-			if (!(fmt === null || fmt === "All" || r.format === fmt)) return false;
-
-			// exact saved-decklist filter.
-			if (decklistId && r.decklist_id !== decklistId) return false;
-
-			return true;
-			});
+		return filterMatchupRows(rows, { sources, format: fmt, decklistId });
 	},
 });
 

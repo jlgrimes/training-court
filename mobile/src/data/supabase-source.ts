@@ -6,6 +6,7 @@ import {
   getRecord,
   ROUND_COPY_COLUMNS,
   TOURNAMENT_COLUMNS,
+  toUtcNoon,
 } from '@training-court/core';
 
 import { env } from '@/lib/env';
@@ -14,11 +15,6 @@ import { supabase } from '@/lib/supabase';
 import { LOG_PAGE_SIZE } from './paging';
 import { RoundConflictError, type DataSource, type Game, type LogListItem, type LogRow, type MatchupAggregateRow, type Round, type Tournament, type UserData } from './types';
 import { t } from '@/i18n';
-
-/** Same as the website: store the picked calendar day at 12:00 UTC so it never shifts across time zones. */
-export function toUtcNoon(date: Date) {
-  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0)).toISOString();
-}
 
 /** Midnight (device time zone) of the day an ISO time falls on, as ISO: the same days the list groups by. */
 export function startOfLocalDay(iso: string) {

@@ -2,7 +2,7 @@
  * Replay: the native replay viewer on the battle log page (board over a rolling log feed), driven by the shared replay engine
  * (packages/core/src/replay, the same code as the website's Replay tab).
  */
-import { buildBattleLogReplay, collectReplayCardEvidence, parseBattleLog, replayCardKey } from '@training-court/core';
+import { buildBattleLogReplay, collectReplayCardEvidence, groupReplayHand, knownReplayCards, parseBattleLog, replayCardKey } from '@training-court/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
@@ -11,7 +11,7 @@ import { cardImageUrl } from '@/features/replay/card-images';
 import { TransportHostContext } from '@/features/replay/replay-transport';
 import { FEED_ITEM } from '@/features/replay/replay-feed';
 import { ReplayPlayer } from '@/features/replay/replay-viewer';
-import { actionTitle, frameAt, groupHand, knownCards, nextFrame, nextTurnFrame, prevTurnFrame, turnHeading, turnLabel, turnMarkers } from '@/features/replay/replay-model';
+import { actionTitle, frameAt, nextFrame, nextTurnFrame, prevTurnFrame, turnHeading, turnLabel, turnMarkers } from '@/features/replay/replay-model';
 
 import { renderApp, USER } from '../test/app';
 import { fake } from '../test/fake-supabase';
@@ -85,11 +85,11 @@ describe('replay model', () => {
   });
 
   test('card lookups: distinct known cards, grouped hand, website-relative art made absolute', () => {
-    const cards = knownCards(replay);
+    const cards = knownReplayCards(replay);
     expect(cards.length).toBeGreaterThan(5);
     expect(new Set(cards.map(replayCardKey)).size).toBe(cards.length);
     const c = { id: 'a', name: 'Dreepy', known: true };
-    expect(groupHand([c, { ...c, id: 'b' }, { id: 'c', name: 'Rare Candy', known: true }]).map((g) => g.count)).toEqual([2, 1]);
+    expect(groupReplayHand([c, { ...c, id: 'b' }, { id: 'c', name: 'Rare Candy', known: true }]).map((g) => g.count)).toEqual([2, 1]);
     expect(cardImageUrl({ id: 'x', name: 'x', imageUrl: '/images/replay/mee-005.webp' })).toBe('https://www.trainingcourt.app/images/replay/mee-005.webp');
     expect(cardImageUrl({ id: 'x', name: 'x', imageUrl: 'https://cdn/x.png', imageUrlHiRes: 'https://cdn/x-hi.png' }, true)).toBe('https://cdn/x-hi.png');
     expect(cardImageUrl(null)).toBeUndefined();
@@ -142,7 +142,7 @@ describe('replay viewer (board over the log feed)', () => {
     const [, init] = (globalThis.fetch as jest.Mock).mock.calls.find(([u]) => String(u).endsWith('/api/ptcg/cards/replay'))!;
     expect(init.method).toBe('POST');
     const body = JSON.parse(init.body);
-    expect(body.cards.length).toBe(knownCards(replay).length);
+    expect(body.cards.length).toBe(knownReplayCards(replay).length);
     expect(body.cards.length).toBeLessThanOrEqual(512);
     // The log's format lets the website pick a printing legal in that game; identified cards need no evidence.
     expect(body.format).toBe('SVI-MEG');

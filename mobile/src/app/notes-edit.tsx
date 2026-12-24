@@ -1,3 +1,4 @@
+import { LOG_NOTES_MAX } from '@training-court/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -7,9 +8,6 @@ import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
 import { t } from '@/i18n';
 import { fonts, haptics, LoadingState, size, space, Text, TextField, typeScale } from '@/ui';
-
-/** Website Notes dialog: battle log notes are capped at 500 characters. */
-export const LOG_NOTES_MAX = 500;
 
 /** Notes editor sheet for a battle log (logs.notes) or a tournament (tournaments.notes). */
 export default function NotesEditScreen() {

@@ -1,4 +1,6 @@
-export type TournamentPlacement = 'no placement' | 'dropped' | 't1024' | 't512' | 't256' | 't128' | 't64' | 't32' | 't16' | 't8' | 't4' | 'finalist' | 'champion';
+import type { TournamentPlacement } from "../../../packages/core/src/tournaments/options";
+
+export type { TournamentPlacement };
 
 export function renderTournamentPlacement(placement: TournamentPlacement) {
   switch (placement) {

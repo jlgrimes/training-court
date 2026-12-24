@@ -1,77 +1,6 @@
-import { MatchupAggregateRow, MatchupResult, MatchupRow, Matchups } from "../Matchups.types";
-import { isAfter, parseISO } from "date-fns";
-import { EMPTY_MATCHUP_RESULT, isImmediateMatchEndReason } from "../Matchups.utils";
-import { normalizeArchetype } from "@/components/archetype/utils/archetype.utils";
+import { MatchupAggregateRow, Matchups } from "../Matchups.types";
 import { tournamentFormats } from "@/components/tournaments/Format/tournament-format.types";
-
-const appendMatchToMatchupResult = (match: MatchupRow, existingResult: MatchupResult): MatchupResult => {
-  let newTotal: [number, number, number] = [...existingResult.total];
-  // The target idx (0 for win, 1 for loss, 2 for tie) that we want to modify the result arrays with
-  let targetIdx;
-
-  if (match.result === 'W') {
-    targetIdx = 0;
-  } else if (match.result === 'L') {
-    targetIdx = 1;
-  } else {
-    targetIdx = 2;
-  }
-
-  newTotal[targetIdx]++;
-
-  let newGoingFirst: [number, number, number] = [...existingResult.goingFirst];
-  let newGoingSecond: [number, number, number] = [...existingResult.goingSecond];
-
-  if (match.turn_order === '1') {
-    newGoingFirst[targetIdx]++;
-  } else if (match.turn_order === '2') {
-    newGoingSecond[targetIdx]++;
-  }
-
-  return {
-    total: newTotal,
-    goingFirst: newGoingFirst,
-    goingSecond: newGoingSecond,
-    lastPlayed: isAfter(parseISO(match.date), existingResult.lastPlayed) ? parseISO(match.date) : existingResult.lastPlayed
-  }
-}
-
-export const convertRpcRetToMatchups = (rpcRet: MatchupRow[]) => {
-  return rpcRet.reduce((acc: Matchups, curr) => {
-    const myDeck = curr.deck;
-    const oppDeck = curr.opp_deck;
-
-    if (!myDeck) return acc;
-    if (isImmediateMatchEndReason(curr.match_end_reason)) return acc;
-
-    if (!acc[myDeck]) {
-      return {
-        ...acc,
-        [myDeck]: {
-          [oppDeck]: appendMatchToMatchupResult(curr, EMPTY_MATCHUP_RESULT)
-        }
-      }
-    }
-
-    if (!acc[myDeck][oppDeck]) {
-      return {
-        ...acc,
-        [myDeck]: {
-          ...acc[myDeck],
-          [oppDeck]: appendMatchToMatchupResult(curr, EMPTY_MATCHUP_RESULT)
-        }
-      }
-    }
-
-    return {
-      ...acc,
-      [myDeck]: {
-        ...acc[myDeck],
-        [oppDeck]: appendMatchToMatchupResult(curr, acc[myDeck][oppDeck])
-      }
-    }
-  }, {});
-}
+import { aggregatesToMatchups } from '../../../../packages/core/src/stats/matchups';
 
 /** Mirrors get_authenticated_user_matchup_aggregates_v1. Shared with the app. */
 export { aggregateMatchupRows } from '../../../../packages/core/src/stats/matchups';
@@ -83,40 +12,7 @@ export { aggregateMatchupRows } from '../../../../packages/core/src/stats/matchu
  */
 export const UNKNOWN_DECK = 'unknown';
 
-export const convertAggregatesToMatchups = (rows: MatchupAggregateRow[]): Matchups => {
-  return rows.reduce((matchups, row) => {
-    // "Greninja Mega,dudunsparce" and "greninja-mega,dudunsparce" are the same deck.
-    const deck = normalizeArchetype(row.deck) || UNKNOWN_DECK;
-    const oppDeck = normalizeArchetype(row.opp_deck) || UNKNOWN_DECK;
-    const existing = matchups[deck]?.[oppDeck] ?? EMPTY_MATCHUP_RESULT;
-    const lastPlayed = parseISO(row.last_played);
-
-    return {
-      ...matchups,
-      [deck]: {
-        ...(matchups[deck] ?? {}),
-        [oppDeck]: {
-          total: [
-            existing.total[0] + row.wins,
-            existing.total[1] + row.losses,
-            existing.total[2] + row.ties,
-          ],
-          goingFirst: [
-            existing.goingFirst[0] + row.going_first_wins,
-            existing.goingFirst[1] + row.going_first_losses,
-            existing.goingFirst[2] + row.going_first_ties,
-          ],
-          goingSecond: [
-            existing.goingSecond[0] + row.going_second_wins,
-            existing.goingSecond[1] + row.going_second_losses,
-            existing.goingSecond[2] + row.going_second_ties,
-          ],
-          lastPlayed: isAfter(lastPlayed, existing.lastPlayed) ? lastPlayed : existing.lastPlayed,
-        },
-      },
-    };
-  }, {} as Matchups);
-};
+export const convertAggregatesToMatchups = (rows: MatchupAggregateRow[]): Matchups => aggregatesToMatchups(rows, UNKNOWN_DECK);
 
 /**
  * Format filter options for the Stats page: the formats that actually appear in the player's games,

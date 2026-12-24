@@ -3,12 +3,11 @@
  * web suite's __tests__/core/core-shims.test.ts). These checks pin the behaviour both apps share,
  * using the website's battle-log fixtures, so a drift on either side fails CI.
  */
-import { convertGameResultsToRoundResult, getBattleLogMetadataFromLog, getRecord, parseBattleLog, samePtcglUsername } from '@training-court/core';
+import { convertGameResultsToRoundResult, getBattleLogMetadataFromLog, getRecord, isGameLocked, matchEndResult, nextRoundNumber, parseBattleLog, samePtcglUsername, toUtcNoon, TOURNAMENT_CATEGORIES, TOURNAMENT_PLACEMENTS } from '@training-court/core';
 import fs from 'fs';
 import path from 'path';
 
-import { toUtcNoon } from '@/data/supabase-source';
-import { nextRoundNumber, placementLabel, TOURNAMENT_CATEGORIES, TOURNAMENT_PLACEMENTS } from '@/features/tournaments/labels';
+import { categoryLabel, placementLabel } from '@/features/tournaments/labels';
 
 const fixtures = path.resolve(__dirname, '../../__tests__/battle-logs/fixtures');
 
@@ -32,23 +31,36 @@ describe('record math (website tournaments.utils)', () => {
     expect(getRecord([{ result: ['W'] }, { result: ['T'] }])).toBe('1-0-1');
   });
 
-  test('next round number is one past the highest (website TournamentContainerClient)', () => {
+  test('next round number is one past the highest', () => {
     expect(nextRoundNumber([])).toBe(1);
     expect(nextRoundNumber([{ round_num: 1 }, { round_num: 3 }])).toBe(4);
   });
 });
 
 describe('stored values', () => {
-  test('dates are the picked calendar day at 12:00 UTC (website TournamentCreate toUtcNoon)', () => {
+  test('dates are the picked calendar day at 12:00 UTC', () => {
     expect(toUtcNoon(new Date(2026, 2, 14, 23, 59))).toBe('2026-03-14T12:00:00.000Z');
     expect(toUtcNoon(new Date(2026, 0, 1, 0, 0))).toBe('2026-01-01T12:00:00.000Z');
   });
 
-  test('categories and placements are the website enum values', () => {
-    const web = (file: string) => fs.readFileSync(path.resolve(__dirname, '../../components/tournaments', file), 'utf8');
-    for (const c of TOURNAMENT_CATEGORIES) expect(web('Category/tournament-category.types.ts')).toContain("'" + c + "'");
-    for (const p of TOURNAMENT_PLACEMENTS) expect(web('Placement/tournament-placement.types.ts')).toContain("'" + p + "'");
+  test('every category and placement has a display name', () => {
+    for (const c of TOURNAMENT_CATEGORIES) expect(categoryLabel(c)).not.toBe(c);
+    for (const p of TOURNAMENT_PLACEMENTS) expect(placementLabel(p)).not.toBe(p);
     expect(placementLabel('t32')).toBe('Top 32');
+  });
+
+  test('an ID saves a tie, a no show or bye a win, and a played round starts empty', () => {
+    expect(['ID', 'No show', 'Bye', null].map(matchEndResult)).toEqual([['T'], ['W'], ['W'], []]);
+  });
+
+  test('game 3 opens only after a split, and nothing follows a tie or an early end', () => {
+    const open = (result: string[], endedEarly = false) => [0, 1, 2].filter((pos) => !isGameLocked(result, pos, endedEarly));
+    expect(open([])).toEqual([0]);
+    expect(open(['W'])).toEqual([0, 1]);
+    expect(open(['W', 'W'])).toEqual([0, 1]);
+    expect(open(['W', 'L'])).toEqual([0, 1, 2]);
+    expect(open(['T'])).toEqual([0]);
+    expect(open(['W'], true)).toEqual([0]);
   });
 
   test('PTCGL usernames match case-insensitively like the website', () => {

@@ -1,7 +1,7 @@
 import type { BattleLogReplay, ReplayPokemon } from './battle-log-replay.types';
 import { replayCardIdentifier, replayCardKey } from './card-identity';
 
-/** Request shape of the website's POST /api/ptcg/cards/replay (lib/ptcg/card-printing.ts there). */
+/** Request shape of the website's POST /api/ptcg/cards/replay (lib/ptcg/card-printing.ts). */
 export type ReplayMoveEvidence = { name: string; baseDamage?: number };
 export type ReplayCardEvidence = { moves?: ReplayMoveEvidence[]; minHp?: number };
 export type ReplayPrintingContext = { format?: string | null; playedAt?: string | null };
