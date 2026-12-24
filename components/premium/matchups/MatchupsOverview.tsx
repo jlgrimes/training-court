@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useEffect, useMemo } from "react";
 import { MatchupProps } from "./Matchups.types";
 import { DeckMatchupsDetail } from "./DeckMatchupsDetail";
@@ -168,7 +169,10 @@ export const MatchupsOverview = (props: MatchupProps) => {
         ) : (
           <MatchupsTable 
             matchups={flattenMatchupsToDeckSummary(transformed)}
-            onRowClick={(deck) => setDetailDeck(deck)}
+            onRowClick={(deck) => {
+              setDetailDeck(deck);
+              trackEvent('deck_stats_viewed');
+            }}
           />
         )
       )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { createClient } from '@/utils/supabase/client';
@@ -35,6 +36,7 @@ export const Notes = ({ logId, serverLoadedNotes }: NotesProps) => {
       const supabase = createClient();
       const { error } = await supabase.from('logs').update({ notes: draft }).eq('id', logId);
       if (error) throw error;
+      trackEvent('battle_log_notes_saved');
       setSavedNotes(draft);
       setIsEditing(false);
       setOpen(false);

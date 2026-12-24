@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import * as React from 'react';
 import { useCallback, useState } from 'react';
 import { Plus, Loader2, Calendar as CalendarIcon } from 'lucide-react';
@@ -111,6 +112,7 @@ export default function TournamentCreateDialog({
       return;
     }
 
+    trackEvent('tournament_created', { game: config.gameId });
     setOpen(false);
     resetForm();
     window.location.href = `${config.basePath}/${data![0].id}`;
@@ -121,6 +123,7 @@ export default function TournamentCreateDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
+        if (next) trackEvent('tournament_editor_opened', { game: config.gameId });
         if (!next) resetForm();
       }}
     >

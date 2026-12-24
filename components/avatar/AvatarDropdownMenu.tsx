@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   DropdownMenu,
@@ -46,6 +47,7 @@ export const AvatarDropdownMenu = (props: AvatarDropdownMenuProps) => {
       const supabase = createClient();
       const { error } = await supabase.from('user data').upsert({ id: props.userId, avatar: filename });
       if (error) throw error;
+      trackEvent('avatar_changed');
       setSelectedImage(getAvatarSrc(image));
       await refreshUserData(props.userId);
       track('Avatar changed', { avatar: filename });

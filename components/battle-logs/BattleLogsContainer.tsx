@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { useRecoilValue, useSetRecoilState } from "recoil";
@@ -182,6 +183,7 @@ export function BattleLogsContainer({
               defaultValue="Day"
               onValueChange={(value) => {
                 track("Battle log sort by changed", { value });
+                trackEvent('battle_logs_sorted');
                 setSortBy(value as BattleLogSortBy);
                 setHasReachedEnd(false);
                 setPage(0);
@@ -225,6 +227,7 @@ export function BattleLogsContainer({
                       sortBy,
                       nextPage: page + 1,
                     });
+                    trackEvent('battle_logs_more_loaded');
                     setHasReachedEnd(false);
                     setPage((prev) => prev + 1);
                   }}

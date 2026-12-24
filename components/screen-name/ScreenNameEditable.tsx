@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useCallback, useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -17,7 +18,8 @@ export const ScreenNameEditable = ({ userId }: { userId: string }) => {
   const upsertScreenName = useCallback(async () => {
     if (!screenNameValue.trim()) return;
     const supabase = createClient();
-    await supabase.from('user data').upsert({ id: userId, live_screen_name: screenNameValue.trim() });
+    const { error } = await supabase.from('user data').upsert({ id: userId, live_screen_name: screenNameValue.trim() });
+    if (!error) trackEvent('screen_name_saved');
     window.location.href = '/home';
   }, [screenNameValue]);
 

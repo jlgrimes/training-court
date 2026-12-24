@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
 import { createClient } from '@/utils/supabase/client';
+import { trackEvent } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -45,7 +46,7 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
     const { email, password } = readForm(e.currentTarget);
     setLastEmail(email);
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
       logAuthError('password sign-in', error);
@@ -55,6 +56,7 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
     }
 
     track('User logged in');
+    trackEvent('sign_in_completed', { userId: data?.user?.id });
     router.push('/home');
   };
 
@@ -87,7 +89,12 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
       user: data?.user ?? null,
     });
 
+    if (resultMessage === 'signed-in' || resultMessage === 'confirmation-email-sent') {
+      trackEvent('account_created', { userId: data?.user?.id });
+    }
+
     if (resultMessage === 'signed-in') {
+      trackEvent('sign_in_completed', { userId: data?.user?.id });
       router.push('/home');
       return;
     }

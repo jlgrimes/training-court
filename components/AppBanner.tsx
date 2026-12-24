@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { track } from '@vercel/analytics';
 import { T, useGT } from 'gt-react';
 import { X } from 'lucide-react';
@@ -41,7 +42,9 @@ export function AppBanner() {
 
   useEffect(() => {
     if (window.matchMedia('(display-mode: standalone)').matches || wasDismissed()) return;
-    setPlatform(getPlatform());
+    const nextPlatform = getPlatform();
+    setPlatform(nextPlatform);
+    if (nextPlatform) trackEvent('app_banner_viewed');
   }, []);
 
   if (!platform) return null;
@@ -53,6 +56,7 @@ export function AppBanner() {
       // Still close the banner when storage is unavailable.
     }
     setPlatform(null);
+    trackEvent('app_banner_dismissed');
   }
 
   return (
@@ -92,7 +96,10 @@ export function AppBanner() {
         target='_blank'
         rel='noopener noreferrer'
         className='shrink-0 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:opacity-90'
-        onClick={() => track('App Banner Clicked', { platform })}
+        onClick={() => {
+          track('App Banner Clicked', { platform });
+          trackEvent('app_banner_clicked');
+        }}
       >
         <T id="appBanner.get">Get</T>
       </a>

@@ -22,7 +22,9 @@ The website, the mobile app and the code they share live together and ship from 
 
 Every new feature ships with telemetry in the same change. It isn't done until we can see how many people find it, use it and finish it.
 
-- App: add event names to `mobile/src/lib/analytics.ts` and send them with `track`. They go to PostHog. Website: use `track` from `@vercel/analytics`.
+- The website and the app share one event list, `packages/core/src/analytics/events.ts`, and one PostHog project. The same action has the same name on both: reuse a name before adding one. The `platform` property says where it happened.
+- App: send with `track` from `mobile/src/lib/analytics.ts`. Website: send with `trackEvent` from `lib/analytics.ts`. Signed-in players only. Website page views come from `components/analytics/page-event.ts`.
+- Vercel Analytics still counts the website's visitors, including signed-out ones. Don't add new events there.
 - Name events `feature_action` (`wrapped_opened`, `wrapped_shared`). Send each one once, after the thing actually happened.
 - Never send names, emails, screen names, notes, battle logs or anything else people type. Sending a new kind of data needs the privacy policy and store privacy answers updated first.
 - Test that each event is sent, and only once.

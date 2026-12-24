@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import {
   Dialog,
   DialogClose,
@@ -155,6 +156,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
       return;
     }
 
+    trackEvent('tournament_edited', { game: config.gameId });
     toast({ title: "Tournament changes saved." });
     setOpen(false);
   }, [
@@ -192,6 +194,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
+        if (next) trackEvent('tournament_editor_opened', { game: config.gameId });
         if (!next) resetLocal();
       }}
     >
