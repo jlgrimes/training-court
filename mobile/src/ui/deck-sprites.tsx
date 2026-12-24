@@ -1,4 +1,4 @@
-import { capitalizeName } from '@training-court/core';
+import { capitalizeName, pokemonSpriteUrl, spriteFallbackUrl } from '@training-court/core';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -7,29 +7,10 @@ import { Text } from './text';
 import { useTheme } from './theme';
 import { t } from '@/i18n';
 
-const CUSTOM_SPRITES: Record<string, string> = {
-  'crushing-hammer': 'https://www.trainingcourt.app/assets/sprites/crushing-hammer.png',
-};
+export { spriteFallbackUrl };
 
-const LIMITLESS_SPRITES = 'https://r2.limitlesstcg.net/pokemon/gen9/';
-
-/** Same Limitless sprite URLs as the web app. */
-export function spriteUrl(name: string) {
-  const normalized = name.toLowerCase().trim().replace(/\s+/g, '-');
-  return CUSTOM_SPRITES[normalized] ?? `${LIMITLESS_SPRITES}${normalized}.png`;
-}
-
-// Limitless lists new Mega forms in its Pokédex (so the deck picker offers them) before it has a sprite for them:
-// zeraora-mega, golurk-mega, absol-mega-z, ... return 404. The base form's sprite is the closest match.
-const MEGA_SUFFIX = /-mega(?:-[xyz])?$/;
-
-/** The sprite to try when `url` fails to load (same rule as the website's spriteFallbackUrl), or undefined. */
-export function spriteFallbackUrl(url: string): string | undefined {
-  if (!url.startsWith(LIMITLESS_SPRITES)) return undefined;
-  const name = url.slice(LIMITLESS_SPRITES.length).replace(/\.png$/, '');
-  const base = name.replace(MEGA_SUFFIX, '');
-  return base && base !== name ? spriteUrl(base) : undefined;
-}
+/** Sprite for a stored Pokémon name (the website's own sprites need its full address here). */
+export const spriteUrl = (name: string) => pokemonSpriteUrl(name, 'https://www.trainingcourt.app');
 
 export const archetypeParts = (archetype: string | null | undefined) =>
   (archetype ?? '')

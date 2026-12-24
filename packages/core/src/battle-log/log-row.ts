@@ -17,3 +17,6 @@ export interface LogRow {
 
 /** Normalized fields used by history views without the raw replay body. */
 export type BattleLogListRecord = Omit<LogRow, 'log'>;
+
+/** Longest note a battle log can have (logs.notes), in characters. */
+export const LOG_NOTES_MAX = 500;

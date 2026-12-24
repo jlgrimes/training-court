@@ -8,7 +8,7 @@
 //
 // The key is the cleanup migration's partition (tournament, round_num, deck, result, match_end_reason,
 // turn_orders) and the earliest row wins (created_at, then id), so clients hide exactly the rows that
-// migration would delete. Same logic as the website's lib/tournament-round-duplicates.ts.
+// migration would delete.
 
 /** The columns that decide whether two rounds are copies, plus id/created_at to pick the one to keep. */
 export interface RoundCopyFields {

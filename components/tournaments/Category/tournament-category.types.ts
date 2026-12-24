@@ -1,4 +1,6 @@
-export type TournamentCategory = 'online' | 'local' | 'challenge' | 'cup' | 'regional' | 'international' | 'world';
+import { TOURNAMENT_CATEGORIES, type TournamentCategory } from "../../../packages/core/src/tournaments/options";
+
+export type { TournamentCategory };
 export type TournamentCategoryTab = TournamentCategory | 'all';
 
 export function displayTournamentCategory(cat: TournamentCategory) {
@@ -28,5 +30,5 @@ export function displayTournamentCategoryTab(cat: TournamentCategoryTab) {
   return displayTournamentCategory(cat);
 }
 
-export const allTournamentCategories: TournamentCategory[] = ['online', 'local', 'challenge', 'cup', 'regional', 'international', 'world'];
-export const allTournamentCategoryTabs: TournamentCategoryTab[] = ['all', 'online', 'local', 'challenge', 'cup', 'regional', 'international', 'world'];
+export const allTournamentCategories: TournamentCategory[] = [...TOURNAMENT_CATEGORIES];
+export const allTournamentCategoryTabs: TournamentCategoryTab[] = ['all', ...TOURNAMENT_CATEGORIES];

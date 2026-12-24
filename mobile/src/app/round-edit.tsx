@@ -1,4 +1,4 @@
-import { convertGameResultsToRoundResult } from '@training-court/core';
+import { convertGameResultsToRoundResult, isGameLocked, MATCH_END_REASONS, matchEndResult, nextRoundNumber } from '@training-court/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -9,7 +9,7 @@ import { RoundConflictError, type Game } from '@/data/types';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { Screen } from '@/features/screen';
 import { SheetHeader } from '@/features/sheet-header';
-import { MATCH_END_REASONS, matchEndLabel, nextRoundNumber } from '@/features/tournaments/labels';
+import { matchEndLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { archetypeLabel, Button, Card, DeckSprites, haptics, Icon, NativeSegmented, opacity, PressableCard, radius, ResultBadge, size, space, Text, useTheme } from '@/ui';
 
@@ -74,14 +74,7 @@ export default function RoundEditScreen() {
     setMatchEnd(existing.match_end_reason);
   }, [existing]);
 
-  // Same rules as the website's RoundResultInput.
-  const disabledGame = (pos: number) => {
-    if (pos >= 1 && result[0] === 'T') return true;
-    if (pos >= 1 && matchEnd) return true;
-    if (pos === 1) return result.length < 1;
-    if (pos === 2) return result.length < 2 || result[0] === result[1];
-    return false;
-  };
+  const disabledGame = (pos: number) => isGameLocked(result, pos, !!matchEnd);
 
   const setGame = (pos: number, v: string) => {
     const next = [...result];
@@ -139,10 +132,9 @@ export default function RoundEditScreen() {
           <NativeSegmented<string>
             value={matchEnd ?? 'none'}
             onChange={(v) => {
-              // Same as the website's TournamentRoundEdit: an ID is a tie, a no show or bye is a win, back to Played clears it.
               const next = v === 'none' ? null : v;
               setMatchEnd(next);
-              setResult(next === 'ID' ? ['T'] : next ? ['W'] : []);
+              setResult(matchEndResult(next));
             }}
             options={[{ value: 'none', label: t('mobile.round.played', 'Played') }, ...MATCH_END_REASONS.map((r) => ({ value: r, label: matchEndLabel(r) ?? r }))]}
           />

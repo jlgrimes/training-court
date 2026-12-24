@@ -3,7 +3,6 @@ import { MatchupRow } from "../Matchups.types";
 import {
   aggregateMatchupRows,
   convertAggregatesToMatchups,
-  convertRpcRetToMatchups,
   getMatchupFormatOptions,
   UNKNOWN_DECK,
 } from "./CombinedMatchups.utils";
@@ -23,9 +22,9 @@ const buildTournamentRow = (
   ...overrides,
 });
 
-describe("convertRpcRetToMatchups", () => {
+describe("convertAggregatesToMatchups", () => {
   it("excludes immediate match ends from matchup totals and win rate", () => {
-    const matchups = convertRpcRetToMatchups([
+    const matchups = convertAggregatesToMatchups(aggregateMatchupRows([
       buildTournamentRow({
         result: "W",
         match_end_reason: "",
@@ -61,9 +60,9 @@ describe("convertRpcRetToMatchups", () => {
         turn_order: "",
         date: "2026-01-06",
       }),
-    ]);
+    ]));
 
-    const result = matchups["Gardevoir ex"]["Charizard ex"];
+    const result = matchups["gardevoir-ex"]["charizard-ex"];
 
     expect(result.total).toEqual([1, 1, 1]);
     expect(result.goingFirst).toEqual([1, 0, 0]);

@@ -11,7 +11,7 @@ import { GhostIcon, HandIcon, HandshakeIcon, Loader2, Plus, Trash, Upload } from
 import { RoundResultInput } from "./RoundResultInput";
 import { Database } from "@/database.types";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ImmediateMatchEndScenarios, MATCH_END_REASONS } from "../TournamentConstants/constants";
+import { MATCH_END, matchEndResult, type MatchEndReason } from "../../../packages/core/src/tournaments/options";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useGT } from "gt-react";
@@ -43,7 +43,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const [deck, setDeck] = useState<string | undefined>(undefined);
   const [result, setResult] = useState<string[]>([]);
   const [turnOrders, setTurnOrders] = useState<string[]>([]);
-  const [immediateMatchEnd, setImmediateMatchEnd] = useState<ImmediateMatchEndScenarios | null>(null);
+  const [immediateMatchEnd, setImmediateMatchEnd] = useState<MatchEndReason | null>(null);
   const [loading, setLoading] = useState(false);
   const saving = useRef(false);
   const newRoundId = useRef<string>();
@@ -57,13 +57,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   }, [props.existingRound, deck, result, immediateMatchEnd, turnOrders]);
 
   useEffect(() => {
-    if (immediateMatchEnd === MATCH_END_REASONS.ID) {
-      setResult(['T']);
-    } else if (immediateMatchEnd === MATCH_END_REASONS.NO_SHOW || immediateMatchEnd === MATCH_END_REASONS.BYE) {
-      setResult(['W']);
-    } else {
-      setResult([]);
-    }
+    setResult(matchEndResult(immediateMatchEnd));
   }, [immediateMatchEnd]);
 
   useEffect(() => {
@@ -72,7 +66,7 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
 
   useEffect(() => {
     if (props.existingRound?.match_end_reason) {
-      setImmediateMatchEnd(props.existingRound.match_end_reason as ImmediateMatchEndScenarios)
+      setImmediateMatchEnd(props.existingRound.match_end_reason as MatchEndReason)
     }
   }, [props.existingRound?.match_end_reason]);
 
@@ -196,19 +190,19 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
             <Label>Other outcome</Label>
             <ToggleGroup className="justify-start" type='single' variant='outline' value={immediateMatchEnd ?? undefined} onValueChange={(value) => {
                 if (value === '') return setImmediateMatchEnd(null);
-                setImmediateMatchEnd(value as ImmediateMatchEndScenarios);
+                setImmediateMatchEnd(value as MatchEndReason);
               }}>
-              <ToggleGroupItem value={MATCH_END_REASONS.ID}>
+              <ToggleGroupItem value={MATCH_END.ID}>
                 <HandshakeIcon className="mr-1 h-4 w-4" />
-                {MATCH_END_REASONS.ID}
+                {MATCH_END.ID}
               </ToggleGroupItem>
-              <ToggleGroupItem value={MATCH_END_REASONS.NO_SHOW}>
+              <ToggleGroupItem value={MATCH_END.NO_SHOW}>
                 <GhostIcon className="mr-1 h-4 w-4" />
-                {MATCH_END_REASONS.NO_SHOW}
+                {MATCH_END.NO_SHOW}
               </ToggleGroupItem>
-              <ToggleGroupItem value={MATCH_END_REASONS.BYE}>
+              <ToggleGroupItem value={MATCH_END.BYE}>
                 <HandIcon className="mr-1 h-4 w-4" />
-                {MATCH_END_REASONS.BYE}
+                {MATCH_END.BYE}
               </ToggleGroupItem>
             </ToggleGroup>
           </div>

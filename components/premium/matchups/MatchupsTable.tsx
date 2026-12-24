@@ -8,6 +8,7 @@ import { Sprite } from "@/components/archetype/sprites/Sprite";
 import { capitalizeName } from "@/components/battle-logs/utils/battle-log.utils";
 import { getMatchupRecord, getMatchupWinRate, getResultsLength } from "./Matchups.utils";
 import { sortMatchupResults } from "./sort/sort.utils";
+import { winRateFavorability } from "../../../packages/core/src/stats/matchups";
 import { MatchupResult } from "./Matchups.types";
 import { convertBattleLogDateIntoDay } from "@/components/battle-logs/BattleLogGroups/battle-log-groups.utils";
 import { ChevronDown, ChevronUp, ChevronsDown, ChevronsUp } from "lucide-react";
@@ -17,16 +18,8 @@ interface MatchupsTableProps {
   onRowClick?: (deck: string) => void;
 }
 
-const getWinRateFavorability = (winRate: number) => {
-  if (winRate >= 0.7) return "highly-favorable";
-  if (winRate >= 0.55) return "favorable";
-  if (winRate <= 0.3) return "highly-unfavorable";
-  if (winRate <= 0.45) return "unfavorable";
-  return "even";
-}
-
 const MatchupTrendIcon = ({ winRate }: { winRate: number }) => {
-  const favorability = getWinRateFavorability(winRate);
+  const favorability = winRateFavorability(winRate);
 
   if (favorability === "even") return null;
 

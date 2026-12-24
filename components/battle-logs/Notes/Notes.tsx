@@ -8,6 +8,7 @@ import { EditIcon, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { T, useGT } from 'gt-react';
+import { LOG_NOTES_MAX } from '../../../packages/core/src/battle-log/log-row';
 
 interface NotesProps {
   logId: string;
@@ -71,7 +72,7 @@ export const Notes = ({ logId, serverLoadedNotes }: NotesProps) => {
           <Dialog.Title className="mb-4 pr-8 text-lg font-semibold"><T id="battleLogs.notes.title">Notes</T></Dialog.Title>
           {isEditing ? (
             <>
-              <Textarea autoFocus rows={8} maxLength={500} value={draft} disabled={isSaving}
+              <Textarea autoFocus rows={8} maxLength={LOG_NOTES_MAX} value={draft} disabled={isSaving}
                 aria-label={gt('Notes', { $id: 'battleLogs.notes.title' })}
                 onChange={(event) => setDraft(event.target.value)} />
               {saveError && <p role="alert" className="mt-3 text-sm text-destructive"><T id="battleLogs.notes.saveError">Could not save notes. Please try again.</T></p>}

@@ -1,4 +1,4 @@
-import { buildBattleLogReplay, collectReplayCardEvidence, type BattleLog, type BattleLogReplay, type BattleLogTurn, type ReplayPrintingContext } from '@training-court/core';
+import { buildBattleLogReplay, collectReplayCardEvidence, knownReplayCards, REPLAY_ACTION_MS, replayAmbiguities, type BattleLog, type BattleLogReplay, type BattleLogTurn, type ReplayPrintingContext } from '@training-court/core';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -9,7 +9,7 @@ import { useReplayCardImages } from './card-images';
 import { FEED_BAR, FeedBar, FullLogSheet, ReplayFeed } from './replay-feed';
 import { ReplayBoard } from './replay-board';
 import { TransportControls, TransportHostContext, type ReplayTransport } from './replay-transport';
-import { actionTitle, ambiguityReason, certaintyLabel, diagnosticLabel, frameAmbiguities, knownCards, nextFrame, nextTurnFrame, PLAY_INTERVAL, prevTurnFrame, turnMarkers } from './replay-model';
+import { actionTitle, ambiguityReason, certaintyLabel, diagnosticLabel, nextFrame, nextTurnFrame, prevTurnFrame, turnMarkers } from './replay-model';
 
 const BUILD_DELAY = 350;
 /** Height of the glass control surface at the bottom of the log page (capsule plus its margins). */
@@ -75,7 +75,7 @@ export function ReplayPlayer({ replay, feed, printing }: {
   const count = replay.frames.length;
   const frame = replay.frames[Math.min(index, count - 1)];
   const markers = useMemo(() => turnMarkers(replay.frames), [replay.frames]);
-  const cards = useReplayCardImages(useMemo(() => knownCards(replay), [replay]), useMemo(() => collectReplayCardEvidence(replay), [replay]), printing);
+  const cards = useReplayCardImages(useMemo(() => knownReplayCards(replay), [replay]), useMemo(() => collectReplayCardEvidence(replay), [replay]), printing);
 
   useEffect(() => {
     if (!playing) return;
@@ -84,7 +84,7 @@ export function ReplayPlayer({ replay, feed, printing }: {
     const id = setTimeout(() => {
       setIndex(next);
       if (nextFrame(next, count) === null) setPlaying(false);
-    }, PLAY_INTERVAL / speed);
+    }, REPLAY_ACTION_MS / speed);
     return () => clearTimeout(id);
   }, [playing, index, count, speed]);
 
@@ -136,7 +136,7 @@ export function ReplayPlayer({ replay, feed, printing }: {
   // of the page (not in the tab bar), so they leave with the log screen on every device, the Duo included.
   const inAccessory = useContext(TransportHostContext);
 
-  const ambiguities = frameAmbiguities(frame);
+  const ambiguities = replayAmbiguities(frame);
   const assessment = frame.assessment;
   const currentMarker = [...markers].reverse().find((m) => m.frameIndex <= index);
 

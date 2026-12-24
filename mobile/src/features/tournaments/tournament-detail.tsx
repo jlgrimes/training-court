@@ -1,4 +1,4 @@
-import { convertGameResultsToRoundResult } from '@training-court/core';
+import { convertGameResultsToRoundResult, nextRoundNumber } from '@training-court/core';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWindowDimensions } from 'react-native';
@@ -8,7 +8,7 @@ import type { Game, Round } from '@/data/types';
 import { NativeList } from '@/features/native-list';
 import { useIsSplit } from '@/features/split';
 import { Screen } from '@/features/screen';
-import { matchEndLabel, nextRoundNumber } from '@/features/tournaments/labels';
+import { matchEndLabel } from '@/features/tournaments/labels';
 import { TournamentHero, TournamentRoundRow } from '@/features/tournaments/tournament-parts';
 import { TournamentShareHost } from '@/features/tournaments/share-tournament';
 import { archetypeLabel, Button, EmptyState, ErrorState, LoadingState } from '@/ui';

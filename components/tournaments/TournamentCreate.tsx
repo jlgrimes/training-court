@@ -39,14 +39,7 @@ import { Database } from '@/database.types';
 import { TournamentGameConfig } from './utils/tournament-game-config';
 import { DecklistSelect } from '@/components/ptcg/deckbuilder/DecklistSelect';
 import { T, useGT } from 'gt-react';
-
-function toUtcNoon(date: Date | null | undefined): Date | null {
-  if (!date) return null;
-  const y = date.getFullYear();
-  const m = date.getMonth();
-  const d = date.getDate();
-  return new Date(Date.UTC(y, m, d, 12, 0, 0, 0));
-}
+import { toUtcNoon } from '../../packages/core/src/tournaments/options';
 
 export default function TournamentCreateDialog({
   userId,
@@ -79,15 +72,12 @@ export default function TournamentCreateDialog({
     setIsCreating(true);
     const supabase = createClient();
 
-    const dateFromUTC = toUtcNoon(tournamentDate.from);
-    const dateToUTC = toUtcNoon(tournamentDate.to ?? tournamentDate.from);
-
     const { data, error } = await supabase
       .from(config.tournamentsTable)
       .insert({
         name: tournamentName,
-        date_from: dateFromUTC?.toISOString(),
-        date_to: dateToUTC?.toISOString(),
+        date_from: toUtcNoon(tournamentDate.from),
+        date_to: toUtcNoon(tournamentDate.to ?? tournamentDate.from),
         user: userId,
         category: tournamentCategory,
         placement: tournamentPlacement,

@@ -3,10 +3,10 @@
 // Pokemon survived, then legality in the log's format on the day it was played, then the newest.
 // Shared by the catalog parser, the replay card API, and the replay evidence collectors.
 
+import type { ReplayCardEvidence, ReplayMoveEvidence, ReplayPrintingContext } from '../../packages/core/src/replay/card-evidence';
+
 export type CardMove = { name: string; damage?: number };
-export type ReplayMoveEvidence = { name: string; baseDamage?: number };
-export type ReplayCardEvidence = { moves?: ReplayMoveEvidence[]; minHp?: number };
-export type ReplayPrintingContext = { format?: string | null; playedAt?: string | null };
+export type { ReplayCardEvidence, ReplayMoveEvidence, ReplayPrintingContext };
 
 type PrintingMetadata = {
   hp?: string; moves?: CardMove[]; regulationMark?: string; setCode?: string; setReleaseDate?: string;

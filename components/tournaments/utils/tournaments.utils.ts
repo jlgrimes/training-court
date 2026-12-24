@@ -37,13 +37,6 @@ export const getTournamentRoundsFromUserRounds = (allRounds: Database['public'][
   return allRounds.filter((round) => round.tournament === tournament.id);
 }
 
-export function toUtcNoon(date: Date | null | undefined): Date | null {
-  if (!date) return null;
-  const y = date.getFullYear();
-  const m = date.getMonth();
-  const d = date.getDate();
-  return new Date(Date.UTC(y, m, d, 12, 0, 0, 0));
-}
 /**
  * A tournament is "over" once the local calendar day of its end date is finished.
  *

@@ -37,15 +37,7 @@ import { TournamentPlacementSelect } from "../Placement/TournamentPlacementSelec
 import { tournamentFormats } from "../Format/tournament-format.types";
 import { PTCG_TOURNAMENT_CONFIG, TournamentGameConfig } from "../utils/tournament-game-config";
 import { DecklistSelect } from "@/components/ptcg/deckbuilder/DecklistSelect";
-
-/** Normalize to 12:00:00Z to avoid TZ/DST off-by-one */
-function toUtcNoon(date: Date | null | undefined): Date | null {
-  if (!date) return null;
-  const y = date.getFullYear();
-  const m = date.getMonth();
-  const d = date.getDate();
-  return new Date(Date.UTC(y, m, d, 12, 0, 0, 0));
-}
+import { toUtcNoon } from "../../../packages/core/src/tournaments/options";
 
 interface TournamentEditDialogProps {
   tournamentId: string;
@@ -116,15 +108,12 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
     setSaving(true);
     const supabase = createClient();
 
-    const fromNoonUTC = toUtcNoon(tournamentDate.from);
-    const toNoonUTC = toUtcNoon(tournamentDate.to ?? tournamentDate.from);
-
     const { error } = await supabase
       .from(config.tournamentsTable)
       .update({
         name: tournamentName,
-        date_from: fromNoonUTC?.toISOString(),
-        date_to: toNoonUTC?.toISOString(),
+        date_from: toUtcNoon(tournamentDate.from),
+        date_to: toUtcNoon(tournamentDate.to ?? tournamentDate.from),
         category: tournamentCategory,
         placement: tournamentPlacement,
         format: tournamentFormat,

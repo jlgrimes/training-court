@@ -24,6 +24,7 @@ import { TournamentNotesDialog } from "./TournamentNotesDialog";
 import { TournamentGameConfig } from "../utils/tournament-game-config";
 import { isPremiumUser } from "@/components/premium/premium.utils";
 import { HatEditDialog } from "@/components/hats/HatEditDialog";
+import { nextRoundNumber } from "../../../packages/core/src/tournaments/options";
 
 type RoundRow = Database['public']['Tables']['tournament rounds']['Row'];
 
@@ -90,7 +91,6 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
     setRounds(current => current.filter(round => round.id !== roundId));
   }, [setRounds]);
 
-  const nextRoundNumber = rounds.reduce((largest, round) => Math.max(largest, round.round_num), 0) + 1;
 
   const updateClientTournamentDataOnEdit = useCallback((newName: string, newDate: DateRange, newCategory: TournamentCategory | null, newPlacement: TournamentPlacement | null, newFormat: string | null, newDecklistId: string | null) => {
     setTournamentDate(newDate);
@@ -203,7 +203,7 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                 <AddTournamentRound
                   tournamentId={props.tournament.id}
                   userId={props.user.id}
-                  editedRoundNumber={nextRoundNumber}
+                  editedRoundNumber={nextRoundNumber(rounds)}
                   updateClientRounds={updateClientRoundsOnAdd}
                   replaceClientRounds={replaceClientRounds}
                   roundsTableName={config.roundsTable}

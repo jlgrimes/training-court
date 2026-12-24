@@ -2,6 +2,7 @@
 // and the app's Stats tab. Input rows are what the get_authenticated_user_matchup_aggregates_v1 RPC returns.
 
 import { normalizeArchetype } from '../archetype/archetype.utils';
+import { isImmediateMatchEndReason } from '../tournaments/options';
 
 /** [wins, losses, ties] */
 export type ResultTriple = [number, number, number];
@@ -49,7 +50,6 @@ export type MatchupFilter = {
 
 const EMPTY = (): MatchupResult => ({ total: [0, 0, 0], goingFirst: [0, 0, 0], goingSecond: [0, 0, 0], lastPlayed: new Date(0) });
 
-/** Same filter as the website's filteredRowsSelector. */
 export function filterMatchupRows(rows: MatchupAggregateRow[], filter: MatchupFilter): MatchupAggregateRow[] {
   if (filter.sources.length === 0) return [];
   return rows.filter(
@@ -60,13 +60,16 @@ export function filterMatchupRows(rows: MatchupAggregateRow[], filter: MatchupFi
   );
 }
 
-/** Same as the website's convertAggregatesToMatchups. */
-export function aggregatesToMatchups(rows: MatchupAggregateRow[]): Matchups {
+/**
+ * Games with no deck set go under `noDeck`: the app uses '', and the website 'unknown', because its rows
+ * need a non-empty key to open their detail view.
+ */
+export function aggregatesToMatchups(rows: MatchupAggregateRow[], noDeck = ''): Matchups {
   const out: Matchups = {};
   for (const row of rows) {
     // "Greninja Mega,dudunsparce" and "greninja-mega,dudunsparce" are the same deck.
-    const myDeck = normalizeArchetype(row.deck);
-    const oppDeck = normalizeArchetype(row.opp_deck);
+    const myDeck = normalizeArchetype(row.deck) || noDeck;
+    const oppDeck = normalizeArchetype(row.opp_deck) || noDeck;
     const deck = (out[myDeck] ??= {});
     const e = deck[oppDeck] ?? EMPTY();
     const last = new Date(row.last_played);
@@ -89,14 +92,14 @@ export function combineMatchupResults(results: MatchupResult[]): MatchupResult {
   return s;
 }
 
-/** One row per deck with all its matchups summed (website flattenMatchupsToDeckSummary). */
+/** One row per deck with all its matchups summed. */
 export function deckSummaries(matchups: Matchups): [string, MatchupResult][] {
   return Object.entries(matchups).map(([deck, opps]) => [deck, combineMatchupResults(Object.values(opps))]);
 }
 
 export const gamesPlayed = (r: ResultTriple) => r[0] + r[1] + r[2];
 
-/** Ties count as a third of a win, like the website. NaN when no games. */
+/** Ties count as a third of a win. NaN when no games. */
 export const matchupWinRate = (r: ResultTriple) => (r[0] + r[2] / 3) / gamesPlayed(r);
 
 /** "W-L", or "W-L-T" when there are ties. */
@@ -104,7 +107,6 @@ export const matchupRecord = (r: ResultTriple) => (r[2] === 0 ? r[0] + '-' + r[1
 
 export type Favorability = 'highly-favorable' | 'favorable' | 'even' | 'unfavorable' | 'highly-unfavorable';
 
-/** Website MatchupsTable thresholds. */
 export function winRateFavorability(winRate: number): Favorability {
   if (winRate >= 0.7) return 'highly-favorable';
   if (winRate >= 0.55) return 'favorable';
@@ -122,7 +124,7 @@ export function formatWinRate(r: ResultTriple): string | null {
 export type MatchupsSortBy = 'last-played' | 'win-rate' | 'amount-played';
 export type MatchupsSortType = 'asc' | 'desc';
 
-/** Website sortMatchupResults. Default on the website: amount-played, desc. */
+/** Both apps start on amount-played, desc. */
 export const sortMatchupResults =
   (by: MatchupsSortBy, type: MatchupsSortType) =>
   (a: [string, MatchupResult], b: [string, MatchupResult]): number => {
@@ -140,7 +142,7 @@ export const sortMatchupResults =
 /** Distinct formats present in the rows. */
 export const matchupFormats = (rows: MatchupAggregateRow[]) => Array.from(new Set(rows.map((r) => r.format).filter(Boolean)));
 
-/** One game, before aggregation (website MatchupRow). */
+/** One game, before aggregation. */
 export type MatchupRow = {
   source: string;
   deck: string;
@@ -153,12 +155,8 @@ export type MatchupRow = {
   format: string;
 };
 
-const IMMEDIATE_MATCH_END_REASONS = new Set(['ID', 'No show', 'Bye']);
-/** IDs, no-shows and byes never count toward matchups (website isImmediateMatchEndReason). */
-export const isImmediateMatchEndReason = (reason: string | null | undefined) => !!reason && IMMEDIATE_MATCH_END_REASONS.has(reason);
-
 /**
- * Same grouping as the website's aggregateMatchupRows and the aggregates RPC. Games with no deck set
+ * Same grouping as the aggregates RPC. Games with no deck set
  * (a tournament whose deck was never picked) are kept under deck '' — the Stats tab shows them as
  * the unknown deck — instead of vanishing (feedback 973, 1055).
  */

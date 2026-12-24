@@ -2,8 +2,9 @@
 // Deck and matchup records count games the way the Stats tab does (IDs, no-shows and byes don't count).
 
 import { normalizeArchetype } from '../archetype/archetype.utils';
+import { isImmediateMatchEndReason } from '../tournaments/options';
 import { getRecordObj } from '../tournaments/record';
-import { gamesPlayed, isImmediateMatchEndReason, matchupRowsFromHistory, matchupWinRate, type ResultTriple } from './matchups';
+import { gamesPlayed, matchupRowsFromHistory, matchupWinRate, type ResultTriple } from './matchups';
 
 export interface WrappedLog {
   archetype: string | null;

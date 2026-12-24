@@ -1,4 +1,4 @@
-import { replayCardKey, type ReplayBoardState, type ReplayCard, type ReplayPlayerState, type ReplayPokemon } from '@training-court/core';
+import { groupReplayHand, replayCardKey, type ReplayBoardState, type ReplayCard, type ReplayPlayerState, type ReplayPokemon } from '@training-court/core';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -9,7 +9,6 @@ import { env } from '@/lib/env';
 import { hairline, Icon, layout, radius, replayMat, size, space, Text, useTheme } from '@/ui';
 
 import { cardImageUrl, cardLanguage, localizedCardImageUrl, type CardsByKey } from './card-images';
-import { groupHand } from './replay-model';
 
 /** Pokémon TCG card proportions (63 x 88 mm). */
 const ASPECT = 88 / 63;
@@ -185,7 +184,7 @@ function ZoneLabel({ label, value }: { label: string; value: number | string }) 
 
 /** Your hand: one fixed-height row, kept (empty) when there are no cards. The opponent's count is in their info row. */
 function Hand({ player, ctx }: { player: ReplayPlayerState; ctx: Ctx }) {
-  const groups = groupHand(player.hand.knownCards);
+  const groups = groupReplayHand(player.hand.knownCards);
   const hidden = player.hand.unknownCount;
   const w = ctx.m.handW;
   return (

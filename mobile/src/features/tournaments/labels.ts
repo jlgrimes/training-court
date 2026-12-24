@@ -1,9 +1,8 @@
+import type { TournamentCategory } from '@training-court/core';
+
 import { t } from '@/i18n';
 
-// Mirrors components/tournaments/Category + Placement on the website (same stored values).
-export const TOURNAMENT_CATEGORIES = ['online', 'local', 'challenge', 'cup', 'regional', 'international', 'world'] as const;
-export type TournamentCategory = (typeof TOURNAMENT_CATEGORIES)[number];
-
+// Display names for the values in packages/core/src/tournaments/options.ts.
 const categoryLabels: Record<TournamentCategory, () => string> = {
   online: () => t('mobile.category.online', 'Online'),
   local: () => t('mobile.category.local', 'Locals'),
@@ -16,8 +15,6 @@ const categoryLabels: Record<TournamentCategory, () => string> = {
 
 export const categoryLabel = (c: string | null | undefined) => (c ? (categoryLabels[c as TournamentCategory]?.() ?? c) : null);
 
-export const TOURNAMENT_PLACEMENTS = ['champion', 'finalist', 't4', 't8', 't16', 't32', 't64', 't128', 't256', 't512', 't1024', 'dropped', 'no placement'] as const;
-
 export function placementLabel(p: string | null | undefined): string | null {
   if (!p) return null;
   if (p === 'champion') return t('mobile.placement.champion', 'Champion');
@@ -28,9 +25,6 @@ export function placementLabel(p: string | null | undefined): string | null {
   return m ? t('mobile.placement.top', 'Top {n}', { n: m[1] }) : p;
 }
 
-export const MATCH_END_REASONS = ['ID', 'No show', 'Bye'] as const;
-export type MatchEndReason = (typeof MATCH_END_REASONS)[number];
-
 /** Display label for a stored match end reason (the stored values stay English, like the website). */
 export function matchEndLabel(r: string | null | undefined): string | null {
   if (r === 'ID') return t('mobile.matchEnd.id', 'ID');
@@ -38,6 +32,3 @@ export function matchEndLabel(r: string | null | undefined): string | null {
   if (r === 'Bye') return t('mobile.matchEnd.bye', 'Bye');
   return r ?? null;
 }
-
-/** Same as the website's TournamentContainerClient: one past the highest round number, so a deleted round never makes the next one collide. */
-export const nextRoundNumber = (rounds: { round_num: number }[]) => rounds.reduce((largest, r) => Math.max(largest, r.round_num), 0) + 1;
