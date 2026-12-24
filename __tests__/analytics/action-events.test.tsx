@@ -110,7 +110,7 @@ describe('tournaments', () => {
       tournamentDecklistId={null} user={null} updateClientTournament={jest.fn()} config={PTCG_TOURNAMENT_CONFIG} />);
     fireEvent.click(screen.getByRole('button'));
     await press('Save changes');
-    expect(sent()).toEqual([['tournament_editor_opened', game], ...Array(saves).fill(['tournament_edited', game])]);
+    expect(sent()).toEqual(Array(saves).fill(['tournament_edited', game]));
   });
 
   it.each([[ok, [['tournament_deleted', { game: 'pokemon-pocket' }]]], [failed, []]])('counts a delete only when it worked', async (result, events) => {
@@ -138,10 +138,10 @@ describe('tournaments', () => {
     editedRoundNumber={1} updateClientRounds={jest.fn()} {...props} />);
 
   it.each([
-    ['a new round', {}, 'Add round', ok, ['round_editor_opened', 'tournament_round_added'], 'pokemon-tcg'],
-    ['a Pocket round', { roundsTableName: 'pocket_tournament_rounds' }, 'Add round', ok, ['round_editor_opened', 'tournament_round_added'], 'pokemon-pocket'],
-    ['an edited round', { existingRound: round }, 'Update round', ok, ['round_editor_opened', 'tournament_round_edited'], 'pokemon-tcg'],
-    ['a round that failed to save', {}, 'Add round', failed, ['round_editor_opened'], 'pokemon-tcg'],
+    ['a new round', {}, 'Add round', ok, ['tournament_round_added'], 'pokemon-tcg'],
+    ['a Pocket round', { roundsTableName: 'pocket_tournament_rounds' }, 'Add round', ok, ['tournament_round_added'], 'pokemon-pocket'],
+    ['an edited round', { existingRound: round }, 'Update round', ok, ['tournament_round_edited'], 'pokemon-tcg'],
+    ['a round that failed to save', {}, 'Add round', failed, [], 'pokemon-tcg'],
   ])('counts %s', async (_name, props, button, result, events, gameId) => {
     mockResult = result;
     renderRound(props);
@@ -155,6 +155,6 @@ describe('tournaments', () => {
     renderRound({ existingRound: round, onDeleted: jest.fn() });
     await press('Delete round');
     await press('Yes, delete');
-    expect(sent()).toEqual([['round_editor_opened', game], ['tournament_round_deleted', game]]);
+    expect(sent()).toEqual([['tournament_round_deleted', game]]);
   });
 });

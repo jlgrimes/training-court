@@ -29,11 +29,11 @@ it('sends exactly the fixed fields, to the Training Court project only', () => {
 it('holds events until the saved session is known, and drops them for signed-out visitors', () => {
   const send = jest.fn().mockResolvedValue(undefined);
   const player = createWebTracker(config, send);
-  player.trackEvent('app_banner_viewed');
+  player.trackEvent('app_opened');
   expect(send).not.toHaveBeenCalled();
   player.identify('player');
   player.identify('player');
-  expect(bodies(send).map(({ event, distinct_id }) => [event, distinct_id])).toEqual([['app_banner_viewed', 'player']]);
+  expect(bodies(send).map(({ event, distinct_id }) => [event, distinct_id])).toEqual([['app_opened', 'player']]);
 
   send.mockClear();
   const visitor = createWebTracker(config, send);

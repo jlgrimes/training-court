@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
 import { AppBanner } from '@/components/AppBanner';
-import { PageAnalytics } from '@/components/analytics/PageAnalytics';
+import { VisitAnalytics } from '@/components/analytics/VisitAnalytics';
 import { HideOnAuthPages } from '@/components/auth/HideOnAuthPages';
 import { RecoilProvider } from './recoil/recoil-provider';
 import { RealtimeProvider } from './recoil/providers/RealtimeProvider';
@@ -71,7 +71,7 @@ export default function RootLayout({
                   </div>
                   <Toaster />
                   <Analytics />
-                  <PageAnalytics />
+                  <VisitAnalytics />
                   <SpeedInsights />
                 </main>
               </SidebarProvider>

@@ -48,10 +48,6 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
   const saving = useRef(false);
   const newRoundId = useRef<string>();
 
-  useEffect(() => {
-    if (props.editing) trackEvent('round_editor_opened', { game });
-  }, [props.editing, game]);
-
   const ifChangesWereMade: boolean = useMemo(() => {
     return !props.existingRound || (props.existingRound.deck !== deck) || (props.existingRound.result.join() !== result.join()) || (props.existingRound.match_end_reason !== immediateMatchEnd) || ((props.existingRound.turn_orders?.join() ?? '') !== turnOrders.join());
   }, [props.existingRound, deck, result, immediateMatchEnd, turnOrders]);

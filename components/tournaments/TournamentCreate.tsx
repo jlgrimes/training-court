@@ -113,7 +113,6 @@ export default function TournamentCreateDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) trackEvent('tournament_editor_opened', { game: config.gameId });
         if (!next) resetForm();
       }}
     >
