@@ -16,7 +16,7 @@ export function ChoicePicker({ label, options, value, onChange, placeholder }: C
   return (
     <View testID={'picker-' + label}>
       <Text>{label + ': ' + (options.find((o) => o.value === value)?.label ?? placeholder)}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={label + ' -> ' + placeholder} onPress={() => onChange(null)} />
+      {placeholder ? <Pressable accessibilityRole="button" accessibilityLabel={label + ' -> ' + placeholder} onPress={() => onChange(null)} /> : null}
       {options.map((o) => (
         <Pressable key={o.value} accessibilityRole="button" accessibilityLabel={label + ' -> ' + o.label} accessibilityState={{ selected: o.value === value }} onPress={() => onChange(o.value)} />
       ))}
