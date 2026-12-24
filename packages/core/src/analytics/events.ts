@@ -35,4 +35,7 @@ export const ANALYTICS_EVENTS = [
   'patreon_banner_viewed', 'patreon_banner_clicked', 'patreon_banner_dismissed',
 ] as const;
 
+/** `app_foregrounded` means coming back after this long. Switching apps or tabs for a moment isn't a return. */
+export const RETURN_AFTER_MS = 30 * 60 * 1000;
+
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
