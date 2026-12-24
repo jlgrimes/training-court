@@ -30,7 +30,7 @@ export const ANALYTICS_EVENTS = [
   'pocket_game_added',
   // Home, profile and preferences
   'profile_viewed', 'screen_name_saved', 'avatar_changed', 'game_preferences_saved',
-  'app_language_changed', 'card_language_changed',
+  'app_language_changed', 'card_language_changed', 'replay_settings_changed',
   // Wrapped
   'wrapped_opened', 'wrapped_finished', 'wrapped_saved', 'wrapped_shared',
   // Everything else

@@ -8,6 +8,7 @@ import { Card, ErrorState, GlassSurface, haptics, Icon, LoadingState, radius, si
 import { useReplayCardImages } from './card-images';
 import { FEED_BAR, FeedBar, FullLogSheet, ReplayFeed } from './replay-feed';
 import { ReplayBoard } from './replay-board';
+import { useReplaySettings, type ReplaySpeed } from './replay-settings';
 import { TransportControls, TransportHostContext, type ReplayTransport } from './replay-transport';
 import { actionTitle, ambiguityReason, certaintyLabel, diagnosticLabel, nextFrame, nextTurnFrame, prevTurnFrame, turnMarkers } from './replay-model';
 
@@ -52,14 +53,18 @@ export function useReplay(log: BattleLog, perspective: string) {
  */
 export function ReplayViewer({ log, perspective, height }: { log: BattleLog; perspective: string; /** Feed layout: the height the board (75%) and the log feed (25%) share. */ height?: number }) {
   const state = useReplay(log, perspective);
-  if (!state) return <LoadingState />;
+  const settings = useReplaySettings();
+  if (!state || !settings) return <LoadingState />;
   if ('error' in state) return <ErrorState message={state.error} />;
   if (!state.replay.frames.length) return <ErrorState message={t('battleLogs.replay.evidence.unparsed', 'This line could not be reconstructed.')} />;
-  return <ReplayPlayer replay={state.replay} feed={height ? { height, turns: log.sections } : undefined} printing={{ format: log.format, playedAt: log.date }} />;
+  return <ReplayPlayer replay={state.replay} autoPlay={settings.autoPlay} defaultSpeed={settings.speed} feed={height ? { height, turns: log.sections } : undefined} printing={{ format: log.format, playedAt: log.date }} />;
 }
 
-export function ReplayPlayer({ replay, feed, printing }: {
+export function ReplayPlayer({ replay, feed, printing, autoPlay = false, defaultSpeed = 1 }: {
   replay: BattleLogReplay;
+  /** Start playing right away, and at which speed (Profile settings). Only read when the player opens. */
+  autoPlay?: boolean;
+  defaultSpeed?: ReplaySpeed;
   /** Board on top, the rolling log feed under it (log detail screen). */
   feed?: { height: number; turns: BattleLogTurn[] };
   /** The log's format and date, so name-only cards show a printing that was legal in that game. */
@@ -67,10 +72,10 @@ export function ReplayPlayer({ replay, feed, printing }: {
 }) {
   const { colors } = useTheme();
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(autoPlay && replay.frames.length > 1);
   const [details, setDetails] = useState(false);
   const [width, setWidth] = useState<number>();
-  const [speed, setSpeed] = useState<1 | 2>(1);
+  const [speed, setSpeed] = useState<ReplaySpeed>(defaultSpeed);
   const [logOpen, setLogOpen] = useState(false);
   const count = replay.frames.length;
   const frame = replay.frames[Math.min(index, count - 1)];

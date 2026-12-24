@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-provider';
 import { useFlag, useName, useUserData } from '@/data/queries';
+import { REPLAY_DEFAULTS, setReplaySettings, useReplaySettings, type ReplaySettings } from '@/features/replay/replay-settings';
 import { Screen } from '@/features/screen';
 import { t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { env } from '@/lib/env';
 import { versionLabel } from '@/lib/version-label';
-import { Card, haptics, ListRow, PixelSprite, SectionHeader, size, space, Text, useTheme } from '@/ui';
+import { Card, ChoicePicker, haptics, ListRow, PixelSprite, SectionHeader, size, space, Text, useTheme } from '@/ui';
 
 const web = (path: string) => env.webUrl.replace(/\/$/, '') + path;
 const open = (url: string) => void WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
@@ -22,7 +24,7 @@ export function avatarUrl(file: string) {
 }
 
 export default function ProfileScreen() {
-  const { email, isDemo, signOut, source } = useAuth();
+  const { email, isDemo, signOut, source, userId } = useAuth();
   const user = useUserData();
   // Only TC Wrapped uses the name, so only ask players who have it.
   const asksName = useFlag('tc-wrapped').on;
@@ -32,6 +34,13 @@ export default function ProfileScreen() {
   const name = user.data?.live_screen_name;
   const avatar = user.data?.avatar;
   const initial = (name || email || '?').slice(0, 1).toUpperCase();
+
+  const replay = useReplaySettings() ?? REPLAY_DEFAULTS;
+  const changeReplay = (change: Partial<ReplaySettings>) => {
+    void setReplaySettings(change);
+    track([isDemo ? 'demo' : 'live', userId], 'replay_settings_changed');
+  };
+  const autoPlayLabel = t('mobile.profile.replayAutoPlay', 'Auto play on open');
 
   const deleteAccount = () => {
     haptics.tap();
@@ -86,6 +95,35 @@ export default function ProfileScreen() {
         <ListRow label="trainingcourt.app" onPress={() => open(env.webUrl)} last />
       </Card>
 
+      <SectionHeader title={t('mobile.profile.replay', 'Battle log replay')} />
+      <Card padded={false}>
+        <ListRow
+          label={autoPlayLabel}
+          trailing={
+            <Switch
+              accessibilityLabel={autoPlayLabel}
+              value={replay.autoPlay}
+              onValueChange={(autoPlay) => {
+                haptics.tap();
+                changeReplay({ autoPlay });
+              }}
+              trackColor={{ true: colors.accent }}
+              // Android tints the thumb teal by default.
+              thumbColor={Platform.OS === 'android' ? colors.onAccent : undefined}
+              style={styles.switch}
+            />
+          }
+        />
+        <View style={styles.picker}>
+          <ChoicePicker
+            label={t('mobile.profile.replaySpeed', 'Default speed')}
+            value={String(replay.speed)}
+            onChange={(v) => changeReplay({ speed: v === '2' ? 2 : 1 })}
+            options={[{ value: '1', label: '1x' }, { value: '2', label: '2x' }]}
+          />
+        </View>
+      </Card>
+
       <SectionHeader title={t('sidebar.about', 'About')} />
       <Card padded={false}>
         <ListRow label={t('mobile.profile.privacy', 'Privacy Policy')} onPress={() => open(web('/privacy'))} />
@@ -107,6 +145,9 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.xs, paddingTop: space.lg },
   avatar: { width: size.avatar.lg, height: size.avatar.lg, borderRadius: size.avatar.lg / 2, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm, overflow: 'hidden' },
+  // The switch is taller than a line of text; keep its row as tall as the others.
+  switch: { marginVertical: -space.xs },
+  picker: { paddingHorizontal: space.lg, paddingVertical: Platform.OS === 'ios' ? 0 : space.md },
   signOut: { marginTop: space.xxl },
   version: { marginTop: space.lg },
 });

@@ -26,7 +26,7 @@ export function ChoicePicker({ label, options, value, onChange, placeholder }: C
             haptics.tap();
             onChange(next === NONE ? null : next);
           }}>
-          <Text modifiers={[tag(NONE)]}>{placeholder}</Text>
+          {placeholder ? <Text modifiers={[tag(NONE)]}>{placeholder}</Text> : null}
           {options.map((o) => (
             <Text key={o.value} modifiers={[tag(o.value)]}>
               {o.label}
