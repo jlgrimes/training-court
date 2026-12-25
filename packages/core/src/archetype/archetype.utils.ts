@@ -44,6 +44,10 @@ const associatedPokemon = [{
   association: 'charmander',
   deck: 'charizard'
 }, {
+  // Typhlosion decks also run the Dreepy line, but Dragapult decks never run Cyndaquil.
+  association: 'cyndaquil',
+  deck: 'typhlosion'
+}, {
   association: 'dreepy',
   deck: 'dragapult'
 }, {
@@ -52,6 +56,10 @@ const associatedPokemon = [{
 }, {
   association: 'ralts',
   deck: 'gardevoir'
+}, {
+  // Dhelmise decks also run Shuppet: Dhelmise names the deck when it's seen.
+  association: 'dhelmise',
+  deck: 'dhelmise'
 }, {
   association: 'shuppet',
   deck: 'banette'
@@ -78,9 +86,6 @@ const associatedPokemon = [{
   association: 'tarountula',
   deck: 'spidops,mewtwo'
 },{
-  association: 'cyndaquil',
-  deck: 'typhlosion'
-},{
   association: 'flareon',
   deck: 'flareon'
 },{
@@ -105,6 +110,19 @@ const associatedPokemon = [{
   association: 'jellicent',
   deck: 'gardevoir,jellicent'
 }]
+
+// Second Pokémon that make a different deck. Any card of the line counts, and the first match wins.
+// Only pairs that most players already save by hand belong here. A partner many of them leave off
+// (Metang with Mega Excadrill, Crushing Hammer with Dragapult) would split one deck in two in their Stats.
+const deckPartners: Record<string, readonly { partner: string; line: readonly string[] }[]> = {
+  dragapult: [
+    { partner: 'blaziken', line: ['torchic', 'combusken', 'blaziken'] },
+    { partner: 'dusknoir', line: ['duskull', 'dusclops', 'dusknoir'] },
+  ],
+  alakazam: [{ partner: 'dusknoir', line: ['duskull', 'dusclops', 'dusknoir'] }],
+  dipplin: [{ partner: 'thwackey', line: ['grookey', 'thwackey'] }],
+  'lopunny-mega': [{ partner: 'cacturne', line: ['cacnea', 'cacturne'] }],
+};
 
 // TODO: Fix false positive case - I think it's when you knock out opp Pokemon or something...
 const isCardsMilled = (log: string[], currentIdx: number, playerName: string) => {
@@ -153,10 +171,8 @@ export const determineArchetype = (log: string[], playerName: string, language: 
   const associatedArchetype = associatedPokemon.find((targetMon) => drawnCardsLines.some((drawnCards) => drawnCards.includes(targetMon.association.toLowerCase())))?.deck;
   if (associatedArchetype) archetype = associatedArchetype;
 
-  const foundMapTypeIdx = archetype ? Object.keys(pngMap).findIndex(key => (key === archetype?.toLowerCase())) : -1;
-  if ((foundMapTypeIdx !== undefined) && (foundMapTypeIdx >= 0)) {
-    return Object.entries(pngMap)[foundMapTypeIdx][1]
-  };
-
-  return getEnglishPokemon(archetype, nameLanguage);
+  const pngName = Object.entries(pngMap).find(([name]) => name === archetype?.toLowerCase())?.[1];
+  const deck = pngName ?? getEnglishPokemon(archetype, nameLanguage);
+  const partner = deck && deckPartners[deck]?.find(({ line }) => line.some(logHas))?.partner;
+  return partner ? `${deck},${partner}` : deck;
 }

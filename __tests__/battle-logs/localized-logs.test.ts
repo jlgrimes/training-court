@@ -21,7 +21,7 @@ describe('Brazilian Portuguese log (feedback #1089)', () => {
 
     expect(parsed.language).toBe('pt-br');
     expect(parsed.winner).toBe('BrPtPlayer');
-    expect(getBattleLogMetadataFromLog(parsed, 'BrPtPlayer')).toMatchObject({ result: 'W', turn_order: '1', opp_archetype: 'dragapult' });
+    expect(getBattleLogMetadataFromLog(parsed, 'BrPtPlayer')).toMatchObject({ result: 'W', turn_order: '1', opp_archetype: 'dragapult,blaziken' });
   });
 
   it('counts multi-prize knockouts ("pegou 2 cartas de Prêmio")', () => {
