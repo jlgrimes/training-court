@@ -10,13 +10,13 @@ import { hairline, opacity, size, space, useTheme } from './theme';
  * Settings-style row for grouped lists: optional leading accessory, a label, a trailing value,
  * and a chevron when it navigates. Put several inside a <Card padded={false}>.
  */
-export function ListRow({ leading, label, detail, value, trailing, onPress, destructive, last }: { leading?: ReactNode; label: string; detail?: string; value?: string; /** A control on the right, like a switch. */ trailing?: ReactNode; onPress?: () => void; destructive?: boolean; last?: boolean }) {
+export function ListRow({ leading, label, detail, value, trailing, onPress, action, destructive, last }: { leading?: ReactNode; label: string; detail?: string; value?: string; /** A control on the right, like a switch. */ trailing?: ReactNode; onPress?: () => void; /** Does something in place instead of navigating: accent label, no chevron. */ action?: boolean; destructive?: boolean; last?: boolean }) {
   const { colors } = useTheme();
   const body = (
     <View style={[styles.row, !last && { borderBottomColor: colors.border, borderBottomWidth: hairline }]}>
       {leading}
       <View style={styles.text}>
-        <Text variant="body" tone={destructive ? 'loss' : 'primary'} numberOfLines={1}>
+        <Text variant="body" tone={destructive ? 'loss' : action ? 'accent' : 'primary'} numberOfLines={1}>
           {label}
         </Text>
         {detail ? (
@@ -31,7 +31,7 @@ export function ListRow({ leading, label, detail, value, trailing, onPress, dest
         </Text>
       ) : null}
       {trailing}
-      {onPress && !destructive ? <Icon name="chevron-right" size={size.icon.xs} color={colors.textTertiary} /> : null}
+      {onPress && !destructive && !action ? <Icon name="chevron-right" size={size.icon.xs} color={colors.textTertiary} /> : null}
     </View>
   );
   if (!onPress) return body;

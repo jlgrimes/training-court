@@ -16,10 +16,11 @@ import {
   tournamentFormats,
   winRateFavorability,
 } from '@training-court/core';
-import { screen, within } from '@testing-library/react-native';
+import { act, screen, within } from '@testing-library/react-native';
 
 import { demoSource } from '@/data/demo-source';
-import { NO_DECK_PARAM, statsDeckLabel, statsFilter } from '@/features/stats/stats-view';
+import { supabaseSource } from '@/data/supabase-source';
+import { filterMenu, NO_DECK_PARAM, statsDeckLabel, statsFilter } from '@/features/stats/stats-view';
 import { setLocaleForTests } from '@/i18n';
 import { archetypeLabel } from '@/ui';
 
@@ -126,31 +127,40 @@ describe('Stats tab', () => {
     await renderApp('/stats');
     const dragapult = await deckRow('dragapult');
     // Logs W L W + tournament W L W, L L (the ID round is skipped).
-    expect(dragapult.props.accessibilityLabel).toBe(archetypeLabel('dragapult') + ', record 4-4, 50.00%, Even, 1st 60.00% · 2nd 33.33%');
-    expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 1-0, 100\.00%, Highly favorable/);
+    expect(dragapult.props.accessibilityLabel).toBe(archetypeLabel('dragapult') + ', record 4-4, 50%, Even, 1st 60% · 2nd 33%');
+    expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 1-0, 100%, Highly favorable/);
     expect(screen.queryByLabelText(new RegExp('^' + archetypeLabel('gholdengo') + ', record'))).toBeNull();
     // Summary card: 5-4 overall.
     expect(screen.getByText('5-4')).toBeTruthy();
-    expect(screen.getByText('55.56%')).toBeTruthy();
+    expect(screen.getByText('56%')).toBeTruthy();
     const rows = screen.getAllByLabelText(/, record /).map((r) => r.props.accessibilityLabel as string);
     expect(rows[0].startsWith(archetypeLabel('dragapult'))).toBe(true);
-    // Website favorability guide.
-    expect(screen.getByText('Highly favorable: 70% or higher')).toBeTruthy();
   });
 
-  test('source and format filters (website toggle group + format select)', async () => {
+  test('source and format filters live in the header menu, and the overview says what is on', async () => {
     seed();
     await renderApp('/stats');
     await deckRow('dragapult');
-    await pressLabel('Logs');
-    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 2-3, 40\.00%, Unfavorable/);
+    const rows = await supabaseSource.getMatchups(USER.id);
+    const menu = () => filterMenu(rows, statsFilter.get());
+    const choose = (label: string) => act(async () => menu().flat().find((c) => c.label === label)!.onPress());
+    const on = () => menu().flat().filter((c) => c.selected).map((c) => c.label);
+    expect(menu().map((section) => section.map((c) => c.label))).toEqual([['All', 'Logs', 'Tournaments'], ['All formats', tournamentFormats[0], 'SVI-MEG']]);
+    expect(on()).toEqual(['All', 'All formats']);
+
+    await choose('Tournaments');
+    expect(on()).toEqual(['Tournaments', 'All formats']);
+    expect(screen.getByText('Tournaments')).toBeTruthy();
+    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 2-3, 40%, Unfavorable/);
     expect(screen.queryByLabelText(new RegExp('^' + archetypeLabel('gardevoir') + ', record'))).toBeNull();
-    await pressLabel('Logs');
-    await pressLabel('Select format -> SVI-MEG');
-    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 2-1, 66\.67%, Favorable/);
-    await pressLabel('Tournaments');
-    await pressLabel('Logs');
+    await choose('SVI-MEG');
     expect(await screen.findByText('No matchup data for this filter.')).toBeTruthy();
+    await choose('Logs');
+    expect(screen.getByText('Logs · SVI-MEG')).toBeTruthy();
+    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 2-1, 67%, Favorable/);
+    await choose('All');
+    await choose('All formats');
+    expect((await deckRow('dragapult')).props.accessibilityLabel).toMatch(/record 4-4/);
   });
 
   test('sort by win rate', async () => {
@@ -160,6 +170,10 @@ describe('Stats tab', () => {
     await pressLabel('segment Win rate');
     const rows = screen.getAllByLabelText(/, record /).map((r) => r.props.accessibilityLabel as string);
     expect(rows[0].startsWith(archetypeLabel('gardevoir'))).toBe(true);
+    // Sorted by Recent, rows say when instead of the 1st/2nd split.
+    expect(within(await deckRow('dragapult')).getByText(/1st 60%/)).toBeTruthy();
+    await pressLabel('segment Recent');
+    expect(within(await deckRow('dragapult')).queryByText(/1st 60%/)).toBeNull();
   });
 
   test('tap a deck: its matchups against each opponent deck (website DeckMatchupsDetail)', async () => {
@@ -168,8 +182,8 @@ describe('Stats tab', () => {
     await press(await deckRow('dragapult'));
     await waitForRoute('/stats/[deck]');
     expect(nav.top.params.deck).toBe('dragapult');
-    expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 3-2, 60\.00%, Favorable/);
-    expect((await deckRow('raging-bolt')).props.accessibilityLabel).toMatch(/record 0-2, 0\.00%, Highly unfavorable/);
+    expect((await deckRow('gardevoir')).props.accessibilityLabel).toMatch(/record 3-2, 60%, Favorable/);
+    expect((await deckRow('raging-bolt')).props.accessibilityLabel).toMatch(/record 0-2, 0%, Highly unfavorable/);
     expect((await deckRow('charizard,pidgeot')).props.accessibilityLabel).toMatch(/record 1-0/);
     expect(screen.getByText('Opponent decks')).toBeTruthy();
   });
@@ -184,7 +198,7 @@ describe('Stats tab', () => {
     ]);
     await renderApp('/stats');
     const row = await deckRow('');
-    expect(row.props.accessibilityLabel).toBe('No deck set, record 4-2, 66.67%, Favorable, 1st 100.00% · 2nd 33.33%');
+    expect(row.props.accessibilityLabel).toBe('No deck set, record 4-2, 67%, Favorable, 1st 100% · 2nd 33%');
     expect(within(row).getByText('No deck set')).toBeTruthy();
     expect(screen.queryByText(archetypeLabel(''))).toBeNull(); // no longer "Unknown deck"
     expect(screen.queryByText('No stats yet')).toBeNull();
@@ -236,6 +250,6 @@ describe('Stats tab', () => {
     await renderApp('/stats');
     const row = await deckRow('dragapult');
     expect(within(row).getByText('4-4')).toBeTruthy();
-    expect(within(row).getByText('50.00%')).toBeTruthy();
+    expect(within(row).getByText('50%')).toBeTruthy();
   });
 });

@@ -18,6 +18,7 @@ import TournamentScreen from '@/app/(tabs)/tournaments/[id]';
 import DeckPickerScreen from '@/app/deck-picker';
 import ImportLogScreen from '@/app/import-log';
 import LogDecksScreen from '@/app/log-decks';
+import AvatarPickerScreen from '@/app/avatar-picker';
 import NameEditScreen from '@/app/name-edit';
 import NotesEditScreen from '@/app/notes-edit';
 import RoundEditScreen from '@/app/round-edit';
@@ -38,6 +39,7 @@ export const routes: Record<string, ComponentType> = {
   '/profile': ProfileScreen,
   '/stats': StatsScreen,
   '/stats/[deck]': DeckStatsScreen,
+  '/avatar-picker': AvatarPickerScreen,
   '/name-edit': NameEditScreen,
   '/notes-edit': NotesEditScreen,
   '/import-log': ImportLogScreen,

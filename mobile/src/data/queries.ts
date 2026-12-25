@@ -8,7 +8,7 @@ import { track } from '@/lib/analytics';
 import { readFlag, type FlagKey } from '@/lib/flags';
 
 import { usesPagedLogs } from './paging';
-import type { DataSource, Game, ImportLogInput, LogListItem, LogPage, SaveRoundInput, SaveTournamentInput } from './types';
+import type { DataSource, Game, ImportLogInput, LogListItem, LogPage, SaveRoundInput, SaveTournamentInput, UserData } from './types';
 
 /** Decided once at startup: hooks below pick their implementation per platform, never per render. */
 const PAGED_LOGS = usesPagedLogs();
@@ -88,6 +88,19 @@ export function useLog(id: string) {
 export function useUserData() {
   const { userId, source, scope } = useScope();
   return useQuery({ queryKey: [...scope, 'user-data'], queryFn: () => source.getUserData(userId!), enabled: !!userId });
+}
+
+export function useSaveAvatar() {
+  const { userId, source, scope } = useScope();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (avatar: string) => source.saveAvatar(userId!, avatar),
+    onSuccess: (_r, avatar) => {
+      track(scope, 'avatar_changed');
+      client.setQueryData<UserData | null>([...scope, 'user-data'], (old) => ({ live_screen_name: null, ...old, id: userId!, avatar }));
+      void client.invalidateQueries({ queryKey: [...scope, 'user-data'] });
+    },
+  });
 }
 
 /** The player's own name, private to them. */

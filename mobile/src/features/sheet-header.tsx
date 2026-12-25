@@ -1,8 +1,17 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { hairline, haptics, hitSlop, size, space, Text, useTheme } from '@/ui';
 import { t } from '@/i18n';
+
+/**
+ * Side insets for a sheet that stays below full height. Upright, only the folded iPhone Duo has one,
+ * for the camera and clock above the sheet: insetting for them would leave an empty strip down the right.
+ */
+export function useSheetEdges(): ('left' | 'right')[] {
+  const { width, height } = useWindowDimensions();
+  return width > height ? ['left', 'right'] : [];
+}
 
 /** Title bar for formSheet screens (native sheets don't get a stack header). */
 export function SheetHeader({ title, onCancel, cancelLabel = t('common.cancel', 'Cancel'), actionLabel, onAction, actionDisabled, edges = ['left', 'right'] }: { title: string; onCancel: () => void; cancelLabel?: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean; /** Horizontal safe-area edges to inset. */ edges?: ('left' | 'right')[] }) {

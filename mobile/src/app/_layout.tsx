@@ -13,7 +13,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { useMobileAnalytics } from '@/lib/use-mobile-analytics';
 import { shouldSaveQuery, useRefreshPokedexOnLaunch } from '@/features/deck-picker/pokedex';
-import { UpdatePrompt } from '@/features/update-prompt';
+import { UpdateChecker } from '@/features/app-update';
 import { usesPagedLogs } from '@/data/paging';
 import { logPagesQuery } from '@/data/queries';
 import { fontAssets, radius, useTheme } from '@/ui';
@@ -103,13 +103,14 @@ function RootNavigator() {
           <Stack.Screen name="round-edit" options={sheet([0.7])} />
           <Stack.Screen name="notes-edit" options={sheet([1])} />
           <Stack.Screen name="name-edit" options={sheet([0.6, 1])} />
+          <Stack.Screen name="avatar-picker" options={sheet([0.7])} />
           <Stack.Screen name="wrapped" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
         </Stack.Protected>
         <Stack.Protected guard={!userId}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
-      <UpdatePrompt />
+      <UpdateChecker />
       <StatusBar style="auto" />
     </ThemeProvider>
   );

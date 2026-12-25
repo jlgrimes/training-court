@@ -1,4 +1,4 @@
-import { bunnyUserId } from "../premium/premium.utils";
+export { getMainSelectableAvatars } from "@/packages/core/src/avatars";
 
 export const getAvatarSrc = (fileName: string) => {
   const src = fileName.replace(/\\/g, '/');
@@ -6,13 +6,3 @@ export const getAvatarSrc = (fileName: string) => {
     ? src
     : `/assets/trainers/${src}`;
 };
-
-export const getMainSelectableAvatars = (images: string[], userId: string) => {
-  let exclusiveAvatars = ['ace trainer', 'cynthia', 'bunny', 'pokemon-center-lady', 'N.png', 'ghetsis', 'riley'];
-
-  if (userId === bunnyUserId) {
-    exclusiveAvatars = exclusiveAvatars.filter((avatar) => avatar !== 'bunny');
-  }
-
-  return images.filter((img) => !exclusiveAvatars.some((avatar) => img.includes(avatar)));
-}
