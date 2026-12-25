@@ -116,6 +116,8 @@ export interface DataSource {
   listLogsPage(userId: string, before: string | null): Promise<LogPage>;
   getLog(id: string): Promise<LogRow | null>;
   getUserData(userId: string): Promise<UserData | null>;
+  /** `avatar` is a file name from TRAINER_AVATARS. */
+  saveAvatar(userId: string, avatar: string): Promise<void>;
   /** The player's own name. Private: only they can read it ("user data" is readable by everyone). */
   getName(userId: string): Promise<string | null>;
   /** An empty name removes it. */

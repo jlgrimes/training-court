@@ -5,7 +5,7 @@ import { track, type Scope } from './analytics';
 import { takeUpdateRestart } from './update-restart';
 
 /** Routes that slide over the current screen (app/_layout.tsx). Closing one is not a new view of what's under it. */
-export const SHEETS = ['/import-log', '/deck-picker', '/log-decks', '/tournament-edit', '/round-edit', '/notes-edit', '/name-edit', '/wrapped'];
+export const SHEETS = ['/import-log', '/deck-picker', '/log-decks', '/tournament-edit', '/round-edit', '/notes-edit', '/name-edit', '/avatar-picker', '/wrapped'];
 
 /** The Logs and Tournaments lists and the editors send nothing: they were 44% of all app events and saves already tell us. */
 function screenEvent(path: string) {

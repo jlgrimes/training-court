@@ -1,27 +1,22 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Alert, Platform, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-provider';
 import { useFlag, useName, useUserData } from '@/data/queries';
+import { UpdateNowRow } from '@/features/app-update';
 import { REPLAY_DEFAULTS, setReplaySettings, useReplaySettings, type ReplaySettings } from '@/features/replay/replay-settings';
 import { Screen } from '@/features/screen';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
+import { avatarUrl } from '@/lib/avatar';
 import { env } from '@/lib/env';
 import { versionLabel } from '@/lib/version-label';
-import { Card, ChoicePicker, haptics, ListRow, PixelSprite, SectionHeader, size, space, Text, useTheme } from '@/ui';
+import { Card, ChoicePicker, haptics, Icon, ListRow, opacity, PixelSprite, SectionHeader, size, space, Text, useTheme } from '@/ui';
 
 const web = (path: string) => env.webUrl.replace(/\/$/, '') + path;
 const open = (url: string) => void WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
-
-/** Same path rule as the website's getAvatarSrc (public/assets/trainers/<file>). */
-export function avatarUrl(file: string) {
-  const src = file.replace(/\\/g, '/');
-  if (/^https?:\/\//i.test(src)) return src;
-  return web(src.startsWith('/') ? src : '/assets/trainers/' + src);
-}
 
 export default function ProfileScreen() {
   const { email, isDemo, signOut, source, userId } = useAuth();
@@ -69,17 +64,29 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <View style={styles.hero}>
-        {avatar ? (
-          <View style={[styles.avatar, { backgroundColor: colors.surfaceMuted }]} accessibilityLabel={t('mobile.profile.avatar', 'Your trainer avatar')}>
-            <PixelSprite uri={avatarUrl(avatar)} size={size.avatar.lg} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('preferences.avatar.select', 'Select an avatar')}
+          onPress={() => {
+            haptics.tap();
+            router.push('/avatar-picker');
+          }}
+          style={({ pressed }) => [styles.avatarButton, { opacity: pressed ? opacity.pressed : 1 }]}>
+          {avatar ? (
+            <View style={[styles.avatar, { backgroundColor: colors.surfaceMuted }]}>
+              <PixelSprite uri={avatarUrl(avatar)} size={size.avatar.lg} />
+            </View>
+          ) : (
+            <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+              <Text variant="title1" tone="onAccent" weight="black">
+                {initial}
+              </Text>
+            </View>
+          )}
+          <View style={[styles.edit, { backgroundColor: colors.surfaceMuted, borderColor: colors.background }]}>
+            <Icon name="pencil" size={size.icon.xs} color={colors.text} />
           </View>
-        ) : (
-          <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-            <Text variant="title1" tone="onAccent" weight="black">
-              {initial}
-            </Text>
-          </View>
-        )}
+        </Pressable>
         <Text variant="title2" align="center">
           {name || t('mobile.profile.trainer', 'Trainer')}
         </Text>
@@ -126,6 +133,7 @@ export default function ProfileScreen() {
 
       <SectionHeader title={t('sidebar.about', 'About')} />
       <Card padded={false}>
+        <UpdateNowRow />
         <ListRow label={t('mobile.profile.privacy', 'Privacy Policy')} onPress={() => open(web('/privacy'))} />
         <ListRow label={t('mobile.profile.support', 'Support')} onPress={() => open(web('/support'))} last />
       </Card>
@@ -144,7 +152,9 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.xs, paddingTop: space.lg },
-  avatar: { width: size.avatar.lg, height: size.avatar.lg, borderRadius: size.avatar.lg / 2, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm, overflow: 'hidden' },
+  avatarButton: { marginBottom: space.sm },
+  avatar: { width: size.avatar.lg, height: size.avatar.lg, borderRadius: size.avatar.lg / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  edit: { position: 'absolute', right: -space.xs, bottom: -space.xs, width: size.badge.sm, height: size.badge.sm, borderRadius: size.badge.sm / 2, borderWidth: size.borderSelected, alignItems: 'center', justifyContent: 'center' },
   // The switch is taller than a line of text; keep its row as tall as the others.
   switch: { marginVertical: -space.xs },
   picker: { paddingHorizontal: space.lg, paddingVertical: Platform.OS === 'ios' ? 0 : space.md },

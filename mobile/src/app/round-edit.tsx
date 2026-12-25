@@ -1,14 +1,14 @@
 import { convertGameResultsToRoundResult, isGameLocked, MATCH_END_REASONS, matchEndResult, nextRoundNumber } from '@training-court/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { useSaveRound, useTournament } from '@/data/queries';
 import { RoundConflictError, type Game } from '@/data/types';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { Screen } from '@/features/screen';
-import { SheetHeader } from '@/features/sheet-header';
+import { SheetHeader, useSheetEdges } from '@/features/sheet-header';
 import { matchEndLabel } from '@/features/tournaments/labels';
 import { t } from '@/i18n';
 import { archetypeLabel, Card, DeckSprites, haptics, Icon, NativeSegmented, opacity, PressableCard, radius, ResultBadge, resultTint, size, space, Text, useTheme } from '@/ui';
@@ -52,10 +52,7 @@ function Toggle({ options, value, onChange, disabled, itemWidth }: { options: To
 
 export default function RoundEditScreen() {
   const { colors } = useTheme();
-  const { width, height } = useWindowDimensions();
-  // Upright, only the folded iPhone Duo has a side inset, for the camera and clock above this sheet.
-  // Insetting for them would leave an empty strip down the right.
-  const edges: ('left' | 'right')[] = width > height ? ['left', 'right'] : [];
+  const edges = useSheetEdges();
   const params = useLocalSearchParams<{ game?: string; tournamentId: string; roundId?: string; roundNum?: string }>();
   const game: Game = 'ptcg';
   const q = useTournament(params.tournamentId, game);

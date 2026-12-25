@@ -91,6 +91,11 @@ export const supabaseSource: DataSource = {
     return check(await supabase.from('user data').select('id,live_screen_name,avatar').eq('id', userId).maybeSingle()) as UserData | null;
   },
 
+  async saveAvatar(userId, avatar) {
+    // Same upsert as the website's AvatarDropdownMenu.
+    check(await supabase.from('user data').upsert({ id: userId, avatar }));
+  },
+
   async getName(userId) {
     const row = check(await supabase.from('player_names').select('name').eq('id', userId).maybeSingle()) as { name: string } | null;
     return row?.name ?? null;

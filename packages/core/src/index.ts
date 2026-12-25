@@ -5,6 +5,7 @@ export * from './analytics/posthog';
 export * from './i18n/battle-log';
 export * from './i18n/pokemon';
 export * from './i18n/pokemon-names';
+export * from './avatars';
 export * from './ptcgl-username';
 export * from './archetype/archetype.utils';
 export * from './archetype/mega-names';
