@@ -163,7 +163,12 @@ test('the season is December and January', () => {
 test('getYear reads past the 1000-row page limit', async () => {
   fake.signInAs(USER);
   fake.seed('logs', Array.from({ length: 2300 }, (_, i) => ({ id: 'l-' + String(i).padStart(5, '0'), user: USER.id, archetype: 'dragapult', opp_archetype: 'gardevoir', result: 'W', turn_order: '1', created_at: '2026-04-01T10:00:00.000Z' })));
-  expect((await supabaseSource.getYear(USER.id, 2026)).logs).toHaveLength(2300);
+  const { logs } = await supabaseSource.getYear(USER.id, 2026);
+  expect(logs).toHaveLength(2300);
+  expect(logs[0]).toEqual({
+    created_at: '2026-04-01T10:00:00.000Z', archetype: 'dragapult', opp_archetype: 'gardevoir',
+    result: 'W', turn_order: '1', format: null,
+  });
 });
 
 jest.mock('@/lib/analytics', () => ({ ...jest.requireActual('@/lib/analytics'), track: jest.fn() }));

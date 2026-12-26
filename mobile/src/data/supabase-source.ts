@@ -7,6 +7,7 @@ import {
   ROUND_COPY_COLUMNS,
   TOURNAMENT_COLUMNS,
   toUtcNoon,
+  type WrappedLog,
 } from '@training-court/core';
 
 import { env } from '@/lib/env';
@@ -227,7 +228,7 @@ export const supabaseSource: DataSource = {
     const from = new Date(year, 0, 1).toISOString();
     const to = new Date(year + 1, 0, 1).toISOString();
     const [logs, events, rounds] = await Promise.all([
-      allRows<LogListItem>((a, b) => supabase.from('logs').select(LOG_LIST_COLUMNS).eq('user', userId).gte('created_at', from).lt('created_at', to).order('id').range(a, b)),
+      allRows<WrappedLog>((a, b) => supabase.from('logs').select('created_at,archetype,opp_archetype,result,turn_order,format').eq('user', userId).gte('created_at', from).lt('created_at', to).order('id').range(a, b)),
       allRows<Omit<Tournament, 'deck'>>((a, b) => supabase.from('tournaments').select(TOURNAMENT_COLUMNS).eq('user', userId).gte('date_from', `${year}-01-01`).lt('date_from', `${year + 1}-01-01`).order('id').range(a, b)),
       allRows<Round>((a, b) => supabase.from('tournament rounds').select(ROUND_COLUMNS).eq('user', userId).order('id').range(a, b)),
     ]);
