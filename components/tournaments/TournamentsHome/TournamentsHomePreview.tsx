@@ -3,7 +3,8 @@
 import TournamentPreview from "../Preview/TournamentPreview";
 import { Card, CardDescription, CardHeader } from "@/components/ui/card";
 import { SeeMoreButton } from "@/components/SeeMoreButton";
-import { getTournamentRoundsFromUserRounds } from "../utils/tournaments.utils";
+import { useMemo } from "react";
+import { groupPreviewRounds } from "../Preview/groupPreviewRounds";
 import { PTCG_TOURNAMENT_CONFIG } from "../utils/tournament-game-config";
 import { Header } from "@/components/ui/header";
 import TournamentCreateDialog from "../TournamentCreate";
@@ -22,6 +23,7 @@ export function TournamentsHomePreview() {
   const { data: tournaments, isLoading: tournamentsLoading, error: tournamentsError, mutate: retryTournaments } = useTournaments(user?.id, 5);
   const tournamentIds = (tournaments ?? []).map((tournament) => tournament.id);
   const { data: rounds, error: roundsError, mutate: retryRounds } = useTournamentRounds(user?.id, tournamentIds);
+  const roundsByTournament = useMemo(() => groupPreviewRounds(rounds), [rounds]);
 
   if (!user || tournamentsLoading) return null;
 
@@ -73,7 +75,7 @@ export function TournamentsHomePreview() {
                 isOwner
                 tournament={tournament}
                 key={tournament.id}
-                rounds={getTournamentRoundsFromUserRounds(rounds ?? [], tournament)}
+                rounds={roundsByTournament.get(tournament.id) ?? []}
                 basePath={PTCG_TOURNAMENT_CONFIG.basePath}
               />
             ))}
