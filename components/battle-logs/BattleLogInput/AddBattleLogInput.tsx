@@ -27,7 +27,8 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@
 import { defaultLogFormat, LogFormats, logFormats } from '@/components/tournaments/Format/tournament-format.types';
 import Cookies from 'js-cookie';
 import { ClipboardPaste, X } from 'lucide-react';
-import type { BattleLog } from '@/lib/server/home-data';
+import type { BattleLogListRecord } from '@/app/recoil/atoms/battle-logs';
+import { BATTLE_LOG_LIST_COLUMNS } from '../utils/battle-log.server.utils';
 import { DecklistSelect } from '@/components/ptcg/deckbuilder/DecklistSelect';
 import { T, useGT } from 'gt-react';
 import { getStoredBattleLogDecklistId, storeBattleLogDecklistId } from './BattleLogDecklistStorage';
@@ -35,7 +36,7 @@ import { getStoredBattleLogDecklistId, storeBattleLogDecklistId } from './Battle
 interface AddBattleLogInputProps {
   userData: Database['public']['Tables']['user data']['Row'] | null;
   /** Callback when a log is successfully added */
-  onLogAdded?: (log: BattleLog) => void;
+  onLogAdded?: (log: BattleLogListRecord) => void;
 }
 
 export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
@@ -138,7 +139,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
     const { turn_order, result } = getBattleLogMetadataFromLog(parsedLog, selectedPlayer);
     if (!result || !turn_order) return;
     setIsSaving(true);
-    let saved: BattleLog;
+    let saved: BattleLogListRecord;
     try {
       const { data, error } = await supabase.from('logs').insert({
         user: props.userData.id,
@@ -149,7 +150,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
         turn_order,
         result,
         format,
-      }).select().single();
+      }).select(BATTLE_LOG_LIST_COLUMNS).single();
       if (error || !data) throw error ?? new Error('Import failed');
       saved = data;
     } catch (error) {
