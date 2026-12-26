@@ -93,20 +93,25 @@ describe('create and edit tournaments', () => {
     expect(await screen.findByText('Top 8')).toBeTruthy();
   });
 
-  test('edit the tournament deck: writes only deck, list and detail show the new deck', async () => {
+  test.each([
+    { picks: ['charizard', 'pidgeot'], deck: 'charizard,pidgeot' },
+    { picks: [], deck: null },
+  ])('edit the tournament deck to $deck in the same write as details', async ({ picks, deck }) => {
     fake.seed('tournaments', [T1]);
     await renderApp('/tournaments');
     await pressLabel(/^Edit: Las Vegas Regionals/);
     await waitForRoute('/tournament-edit');
     await pressText(archetypeLabel('dragapult'));
     await pressLabel(/^Remove /);
-    await pickDeck('charizard', 'pidgeot');
+    await pickDeck(...picks);
     await waitForRoute('/tournament-edit');
     await pressText('Save');
     await waitForRoute('/tournaments');
-    expect(writesTo('tournaments', 'update')[1]).toEqual({ table: 'tournaments', op: 'update', values: { deck: 'charizard,pidgeot' }, filters: [['id', 't-1']] });
-    expect(fake.rows('tournaments')[0].deck).toBe('charizard,pidgeot');
-    expect(await screen.findByLabelText(new RegExp('^Las Vegas Regionals, ' + archetypeLabel('charizard,pidgeot')))).toBeTruthy();
+    expect(writesTo('tournaments', 'update')).toEqual([
+      { table: 'tournaments', op: 'update', values: { name: T1.name, date_from: T1.date_from, date_to: T1.date_to, category: T1.category, placement: T1.placement, format: T1.format, deck }, filters: [['id', T1.id]] },
+    ]);
+    expect(fake.rows('tournaments')[0].deck).toBe(deck);
+    if (deck) expect(await screen.findByLabelText(new RegExp('^Las Vegas Regionals, ' + archetypeLabel(deck)))).toBeTruthy();
   });
 });
 

@@ -173,13 +173,13 @@ export const supabaseSource: DataSource = {
       placement: input.placement,
       format: input.format,
     };
-    let id = input.id;
-    if (id) {
-      check(await supabase.from(t.tournaments).update(details).eq('id', id));
-    } else {
-      const rows = check(await supabase.from(t.tournaments).insert({ ...details, user: userId }).select('id')) as { id: string }[];
-      id = rows[0].id;
+    if (input.id) {
+      const changes = input.deck === undefined ? details : { ...details, deck: input.deck };
+      check(await supabase.from(t.tournaments).update(changes).eq('id', input.id));
+      return { id: input.id };
     }
+    const rows = check(await supabase.from(t.tournaments).insert({ ...details, user: userId }).select('id')) as { id: string }[];
+    const id = rows[0].id;
     if (input.deck !== undefined) {
       // Same write as AddTournamentArchetype (no select: deck columns aren't client-readable).
       check(await supabase.from(t.tournaments).update({ deck: input.deck }).eq('id', id));
