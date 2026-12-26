@@ -76,6 +76,13 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
     }
   }, [props.existingRound?.turn_orders, props.existingRound?.result]);
 
+  // The deck stays editable on an ID, no show or bye: picking an opponent means the round was
+  // played after all, so that outcome is dropped and the games can be filled in (feedback 943).
+  const handleDeckChange = (nextDeck: string) => {
+    setDeck(nextDeck);
+    if (nextDeck) setImmediateMatchEnd(null);
+  };
+
   const handleRoundEdit = async () => {
     if (saving.current) return;
     saving.current = true;
@@ -177,14 +184,15 @@ export default function TournamentRoundEdit(props: TournamentRoundEditProps) {
         <div className="flex flex-col w-full gap-4">
           <div className="flex flex-col w-full gap-2">
             <Label>Opponent's deck</Label>
-            <AddArchetype archetype={deck} setArchetype={setDeck} isDisabled={immediateMatchEnd !== null} />
+            <AddArchetype archetype={deck} setArchetype={handleDeckChange} />
           </div>
           <div className="flex flex-col w-full gap-2">
             <RoundResultInput result={result} setResult={setResult} isMatchImmediatelyEnded={!!immediateMatchEnd} turnOrder={turnOrders} setTurnOrder={setTurnOrders} />
           </div>
           <div className="flex flex-col w-full gap-2">
             <Label>Other outcome</Label>
-            <ToggleGroup className="justify-start" type='single' variant='outline' value={immediateMatchEnd ?? undefined} onValueChange={(value) => {
+            {/* '' rather than undefined: undefined makes Radix keep showing the outcome that was just cleared. */}
+            <ToggleGroup className="justify-start" type='single' variant='outline' value={immediateMatchEnd ?? ''} onValueChange={(value) => {
                 if (value === '') return setImmediateMatchEnd(null);
                 setImmediateMatchEnd(value as MatchEndReason);
               }}>
