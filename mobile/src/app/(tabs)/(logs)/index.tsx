@@ -1,7 +1,7 @@
 import { localDay } from '@training-court/core';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDeleteLog, useFlag, useLogList, usePrefetch } from '@/data/queries';
@@ -31,13 +31,6 @@ export default function LogsScreen() {
   const wrapped = useFlag('tc-wrapped', hasWrapped((logs.data ?? []).map((l) => localDay(l.created_at)))).on;
 
   useEffect(() => importRequests.subscribe(() => void quick.fromClipboard()), [quick]);
-  // Warm the newest games' details so opening one shows content on the first frame. Not on
-  // Android, where it competed with the first list render (rows still prefetch on press-in).
-  useEffect(() => {
-    if (Platform.OS === 'android') return;
-    for (const l of (logs.data ?? []).slice(0, 15)) void prefetch.log(l.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [logs.data]);
 
   const current = selectedId && logs.data?.some((l) => l.id === selectedId) ? selectedId : (logs.data?.[0]?.id ?? null);
   const edges: ('left' | 'right')[] | undefined = split ? ['left'] : undefined;

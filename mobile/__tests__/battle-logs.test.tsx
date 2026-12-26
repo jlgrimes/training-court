@@ -187,6 +187,7 @@ describe('battle log list, detail, edit, delete', () => {
 
   test('list shows only my games, newest first, with result and opponent', async () => {
     seedLogs();
+    const reads = jest.spyOn(fake, 'from');
     await renderApp('/');
     const rows = await screen.findAllByLabelText(ROW);
     expect(rows.map((r) => r.props.accessibilityLabel)).toEqual([
@@ -195,7 +196,9 @@ describe('battle log list, detail, edit, delete', () => {
     ]);
     expect(screen.getByText(/2 games/)).toBeTruthy();
     expect(screen.getByText(/Went first/)).toBeTruthy();
-    // The list never downloads the raw log bodies (same as the website list).
+    const logReads = reads.mock.calls.filter(([table]) => table === 'logs');
+    reads.mockRestore();
+    expect(logReads).toHaveLength(1);
     expect(screen.queryByTestId('log-detail-body')).toBeNull();
   });
 
