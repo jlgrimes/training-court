@@ -11,7 +11,10 @@ import type { Database } from '@/database.types';
 const mockInsert = jest.fn();
 const mockUpdate = jest.fn();
 const mockFrom = jest.fn((table: string) => table === 'logs'
-  ? { insert: (payload: unknown) => ({ select: () => ({ single: () => mockInsert(payload) }) }) }
+  ? { insert: (payload: unknown) => ({ select: (columns: string) => {
+      const fields = columns.split(',');
+      return { single: () => mockInsert(payload, fields) };
+    } }) }
   : { update: (payload: unknown) => ({ eq: (key: string, id: string) => ({ select: () => ({ single: () => mockUpdate(payload, key, id) }) }) }) });
 const mockToast = jest.fn();
 
@@ -73,10 +76,10 @@ describe.each(concessionLogs)('concession imports: $language', ({ log, winner, l
   beforeEach(() => {
     jest.clearAllMocks();
     window.localStorage.clear();
-    mockInsert.mockImplementation((payload) => Promise.resolve({
-      data: { id: 'saved-log', created_at: '2026-01-01T00:00:00.000Z', ...payload },
-      error: null,
-    }));
+    mockInsert.mockImplementation((payload, fields: string[]) => {
+      const row = { id: 'saved-log', created_at: '2026-01-01T00:00:00.000Z', ...payload };
+      return Promise.resolve({ data: Object.fromEntries(fields.map(field => [field, row[field]])), error: null });
+    });
     mockUpdate.mockResolvedValue({ data: { id: 'user-1' }, error: null });
   });
 
@@ -104,10 +107,14 @@ describe.each(concessionLogs)('concession imports: $language', ({ log, winner, l
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
 
     await waitFor(() => expect(onLogAdded).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'saved-log', result, log })
+      expect.objectContaining({ id: 'saved-log', result })
     ));
+    expect(onLogAdded.mock.calls[0][0]).not.toHaveProperty('log');
+    expect(mockInsert.mock.calls[0][1].sort()).toEqual([
+      'archetype', 'created_at', 'decklist_id', 'format', 'id', 'notes', 'opp_archetype', 'result', 'turn_order', 'user',
+    ]);
     expect(mockInsert).toHaveBeenCalledTimes(1);
-    expect(mockInsert).toHaveBeenCalledWith(expect.objectContaining({
+    expect(mockInsert.mock.calls[0][0]).toEqual(expect.objectContaining({
       user: 'user-1',
       result,
       log,
