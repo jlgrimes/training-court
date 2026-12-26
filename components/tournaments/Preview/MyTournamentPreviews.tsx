@@ -6,7 +6,7 @@ import { Card, CardDescription, CardHeader } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TournamentCategory, TournamentCategoryTab, allTournamentCategoryTabs, displayTournamentCategoryTab } from "../Category/tournament-category.types";
 import { TournamentCategoryIcon } from "../Category/TournamentCategoryIcon";
-import { getTournamentRoundsFromUserRounds } from "../utils/tournaments.utils";
+import { groupPreviewRounds } from "./groupPreviewRounds";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMemo, useState } from "react";
 import { useTournamentFacets, useTournaments } from "@/hooks/tournaments/useTournaments";
@@ -38,9 +38,13 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
   });
   const { data: facets, mutate: retryFacets } = useTournamentFacets(props.user?.id);
   const hasMore = (tournamentPage?.length ?? 0) > visibleLimit;
-  const filteredTournaments = tournamentPage?.slice(0, visibleLimit);
+  const filteredTournaments = useMemo(
+    () => tournamentPage?.slice(0, visibleLimit),
+    [tournamentPage, visibleLimit]
+  );
   const tournamentIds = (filteredTournaments ?? []).map((tournament) => tournament.id);
   const { data: rounds, error: roundsError, mutate: retryRounds } = useTournamentRounds(props.user?.id, tournamentIds);
+  const roundsByTournament = useMemo(() => groupPreviewRounds(rounds), [rounds]);
   const basePath = props.basePath ?? '/tournaments';
 
   const [isInteractionBlocked, ] = useState(false);
@@ -147,7 +151,7 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
                   isOwner
                   key={tournament.id}
                   tournament={tournament}
-                  rounds={getTournamentRoundsFromUserRounds(rounds, tournament)}
+                  rounds={roundsByTournament.get(tournament.id) ?? []}
                   basePath={basePath}
                   hatType={tournament.hat_type}
                 />
@@ -163,7 +167,7 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
                   isOwner
                   key={tournament.id}
                   tournament={tournament}
-                  rounds={getTournamentRoundsFromUserRounds(rounds, tournament)}
+                  rounds={roundsByTournament.get(tournament.id) ?? []}
                   shouldHideCategoryBadge
                   basePath={basePath}
                   hatType={tournament.hat_type}
