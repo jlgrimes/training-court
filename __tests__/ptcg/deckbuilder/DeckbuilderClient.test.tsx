@@ -140,7 +140,10 @@ function createQueryBuilder(table: string) {
   return query;
 }
 
+const linkedCounts = jest.fn();
+
 function executeQuery(query: any, single: boolean) {
+  if (query.countMode && query.filters.decklist_id) linkedCounts(query.table);
   if (query.table === 'decklists') {
     if (query.operation === 'select' && query.countMode) {
       return { count: dbState.decklists.length, data: null, error: null };
@@ -700,6 +703,7 @@ describe('DeckbuilderClient', () => {
 
     await waitFor(() => expect(dbState.lastUpdate).not.toBeNull());
     expect(dbState.lastUpdate.content_hash).toEqual(expect.any(String));
+    expect(linkedCounts).toHaveBeenCalledTimes(2);
   });
 
   it('warns before deleting a decklist that is associated with tournaments or logs', async () => {

@@ -994,17 +994,13 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       : null;
     const didDeckContentChange = Boolean(existingById && existingContentHash !== nextContentHash);
 
-    const linkedUsage = existingById && didDeckContentChange
-      ? await getLinkedUsageCounts(existingById.id)
-      : null;
-    const tournamentCount = linkedUsage?.tournamentCount ?? 0;
-    const logCount = linkedUsage?.logCount ?? 0;
-    const hasLinkedStats = tournamentCount + logCount > 0;
-
-    if (existingById && didDeckContentChange && hasLinkedStats && !options?.acceptLinkedWarning) {
-      setIsSavingDeck(false);
-      setPendingLinkedSave({ tournamentCount, logCount });
-      return;
+    if (existingById && didDeckContentChange && !options?.acceptLinkedWarning) {
+      const usage = await getLinkedUsageCounts(existingById.id);
+      if (usage.tournamentCount + usage.logCount > 0) {
+        setIsSavingDeck(false);
+        setPendingLinkedSave(usage);
+        return;
+      }
     }
 
     if (!existingById) {
