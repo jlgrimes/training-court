@@ -33,6 +33,20 @@ def production(env):
     require(env.get('TC_UPDATES_CHANNEL', 'production') == 'production', 'non-production channel')
 
 
+def screenshot_digest(image, name):
+    # Keep the exact row-major RGB comparison without materializing a second
+    # full-size image and bytes object for each concurrent artwork check.
+    digest = hashlib.sha256()
+    check_alpha = image.has_transparency_data
+    for top in range(0, image.height, 128):
+        with image.crop((0, top, image.width, min(top + 128, image.height))) as strip:
+            if check_alpha:
+                require(strip.convert('RGBA').getchannel('A').getextrema()[0] == 255,
+                        f'{name}: transparent pixels')
+            digest.update(strip.convert('RGB').tobytes())
+    return digest.digest()
+
+
 def artwork(folder, size):
     files = sorted(folder.glob('*.png'))
     require(len(files) == 6, f'expected six final PNGs in {folder.name}, found {len(files)}')
@@ -40,9 +54,7 @@ def artwork(folder, size):
     for file in files:
         with Image.open(file) as image:
             require(image.format == 'PNG' and image.size == size, f'{file.name}: expected PNG {size}')
-            require(not image.has_transparency_data or image.convert('RGBA').getchannel('A').getextrema()[0] == 255,
-                    f'{file.name}: transparent pixels')
-            seen.add(hashlib.sha256(image.convert('RGB').tobytes()).digest())
+            seen.add(screenshot_digest(image, file.name))
     require(len(seen) == 6, 'duplicate screenshots')
 
 
@@ -136,6 +148,8 @@ def gate(name, fn, *args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--jobs', type=int, choices=(1, 2, 3), default=3,
+                        help='concurrent checks (default 3, use 1 on a busy machine)')
     for flag in ('ipa', 'aab', 'assets'):
         parser.add_argument('--' + flag, type=Path)
     parser.add_argument('--upload-sha256', default='', help='public Play upload certificate fingerprint')
@@ -177,7 +191,7 @@ def main():
               ('Jest', lambda: run('npm', 'test', '--', '--watchman=false', '--runInBand', timeout=600))]
     for group, size in [('iphone', (1320, 2868)), ('duo-real', (2853, 2007)), ('android', (1080, 2400))]:
         checks.append((group + ' artwork', artwork, assets / group, size))
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         futures = [pool.submit(gate, *task) for task in checks]
         for future in futures:
             results.append(future.result())

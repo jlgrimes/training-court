@@ -2,7 +2,7 @@
 
 ## Local store preflight (Mac, from repo root)
 
-Run `python3 -B scripts/release_preflight.py`. This command does not build, sign, upload or publish. It runs lint, typecheck and Jest, not Maestro. It uses local Xcode tools, Python 3.11+ with Pillow 11, the project's Node dependencies, JDK 17 and Gradle's cached AAPT2/protobuf jars. Use a supported Node version (e.g. `nvm use 22`).
+Run `python3 -B scripts/release_preflight.py`. On a busy Mac, append `--jobs 1` to run all checks serially and reduce peak memory. The default is three concurrent checks. This command does not build, sign, upload or publish. It runs lint, typecheck and Jest, not Maestro. It uses local Xcode tools, Python 3.11+ with Pillow 11, the project's Node dependencies, JDK 17 and Gradle's cached AAPT2/protobuf jars. Use a supported Node version (e.g. `nvm use 22`).
 
 - Defaults: `~/Developer/tc-<version without dots>-work/rel/export-b<build>/TrainingCourt.ipa` and `mobile/android/app/build/outputs/bundle/release/app-release.aab`. Override with `--ipa` and `--aab` pointing at the actual trusted upload candidates. Compare the printed SHA-256 hashes with the release record.
 - Pass `--upload-sha256` with the **public upload certificate** SHA-256 from Play Console, not the app signing certificate or a keystore password. Debug, unsigned and unconfirmed signers block the check.
