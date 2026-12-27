@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "Edit log",
   "battleLogs.header": "Log PTCG",
   "battleLogs.input.addLog": "Tambahkan log",
+  "battleLogs.input.clipboardBlocked": "Tidak dapat membaca papan klip",
+  "battleLogs.input.clipboardBlockedHint": "Tempel log pertandinganmu ke dalam kotak.",
   "battleLogs.input.clipboardEmpty": "Papan klip kosong",
   "battleLogs.input.clipboardParseFailed": "Tidak dapat mengurai isi papan klip",
   "battleLogs.input.copyFirst": "Salin log pertarungan terlebih dahulu.",

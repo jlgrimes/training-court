@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "로그 편집",
   "battleLogs.header": "PTCG 로그",
   "battleLogs.input.addLog": "로그 추가",
+  "battleLogs.input.clipboardBlocked": "클립보드를 읽을 수 없습니다",
+  "battleLogs.input.clipboardBlockedHint": "대신 배틀 로그를 입력란에 붙여넣어 주세요.",
   "battleLogs.input.clipboardEmpty": "클립보드가 비어 있습니다",
   "battleLogs.input.clipboardParseFailed": "클립보드 내용을 분석하지 못했습니다",
   "battleLogs.input.copyFirst": "먼저 대전 로그를 복사해 주세요.",

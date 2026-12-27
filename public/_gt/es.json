@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "Editar logs",
   "battleLogs.header": "Logs PTCG",
   "battleLogs.input.addLog": "Agregar log",
+  "battleLogs.input.clipboardBlocked": "No se pudo leer el portapapeles",
+  "battleLogs.input.clipboardBlockedHint": "Pega tu log de batalla en el cuadro.",
   "battleLogs.input.clipboardEmpty": "El portapapeles esta vacio",
   "battleLogs.input.clipboardParseFailed": "No se pudo analizar el contenido del portapapeles",
   "battleLogs.input.copyFirst": "Copia primero un log de batalla.",

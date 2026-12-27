@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "ログを編集",
   "battleLogs.header": "PTCGログ",
   "battleLogs.input.addLog": "ログを追加",
+  "battleLogs.input.clipboardBlocked": "クリップボードを読み取れませんでした",
+  "battleLogs.input.clipboardBlockedHint": "代わりにバトルログを入力欄に貼り付けてください。",
   "battleLogs.input.clipboardEmpty": "クリップボードが空です",
   "battleLogs.input.clipboardParseFailed": "クリップボードの内容を解析できませんでした",
   "battleLogs.input.copyFirst": "先にバトルログをコピーしてください。",
