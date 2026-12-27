@@ -26,7 +26,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
 import { defaultLogFormat, LogFormats, logFormats } from '@/components/tournaments/Format/tournament-format.types';
 import Cookies from 'js-cookie';
-import { ClipboardPaste, X } from 'lucide-react';
+import { useArchetypeLock } from './useArchetypeLock';
+import { ClipboardPaste, Lock, Unlock, X } from 'lucide-react';
 import type { BattleLogListRecord } from '@/app/recoil/atoms/battle-logs';
 import { BATTLE_LOG_LIST_COLUMNS } from '../utils/battle-log.server.utils';
 import { DecklistSelect } from '@/components/ptcg/deckbuilder/DecklistSelect';
@@ -50,7 +51,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
     turn_order: string | null;
     result: string | null;
   } | null>(null);
-  const [archetype, setArchetype] = useState<string | undefined>();
+  const { archetype, setArchetype, locked, toggle } = useArchetypeLock(props.userData?.id, parsedLogDetails);
   const [oppArchetype, setOppArchetype] = useState<string | undefined>();
   const [decklistId, setDecklistId] = useState<string | null>(null);
   const setUserData = useSetRecoilState(userDataAtom);
@@ -86,10 +87,12 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
   };
   const { toast } = useToast();
   const gt = useGT();
+  const lockLabel = locked
+    ? gt("Unlock and use detected deck", { $id: "battleLogs.input.unlock" })
+    : gt("Lock this deck for 24 hours", { $id: "battleLogs.input.lock" });
 
   useEffect(() => {
     if (parsedLogDetails) {
-      setArchetype(parsedLogDetails.archetype ?? '');
       setOppArchetype(parsedLogDetails.opp_archetype ?? '');
     }
   }, [parsedLogDetails]);
@@ -164,7 +167,8 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
       return;
     }
 
-    trackEvent('battle_log_imported');
+    if (locked) trackEvent('battle_log_imported', { locked: true });
+    else trackEvent('battle_log_imported');
 
     const trimmedUsername = selectedPlayer.trim();
     let usernameSaved = false;
@@ -274,7 +278,20 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
             </div>
           )}
           {(selectedPlayer && parsedLogDetails && (
-            <>
+            <div className="relative grid gap-4">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute -right-1 -top-2 h-8 w-8 text-muted-foreground aria-pressed:text-foreground"
+                    title={lockLabel}
+                    aria-label={lockLabel}
+                    aria-pressed={locked}
+                    disabled={isSaving || !archetype.trim()}
+                    onClick={toggle}
+                  >
+                    {locked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+                  </Button>
                 <Label><T id="battleLogs.input.yourDeck">Your deck</T></Label>
                 <AddArchetype archetype={archetype} setArchetype={setArchetype} />
 
@@ -319,7 +336,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
               }`}>
                 <T id="battleLogs.input.result">Result:</T> {parsedLogDetails.result}
               </div>
-            </>
+            </div>
             )
           )}
           <DialogFooter className="mt-4">

@@ -147,6 +147,8 @@
   "battleLogs.input.result": "Risultato:",
   "battleLogs.input.reviewDescription": "Di seguito trovi le informazioni ricavate dal tuo registro di lotta. Conferma per aggiungere questo risultato ai tuoi registri.",
   "battleLogs.input.reviewTitle": "Controlla il registro di lotta",
+  "battleLogs.input.lock": "Blocca questo mazzo per 24 ore",
+  "battleLogs.input.unlock": "Sblocca e usa il mazzo rilevato",
   "battleLogs.input.yourDeck": "Il tuo mazzo",
   "battleLogs.loadOlderLogs": "Carica i registri precedenti",
   "battleLogs.noMoreLogs": "Non ci sono altri registri",

@@ -61,6 +61,22 @@ describe('battle logs', () => {
   const paste = (text: string) => fireEvent.paste(screen.getByPlaceholderText('Paste PTCGL log here'), { clipboardData: { getData: () => text } });
   const renderInput = () => render(<AddBattleLogInput userData={{ id: 'owner', live_screen_name: 'Gregamilenko' } as any} />);
 
+  it('marks subsequent locked imports without sending the deck or extra events', async () => {
+    localStorage.clear();
+    renderInput();
+    paste(logText);
+    fireEvent.click(screen.getAllByText('Pick deck')[0]);
+    await press('Lock this deck for 24 hours');
+    await press('Confirm');
+    paste(logText);
+    await press('Confirm');
+    expect(sent()).toEqual([
+      ['log_import_opened'], ['battle_log_imported', { locked: true }],
+      ['log_import_opened'], ['battle_log_imported', { locked: true }],
+    ]);
+    localStorage.clear();
+  });
+
   it('counts an import once it is saved', async () => {
     renderInput();
     paste(logText);

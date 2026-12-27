@@ -12,6 +12,7 @@ type Options = {
   userId?: string;
   /** Pocket and the TCG share tournament events. No game on an event means the TCG, like the app. */
   game?: GameId;
+  locked?: boolean;
 };
 
 const device = () => (window.matchMedia?.('(max-width: 767px)').matches ? 'phone' : 'computer');
@@ -46,6 +47,7 @@ export function createWebTracker(config: Config, send: typeof fetch) {
         body: buildPostHogEvent(config.token, player, event, {
           platform: 'web',
           device: device(),
+          ...(options.locked ? { archetype_locked: 'true' } : {}),
           ...(game && game !== 'pokemon-tcg' ? { game } : {}),
         }),
       }).catch(() => undefined);

@@ -147,6 +147,8 @@
   "battleLogs.input.result": "Ergebnis:",
   "battleLogs.input.reviewDescription": "Unten stehen die aus deinem Kampflog gelesenen Informationen. Bestatige, um dieses Ergebnis zu deinen Logs hinzuzufugen.",
   "battleLogs.input.reviewTitle": "Kampflog prufen",
+  "battleLogs.input.lock": "Dieses Deck für 24 Stunden sperren",
+  "battleLogs.input.unlock": "Entsperren und erkanntes Deck verwenden",
   "battleLogs.input.yourDeck": "Dein Deck",
   "battleLogs.loadOlderLogs": "Altere Logs laden",
   "battleLogs.noMoreLogs": "Keine weiteren Logs",

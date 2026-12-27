@@ -147,6 +147,8 @@
   "battleLogs.input.result": "Resultado:",
   "battleLogs.input.reviewDescription": "Abajo esta la informacion analizada de tu log de batalla. Confirma para agregar este resultado a tus logs.",
   "battleLogs.input.reviewTitle": "Revisar log de batalla",
+  "battleLogs.input.lock": "Fijar esta baraja durante 24 horas",
+  "battleLogs.input.unlock": "Desfijar y usar la baraja detectada",
   "battleLogs.input.yourDeck": "Tu mazo",
   "battleLogs.loadOlderLogs": "Cargar logs anteriores",
   "battleLogs.noMoreLogs": "No hay mas logs",

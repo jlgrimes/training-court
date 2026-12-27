@@ -147,6 +147,8 @@
   "battleLogs.input.result": "Resultado:",
   "battleLogs.input.reviewDescription": "Abaixo estão as informações analisadas do seu registro de batalha. Confirme para adicionar este resultado aos seus registros.",
   "battleLogs.input.reviewTitle": "Revisar registro de batalha",
+  "battleLogs.input.lock": "Fixar este baralho por 24 horas",
+  "battleLogs.input.unlock": "Desafixar e usar o baralho detectado",
   "battleLogs.input.yourDeck": "Seu baralho",
   "battleLogs.loadOlderLogs": "Carregar registros anteriores",
   "battleLogs.noMoreLogs": "Não há mais registros",

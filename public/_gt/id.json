@@ -147,6 +147,8 @@
   "battleLogs.input.result": "Hasil:",
   "battleLogs.input.reviewDescription": "Berikut informasi yang diurai dari log pertarungan Anda. Konfirmasikan untuk menambahkan hasil ini ke log Anda.",
   "battleLogs.input.reviewTitle": "Tinjau log pertarungan",
+  "battleLogs.input.lock": "Kunci dek ini selama 24 jam",
+  "battleLogs.input.unlock": "Buka kunci dan gunakan dek yang terdeteksi",
   "battleLogs.input.yourDeck": "Dek Anda",
   "battleLogs.loadOlderLogs": "Muat log sebelumnya",
   "battleLogs.noMoreLogs": "Tidak ada log lagi",
