@@ -55,7 +55,8 @@ export function TournamentNotesDialog({
 
   // Tiny autosave: save after 1.2s of inactivity when open
   const autosaveTimer = useRef<number | null>(null);
-  const dirtyRef = useRef(false);
+  const draft = useRef<'clean' | 'pending' | 'saving' | 'failed'>('clean');
+  const visit = useRef(0);
 
   // Autosave can write many times while someone types. Count one save per visit.
   const saveTracked = useRef(false);
@@ -68,6 +69,7 @@ export function TournamentNotesDialog({
   // Always fetch the freshest notes when dialog opens
   useEffect(() => {
     if (!open) return;
+    setSaving(false);
     saveTracked.current = false;
     let alive = true;
     (async () => {
@@ -88,54 +90,49 @@ export function TournamentNotesDialog({
     })();
     return () => {
       alive = false;
+      visit.current++;
+      draft.current = 'clean';
     };
   }, [open, tournamentId, toast]);
 
-  useEffect(() => {
-    if (!open) return;
-    if (!dirtyRef.current) return;
-
-    if (autosaveTimer.current) window.clearTimeout(autosaveTimer.current);
-    autosaveTimer.current = window.setTimeout(async () => {
-      try {
-        setSaving(true);
-        await saveNotes(tournamentId, text, config.tournamentsTable);
-        trackSave();
-        dirtyRef.current = false;
-      } catch (e: any) {
-        toast({
-          variant: 'destructive',
-          title: 'Autosave failed',
-          description: e?.message ?? String(e),
-        });
-      } finally {
-        setSaving(false);
-      }
-    }, 1200) as unknown as number;
-
-    return () => {
-      if (autosaveTimer.current) window.clearTimeout(autosaveTimer.current);
-    };
-  }, [text, open, tournamentId, toast]);
-
-  const onManualSave = async () => {
+  const save = async (manual: boolean) => {
+    const currentVisit = visit.current;
+    if (autosaveTimer.current !== null) window.clearTimeout(autosaveTimer.current);
+    const pending = draft.current === 'pending';
+    draft.current = 'saving';
+    setSaving(true);
     try {
-      setSaving(true);
       await saveNotes(tournamentId, text, config.tournamentsTable);
+      if (visit.current !== currentVisit) return;
       trackSave();
-      dirtyRef.current = false;
-      toast({ title: 'Notes saved' });
-      setOpen(false);
+      // Typing during the request queues a new draft. Leave it open for autosave.
+      if (draft.current !== 'saving') return;
+      draft.current = 'clean';
+      if (manual) {
+        toast({ title: 'Notes saved' });
+        setOpen(false);
+      }
     } catch (e: any) {
+      if (visit.current !== currentVisit) return;
+      if (draft.current === 'saving') {
+        draft.current = manual && pending ? 'pending' : 'failed';
+      }
       toast({
         variant: 'destructive',
-        title: 'Save failed',
+        title: manual ? 'Save failed' : 'Autosave failed',
         description: e?.message ?? String(e),
       });
     } finally {
-      setSaving(false);
+      if (visit.current === currentVisit) setSaving(false);
     }
   };
+
+  useEffect(() => {
+    if (!open || saving || draft.current !== 'pending') return;
+    const timer = window.setTimeout(() => void save(false), 1200);
+    autosaveTimer.current = timer;
+    return () => window.clearTimeout(timer);
+  }, [text, open, saving, tournamentId, toast]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -155,7 +152,7 @@ export function TournamentNotesDialog({
             value={text}
             onChange={(e) => {
               setText(e.target.value);
-              dirtyRef.current = true;
+              draft.current = 'pending';
             }}
             placeholder="Start typing… (Markdown is supported)"
             className="min-h-[55vh] resize-vertical"
@@ -164,7 +161,7 @@ export function TournamentNotesDialog({
          <div className="mt-2 text-xs text-muted-foreground h-4">
           {loading
             ? 'Loading…'
-            : dirtyRef.current
+            : draft.current !== 'clean'
             ? 'Unsaved changes'
             : 'All changes saved'}
         </div>
@@ -176,7 +173,7 @@ export function TournamentNotesDialog({
               Close
             </Button>
           </DialogClose>
-          <Button onClick={onManualSave} disabled={saving || loading}>
+          <Button onClick={() => void save(true)} disabled={saving || loading}>
             Save
           </Button>
         </DialogFooter>
