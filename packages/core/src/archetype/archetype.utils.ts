@@ -122,7 +122,22 @@ const deckPartners: Record<string, readonly { partner: string; line: readonly st
   alakazam: [{ partner: 'dusknoir', line: ['duskull', 'dusclops', 'dusknoir'] }],
   dipplin: [{ partner: 'thwackey', line: ['grookey', 'thwackey'] }],
   'lopunny-mega': [{ partner: 'cacturne', line: ['cacnea', 'cacturne'] }],
+  'kangaskhan-mega': [{ partner: 'clefairy', line: ['clefairy'] }],
 };
+
+// Pokémon that name the deck when nothing better was found: `seen` lists whole card names, any of which
+// counts. `over` lists helper Pokémon the deck also runs, which must not name it (Mega Lucario decks run
+// Lunatone). It lets a game that ended before the main attacker came out still get the right deck.
+const fallbackDecks: readonly { seen: readonly string[]; deck: string; over?: readonly string[] }[] = [
+  { seen: ['mega kangaskhan'], deck: 'kangaskhan-mega', over: ['clefairy'] },
+  { seen: ['drilbur'], deck: 'excadrill-mega', over: ['metagross'] },
+  { seen: ['riolu'], deck: 'lucario-mega', over: ['lunatone'] },
+  { seen: ['bulbasaur', 'ivysaur'], deck: 'venusaur-mega', over: ['ogerpon'] },
+  { seen: ['murkrow'], deck: 'honchkrow' },
+  { seen: ['gible', 'gabite'], deck: 'garchomp' },
+  { seen: ['abra', 'kadabra'], deck: 'alakazam' },
+  { seen: ['staryu'], deck: 'starmie-mega' },
+];
 
 // TODO: Fix false positive case - I think it's when you knock out opp Pokemon or something...
 const isCardsMilled = (log: string[], currentIdx: number, playerName: string) => {
@@ -172,7 +187,9 @@ export const determineArchetype = (log: string[], playerName: string, language: 
   if (associatedArchetype) archetype = associatedArchetype;
 
   const pngName = Object.entries(pngMap).find(([name]) => name === archetype?.toLowerCase())?.[1];
-  const deck = pngName ?? getEnglishPokemon(archetype, nameLanguage);
+  const found = pngName ?? getEnglishPokemon(archetype, nameLanguage);
+  const sawCard = (name: string) => searchLines.some((line) => new RegExp(`\\b${name}\\b`).test(line));
+  const deck = fallbackDecks.find(({ seen, over }) => (!found || over?.includes(found)) && seen.some(sawCard))?.deck ?? found;
   const partner = deck && deckPartners[deck]?.find(({ line }) => line.some(logHas))?.partner;
   return partner ? `${deck},${partner}` : deck;
 }
