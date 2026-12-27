@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import {
   Dialog,
   DialogClose,
@@ -62,6 +63,7 @@ export const TournamentDeleteDialog = (props: TournamentDeleteDialogProps) => {
         description: error.message,
       })
     } else {
+      trackEvent('tournament_deleted', { game: config.gameId });
       window.location.href = config.basePath;
     }
   }, [toast, config.basePath, config.roundsTable, config.tournamentsTable]);

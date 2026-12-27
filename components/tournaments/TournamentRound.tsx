@@ -5,7 +5,7 @@ import { convertGameResultsToRoundResult } from "./utils/tournaments.utils";
 import { Database } from "@/database.types";
 import { useMemo } from "react";
 import TournamentRoundEdit from "./AddTournamentRound/TournamentRoundEdit";
-import { MATCH_END_REASONS } from "./TournamentConstants/constants";
+import { MATCH_END } from "../../packages/core/src/tournaments/options";
 import { cn } from "@/lib/utils";
 
 interface TournamentRoundProps {
@@ -53,16 +53,16 @@ export const TournamentRound = (props: TournamentRoundProps) => {
       result === 'L' && 'bg-red-100 text-red-600 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-red-200 dark:bg-red-900 dark:text-red-300',
     )}>
       <span className="col-span-2 font-bold text-sm">{props.round.round_num}</span>
-      <span className="col-span-5">{props.round.match_end_reason === MATCH_END_REASONS.ID ? 
+      <span className="col-span-5">{props.round.match_end_reason === MATCH_END.ID ? 
         <div className="flex items-center font-bold text-lg ml-2">
-          {MATCH_END_REASONS.ID}
-        </div> : props.round.match_end_reason === MATCH_END_REASONS.NO_SHOW ? (
+          {MATCH_END.ID}
+        </div> : props.round.match_end_reason === MATCH_END.NO_SHOW ? (
         <div className="flex items-center text-sm font-bold">
-          {MATCH_END_REASONS.NO_SHOW}
+          {MATCH_END.NO_SHOW}
         </div>
-      ) : props.round.match_end_reason === MATCH_END_REASONS.BYE ? ( 
+      ) : props.round.match_end_reason === MATCH_END.BYE ? ( 
         <div className="flex items-center text-sm font-bold">
-          {MATCH_END_REASONS.BYE}
+          {MATCH_END.BYE}
         </div>
       ) : <Sprite name={props.round.deck} hatType={props.hatType ?? undefined} />}</span>
       <span className="text-right font-bold tracking-wider text-md leading-4">{props.round.result.join('')}</span>

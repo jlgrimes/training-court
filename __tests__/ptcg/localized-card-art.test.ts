@@ -7,7 +7,7 @@ const source = { name: 'Charizard ex', metadata: { setCode: 'OBF', number: '125'
 const image = 'a'.repeat(32);
 const originalFetch = global.fetch;
 
-afterEach(() => { global.fetch = originalFetch; });
+afterEach(() => { global.fetch = originalFetch; jest.restoreAllMocks(); });
 
 function mockCorpus(language = 'ja', borrowed = false) {
   const target = { set: 'japanese/ruler-of-the-black-flame', id: '066' };
@@ -82,9 +82,13 @@ it.each([
 });
 
 it('distinguishes an unmatched printing from missing language coverage', async () => {
+  const info = jest.spyOn(console, 'info').mockImplementation(() => {});
   mockCorpus();
   expect((await GET(request('Wrong name'))).headers.get('X-Card-Art-Reason')).toBe('printing-mismatch');
+  expect(info).toHaveBeenCalledTimes(1);
+  info.mockClear();
   const missing = await GET(new Request(request().url.replace('lang=ja', 'lang=zh-Hant')));
   expect(missing.status).toBe(404);
   expect(missing.headers.get('X-Card-Art-Reason')).toBe('missing-counterpart');
+  expect(info).not.toHaveBeenCalled();
 });

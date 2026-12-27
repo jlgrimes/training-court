@@ -1,6 +1,6 @@
 import { createClient } from '../../utils/supabase/client';
 import type { GameId } from '@/lib/game-preferences';
-import { seasonFor, type Period, type SeasonLog, type SeasonEvent } from './season';
+import { seasonFor, type Period, type SeasonSummary, type SeasonEvent } from './season';
 
 export async function fetchSeason(userId: string, game: GameId, today: string, period?: Period) {
   const { start, through } = seasonFor(game, today, period);
@@ -15,11 +15,8 @@ export async function fetchSeason(userId: string, game: GameId, today: string, p
   for (let offset = 0; ; offset += size) {
     const { data, error } = await client
       .from(pocket ? 'pocket_tournaments' : 'tournaments')
-      .select(pocket
-        ? 'id,name,date_from,rounds:pocket_tournament_rounds(result)'
-        : 'id,name,date_from,rounds:"tournament rounds"(result)')
+      .select('id,name,date_from')
       .eq('user', userId)
-      .eq('rounds.user', userId)
       .gte('date_from', start)
       .lte('date_from', through + 'T23:59:59.999999Z')
       .order('date_from', { ascending: false })
@@ -33,26 +30,17 @@ export async function fetchSeason(userId: string, game: GameId, today: string, p
   }
 }
 
-export async function fetchSeasonLogs(userId: string, start: string, through: string) {
-  if (through < start) return [];
-  const client = createClient();
-  const results: SeasonLog[] = [];
+export const emptySummary: SeasonSummary = { tournaments: 0, points: 0, cents: 0, groups: [] };
+
+export async function fetchSummary(game: GameId, start: string, through: string, rounds: boolean, logs: boolean) {
+  if (through < start) return emptySummary;
   const until = new Date(through + 'T00:00:00');
   until.setDate(until.getDate() + 1);
-  const size = 1000;
-  for (let offset = 0; ; offset += size) {
-    const { data, error } = await client.from('logs')
-      .select('result')
-      .eq('user', userId)
-      .gte('created_at', new Date(start + 'T00:00:00').toISOString())
-      .lt('created_at', until.toISOString())
-      .order('created_at', { ascending: false })
-      .order('id')
-      .range(offset, offset + size - 1);
-    if (error) throw error;
-    for (const { result } of data ?? []) {
-      if (result === 'W' || result === 'L' || result === 'T') results.push({ result });
-    }
-    if (!data || data.length < size) return results;
-  }
+  const { data, error } = await createClient().rpc('season_summary', {
+    p_game: game, p_start: start, p_through: through,
+    p_log_start: new Date(start + 'T00:00:00').toISOString(), p_log_end: until.toISOString(),
+    p_rounds: rounds, p_logs: logs,
+  });
+  if (error) throw error;
+  return data as SeasonSummary;
 }

@@ -10,6 +10,9 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
+import { AppBanner } from '@/components/AppBanner';
+import { VisitAnalytics } from '@/components/analytics/VisitAnalytics';
+import { HideOnAuthPages } from '@/components/auth/HideOnAuthPages';
 import { RecoilProvider } from './recoil/recoil-provider';
 import { RealtimeProvider } from './recoil/providers/RealtimeProvider';
 import { ClientAuthProvider } from './recoil/providers/ClientAuthProvider';
@@ -28,6 +31,8 @@ export const metadata = {
     default: 'Training Court',
   },
   description: 'Your favorite PTCG testing companion.',
+  // Shows Safari's App Store banner on iPhone and iPad, like the marketing site.
+  itunes: { appId: '6845843711' },
 };
 
 export default function RootLayout({
@@ -46,14 +51,19 @@ export default function RootLayout({
                 <DarkModeProvider />
 
                 <SidebarProvider>
-                <AppSidebar />
+                <HideOnAuthPages>
+                  <AppSidebar />
+                </HideOnAuthPages>
                 <main className='min-h-screen h-full w-full min-w-0'>
-                  <header className='sticky top-0 z-50 flex flex-col gap-2 bg-white dark:bg-zinc-900'>
-                    <div className='flex px-4 py-4 gap-4 items-center'>
-                      <SidebarTrigger />
-                      <HeaderBreadcrumbs />
-                    </div>
-                  </header>
+                  <AppBanner />
+                  <HideOnAuthPages>
+                    <header className='sticky top-0 z-50 flex flex-col gap-2 bg-white dark:bg-zinc-900'>
+                      <div className='flex px-4 py-4 gap-4 items-center'>
+                        <SidebarTrigger />
+                        <HeaderBreadcrumbs />
+                      </div>
+                    </header>
+                  </HideOnAuthPages>
                   <div className='flex flex-col items-center h-full'>
                     <div className='flex flex-col p-4 gap-6 w-full h-full'>
                       {children}
@@ -61,6 +71,7 @@ export default function RootLayout({
                   </div>
                   <Toaster />
                   <Analytics />
+                  <VisitAnalytics />
                   <SpeedInsights />
                 </main>
               </SidebarProvider>

@@ -10,7 +10,7 @@ import { TranslatedText } from "@/components/general-translation/TranslatedText"
 import { useRecoilValue, useSetRecoilState } from "recoil";
 import { userDataAtom } from "@/app/recoil/atoms/user";
 import { usePaginatedLiveLogs } from "@/hooks/logs/usePaginatedLiveLogs";
-import { battleLogsAtom, BattleLogListRecord, BattleLogRecord } from "@/app/recoil/atoms/battle-logs";
+import { battleLogsAtom, BattleLogListRecord } from "@/app/recoil/atoms/battle-logs";
 import { isBattleLogCacheKeyForUser, isPrimaryBattleLogCacheKeyForUser } from "@/lib/swr-options";
 
 interface BattleLogsHomePreviewProps {
@@ -47,7 +47,7 @@ export function BattleLogsHomePreview({ userId }: BattleLogsHomePreviewProps) {
   }, [fetchedBattleLogs, setBattleLogs]);
 
   const handleLogAdded = useCallback(
-    (saved: BattleLogRecord) => {
+    (saved: BattleLogListRecord) => {
       setBattleLogs((prev) =>
         prev.some((log) => log.id === saved.id)
           ? prev

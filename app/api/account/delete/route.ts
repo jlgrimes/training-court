@@ -99,6 +99,16 @@ export async function POST(request: Request) {
       throw profileError;
     }
 
+    // The sign-in is only soft-deleted below, so the name has to be removed here.
+    const { error: nameError } = await supabase
+      .from("player_names")
+      .delete()
+      .eq("id", user.id);
+
+    if (nameError) {
+      throw nameError;
+    }
+
     const { error: outgoingFriendsError } = await supabase
       .from("friends")
       .delete()

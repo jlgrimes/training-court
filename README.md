@@ -119,6 +119,9 @@ column is unavailable, the cards simply don't render and the New Tournament flow
 ├── hooks/                 # Custom React hooks
 ├── lib/                   # Utilities
 │   └── server/            # Server-side utilities
+├── packages/core/         # Logic shared by the website and the mobile app
+├── mobile/                # iOS and Android app (Expo)
+├── updates-server/        # Serves over-the-air app updates
 └── docs/                  # Documentation
 ```
 
@@ -141,13 +144,11 @@ npm run start    # Start production server
 npm run test     # Run tests
 ```
 
-## Staging
+## Branches
 
-Pull requests should target the `staging` branch, not `main`.
+The website, the mobile app and their shared code live in this one repo and ship from `main`. Open pull requests against `main`: both apps' tests run on each one, and Vercel adds a preview of the website. Merging deploys the website. App updates are published separately, see [mobile/RELEASING.md](mobile/RELEASING.md).
 
-[staging.trainingcourt.app](https://staging.trainingcourt.app) deploys from `staging`. It shares the production Supabase database, so test data is real and any migration you apply still affects production.
-
-To ship to production, open a pull request from `staging` into `main`.
+Previews use the production Supabase database, so test data is real and any migration you apply affects production.
 
 ## Contributing
 

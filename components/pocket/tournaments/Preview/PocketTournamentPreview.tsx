@@ -30,7 +30,9 @@ export default function PocketTournamentPreview({ tournament, rounds, hatType, i
             </div>
             <div className="flex flex-col items-end">
               <CardTitle className="text-right whitespace-nowrap dark:text-white">{rounds && getRecord(rounds)}</CardTitle>
-              {tournament.placement && <CardDescription>{renderTournamentPlacement(tournament.placement as TournamentPlacement)}</CardDescription>}
+              {tournament.placement && tournament.placement !== 'no placement' && (
+                <CardDescription>{renderTournamentPlacement(tournament.placement as TournamentPlacement)}</CardDescription>
+              )}
             </div>
           </div>
         </SmallCardHeader>

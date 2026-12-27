@@ -65,20 +65,24 @@ export function QuickPeriodForm({ game, today, settings, onChange }: PeriodProps
   const [draft, setDraft] = useState<PeriodSettings>(() => ({
     period: settings.period, customDates: settings.customDates, lastSeason: settings.lastSeason,
   }));
+  const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const { start, end } = seasonFor(game, today, draft.period);
   return (
-    <form className="space-y-3 text-sm" onSubmit={event => {
+    <form className="space-y-3 text-sm" onSubmit={async event => {
       event.preventDefault();
       try {
-        onChange(draft);
+        if (saving) return;
+        setSaving(true);
+        await onChange(draft);
       } catch {
         setFailed(true);
+        setSaving(false);
       }
     }}>
       <PeriodPicker game={game} today={today} settings={draft} onChange={patch => setDraft(prev => ({ ...prev, ...patch }))} />
-      {failed && <p role="alert" className="text-destructive"><T id="wallet.saveError">Could not save in this browser.</T></p>}
-      <Button type="submit" className="w-full" disabled={!start || !end || start > end}>
+      {failed && <p role="alert" className="text-destructive"><T id="wallet.saveError">Could not save changes. Please try again.</T></p>}
+      <Button type="submit" className="w-full" disabled={saving || !start || !end || start > end}>
         <T id="battleLogs.notes.save">Save</T>
       </Button>
     </form>

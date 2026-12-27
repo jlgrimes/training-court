@@ -3,7 +3,8 @@ import { MatchupRow } from "../Matchups.types";
 import {
   aggregateMatchupRows,
   convertAggregatesToMatchups,
-  convertRpcRetToMatchups,
+  getMatchupFormatOptions,
+  UNKNOWN_DECK,
 } from "./CombinedMatchups.utils";
 
 const buildTournamentRow = (
@@ -21,9 +22,9 @@ const buildTournamentRow = (
   ...overrides,
 });
 
-describe("convertRpcRetToMatchups", () => {
+describe("convertAggregatesToMatchups", () => {
   it("excludes immediate match ends from matchup totals and win rate", () => {
-    const matchups = convertRpcRetToMatchups([
+    const matchups = convertAggregatesToMatchups(aggregateMatchupRows([
       buildTournamentRow({
         result: "W",
         match_end_reason: "",
@@ -59,9 +60,9 @@ describe("convertRpcRetToMatchups", () => {
         turn_order: "",
         date: "2026-01-06",
       }),
-    ]);
+    ]));
 
-    const result = matchups["Gardevoir ex"]["Charizard ex"];
+    const result = matchups["gardevoir-ex"]["charizard-ex"];
 
     expect(result.total).toEqual([1, 1, 1]);
     expect(result.goingFirst).toEqual([1, 0, 0]);
@@ -97,5 +98,36 @@ describe("convertRpcRetToMatchups", () => {
 
     expect(Object.keys(matchups)).toEqual(["greninja-mega,dudunsparce"]);
     expect(matchups["greninja-mega,dudunsparce"]["dragapult"].total).toEqual([1, 1, 0]);
+  });
+
+  it("counts a tournament with no deck set as the unknown deck instead of dropping it (feedback 973, 1055)", () => {
+    // Anonymized shape of a reporter's event: a deck was never picked, so every round's deck is ''.
+    const rows = [
+      buildTournamentRow({ deck: "", opp_deck: "dragapult", result: "W", date: "2026-10-17T00:00:00.000Z" }),
+      buildTournamentRow({ deck: "", opp_deck: "dragapult", result: "L", turn_order: "2", date: "2026-10-17T00:00:00.000Z" }),
+      buildTournamentRow({ deck: "", opp_deck: "", result: "W", date: "2026-10-17T00:00:00.000Z" }),
+      buildTournamentRow({ deck: "", opp_deck: "", result: "T", match_end_reason: "ID", date: "2026-10-17T00:00:00.000Z" }),
+    ];
+
+    const matchups = convertAggregatesToMatchups(aggregateMatchupRows(rows));
+
+    expect(Object.keys(matchups)).toEqual([UNKNOWN_DECK]);
+    expect(matchups[UNKNOWN_DECK]["dragapult"].total).toEqual([1, 1, 0]);
+    // A round with no opponent deck is keyed like the Sprite's "?" deck, never "".
+    expect(matchups[UNKNOWN_DECK][UNKNOWN_DECK].total).toEqual([1, 0, 0]);
+  });
+});
+
+describe("getMatchupFormatOptions", () => {
+  it("lists the formats the player has games in, including legacy 'Standard' logs", () => {
+    const options = getMatchupFormatOptions([
+      { format: "Standard" },
+      { format: "SVI-MEG" },
+      { format: "" },
+      { format: "TEF-DLR" },
+      { format: "SVI-MEG" },
+    ]);
+
+    expect(options).toEqual(["TEF-DLR", "SVI-MEG", "Standard"]);
   });
 });

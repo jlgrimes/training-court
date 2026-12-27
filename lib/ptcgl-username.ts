@@ -1,5 +1,2 @@
-export const normalizePtcglUsername = (name: string | null | undefined) =>
-  name?.trim().toLowerCase() ?? '';
-
-export const samePtcglUsername = (a: string | null | undefined, b: string | null | undefined) =>
-  !!normalizePtcglUsername(a) && normalizePtcglUsername(a) === normalizePtcglUsername(b);
+// Moved to packages/core so the web app and the Expo app share one implementation.
+export * from '../packages/core/src/ptcgl-username';

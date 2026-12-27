@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
@@ -23,6 +24,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useToast } from '@/components/ui/use-toast';
 import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
+import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
 import { MAX_SAVED_DECKLISTS } from './deckbuilder.constants';
 import { T, useGT } from 'gt-react';
 
@@ -450,8 +452,10 @@ const sortDeckEntriesForExport = (entries: DeckEntry[]): DeckEntry[] => {
 };
 
 const formatDecklistLine = (entry: DeckEntry): string => {
-  const setCode = (entry.metadata?.setCode ?? entry.metadata?.setId ?? '').toUpperCase();
-  const number = entry.metadata?.number ?? entry.localId ?? '';
+  const { setCode, number } = toPtcgLivePrinting(
+    (entry.metadata?.setCode ?? entry.metadata?.setId ?? '').toUpperCase(),
+    entry.metadata?.number ?? entry.localId ?? ''
+  );
   const cardName = formatDecklistName(entry.name);
   return `${entry.qty} ${cardName}${setCode && number ? ` ${setCode} ${number}` : ''}`;
 };
@@ -990,17 +994,13 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       : null;
     const didDeckContentChange = Boolean(existingById && existingContentHash !== nextContentHash);
 
-    const linkedUsage = existingById && didDeckContentChange
-      ? await getLinkedUsageCounts(existingById.id)
-      : null;
-    const tournamentCount = linkedUsage?.tournamentCount ?? 0;
-    const logCount = linkedUsage?.logCount ?? 0;
-    const hasLinkedStats = tournamentCount + logCount > 0;
-
-    if (existingById && didDeckContentChange && hasLinkedStats && !options?.acceptLinkedWarning) {
-      setIsSavingDeck(false);
-      setPendingLinkedSave({ tournamentCount, logCount });
-      return;
+    if (existingById && didDeckContentChange && !options?.acceptLinkedWarning) {
+      const usage = await getLinkedUsageCounts(existingById.id);
+      if (usage.tournamentCount + usage.logCount > 0) {
+        setIsSavingDeck(false);
+        setPendingLinkedSave(usage);
+        return;
+      }
     }
 
     if (!existingById) {
@@ -1067,6 +1067,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return;
     }
 
+    trackEvent(existingById ? 'decklist_edited' : 'decklist_created');
     await cacheDecklist(data);
     const nextDeck = toSavedDeck(data);
     const nextSavedDecks = existingById
@@ -1140,6 +1141,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return;
     }
 
+    trackEvent('decklist_deleted');
     await mutate(decklistCacheKey(props.userId, savedDeck.id), undefined, { revalidate: false });
     const nextSavedDecks = savedDecks.filter((deckItem) => deckItem.id !== savedDeck.id);
     setSavedDecks(nextSavedDecks);
@@ -1232,6 +1234,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         }
       }
 
+      trackEvent('decklist_imported');
       // Import is authoritative: replace current deck contents entirely.
       setDeck({});
       setDeck(importDeckMap);
@@ -1317,6 +1320,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       }
       const decklistText = buildDecklistText(exportEntries);
       await navigator.clipboard.writeText(decklistText);
+      trackEvent('decklist_copied');
       toast({ title: 'Decklist copied to clipboard.' });
     } catch {
       toast({ title: 'Unable to copy decklist to clipboard.' });

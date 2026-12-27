@@ -6,7 +6,7 @@ import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
 
 export function usePocketTournamentRounds(userId: string | undefined, tournamentIds?: string[]) {
   const tournamentKey = tournamentIds ? tournamentIds.join(',') : 'all';
-  const { data, isLoading, error } = useSWR(
+  const { data, isLoading, error, mutate } = useSWR(
     userId ? ['pocket-tournament-rounds', userId, tournamentKey] : null,
     () => fetchPocketTournamentRounds(userId, tournamentIds),
     HISTORICAL_SWR_OPTIONS
@@ -16,5 +16,6 @@ export function usePocketTournamentRounds(userId: string | undefined, tournament
     data,
     isLoading,
     error,
+    mutate,
   };
 }

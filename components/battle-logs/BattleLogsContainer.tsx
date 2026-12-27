@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { useRecoilValue, useSetRecoilState } from "recoil";
@@ -10,7 +11,7 @@ import { AddBattleLogInput } from "./BattleLogInput/AddBattleLogInput";
 import { MyBattleLogPreviews } from "./BattleLogDisplay/MyBattleLogPreviews";
 import { useUserData } from "@/hooks/user-data/useUserData";
 import { usePaginatedLiveLogs } from "@/hooks/logs/usePaginatedLiveLogs";
-import { battleLogsAtom, BattleLogListRecord, BattleLogRecord } from "@/app/recoil/atoms/battle-logs";
+import { battleLogsAtom, BattleLogListRecord } from "@/app/recoil/atoms/battle-logs";
 import type { BattleLog, BattleLogSortBy } from "./utils/battle-log.types";
 import { battleLogListRecordToPreview } from "./utils/battle-log.utils";
 import { track } from "@vercel/analytics";
@@ -70,7 +71,7 @@ export function BattleLogsContainer({
   // revalidatePath here: that triggers a full router refresh that re-renders
   // the input dialog mid-flow and breaks deck detection.
   const handleLogAdded = useCallback(
-    (saved: BattleLogRecord) => {
+    (saved: BattleLogListRecord) => {
       // Optimistically show the new log immediately.
       setBattleLogs((prev) =>
         prev.some((r) => r.id === saved.id) ? prev : [saved, ...prev]
@@ -182,6 +183,7 @@ export function BattleLogsContainer({
               defaultValue="Day"
               onValueChange={(value) => {
                 track("Battle log sort by changed", { value });
+                trackEvent('battle_logs_sorted');
                 setSortBy(value as BattleLogSortBy);
                 setHasReachedEnd(false);
                 setPage(0);
@@ -225,6 +227,7 @@ export function BattleLogsContainer({
                       sortBy,
                       nextPage: page + 1,
                     });
+                    trackEvent('battle_logs_more_loaded');
                     setHasReachedEnd(false);
                     setPage((prev) => prev + 1);
                   }}

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { logAuthError } from '@/utils/auth';
+import { AuthLogo } from '@/components/auth/AuthLogo';
 import { AuthMessage } from '@/components/general-translation/AuthMessage';
 import { TranslatedText } from '@/components/general-translation/TranslatedText';
 
@@ -54,7 +55,8 @@ export function ResetPasswordClient({ initialMessage }: { initialMessage?: strin
   };
 
   return (
-    <div className="flex-1 flex flex-col w-full px-8 py-16 sm:max-w-md justify-center gap-2">
+    <div className="flex-1 flex flex-col mx-auto w-full px-8 py-16 sm:max-w-md justify-center gap-2">
+      <AuthLogo />
       <form className="flex-1 flex flex-col w-full justify-center gap-2 text-foreground" onSubmit={handleSubmitNewPassword}>
         <Label className="text-md" htmlFor="password">
           <TranslatedText id="auth.newPassword">New Password</TranslatedText>

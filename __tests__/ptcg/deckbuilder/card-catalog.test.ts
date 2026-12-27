@@ -69,3 +69,19 @@ it('parses moves and the regulation mark from the catalog card text', async () =
   expect(kangaskhan.metadata.moves).toEqual([{ name: 'Run Errand' }, { name: 'Rapid-Fire Combo', damage: 200 }]);
   expect(pad.metadata.moves).toBeUndefined();
 });
+
+it.each([
+  [{ name: 'Bubbly {W} Energy', type: null }, 'Energy', 'Special'],
+  [{ name: 'Basic Psychic Energy', type: 'Energy' }, 'Energy', 'Basic'],
+  [{ name: 'Double Colorless Energy', type: 'Energy' }, 'Energy', 'Special'],
+  [{ name: 'Darkness Energy', type: 'Energy' }, 'Energy', undefined],
+])('classifies energy that the catalog leaves untyped: %o', async (raw, category, energyKind) => {
+  jest.spyOn(global, 'fetch').mockResolvedValue({
+    ok: true,
+    json: async () => [{ id: 'test-1', number: '1', ...raw }],
+  } as Response);
+
+  const [card] = await getAllDeckbuilderCards();
+  expect(card.category).toBe(category);
+  expect(card.metadata.energyKind).toBe(energyKind);
+});

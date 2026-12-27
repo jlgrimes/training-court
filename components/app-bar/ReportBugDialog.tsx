@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import {
   Dialog,
   DialogContent,
@@ -73,6 +74,7 @@ export const ReportBugDialog = (props: ReportBugDialogProps) => {
         description: error.message,
       })
     } else {
+      trackEvent('feedback_submitted');
       toast({
         title: gt("Feedback submitted! Thanks for making Training Court better :)", { $id: "feedback.success.title" }),
       });

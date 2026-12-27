@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useEffect, useRef, useState } from 'react';
 import { NotepadText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -56,9 +57,18 @@ export function TournamentNotesDialog({
   const autosaveTimer = useRef<number | null>(null);
   const dirtyRef = useRef(false);
 
+  // Autosave can write many times while someone types. Count one save per visit.
+  const saveTracked = useRef(false);
+  const trackSave = () => {
+    if (saveTracked.current) return;
+    saveTracked.current = true;
+    trackEvent('tournament_notes_saved', { game: config.gameId });
+  };
+
   // Always fetch the freshest notes when dialog opens
   useEffect(() => {
     if (!open) return;
+    saveTracked.current = false;
     let alive = true;
     (async () => {
       try {
@@ -90,6 +100,7 @@ export function TournamentNotesDialog({
       try {
         setSaving(true);
         await saveNotes(tournamentId, text, config.tournamentsTable);
+        trackSave();
         dirtyRef.current = false;
       } catch (e: any) {
         toast({
@@ -111,6 +122,7 @@ export function TournamentNotesDialog({
     try {
       setSaving(true);
       await saveNotes(tournamentId, text, config.tournamentsTable);
+      trackSave();
       dirtyRef.current = false;
       toast({ title: 'Notes saved' });
       setOpen(false);

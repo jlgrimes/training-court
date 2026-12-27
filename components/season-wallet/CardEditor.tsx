@@ -89,18 +89,21 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   settings: CardSettings;
   today: string;
   userId: string;
-  onSave: (settings: CardSettings, edits: AwardEdits) => void;
+  onSave: (settings: CardSettings, edits: AwardEdits) => Promise<void>;
 }) {
   const gt = useGT();
   const locale = useLocale();
   const { games, metrics, gamesPlayed, matches } = useWalletLabels();
-  const [draft, setDraft] = useState(settings);
+  const [changes, setChanges] = useState<CardSettings>({});
+  const draft = { ...settings, ...changes };
+  const [saving, setSaving] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [entries, setEntries] = useState<AwardEdits>({});
   const [failed, setFailed] = useState(false);
   const { start, end } = seasonFor(game, today, draft.period);
   const valid = !!start && !!end && start <= end;
   const { data: events, error, mutate } = useSWR(
-    valid ? ['season', userId, game, today, start, end] : null,
+    expanded && valid ? ['season-awards', userId, game, today, start, end] : null,
     () => fetchSeason(userId, game, today, draft.period),
   );
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
@@ -109,17 +112,20 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   const fromLogs = isTcg && draft.source === 'logs';
   const showRates = shown(game, draft, 'winRate');
   const showResults = shown(game, draft, 'record') || showRates;
-  const update = (patch: Partial<CardSettings>) => setDraft(prev => ({ ...prev, ...patch }));
+  const update = (patch: Partial<CardSettings>) => setChanges(prev => ({ ...prev, ...patch }));
 
   function revealSection(event: React.SyntheticEvent<HTMLDetailsElement>) {
     if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'nearest' });
   }
 
-  function save() {
+  async function save() {
+    if (saving) return;
+    setSaving(true);
     try {
-      onSave(draft, entries);
+      await onSave(changes, entries);
     } catch {
       setFailed(true);
+      setSaving(false);
     }
   }
 
@@ -188,7 +194,10 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               </label>
             )}
           </div>
-          <details onToggle={revealSection} className="border-b py-3">
+          <details onToggle={event => {
+            setExpanded(event.currentTarget.open);
+            revealSection(event);
+          }} className="border-b py-3">
             <summary className="cursor-pointer font-medium"><T id="wallet.awards">Tournament awards</T></summary>
             {error ? <Button type="button" variant="link" onClick={() => mutate()}><T id="wallet.retry">Retry loading results</T></Button>
               : !events ? valid && <Loader2 className="mt-2 animate-spin" size={18} />
@@ -227,8 +236,8 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
         </details>
       </ScrollArea>
       <div className="border-t px-5 py-3">
-        {failed && <p role="alert" className="text-sm text-destructive"><T id="wallet.saveError">Could not save in this browser.</T></p>}
-        <Button type="submit" form="wallet-settings" disabled={!valid} className="w-full"><T id="battleLogs.notes.save">Save</T></Button>
+        {failed && <p role="alert" className="text-sm text-destructive"><T id="wallet.saveError">Could not save changes. Please try again.</T></p>}
+        <Button type="submit" form="wallet-settings" disabled={!valid || saving} className="w-full"><T id="battleLogs.notes.save">Save</T></Button>
       </div>
     </DialogContent>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { createClient } from "@/utils/supabase/client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { T } from "gt-react";
@@ -107,6 +108,8 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
     setSaveError(false);
     try {
       await saveDeck(deck, statlerCode, revealSprites);
+      // The app edits the deck in its tournament editor, so it's the same action here.
+      trackEvent('tournament_edited', { game: supportsStatler ? 'pokemon-tcg' : 'pokemon-pocket' });
       if (revealSprites) setRevealedTournamentId(tournament.id);
       setDialogOpen(false);
     } catch {

@@ -1,7 +1,8 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import * as React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import { CalendarDays, Loader2, MapPin, Plus } from 'lucide-react';
 import { useGT } from 'gt-react';
@@ -78,7 +79,11 @@ export function StatlerEventSuggestions({ userId, config }: StatlerEventSuggesti
   );
 
   const visible = (suggestions ?? []).filter((event) => !added.includes(event.id));
-  if (visible.length === 0) return null;
+  const hasSuggestions = visible.length > 0;
+  useEffect(() => {
+    if (hasSuggestions) trackEvent('event_suggestions_viewed');
+  }, [hasSuggestions]);
+  if (!hasSuggestions) return null;
 
   const statusLabel = (status: StatlerTournamentStatus) => {
     switch (status) {
@@ -115,6 +120,8 @@ export function StatlerEventSuggestions({ userId, config }: StatlerEventSuggesti
       return;
     }
 
+    trackEvent('event_suggestion_added');
+    trackEvent('tournament_created', { game: config.gameId });
     window.location.href = `${config.basePath}/${data![0].id}`;
   };
 

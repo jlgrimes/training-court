@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
 import { createClient } from '@/utils/supabase/client';
+import { trackEvent } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ import {
   getSignUpResultMessage,
   shouldOfferResendConfirmation,
 } from '@/utils/auth-errors';
+import { AuthLogo } from '@/components/auth/AuthLogo';
 import { AuthMessage } from '@/components/general-translation/AuthMessage';
 import { TranslatedText } from '@/components/general-translation/TranslatedText';
 
@@ -44,7 +46,7 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
     const { email, password } = readForm(e.currentTarget);
     setLastEmail(email);
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
       logAuthError('password sign-in', error);
@@ -54,6 +56,7 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
     }
 
     track('User logged in');
+    trackEvent('sign_in_completed', { userId: data?.user?.id });
     router.push('/home');
   };
 
@@ -86,7 +89,12 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
       user: data?.user ?? null,
     });
 
+    if (resultMessage === 'signed-in' || resultMessage === 'confirmation-email-sent') {
+      trackEvent('account_created', { userId: data?.user?.id });
+    }
+
     if (resultMessage === 'signed-in') {
+      trackEvent('sign_in_completed', { userId: data?.user?.id });
       router.push('/home');
       return;
     }
@@ -122,7 +130,8 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
   };
 
   return (
-    <div className="flex-1 flex flex-col w-full px-8 py-16 sm:max-w-md justify-center gap-2">
+    <div className="flex-1 flex flex-col mx-auto w-full px-8 py-16 sm:max-w-md justify-center gap-2">
+      <AuthLogo />
       <form
         ref={formRef}
         className="flex-1 flex flex-col w-full justify-center gap-2 text-foreground"

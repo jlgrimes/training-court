@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.trainingcourt.testreceiver">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
+  <application android:debuggable="true" android:allowBackup="false" android:label="TC PNG Check">
+    <activity android:name=".Receive" android:exported="true" android:excludeFromRecents="true">
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="image/png" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

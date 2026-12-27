@@ -1,11 +1,10 @@
 import type { GameId } from '@/lib/game-preferences';
-import { getRecord, getRecordObj } from '../tournaments/utils/tournaments.utils';
+import { convertGameResultsToRoundResult } from '../../packages/core/src/tournaments/record';
 
 export type SeasonEvent = {
   id: string;
   name: string;
   date_from: string;
-  rounds: { result: string[] }[];
 };
 
 export const FIRST_SEASON = 2020;
@@ -68,47 +67,33 @@ export function tieRuleFor(game: GameId, settings: CardSettings) {
   return settings.tieRule ?? (settings.useMatchPoints ? 'third' : 'zero');
 }
 
-export type SeasonLog = { result: string };
+export type SeasonSummary = {
+  tournaments: number;
+  points: number;
+  cents: number;
+  groups: { result: string[]; n: number }[];
+};
 
-type Result = { result: string[] };
-
-function rate(rounds: Result[], rule: ReturnType<typeof tieRuleFor>) {
-  const { wins, losses, ties } = getRecordObj(rounds);
-  const matches = wins + losses + (rule === 'ignore' ? 0 : ties);
-  const credit = wins + (rule === 'third' ? ties / 3 : rule === 'half' ? ties / 2 : 0);
-  return matches ? credit / matches : null;
-}
-
-export function summarize(events: SeasonEvent[], settings: CardSettings, locale = 'en-US', game: GameId = 'pokemon-tcg', logs: SeasonLog[] = []) {
-  const { awards, individual } = settings;
-  const source = game === 'pokemon-tcg' ? settings.source ?? 'tournaments' : 'tournaments';
-  let points = 0;
-  let cents = 0;
-  const rounds: Result[] = source === 'tournaments' ? [] : logs.map(log => ({ result: [log.result] }));
-  for (const event of events) {
-    const award = awards?.[event.id];
-    points += award?.points ?? 0;
-    cents += award?.cents ?? 0;
-    if (source === 'logs') continue;
-    for (const round of event.rounds) {
-      if (!round.result?.length) continue;
-      if (individual) {
-        for (const result of round.result) {
-          if (['W', 'L', 'T'].includes(result)) rounds.push({ result: [result] });
-        }
-      } else rounds.push(round);
+export function summarize(summary: SeasonSummary, settings: CardSettings, locale = 'en-US', game: GameId = 'pokemon-tcg') {
+  const { points, cents, groups, tournaments } = summary;
+  const counts = { W: 0, L: 0, T: 0 };
+  for (const { result, n } of groups) {
+    const outcomes = settings.individual ? result : [convertGameResultsToRoundResult(result)];
+    for (const outcome of outcomes) {
+      if (outcome === 'W' || outcome === 'L' || outcome === 'T') counts[outcome] += n;
     }
   }
+  const { W: wins, L: losses, T: ties } = counts;
   const rule = tieRuleFor(game, settings);
-  const overall = rate(rounds, rule);
-  const percent = (value: number | null) => value == null ? '—' : value.toLocaleString(locale, { style: 'percent' });
+  const matches = wins + losses + (rule === 'ignore' ? 0 : ties);
+  const credit = wins + (rule === 'third' ? ties / 3 : rule === 'half' ? ties / 2 : 0);
   return {
-    winRate: percent(overall),
+    winRate: matches ? (credit / matches).toLocaleString(locale, { style: 'percent' }) : '—',
     points,
     prizes: (cents / 100).toLocaleString(locale, {
       style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0,
     }),
-    record: getRecord(rounds),
-    tournaments: events.length,
+    record: ties ? [wins, losses, ties].join('-') : [wins, losses].join('-'),
+    tournaments,
   };
 }

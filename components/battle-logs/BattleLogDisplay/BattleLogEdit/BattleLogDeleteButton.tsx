@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,6 +36,7 @@ export const BattleLogDeleteButton = (props: BattleLogDeleteButtonProps) => {
         description: error.message,
       })
     } else {
+      trackEvent('battle_log_deleted');
       window.location.href = '/ptcg/logs';
     }
   }, [toast]);

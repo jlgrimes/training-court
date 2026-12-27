@@ -158,13 +158,7 @@ export const AddBattleLogInputRecoil = ({ userData }: AddBattleLogInputRecoilPro
       if (data) {
         // Data matches database schema directly
         addBattleLog(data as BattleLog);
-        track('Battle log added', { 
-          username: username || 'unknown', 
-          archetype: archetype || 'unknown', 
-          oppArchetype: oppArchetype || 'unknown', 
-          format: format || 'unknown', 
-          hasLog: Boolean(log) 
-        });
+        track('Battle log added');
         
         showSuccessToast('Battle log added!');
         setLog('');

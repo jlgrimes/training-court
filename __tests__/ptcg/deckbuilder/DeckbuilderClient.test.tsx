@@ -140,7 +140,10 @@ function createQueryBuilder(table: string) {
   return query;
 }
 
+const linkedCounts = jest.fn();
+
 function executeQuery(query: any, single: boolean) {
+  if (query.countMode && query.filters.decklist_id) linkedCounts(query.table);
   if (query.table === 'decklists') {
     if (query.operation === 'select' && query.countMode) {
       return { count: dbState.decklists.length, data: null, error: null };
@@ -595,6 +598,26 @@ describe('DeckbuilderClient', () => {
     expect(global.fetch).toHaveBeenCalledTimes(legacy ? 1 : 0);
   });
 
+  it('exports Mega Evolution basic Energy with its PTCG Live code (MEE 1-8)', async () => {
+    const energyCard = (id: string, name: string, number: string, qty: number) => makeCard({
+      id, localId: number, name, qty, category: 'Energy',
+      metadata: { setCode: 'MEG', setId: 'me1', number, supertype: 'Energy', cardText: [], weakness: [], resistance: [], retreatCost: [], rulebox: [] },
+    });
+    dbState.decklists = [baseDecklist({ cards: [
+      energyCard('Mega Evolution-995', 'Basic Psychic Energy', '995', 5),
+      energyCard('Mega Evolution-997', 'Basic Darkness Energy', '997', 3),
+    ] })];
+
+    render(<DeckbuilderClient userId="user-1" initialDeckId="deck-1" />);
+    await screen.findByText('Cards: 8/60');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    });
+
+    const text = (navigator.clipboard.writeText as jest.Mock).mock.calls[0][0] as string;
+    expect(text.split('\n\nEnergy:')[1]).toBe(' 8\n3 Basic Darkness Energy MEE 7\n5 Basic Psychic Energy MEE 5');
+  });
+
   it('does not copy a misleading export if legacy card categories cannot be resolved', async () => {
     dbState.decklists = [baseDecklist({ cards: [makeCard({ category: 'Unknown', metadata: {} })] })];
     (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) });
@@ -680,6 +703,7 @@ describe('DeckbuilderClient', () => {
 
     await waitFor(() => expect(dbState.lastUpdate).not.toBeNull());
     expect(dbState.lastUpdate.content_hash).toEqual(expect.any(String));
+    expect(linkedCounts).toHaveBeenCalledTimes(2);
   });
 
   it('warns before deleting a decklist that is associated with tournaments or logs', async () => {

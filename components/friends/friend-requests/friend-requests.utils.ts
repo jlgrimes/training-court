@@ -1,3 +1,4 @@
+import { trackEvent } from '@/lib/analytics';
 import { Database } from "@/database.types";
 import { createClient } from "@/utils/supabase/client";
 import { FriendRequestWithUserData } from "./friend-requests.server.utils";
@@ -13,5 +14,6 @@ export async function addFriend(friendRequest: FriendRequestWithUserData, accept
 
   await supabase.from('friends').insert({ user: accepterId, friend: friendRequest.user_sending.id });
 
+  trackEvent('friend_added');
   window.location.href = '/home';
 }

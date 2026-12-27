@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useRef, useState } from 'react';
 import { T, useGT } from 'gt-react';
 import { useSetRecoilState } from 'recoil';
@@ -35,6 +36,7 @@ export function LanguagePreferences({ userId }: { userId: string }) {
       const { data: saved, error } = await createClient().from('user data')
         .upsert({ id: userId, [field]: preference }).select('*').single();
       if (error) throw error;
+      trackEvent(field === 'app_language' ? 'app_language_changed' : 'card_language_changed');
       if (field === 'app_language' && !preference) {
         document.cookie = 'generaltranslation.locale=; Max-Age=0; Path=/';
       }

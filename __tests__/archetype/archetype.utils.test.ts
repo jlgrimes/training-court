@@ -164,6 +164,36 @@ describe('deck detection fixes (feedback 901, 1058, 1015)', () => {
   });
 });
 
+describe('decks named by two Pokémon (feedback 1066)', () => {
+  const lines = (...cards: string[]) => cards.map((card) => `me played ${card} to the Bench.`);
+
+  it.each([
+    ['dragapult,blaziken', ['Dreepy', 'Torchic']],
+    ['dragapult,dusknoir', ['Dreepy', 'Duskull']],
+    ['alakazam,dusknoir', ['Alakazam', 'Dusclops']],
+    ['dipplin,thwackey', ['Applin', 'Grookey']],
+    ['lopunny-mega,cacturne', ['Mega Lopunny ex', 'Cacnea']],
+  ])('finds %s', (expected, cards) => {
+    expect(determineArchetype(lines(...cards), 'me', 'en')).toEqual(expected);
+    expect(determineArchetype(lines(cards[0]), 'me', 'en')).toEqual(expected.split(',')[0]);
+  });
+
+  it('leaves off a second card that many players do not name their deck after', () => {
+    expect(determineArchetype([...lines('Dreepy'), 'me played Crushing Hammer.'], 'me', 'en')).toEqual('dragapult');
+    expect(determineArchetype(lines('Mega Excadrill ex', 'Beldum'), 'me', 'en')).toEqual('excadrill-mega');
+  });
+
+  it("does not take the second Pokémon from the opponent's side", () => {
+    expect(determineArchetype([...lines('Dreepy'), 'opp played Torchic to the Bench.'], 'me', 'en')).toEqual('dragapult');
+  });
+
+  it('names Dhelmise and Typhlosion decks after themselves, not after a helper Pokémon', () => {
+    expect(determineArchetype(lines('Shuppet', 'Dhelmise'), 'me', 'en')).toEqual('dhelmise');
+    expect(determineArchetype(lines('Shuppet'), 'me', 'en')).toEqual('banette');
+    expect(determineArchetype(lines('Dreepy', "Ethan's Cyndaquil"), 'me', 'en')).toEqual('typhlosion');
+  });
+});
+
 describe('normalizeArchetype', () => {
   it.each([
     ['greninja-mega,dudunsparce', 'greninja-mega,dudunsparce'],

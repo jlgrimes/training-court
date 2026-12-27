@@ -1,5 +1,7 @@
-import { getAvatarSrc } from '@/components/avatar/avatar.utils';
+import { getAvatarSrc, getMainSelectableAvatars } from '@/components/avatar/avatar.utils';
 import { fetchAvatarImages } from '@/components/avatar/avatar.server.utils';
+import { AVATAR_IMAGES } from '@/lib/avatar-images';
+import { bunnyUserId } from '@/packages/core/src/avatars';
 
 describe('avatar image paths', () => {
   it.each([
@@ -10,6 +12,19 @@ describe('avatar image paths', () => {
     ['ace trainer.png', '/assets/trainers/ace trainer.png'],
   ])('resolves %s to a usable image URL', (stored, expected) => {
     expect(getAvatarSrc(stored)).toBe(expected);
+  });
+
+  it('the shared list (the app picks from it) matches the files on disk', () => {
+    expect([...AVATAR_IMAGES].sort()).toEqual(fetchAvatarImages().sort());
+  });
+
+  it('holds back the exclusive avatars', () => {
+    const names = (userId: string) => getMainSelectableAvatars(AVATAR_IMAGES, userId).map((image) => image.split('/').pop());
+    expect(names('someone')).toHaveLength(AVATAR_IMAGES.length - 7);
+    expect(names('someone')).toEqual(expect.arrayContaining(['nate.png', 'steven.png']));
+    expect(names('someone')).not.toContain('N.png');
+    expect(names('someone')).not.toContain('bunny.png');
+    expect(names(bunnyUserId)).toContain('bunny.png');
   });
 
   it('returns public URLs regardless of the server operating system', () => {

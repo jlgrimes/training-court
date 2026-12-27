@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import {
   Dialog,
   DialogClose,
@@ -38,15 +39,7 @@ import { TournamentPlacementSelect } from "../Placement/TournamentPlacementSelec
 import { tournamentFormats } from "../Format/tournament-format.types";
 import { PTCG_TOURNAMENT_CONFIG, TournamentGameConfig } from "../utils/tournament-game-config";
 import { DecklistSelect } from "@/components/ptcg/deckbuilder/DecklistSelect";
-
-/** Normalize to 12:00:00Z to avoid TZ/DST off-by-one */
-function toUtcNoon(date: Date | null | undefined): Date | null {
-  if (!date) return null;
-  const y = date.getFullYear();
-  const m = date.getMonth();
-  const d = date.getDate();
-  return new Date(Date.UTC(y, m, d, 12, 0, 0, 0));
-}
+import { toUtcNoon } from "../../../packages/core/src/tournaments/options";
 
 interface TournamentEditDialogProps {
   tournamentId: string;
@@ -75,7 +68,8 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   const config = props.config ?? PTCG_TOURNAMENT_CONFIG;
 
   const gt = useGT();
-  const { settings, saveSettings } = useCardSettings(props.user?.id ?? '', config.gameId);
+  const { settings, saveSettings, revision, error: cardError, retry } = useCardSettings(
+    config.gameId === 'pokemon-tcg' ? props.user?.id ?? '' : '', config.gameId);
   const canEditPoints = config.gameId === 'pokemon-tcg' && !!props.user?.id;
   const points = settings.awards?.[props.tournamentId]?.points;
   const [pointsDraft, setPointsDraft] = useState<string>();
@@ -112,6 +106,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
       tournamentFormat === props.tournamentFormat &&
       decklistId === props.tournamentDecklistId;
 
+    setSaving(true);
     if (!pointsOnly) {
       // optimistic update
       const prev = {
@@ -132,18 +127,14 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
         decklistId
       );
 
-      setSaving(true);
       const supabase = createClient();
-
-      const fromNoonUTC = toUtcNoon(tournamentDate.from);
-      const toNoonUTC = toUtcNoon(tournamentDate.to ?? tournamentDate.from);
 
       const { error } = await supabase
         .from(config.tournamentsTable)
         .update({
           name: tournamentName,
-          date_from: fromNoonUTC?.toISOString(),
-          date_to: toNoonUTC?.toISOString(),
+          date_from: toUtcNoon(tournamentDate.from),
+          date_to: toUtcNoon(tournamentDate.to ?? tournamentDate.from),
           category: tournamentCategory,
           placement: tournamentPlacement,
           format: tournamentFormat,
@@ -155,9 +146,8 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
         })
         .eq('id', props.tournamentId);
 
-      setSaving(false);
-
       if (error) {
+        setSaving(false);
         // rollback on failure
         props.updateClientTournament(
           prev.name,
@@ -178,17 +168,21 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
 
     if (changedPoints) {
       try {
-        saveSettings({}, { [props.tournamentId]: { points: pointsDraft } });
+        await saveSettings({}, { [props.tournamentId]: { points: pointsDraft } });
       } catch {
+        setSaving(false);
         toast({
           variant: "destructive",
           title: gt('Championship Points', { $id: 'wallet.cp' }),
-          description: gt('Could not save in this browser.', { $id: 'wallet.saveError' }),
+          description: gt('Could not save changes. Please try again.', { $id: 'wallet.saveError' }),
         });
         return;
       }
     }
+    setSaving(false);
     setPointsDraft(undefined);
+    trackEvent('tournament_edited', { game: config.gameId });
+
     toast({ title: "Tournament changes saved." });
     setOpen(false);
   }, [
@@ -314,10 +308,13 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
                   min={0}
                   max={9999}
                   step={1}
-                  disabled={saving}
+                  disabled={saving || revision === undefined}
                   value={pointsDraft ?? points ?? ''}
                   onChange={event => setPointsDraft(event.target.value)}
                 />
+                {cardError && <Button type="button" variant="link" onClick={() => retry()}>
+                  <T id="wallet.retry">Retry loading results</T>
+                </Button>}
               </label>
             )}
 

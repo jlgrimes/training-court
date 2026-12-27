@@ -1,0 +1,18 @@
+# Stats tab (port of the website's /ptcg/stats Matchups page) on demo data: summary and per-deck
+# drill-down (filters and sort are covered by Jest; their labels repeat the tab bar's).
+appId: app.trainingcourt.mobile
+name: Stats tab matchups and deck drill-down
+---
+- runFlow: _launch-demo.yaml
+- tapOn: "Stats"
+- extendedWaitUntil:
+    visible: "Your decks"
+    timeout: 20000
+- assertVisible: "Win rate"
+- assertVisible: "Dragapult, record.*"
+- takeScreenshot: stats-overview
+- tapOn: "Dragapult, record.*"
+- extendedWaitUntil:
+    visible: "Opponent decks"
+    timeout: 10000
+- takeScreenshot: stats-deck

@@ -182,7 +182,7 @@ export interface StatlerTournament {
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TOURNAMENT_STATUSES: StatlerTournamentStatus[] = ['upcoming', 'ongoing', 'completed'];
-const TOURNAMENT_CATEGORIES: StatlerTournamentCategory[] = ['regional', 'international', 'special', 'worlds', 'other'];
+const STATLER_CATEGORIES: StatlerTournamentCategory[] = ['regional', 'international', 'special', 'worlds', 'other'];
 
 const isValidIsoDate = (value: unknown): value is string => {
   if (typeof value !== 'string' || !ISO_DATE_PATTERN.test(value)) return false;
@@ -218,7 +218,7 @@ export const parseStatlerTournament = (raw: unknown): StatlerTournament | null =
     status: t.status as StatlerTournamentStatus,
     city: nullableString(t.city),
     country: nullableString(t.country),
-    category: TOURNAMENT_CATEGORIES.includes(t.category as StatlerTournamentCategory)
+    category: STATLER_CATEGORIES.includes(t.category as StatlerTournamentCategory)
       ? (t.category as StatlerTournamentCategory)
       : 'other',
   };

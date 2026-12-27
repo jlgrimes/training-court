@@ -1,4 +1,6 @@
-﻿import { getAllDeckbuilderCards, type DeckbuilderCatalogCard } from '@/lib/server/ptcg-card-catalog';
+﻿import { normalizeCardNameForLookup } from '@/lib/ptcg/card-name';
+import { toCatalogPrinting } from '@/lib/ptcg/ptcg-live-printing';
+import { getAllDeckbuilderCards, type DeckbuilderCatalogCard } from '@/lib/server/ptcg-card-catalog';
 
 type ImportCardLine = {
   qty: number;
@@ -30,8 +32,10 @@ const basicEnergyNames = new Set([
   'fairy',
 ]);
 
+// normalizeCardNameForLookup folds "Basic {D} Energy", "Basic Darkness Energy" and
+// "Darkness Energy" into one key, as PTCG Live, Limitless and the catalog differ.
 const normalize = (value: string): string =>
-  value
+  normalizeCardNameForLookup(value)
     .trim()
     .toLowerCase()
     .normalize('NFD')
@@ -81,6 +85,17 @@ const buildIndex = (cards: DeckbuilderCatalogCard[]) => {
   return { bySetNumber, byPtcgoSetNumber, byName };
 };
 
+const BASIC_ENERGY_KEY = /^basic (grass|fire|water|lightning|psychic|fighting|darkness|metal|fairy) energy$/;
+
+// Basic Energy is interchangeable, and PTCG Live lists printings (e.g. SVE) that the
+// catalog lacks. Pick one stable printing: a real basic, newest set, lowest number.
+const pickBasicEnergy = (candidates: DeckbuilderCatalogCard[]): DeckbuilderCatalogCard | undefined =>
+  candidates
+    .filter((card) => card.metadata.energyKind === 'Basic')
+    .sort((left, right) =>
+      (right.metadata.setReleaseDate ?? '').localeCompare(left.metadata.setReleaseDate ?? '')
+      || (left.metadata.number ?? '').localeCompare(right.metadata.number ?? '', undefined, { numeric: true }))[0];
+
 const parseDecklist = (text: string): ImportCardLine[] => {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const parsed: ImportCardLine[] = [];
@@ -90,7 +105,8 @@ const parseDecklist = (text: string): ImportCardLine[] => {
       continue;
     }
 
-    const match = line.match(/^(\d+)\s+(.+?)\s+([A-Za-z0-9-]+)\s+(\d+[A-Za-z0-9-]*)$/);
+    // Collector numbers can carry a prefix: TG05, GG05, SWSH251.
+    const match = line.match(/^(\d+)\s+(.+?)\s+([A-Za-z0-9-]+)\s+([A-Za-z]*\d+[A-Za-z0-9-]*)$/);
     if (!match) {
       continue;
     }
@@ -132,9 +148,17 @@ const resolveCard = (
     if (byPtcgo) {
       return byPtcgo;
     }
+
+    const catalogPrinting = toCatalogPrinting(setCode, number);
+    const aliased = catalogPrinting
+      && index.byPtcgoSetNumber.get(`${catalogPrinting.setCode.toLowerCase()}|${catalogPrinting.number}`);
+    if (aliased) {
+      return aliased;
+    }
   }
 
-  const candidates = index.byName.get(normalize(line.name)) ?? [];
+  const nameKey = normalize(line.name);
+  const candidates = index.byName.get(nameKey) ?? [];
   if (candidates.length === 0) {
     return null;
   }
@@ -148,6 +172,10 @@ const resolveCard = (
     if (bySet) {
       return bySet;
     }
+  }
+
+  if (BASIC_ENERGY_KEY.test(nameKey)) {
+    return pickBasicEnergy(candidates) ?? candidates[0];
   }
 
   return candidates[0];

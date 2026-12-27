@@ -12,17 +12,36 @@ import { useRecoilValue } from "recoil";
 import { userAtom } from "@/app/recoil/atoms/user";
 import { useTournaments } from "@/hooks/tournaments/useTournaments";
 import { useTournamentRounds } from "@/hooks/tournaments/useTournamentRounds";
+import { TournamentListLoadError } from "../Preview/TournamentListStatus";
 
 /**
  * Self-contained client widget for tournaments - can be placed on any page.
  */
 export function TournamentsHomePreview() {
   const user = useRecoilValue(userAtom);
-  const { data: tournaments, isLoading: tournamentsLoading } = useTournaments(user?.id, 5);
+  const { data: tournaments, isLoading: tournamentsLoading, error: tournamentsError, mutate: retryTournaments } = useTournaments(user?.id, 5);
   const tournamentIds = (tournaments ?? []).map((tournament) => tournament.id);
-  const { data: rounds } = useTournamentRounds(user?.id, tournamentIds);
+  const { data: rounds, error: roundsError, mutate: retryRounds } = useTournamentRounds(user?.id, tournamentIds);
 
   if (!user || tournamentsLoading) return null;
+
+  // A failed read used to fall through to the empty state below and tell the player they
+  // have no tournaments.
+  const retry = () => {
+    void retryTournaments();
+    void retryRounds();
+  };
+
+  if (tournamentsError && !tournaments) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Header
+          actionButton={<TournamentCreateDialog userId={user.id} config={PTCG_TOURNAMENT_CONFIG} />}
+        ><TranslatedText id="tournaments.ptcgHeader">PTCG Tournaments</TranslatedText></Header>
+        <TournamentListLoadError onRetry={retry} />
+      </div>
+    );
+  }
 
   if (!tournaments || tournaments.length === 0) {
     return (
@@ -47,6 +66,7 @@ export function TournamentsHomePreview() {
           actionButton={<TournamentCreateDialog userId={user.id} config={PTCG_TOURNAMENT_CONFIG} />}
         ><TranslatedText id="tournaments.ptcgHeader">PTCG Tournaments</TranslatedText></Header>
         <div className="flex flex-col gap-4">
+          {roundsError && <TournamentListLoadError onRetry={retry} />}
           <div className="flex flex-col gap-2">
             {tournaments.map((tournament) => (
               <TournamentPreview

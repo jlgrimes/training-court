@@ -33,7 +33,9 @@ export default function TournamentPreview(props: TournamentPreviewProps) {
             </div>
             <div className="flex flex-col items-end">
               <CardTitle className="text-right whitespace-nowrap dark:text-white">{props.rounds && getRecord(props.rounds)}</CardTitle>
-              {props.tournament.placement && <CardDescription>{renderTournamentPlacement(props.tournament.placement as TournamentPlacement)}</CardDescription>}
+              {props.tournament.placement && props.tournament.placement !== 'no placement' && (
+                <CardDescription>{renderTournamentPlacement(props.tournament.placement as TournamentPlacement)}</CardDescription>
+              )}
             </div>
           </div>
         </SmallCardHeader>

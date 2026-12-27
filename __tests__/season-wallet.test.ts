@@ -1,12 +1,12 @@
-import { mergeAwards } from '../components/season-wallet/useCardSettings';
-import { metricsFor, shown, seasonFor, switchPeriod, summarize, type SeasonEvent } from '../components/season-wallet/season';
-import { fetchSeason, fetchSeasonLogs } from '../components/season-wallet/fetch-season';
+import { loadCard, writeCard, mergeAwards } from '../components/season-wallet/useCardSettings';
+import { metricsFor, shown, seasonFor, switchPeriod, summarize, type SeasonSummary } from '../components/season-wallet/season';
+import { fetchSeason, fetchSummary } from '../components/season-wallet/fetch-season';
 import { createClient } from '../utils/supabase/client';
 
 jest.mock('../utils/supabase/client', () => ({ createClient: jest.fn() }));
 
-const event = (id: string, ...results: string[][]): SeasonEvent => ({
-  id, name: id, date_from: '2026-09-01', rounds: results.map(result => ({ result })),
+const results = (...groups: [string[], number][]): SeasonSummary => ({
+  tournaments: 1, points: 0, cents: 0, groups: groups.map(([result, n]) => ({ result, n })),
 });
 
 test('the Pokémon season includes the start and last day and stops at today', async () => {
@@ -22,12 +22,10 @@ test('the Pokémon season includes the start and last day and stops at today', a
   });
 });
 
-test('only in-period events contribute prizes and CP, and each match counts once', () => {
-  const events = [event('a', ['W', 'L', 'W'], ['T'], []), event('b', ['L']), event('c')];
-  expect(summarize(events, { awards: {
-    a: { points: 80, cents: 10010 }, b: { points: 30, cents: 20 }, old: { points: 500, cents: 9999 },
-  } })).toEqual({ points: 110, prizes: '$100.30', record: '1-1-1', winRate: '33%', tournaments: 3 });
-  expect(summarize([], {})).toEqual({ points: 0, prizes: '$0', record: '0-0', winRate: '—', tournaments: 0 });
+test('grouped results format money and records without expanding counts', () => {
+  const data = { ...results([['W','L','W'], 1], [['T'], 1], [['L'], 1]), tournaments: 3, points: 110, cents: 10030 };
+  expect(summarize(data, {})).toEqual({ points: 110, prizes: '$100.30', record: '1-1-1', winRate: '33%', tournaments: 3 });
+  expect(summarize({ ...results(), tournaments: 0 }, {})).toEqual({ points: 0, prizes: '$0', record: '0-0', winRate: '—', tournaments: 0 });
 });
 
 test.each(['pokemon-tcg', 'pokemon-pocket'] as const)('pages %s independently of the Home preview', async game => {
@@ -35,15 +33,15 @@ test.each(['pokemon-tcg', 'pokemon-pocket'] as const)('pages %s independently of
     from: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(), gte: jest.fn().mockReturnThis(), lte: jest.fn().mockReturnThis(),
     order: jest.fn().mockReturnThis(), range: jest.fn().mockReturnThis(),
-    returns: jest.fn().mockResolvedValueOnce({ data: Array(200).fill(event('a')) })
-      .mockResolvedValueOnce({ data: [event('last')] }),
+    returns: jest.fn().mockResolvedValueOnce({ data: Array(200).fill({ id: 'a' }) })
+      .mockResolvedValueOnce({ data: [{ id: 'last' }] }),
   };
   (createClient as jest.Mock).mockReturnValue(query);
   const events = await fetchSeason('me', game, '2026-12-19');
   expect(events).toHaveLength(201);
   expect(query.from).toHaveBeenCalledWith(game === 'pokemon-tcg' ? 'tournaments' : 'pocket_tournaments');
   expect(query.eq).toHaveBeenCalledWith('user', 'me');
-  expect(query.eq).toHaveBeenCalledWith('rounds.user', 'me');
+  expect(query.select).toHaveBeenCalledWith('id,name,date_from');
   expect(query.gte).toHaveBeenCalledWith('date_from', game === 'pokemon-tcg' ? '2026-09-01' : '2026-01-01');
   expect(query.lte).toHaveBeenCalledWith('date_from', '2026-12-19T23:59:59.999999Z');
   expect(query.range).toHaveBeenLastCalledWith(200, 399);
@@ -58,7 +56,7 @@ test('season presets roll forward, fixed years and custom dates stay pinned', ()
 });
 
 test('game mode counts each result and changes win rate without changing event awards', () => {
-  const data = [event('a', ['W','L','W'], ['T'], [])];
+  const data = { ...results([['W','L','W'], 1], [['T'], 1]), points: 50 };
   expect(summarize(data, {}).record).toBe('1-0-1');
   expect(summarize(data, { individual: true, awards: { a: { points: 50 } } }))
     .toMatchObject({ record: '2-1-1', winRate: '50%', points: 50, tournaments: 1 });
@@ -69,32 +67,32 @@ test('CP is the default TCG stat and can be hidden independently of scoring', ()
   expect(shown('pokemon-tcg', {}, 'cp')).toBe(true);
   const settings = { visible: { cp: false }, awards: { a: { points: 30 } } };
   expect(shown('pokemon-tcg', settings, 'cp')).toBe(false);
-  expect(summarize([event('a')], settings).points).toBe(30);
+  expect(summarize({ ...results(), points: 30 }, settings).points).toBe(30);
   expect(metricsFor('pokemon-pocket')).not.toContain('cp');
 });
 
 test('TPCi match points credit ties without changing CP or record', () => {
-  const events = [event('a', ['W'], ['W'], ['L'], ['T'])];
+  const events = { ...results([['W'], 2], [['L'], 1], [['T'], 1]), points: 80 };
   const settings = { useMatchPoints: true, awards: { a: { points: 80 } } };
   expect(summarize(events, {}).winRate).toBe('50%');
   expect(summarize(events, settings)).toMatchObject({ winRate: '58%', record: '2-1-1', points: 80 });
   expect(summarize(events, { ...settings, individual: true }).winRate).toBe('58%');
   expect(summarize(events, settings, 'en', 'pokemon-pocket').winRate).toBe('50%');
-  expect(summarize([event('a', ['T'])], settings).winRate).toBe('33%');
-  expect(summarize([], settings).winRate).toBe('—');
+  expect(summarize(results([['T'], 1]), settings).winRate).toBe('33%');
+  expect(summarize(results(), settings).winRate).toBe('—');
 });
 
 test.each([
   ['zero', '50%', '60%'], ['ignore', '67%', '75%'], ['third', '58%', '67%'], ['half', '63%', '70%'],
 ] as const)('tie rule %s overrides legacy scoring and preserves the record', (tieRule, winRate, gameRate) => {
-  const events = [event('a', ['W', 'W'], ['W'], ['L'], ['T'])];
+  const events = results([['W','W'], 1], [['W'], 1], [['L'], 1], [['T'], 1]);
   const settings = { tieRule, useMatchPoints: true };
   expect(summarize(events, settings)).toMatchObject({ winRate, record: '2-1-1' });
   expect(summarize(events, { ...settings, individual: true })).toMatchObject({ winRate: gameRate, record: '3-1-1' });
 });
 
 test('ignoring ties leaves an all-tie record without a percentage', () => {
-  expect(summarize([event('a', ['T'])], { tieRule: 'ignore' }))
+  expect(summarize(results([['T'], 1]), { tieRule: 'ignore' }))
     .toMatchObject({ winRate: '—', record: '0-0-1' });
 });
 
@@ -102,7 +100,7 @@ test('tournament and card edits replace CP, preserving prizes and unrelated even
   const initial = { a: { points: 20, cents: 10000 }, b: { points: 15 } };
   const edited = mergeAwards(initial, { a: { points: '50' } });
   expect(edited.a).toEqual({ points: 50, cents: 10000 });
-  expect(summarize([event('a'), event('b')], { awards: edited }).points).toBe(65);
+  expect(edited.b.points).toBe(15);
   const clear = mergeAwards(edited, { a: { points: '' }, b: { points: '0' } });
   expect(clear.a.cents).toBe(10000);
   expect(clear.a.points).toBeUndefined();
@@ -126,44 +124,59 @@ test('a fixed season and custom dates survive switching and a season rollover', 
   expect(switchPeriod(game, today, fixed).period).toEqual(period);
 });
 
-test('switching periods leaves manually entered CP uncapped', () => {
-  const events = Array.from({ length: 6 }, (_, i) => event(String(i)));
-  const awards = Object.fromEntries(events.map(item => [item.id, { points: 50 }]));
-  expect(summarize(events, { awards, period: 2027 }).points).toBe(300);
-  expect(summarize(events, { awards, period: { start: '2026-09-01', end: '2026-09-30' } }).points).toBe(300);
-});
-
-test('logs replace tournament results while preserving tournament awards', () => {
-  const logs = [...Array(10).fill('L'), ...Array(10).fill('W')].map(result => ({ result }));
-  const settings = { source: 'logs' as const, awards: { a: { points: 70, cents: 100 } } };
-  expect(summarize([event('a', ['W'])], settings, 'en-US', 'pokemon-tcg', logs))
-    .toMatchObject({ points: 70, prizes: '$1', tournaments: 1, record: '10-10', winRate: '50%' });
-  expect(summarize([], { ...settings, tieRule: 'ignore' }, 'en-US', 'pokemon-tcg', Array(10).fill({ result: 'T' })).winRate).toBe('—');
-});
-
-test('season logs query only the owner and known outcomes, newest first', async () => {
-  const query = {
-    from: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(), gte: jest.fn().mockReturnThis(), lt: jest.fn().mockReturnThis(),
-    order: jest.fn().mockReturnThis(), range: jest.fn().mockResolvedValueOnce({ data: Array(1000).fill({ result: 'W' }) })
-      .mockResolvedValueOnce({ data: [{ result: 'T' }, { result: null }] }),
-  };
-  (createClient as jest.Mock).mockReturnValue(query);
-  const results = await fetchSeasonLogs('me', '2026-01-01', '2026-02-28');
-  expect(results).toHaveLength(1001);
-  expect(results[1000].result).toBe('T');
-  expect(query.eq).toHaveBeenCalledWith('user', 'me');
-  expect(query.select).toHaveBeenCalledWith('result');
-  expect(query.order).toHaveBeenCalledWith('created_at', { ascending: false });
-  expect(query.lt).toHaveBeenCalledWith('created_at', new Date(2026, 2, 1).toISOString());
+test('season results use one RPC with local-day log bounds, even for large accounts', async () => {
+  const summary = { ...results([['W'], 20000], [['L'], 10000]), points: 300 };
+  const rpc = jest.fn().mockResolvedValue({ data: summary, error: null });
+  (createClient as jest.Mock).mockReturnValue({ rpc });
+  const data = await fetchSummary('pokemon-tcg', '2026-01-01', '2026-02-28', false, true);
+  expect(rpc).toHaveBeenCalledTimes(1);
+  expect(rpc).toHaveBeenCalledWith('season_summary', {
+    p_game: 'pokemon-tcg', p_rounds: false, p_logs: true,
+    p_start: '2026-01-01', p_through: '2026-02-28',
+    p_log_start: new Date(2026, 0, 1).toISOString(), p_log_end: new Date(2026, 2, 1).toISOString(),
+  });
+  expect(summarize(data, {})).toMatchObject({ points: 300, record: '20000-10000', winRate: '67%' });
 });
 
 test('combined records work with win rate hidden', () => {
-  const settings = { source: 'both' as const, visible: { winRate: false }, awards: { a: { points: 45 } } };
+  const settings = { source: 'both' as const, visible: { winRate: false } };
   expect(shown('pokemon-tcg', settings, 'winRate')).toBe(false);
-  const tournaments = [event('a', ...Array(5).fill(['W', 'W'])), { ...event('b', ...Array(5).fill(['L'])), date_from: '2026-08-01' }];
-  const logs = [...Array(5).fill({ result: 'W' }), ...Array(5).fill({ result: 'L' })];
-  expect(summarize(tournaments, settings, 'en', 'pokemon-tcg', logs))
-    .toMatchObject({ record: '10-10', points: 45, tournaments: 2 });
-  expect(summarize(tournaments, { ...settings, individual: true }, 'en', 'pokemon-tcg', logs).record).toBe('15-10');
+  const summary = results([['W','W'], 5], [['L'], 10], [['W'], 5]);
+  expect(summarize(summary, settings).record).toBe('10-10');
+  expect(summarize(summary, { ...settings, individual: true }).record).toBe('15-10');
+});
+
+function cardQuery() {
+  const query = {
+    from: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(),
+    insert: jest.fn().mockReturnThis(), update: jest.fn().mockReturnThis(),
+    maybeSingle: jest.fn(), single: jest.fn(),
+  };
+  (createClient as jest.Mock).mockReturnValue(query);
+  return query;
+}
+
+test('only seeds the signed-in player’s missing card from this browser', async () => {
+  const q = cardQuery();
+  const settings = { awards: { a: { points: 25 } }, individual: true };
+  localStorage.setItem('season-card:me:pokemon-tcg', JSON.stringify(settings));
+  q.maybeSingle.mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: { settings: {}, revision: 2 } });
+  q.single.mockResolvedValue({ data: { settings, revision: 1 } });
+  expect(await loadCard('me', 'pokemon-tcg')).toEqual({ settings, revision: 1 });
+  expect(q.insert).toHaveBeenCalledWith({ user_id: 'me', game: 'pokemon-tcg', settings });
+  expect(await loadCard('me', 'pokemon-tcg')).toEqual({ settings: {}, revision: 2 });
+  expect(q.insert).toHaveBeenCalledTimes(1);
+  localStorage.clear();
+});
+
+test('CP edits keep other awards and reject stale revisions', async () => {
+  const q = cardQuery();
+  q.single.mockResolvedValue({ data: null, error: { code: 'PGRST116' } });
+  const settings = { awards: { a: { points: 1, cents: 200 }, b: { points: 8 } } };
+  await expect(writeCard('me', 'pokemon-tcg', { settings, revision: 3 }, {}, { a: { points: '15' } }))
+    .rejects.toMatchObject({ code: 'PGRST116' });
+  expect(q.eq).toHaveBeenCalledWith('revision', 3);
+  expect(q.update).toHaveBeenCalledWith({ revision: 4, settings: {
+    awards: { a: { points: 15, cents: 200 }, b: { points: 8 } },
+  } });
 });

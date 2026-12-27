@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useEffect, useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
+import { isGameLocked } from '../../../packages/core/src/tournaments/options';
 
 interface RoundResultInputProps {
   result: string[];
@@ -41,17 +42,7 @@ export const RoundResultInput = (props: RoundResultInputProps) => {
     props.setTurnOrder(newOrder);
   }, [props.turnOrder, props.setTurnOrder]);
 
-  const getIsToggleDisabled = useCallback((pos: number) => {
-    if ((pos >= 1) && (props.result.length >= 1) && (props.result[0] === 'T')) return true;
-    if ((pos >= 1) && props.isMatchImmediatelyEnded) return true;
-
-    if (pos === 1) {
-      return props.result.length < 1;
-    } else if (pos === 2) {
-      if (props.result.length < 2) return true;
-      if (props.result[0] === props.result[1]) return true;
-    }
-  }, [props.result]);
+  const getIsToggleDisabled = (pos: number) => isGameLocked(props.result, pos, !!props.isMatchImmediatelyEnded);
 
   return (
     <div 

@@ -1,0 +1,21 @@
+appId: app.trainingcourt.mobile
+name: Open Portland capture
+---
+- extendedWaitUntil:
+    visible: "Explore demo data"
+    timeout: 45000
+- tapOn: "Explore demo data"
+- extendedWaitUntil:
+    visible: "Battle Logs"
+    timeout: 30000
+- openLink: "trainingcourt://tournaments/demo-t-3"
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Portland Regionals.*"
+    timeout: 20000
+- tapOn: "Tournament screenshot"
+- extendedWaitUntil:
+    visible: "Save to Photos"
+    timeout: 20000

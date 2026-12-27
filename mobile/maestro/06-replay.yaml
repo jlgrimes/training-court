@@ -1,0 +1,35 @@
+# Native replay viewer on a battle log: board over the rolling log feed, step and swipe-scrub, open the whole log.
+appId: app.trainingcourt.mobile
+name: Battle log replay viewer
+---
+- runFlow: _launch-demo.yaml
+- openLink: "trainingcourt://logs/demo-log-1"
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "All turns"
+    timeout: 30000
+# Transport: in the iOS 26+ tab bar accessory, or above the board elsewhere. Step icons jump by turn; 1x / 2x speed.
+- assertVisible: "Rewind"
+- assertVisible: "Playback speed"
+- takeScreenshot: replay-start
+- tapOn: "Fast forward"
+- tapOn: "Playback speed"
+# Swipe the log feed (bottom quarter of the page) up to scrub forward.
+- swipe:
+    start: "50%, 84%"
+    end: "50%, 74%"
+    duration: 400
+- waitForAnimationToEnd
+- takeScreenshot: replay-scrubbed
+- tapOn: "Rewind"
+# All turns opens the turn-by-turn log in a sheet.
+- tapOn: "All turns"
+- extendedWaitUntil:
+    visible: "Done"
+    timeout: 10000
+- takeScreenshot: replay-all-turns
+- tapOn: "Done"

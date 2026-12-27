@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { PlusIcon } from "lucide-react"
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
 import { Button } from "../ui/button"
@@ -13,11 +14,16 @@ import { useToast } from "../ui/use-toast";
 import { usePocketGames } from "@/hooks/pocket/usePocketGames";
 import { T, useGT } from "gt-react";
 
-export const AddPocketMatch = ({ userId }: { userId: string}) => {
+interface AddPocketMatchProps {
+  userId: string;
+  recentGames?: { deck: string }[] | null;
+}
+
+export const AddPocketMatch = ({ userId, recentGames }: AddPocketMatchProps) => {
   const { toast } = useToast();
   const gt = useGT();
   const { mutate } = useSWRConfig();
-  const { data: pocketGames } = usePocketGames(userId, 1);
+  const { data: fallbackGames } = usePocketGames(recentGames ? undefined : userId, 1);
   const [open, setOpen] = useState(false);
   const [myDeck, setMyDeck] = useState<string | undefined>();
   const [opponentDeck, setOpponentDeck] = useState<string | undefined>();
@@ -25,7 +31,7 @@ export const AddPocketMatch = ({ userId }: { userId: string}) => {
 
   // Games come back newest-first, so the first entry is the deck the user
   // most recently logged a match with.
-  const mostRecentDeck = pocketGames?.[0]?.deck ?? undefined;
+  const mostRecentDeck = (recentGames ?? fallbackGames)?.[0]?.deck;
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
     setOpen(nextOpen);
@@ -54,6 +60,7 @@ export const AddPocketMatch = ({ userId }: { userId: string}) => {
     }
 
     if (data) {
+      trackEvent('pocket_game_added', { game: 'pokemon-pocket' });
       await mutate(
         (key) => Array.isArray(key) && key[0] === 'pocket-games' && key[1] === userId
       );

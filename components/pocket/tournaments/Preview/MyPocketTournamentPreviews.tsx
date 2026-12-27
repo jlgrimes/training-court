@@ -14,6 +14,7 @@ import { usePocketTournamentRounds } from "@/hooks/pocket/tournaments/usePocketT
 import type { PocketTournament, PocketTournamentRound } from "@/lib/server/home-data";
 import { Button } from "@/components/ui/button";
 import { T } from "gt-react";
+import { AccountHint, TournamentListLoadError } from "@/components/tournaments/Preview/TournamentListStatus";
 
 const TOURNAMENT_PAGE_SIZE = 25;
 
@@ -33,7 +34,7 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
   const [visibleLimit, setVisibleLimit] = useState(initialLimit);
 
   // Only fetch via SWR if no initial data provided
-  const { data: swrTournamentPage } = usePocketTournaments(
+  const { data: swrTournamentPage, error: tournamentsError, mutate: retryTournaments } = usePocketTournaments(
     initialTournaments ? undefined : props.userId,
     props.limit ?? visibleLimit + 1
   );
@@ -44,7 +45,7 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
     ? tournamentPage?.slice(0, props.limit)
     : tournamentPage?.slice(0, visibleLimit);
   const tournamentIds = (tournaments ?? []).map((tournament) => tournament.id);
-  const { data: swrRounds } = usePocketTournamentRounds(
+  const { data: swrRounds, error: roundsError, mutate: retryRounds } = usePocketTournamentRounds(
     initialRounds ? undefined : props.userId,
     tournamentIds
   );
@@ -78,19 +79,37 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
     && (selectedFormat === 'All' || tournament.format === selectedFormat)
   );
 
+  // A failed read must not look like an empty (deleted) history: feedback 994/997 saw a blank
+  // Pocket list for months while the query itself was failing.
+  const retry = () => {
+    void retryTournaments();
+    void retryRounds();
+  };
+
+  if (tournamentsError && !tournamentPage) {
+    return (
+      <TournamentListLoadError onRetry={retry} />
+    );
+  }
+
   if (tournaments && tournaments?.length === 0) {
     return (
-      <Card className="border-none">
-        <CardHeader className="px-2">
-          <CardDescription>You can add tournaments from the past, present, or future.</CardDescription>
-          <CardDescription>Click New Tournament to get started!</CardDescription>
-        </CardHeader>
-      </Card>
+      <div className="flex flex-col gap-2">
+        <Card className="border-none">
+          <CardHeader className="px-2">
+            <CardDescription>You can add tournaments from the past, present, or future.</CardDescription>
+            <CardDescription>Click New Tournament to get started!</CardDescription>
+          </CardHeader>
+        </Card>
+        {/* Full list only: the home preview sits next to other games' sections. */}
+        {!props.limit && <AccountHint />}
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-2">
+      {roundsError && <TournamentListLoadError onRetry={retry} />}
       {props.showFilters !== false && (
         <div className="flex gap-2">
           <MultiSelect

@@ -25,7 +25,7 @@ export function PocketHomePreview({ userId }: PocketHomePreviewProps) {
       <div className="flex flex-col gap-4">
         <Header
           description={<TranslatedText id="pocket.games.description">Log your Pocket matches from home</TranslatedText>}
-          actionButton={<AddPocketMatch userId={userId} />}
+          actionButton={<AddPocketMatch userId={userId} recentGames={games} />}
         >
           <TranslatedText id="pocket.games.header">Pocket Games</TranslatedText>
         </Header>
@@ -41,11 +41,11 @@ export function PocketHomePreview({ userId }: PocketHomePreviewProps) {
   return (
     <div className="flex flex-col gap-4">
       <Header
-        actionButton={<AddPocketMatch userId={userId} />}
+        actionButton={<AddPocketMatch userId={userId} recentGames={games} />}
       >
         <TranslatedText id="pocket.games.header">Pocket Games</TranslatedText>
       </Header>
-      <PocketMatchesList userId={userId} limit={5} />
+      <PocketMatchesList userId={userId} limit={5} initialGames={games} />
       <SeeMoreButton href="/pocket" />
     </div>
   );

@@ -189,6 +189,21 @@ export type Database = {
           },
         ]
       }
+      player_names: {
+        Row: {
+          id: string
+          name: string
+        }
+        Insert: {
+          id: string
+          name: string
+        }
+        Update: {
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       pocket_games: {
         Row: {
           created_at: string

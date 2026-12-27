@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from "lucide-react";
 import { createPortal } from 'react-dom';
@@ -19,6 +20,7 @@ import { ReplayBoard, type CatalogCard } from "./ReplayBoard";
 import styles from './ReplayViewer.module.css';
 import { ReplayAmbiguityNotice, ReplayEvidence } from './ReplayEvidence';
 import { CARD_MOTION_DURATION, getCardMovements } from './card-motion';
+import { knownReplayCards, REPLAY_ACTION_MS, replayTurnMarkers, type ReplayTurnMarker } from '../../../packages/core/src/replay/replay-view';
 
 export { ReplayBoard } from "./ReplayBoard";
 
@@ -26,55 +28,6 @@ interface BattleLogReplayViewerProps {
   battleLog: BattleLog;
   perspectivePlayerName?: string | null;
 }
-
-const getKnownCards = (frames: ReplayFrame[]) => {
-  const names = new Map<string, Pick<ReplayCard, 'name' | 'identifier'>>();
-  const add = (card: Pick<ReplayCard, 'name' | 'identifier'>) => names.set(replayCardKey(card), card);
-  frames.forEach((frame) => {
-    Object.values(frame.board.players).forEach((player) => {
-      player.hand.knownCards.forEach((card) => add(card));
-      player.discard.forEach((card) => add(card));
-      if (player.active) {
-        add(player.active);
-        player.active.attachments.forEach((card) => add(card));
-      }
-      player.bench.forEach((pokemon) => {
-        add(pokemon);
-        pokemon.attachments.forEach((card) => add(card));
-      });
-    });
-    if (frame.board.stadium) add(frame.board.stadium);
-  });
-  return Array.from(names.values()).filter((card) => card.name !== 'Unknown card');
-};
-
-const getTurnLabel = (frame: ReplayFrame) => {
-  if (frame.turnTitle.toLowerCase() === 'setup') return 'Setup';
-  const turnMatch = frame.turnTitle.match(/Turn #\s*(\d+)\s*-\s*(.+?)(?:'s)? Turn/i);
-  if (turnMatch) return `T${turnMatch[1]} ${turnMatch[2]}`;
-  return frame.turnTitle.replace(/'s Turn$/i, '');
-};
-
-const getTurnMarkers = (frames: ReplayFrame[]) => {
-  const seen = new Set<number>();
-  return frames.reduce<Array<{ sectionIndex: number; frameIndex: number; label: string; player: string; turnTitle: string }>>(
-    (markers, frame) => {
-      if (seen.has(frame.sectionIndex)) return markers;
-      seen.add(frame.sectionIndex);
-      return [
-        ...markers,
-        {
-          sectionIndex: frame.sectionIndex,
-          frameIndex: frame.index,
-          label: getTurnLabel(frame),
-          player: frame.currentPlayer,
-          turnTitle: frame.turnTitle,
-        },
-      ];
-    },
-    []
-  );
-};
 
 function useCardImages(
   knownCards: Pick<ReplayCard, 'name' | 'identifier'>[],
@@ -119,7 +72,7 @@ function ReplayTimeline({
   currentFrame: ReplayFrame;
   currentIndex: number;
   frameCount: number;
-  turnMarkers: Array<{ sectionIndex: number; frameIndex: number; label: string; player: string; turnTitle: string }>;
+  turnMarkers: ReplayTurnMarker[];
   perspectivePlayer: string;
   timelineLabel: string;
   onChange: (index: number) => void;
@@ -188,6 +141,7 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
   const [isFullscreen, setIsFullscreen] = useState(false);
   const fullscreenToggleRef = useRef<HTMLButtonElement>(null);
   const hasEnteredFullscreen = useRef(false);
+  const hasStarted = useRef(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const [frameHeight, setFrameHeight] = useState<number>();
   const gt = useGT();
@@ -232,12 +186,13 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
   }, [isFullscreen]);
 
   const currentFrame = replay.frames[currentIndex] ?? replay.frames[0];
-  const knownCards = useMemo(() => getKnownCards(replay.frames), [replay.frames]);
-  const turnMarkers = useMemo(() => getTurnMarkers(replay.frames), [replay.frames]);
+  const knownCards = useMemo(() => knownReplayCards(replay), [replay]);
+  const turnMarkers = useMemo(() => replayTurnMarkers(replay.frames), [replay.frames]);
   const cardEvidence = useMemo(() => collectReplayCardEvidence(replay), [replay]);
   const cardsByKey = useCardImages(knownCards, cardEvidence, { format: battleLog.format, playedAt: battleLog.date });
 
   useEffect(() => {
+    hasStarted.current = false;
     setCurrentIndex(0);
     setMotionFrame(undefined);
     setIsPlaying(false);
@@ -256,7 +211,7 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
     const id = window.setTimeout(() => {
       setMotionFrame(currentIndex + 1);
       setCurrentIndex(currentIndex + 1);
-    }, Math.max(1400, actionDuration + 180));
+    }, Math.max(REPLAY_ACTION_MS, actionDuration + 180));
 
     return () => window.clearTimeout(id);
   }, [isPlaying, currentIndex, replay.frames, currentFrame, motionFrame]);
@@ -269,7 +224,14 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
       })
     : currentFrame.event.title;
 
+  // The replay is the first thing a log shows, so count using it rather than seeing it.
+  const trackStart = () => {
+    if (hasStarted.current) return;
+    hasStarted.current = true;
+    trackEvent('battle_log_replay_started');
+  };
   const goToFrame = (index: number, animate = false) => {
+    trackStart();
     const next = Math.max(0, Math.min(replay.frames.length - 1, index));
     setMotionFrame(animate && next === currentIndex + 1 ? next : undefined);
     setCurrentIndex(next);
@@ -296,7 +258,7 @@ export function BattleLogReplayViewer({ battleLog, perspectivePlayerName }: Batt
             <Button type="button" size="icon" variant="outline" aria-label={gt("Previous", { $id: "battleLogs.replay.previous" })} onClick={() => goToFrame(currentIndex - 1)}>
               <StepBack className="h-4 w-4" />
             </Button>
-            <Button type="button" size="icon" aria-label={isPlaying ? gt("Pause", { $id: "battleLogs.replay.pause" }) : gt("Play", { $id: "battleLogs.replay.play" })} onClick={() => setIsPlaying((value) => !value)}>
+            <Button type="button" size="icon" aria-label={isPlaying ? gt("Pause", { $id: "battleLogs.replay.pause" }) : gt("Play", { $id: "battleLogs.replay.play" })} onClick={() => { trackStart(); setIsPlaying((value) => !value); }}>
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </Button>
             <Button type="button" size="icon" variant="outline" aria-label={gt("Next", { $id: "battleLogs.replay.next" })} onClick={() => goToFrame(currentIndex + 1, true)}>

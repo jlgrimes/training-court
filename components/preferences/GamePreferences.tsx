@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics';
 import { useCallback, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { GameId, GAME_OPTIONS, normalizePreferredGames } from '@/lib/game-preferences';
@@ -49,6 +50,7 @@ export function GamePreferences({ userId, initialPreferredGames }: GamePreferenc
         .from('user data')
         .upsert({ id: userId, preferred_games: selectedGames ?? [] })
         .throwOnError();
+      trackEvent('game_preferences_saved');
 
       await refreshUserData(userId);
 

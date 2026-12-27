@@ -11,6 +11,7 @@ import { X } from 'lucide-react';
 import type { ReplayBoardState, ReplayCard, ReplayPlayerState, ReplayPokemon, ReplayOperation } from './battle-log-replay.types';
 import styles from './ReplayBoard.module.css';
 import { useCardMotion } from './use-card-motion';
+import { groupReplayHand } from '../../../packages/core/src/replay/replay-view';
 
 export type CatalogCard = {
   id: string;
@@ -60,21 +61,10 @@ function Card({ card, size = 'featured', count = 1, cardsByKey, onInspect, child
   );
 }
 
-// Group only the visible hand. Opponent identities remain hidden, even when
-// the log revealed a card earlier in the game.
-function groupHand(cards: ReplayCard[]) {
-  const groups = new Map<string, { card: ReplayCard; count: number }>();
-  cards.forEach((card) => {
-    const key = replayCardKey(card);
-    const group = groups.get(key);
-    if (group) group.count += 1;
-    else groups.set(key, { card, count: 1 });
-  });
-  return Array.from(groups.values());
-}
-
 function Hand({ player, isPerspective, displayCount, ...cards }: BoardCards & { player: ReplayPlayerState; isPerspective: boolean; displayCount?: number }) {
-  const groups = isPerspective ? groupHand(player.hand.knownCards) : [];
+  // Group only the visible hand. Opponent identities remain hidden, even when
+  // the log revealed a card earlier in the game.
+  const groups = isPerspective ? groupReplayHand(player.hand.knownCards) : [];
   const total = displayCount ?? player.hand.knownCards.length + player.hand.unknownCount;
   const hiddenCount = isPerspective ? player.hand.unknownCount : total;
   return (

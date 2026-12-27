@@ -13,7 +13,7 @@ import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { QuickPeriodForm } from './PeriodPicker';
 import { CardEditor } from './CardEditor';
-import { fetchSeason, fetchSeasonLogs } from './fetch-season';
+import { fetchSummary, emptySummary } from './fetch-season';
 import { useWalletLabels } from './labels';
 import { FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
@@ -23,9 +23,15 @@ const themes = {
 };
 
 import { useCardSettings } from './useCardSettings';
+import { trackEvent } from '@/lib/analytics';
 
 function SeasonCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
-  const { settings: saved, saveSettings } = useCardSettings(userId, game);
+  const { settings: saved, revision, error: cardError, retry, saveSettings } = useCardSettings(active ? userId : '', game);
+  const ready = revision !== undefined;
+  async function saveCard(...args: Parameters<typeof saveSettings>) {
+    await saveSettings(...args);
+    trackEvent('season_card_saved', { game });
+  }
   const [open, setOpen] = useState(false);
   const [choosingPeriod, setChoosingPeriod] = useState(false);
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -43,19 +49,19 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
     lastSeason: typeof saved.lastSeason === 'number' && saved.lastSeason >= FIRST_SEASON ? saved.lastSeason : year,
   };
   const { start, end, through } = seasonFor(game, today, settings.period);
-  const { data, error, mutate } = useSWR(
-    ['season', userId, game, today, start, end],
-    () => fetchSeason(userId, game, today, settings.period),
-  );
   const label = games[game];
   const isTcg = game === 'pokemon-tcg';
   const fromLogs = isTcg && settings.source === 'logs';
   const combined = isTcg && settings.source === 'both';
-  const needsLogs = (fromLogs || combined) && (shown(game, settings, 'record') ||
-    shown(game, settings, 'winRate'));
-  const logs = useSWR(needsLogs ? ['season-logs', userId, start, through] : null,
-    () => fetchSeasonLogs(userId, start, through));
-  const stats = summarize(data ?? [], settings, locale, game, logs.data);
+  const needsResults = shown(game, settings, 'record') || shown(game, settings, 'winRate');
+  const rounds = needsResults && !fromLogs;
+  const logs = needsResults && (fromLogs || combined);
+  const { data, error, mutate } = useSWR(
+    active && ready ? [logs ? 'season-logs' : 'season-summary', userId, game, start, through, rounds, revision] : null,
+    () => fetchSummary(game, start, through, rounds, logs),
+    { errorRetryCount: 1 },
+  );
+  const stats = summarize(data ?? emptySummary, settings, locale, game);
   const values = {
     ...stats,
     cp: <>{stats.points.toLocaleString(locale)} <span className="text-xl sm:text-2xl">CP</span></>,
@@ -93,7 +99,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
             <h2 className="truncate font-semibold sm:text-lg">{label}</h2>
             <Popover open={active && choosingPeriod} onOpenChange={setChoosingPeriod}>
               <PopoverTrigger asChild>
-                <button type="button" tabIndex={active ? 0 : -1}
+                <button type="button" disabled={!ready} tabIndex={active ? 0 : -1}
                   className="-ml-1.5 rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
                   <span className="sr-only"><T id="wallet.period">Date range</T> </span>
                   {typeof settings.period === 'object'
@@ -103,8 +109,8 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
               </PopoverTrigger>
               <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'wallet.period' })}
                 className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
-                {choosingPeriod && <QuickPeriodForm game={game} today={today} settings={settings} onChange={patch => {
-                  saveSettings(patch);
+                {choosingPeriod && <QuickPeriodForm game={game} today={today} settings={settings} onChange={async patch => {
+                  await saveCard(patch);
                   setChoosingPeriod(false);
                 }} />}
               </PopoverContent>
@@ -112,23 +118,23 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" tabIndex={active ? 0 : -1}
+              <Button variant="ghost" size="icon" disabled={!ready} tabIndex={active ? 0 : -1}
                 style={{ visibility: active ? "visible" : "hidden" }} className="-mt-2 -mr-2 sm:-mr-5 h-9 w-9 shrink-0 rounded-full bg-black/50 hover:bg-black/70 hover:text-white">
                 <MoreHorizontal size={20} />
                 <span className="sr-only"><T id="wallet.edit">Edit card</T></span>
               </Button>
             </DialogTrigger>
-            {open && <CardEditor game={game} today={today} userId={userId} settings={settings} onSave={(next, edits) => {
-              saveSettings(next, edits);
+            {open && <CardEditor game={game} today={today} userId={userId} settings={settings} onSave={async (next, edits) => {
+              await saveCard(next, edits);
               setOpen(false);
             }} />}
           </Dialog>
         </div>
-        {error || logs.error ? (
-          <Button variant="secondary" className="self-start" tabIndex={active ? 0 : -1} onClick={() => { if (error) mutate(); if (logs.error) logs.mutate(); }}>
+        {error || cardError ? (
+          <Button variant="secondary" className="self-start" tabIndex={active ? 0 : -1} onClick={() => { if (cardError) retry(); else mutate(); }}>
             <T id="wallet.retry">Retry loading results</T>
           </Button>
-        ) : !data || (needsLogs && !logs.data) ? (
+        ) : !data ? (
           <Skeleton className="h-24 bg-white/10" />
         ) : (
           <>

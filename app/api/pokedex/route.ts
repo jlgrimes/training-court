@@ -14,6 +14,12 @@ export async function GET() {
       if (src) pokedex.push(src);
     });
 
+    // Custom deck sprites that Limitless does not list.
+    const crushingHammer = '/assets/sprites/crushing-hammer.png';
+    if (!pokedex.some((src) => src.endsWith('/crushing-hammer.png') || src === crushingHammer)) {
+      pokedex.push(crushingHammer);
+    }
+
     return Response.json({ pokedex, code: 200 })
   } catch (error) {
     console.error(error);
