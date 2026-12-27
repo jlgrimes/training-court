@@ -46,13 +46,14 @@ export function GamePreferences({ userId, initialPreferredGames }: GamePreferenc
     setIsSaving(true);
     try {
       const supabase = createClient();
-      await supabase
+      const { data, error } = await supabase
         .from('user data')
         .upsert({ id: userId, preferred_games: selectedGames ?? [] })
-        .throwOnError();
+        .select('*')
+        .single();
+      if (error) throw error;
+      if (!refreshUserData(data, 'preferred_games')) return;
       trackEvent('game_preferences_saved');
-
-      await refreshUserData(userId);
 
       toast({
         title: gt('Preferences saved', { $id: 'gamePreferences.toast.savedTitle' }),
