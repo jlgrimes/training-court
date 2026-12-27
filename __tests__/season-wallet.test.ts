@@ -180,3 +180,10 @@ test('CP edits keep other awards and reject stale revisions', async () => {
     awards: { a: { points: 15, cents: 200 }, b: { points: 8 } },
   } });
 });
+
+test('invalid summaries trigger a card retry instead of crashing Home', async () => {
+  const rpc = jest.fn().mockResolvedValue({ data: [], error: null });
+  (createClient as jest.Mock).mockReturnValue({ rpc });
+  await expect(fetchSummary('pokemon-tcg', '2026-01-01', '2026-02-28', true, true))
+    .rejects.toThrow('Invalid season summary');
+});

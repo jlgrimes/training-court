@@ -42,5 +42,11 @@ export async function fetchSummary(game: GameId, start: string, through: string,
     p_rounds: rounds, p_logs: logs,
   });
   if (error) throw error;
+  if (!Array.isArray(data?.groups) || !Number.isFinite(data.points) ||
+      !Number.isFinite(data.cents) || !Number.isFinite(data.tournaments) ||
+      !data.groups.every((group: SeasonSummary['groups'][number]) =>
+        Array.isArray(group?.result) && Number.isSafeInteger(group.n))) {
+    throw new Error('Invalid season summary');
+  }
   return data as SeasonSummary;
 }
