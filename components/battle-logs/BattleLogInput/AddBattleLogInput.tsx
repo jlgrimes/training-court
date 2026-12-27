@@ -5,7 +5,7 @@ import { useSetRecoilState } from 'recoil';
 import { userDataAtom } from '@/app/recoil/atoms/user';
 import { samePtcglUsername } from '@/lib/ptcgl-username';
 import { track } from '@vercel/analytics';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/components/ui/use-toast"
@@ -33,6 +33,14 @@ import { DecklistSelect } from '@/components/ptcg/deckbuilder/DecklistSelect';
 import { T, useGT } from 'gt-react';
 import { getStoredBattleLogDecklistId, storeBattleLogDecklistId } from './BattleLogDecklistStorage';
 
+function correction(initial: string | undefined, predicted: string | null, selected?: string) {
+  const sprites = (value?: string | null) =>
+    (value ?? '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean).sort().join(',');
+  const final = sprites(selected);
+  if (initial === undefined || !final || final === sprites(initial) || final === sprites(predicted)) return;
+  return { predicted: predicted || null, selected, initial };
+}
+
 interface AddBattleLogInputProps {
   userData: Database['public']['Tables']['user data']['Row'] | null;
   /** Callback when a log is successfully added */
@@ -54,6 +62,8 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
   const [oppArchetype, setOppArchetype] = useState<string | undefined>();
   const [decklistId, setDecklistId] = useState<string | null>(null);
   const setUserData = useSetRecoilState(userDataAtom);
+  // Only picker interactions count. Defaults such as a locked deck can differ from the parser.
+  const beforeEdit = useRef<{ player?: string; opponent?: string }>({});
   const [playerNames, setPlayerNames] = useState<string[]>([]);
   const [selectedPlayer, setSelectedPlayer] = useState('');
   const [needsSelection, setNeedsSelection] = useState(false);
@@ -73,6 +83,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
     }
     const names = parsed.players.map((player) => player.name);
     const match = names.find((name) => samePtcglUsername(name, lastSavedUsername ?? username)) ?? '';
+    beforeEdit.current = {};
     setPlayerNames(names);
     setSelectedPlayer(match);
     setNeedsSelection(!match);
@@ -81,6 +92,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
   };
 
   const selectPlayer = (name: string) => {
+    beforeEdit.current = {};
     setSelectedPlayer(name);
     setParsedLogDetails(getBattleLogMetadataFromLog(parseBattleLog(log, '', '', '', '', null), name));
   };
@@ -136,12 +148,14 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
 
     const supabase = createClient();
 
-    const { turn_order, result } = getBattleLogMetadataFromLog(parsedLog, selectedPlayer);
+    const { turn_order, result, archetype: predicted, opp_archetype: predictedOpponent } = getBattleLogMetadataFromLog(parsedLog, selectedPlayer);
     if (!result || !turn_order) return;
     setIsSaving(true);
     let saved: BattleLogListRecord;
     try {
-      const { data, error } = await supabase.from('logs').insert({
+      const player = correction(beforeEdit.current.player, predicted, archetype);
+      const opponent = correction(beforeEdit.current.opponent, predictedOpponent, oppArchetype);
+      const row = {
         user: props.userData.id,
         archetype: archetype ?? null,
         opp_archetype: oppArchetype ?? null,
@@ -150,7 +164,18 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
         turn_order,
         result,
         format,
-      }).select(BATTLE_LOG_LIST_COLUMNS).single();
+      };
+      const insert = (payload: Database['public']['Tables']['logs']['Insert']) =>
+        supabase.from('logs').insert(payload).select(BATTLE_LOG_LIST_COLUMNS).single();
+      const response = player || opponent
+        ? await insert({ ...row, archetype_corrections: {
+            player, opponent, revision: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? 'local',
+          } })
+        : await insert(row);
+      // Only a schema-cache rejection guarantees that the original insert never ran.
+      const { data, error } = response.error?.code === 'PGRST204' && response.error.message.includes('archetype_corrections')
+        ? await insert(row)
+        : response;
       if (error || !data) throw error ?? new Error('Import failed');
       saved = data;
     } catch (error) {
@@ -276,7 +301,10 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
           {(selectedPlayer && parsedLogDetails && (
             <>
                 <Label><T id="battleLogs.input.yourDeck">Your deck</T></Label>
-                <AddArchetype archetype={archetype} setArchetype={setArchetype} />
+                <AddArchetype archetype={archetype} setArchetype={(value) => {
+                  beforeEdit.current.player ??= archetype ?? '';
+                  setArchetype(value);
+                }} />
 
                 {props.userData?.id && (
                   <>
@@ -295,7 +323,10 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
                 )}
                  
                 <Label><T id="battleLogs.input.opponentsDeck">Opponent&apos;s Deck</T></Label>
-                <AddArchetype archetype={oppArchetype} setArchetype={setOppArchetype} />
+                <AddArchetype archetype={oppArchetype} setArchetype={(value) => {
+                  beforeEdit.current.opponent ??= oppArchetype ?? '';
+                  setOppArchetype(value);
+                }} />
 
                 <Label><T id="battleLogs.input.format">Format</T></Label>
                   <Select value={format} onValueChange={(value) => setFormat(value as LogFormats)}>
