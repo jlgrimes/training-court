@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "แก้ไขบันทึก",
   "battleLogs.header": "บันทึก PTCG",
   "battleLogs.input.addLog": "เพิ่มบันทึก",
+  "battleLogs.input.clipboardBlocked": "อ่านคลิปบอร์ดไม่ได้",
+  "battleLogs.input.clipboardBlockedHint": "วางบันทึกการต่อสู้ลงในช่องแทน",
   "battleLogs.input.clipboardEmpty": "คลิปบอร์ดว่างเปล่า",
   "battleLogs.input.clipboardParseFailed": "ไม่สามารถแยกวิเคราะห์เนื้อหาในคลิปบอร์ดได้",
   "battleLogs.input.copyFirst": "โปรดคัดลอกบันทึกการต่อสู้ก่อน",

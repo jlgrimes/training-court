@@ -217,8 +217,19 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
       disabled={!props.userData?.id}
       className="absolute top-2 right-2 z-10"
       onClick={async () => {
+          let text: string;
           try {
-            const text = await navigator.clipboard.readText();
+            text = await navigator.clipboard.readText();
+          } catch {
+            // The browser refused (permission denied, or an in-app browser without clipboard access).
+            return toast({
+              variant: "destructive",
+              title: gt("Couldn't read your clipboard", { $id: "battleLogs.input.clipboardBlocked" }),
+              description: gt("Paste your battle log into the box instead.", { $id: "battleLogs.input.clipboardBlockedHint" }),
+            });
+          }
+
+          try {
             if (!text) {
               return toast({
                 variant: "destructive",

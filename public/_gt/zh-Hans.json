@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "编辑日志",
   "battleLogs.header": "PTCG 日志",
   "battleLogs.input.addLog": "添加日志",
+  "battleLogs.input.clipboardBlocked": "无法读取剪贴板",
+  "battleLogs.input.clipboardBlockedHint": "请将对战日志粘贴到输入框中。",
   "battleLogs.input.clipboardEmpty": "剪贴板为空",
   "battleLogs.input.clipboardParseFailed": "无法解析剪贴板内容",
   "battleLogs.input.copyFirst": "请先复制一份对战日志。",

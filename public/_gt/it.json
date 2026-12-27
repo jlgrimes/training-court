@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "Modifica i registri",
   "battleLogs.header": "Registri PTCG",
   "battleLogs.input.addLog": "Aggiungi un registro",
+  "battleLogs.input.clipboardBlocked": "Impossibile leggere gli appunti",
+  "battleLogs.input.clipboardBlockedHint": "Incolla invece il log della partita nel riquadro.",
   "battleLogs.input.clipboardEmpty": "Gli appunti sono vuoti",
   "battleLogs.input.clipboardParseFailed": "Impossibile analizzare il contenuto degli appunti",
   "battleLogs.input.copyFirst": "Copia prima un registro di lotta.",

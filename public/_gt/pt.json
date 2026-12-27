@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "Editar registros",
   "battleLogs.header": "Registros PTCG",
   "battleLogs.input.addLog": "Adicionar registro",
+  "battleLogs.input.clipboardBlocked": "Não foi possível ler a área de transferência",
+  "battleLogs.input.clipboardBlockedHint": "Cole seu log de batalha na caixa.",
   "battleLogs.input.clipboardEmpty": "A área de transferência está vazia",
   "battleLogs.input.clipboardParseFailed": "Não foi possível analisar o conteúdo da área de transferência",
   "battleLogs.input.copyFirst": "Copie um registro de batalha primeiro.",

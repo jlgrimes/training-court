@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "Logs bearbeiten",
   "battleLogs.header": "PTCG-Logs",
   "battleLogs.input.addLog": "Log hinzufugen",
+  "battleLogs.input.clipboardBlocked": "Zwischenablage konnte nicht gelesen werden",
+  "battleLogs.input.clipboardBlockedHint": "Füge dein Kampfprotokoll stattdessen in das Feld ein.",
   "battleLogs.input.clipboardEmpty": "Die Zwischenablage ist leer",
   "battleLogs.input.clipboardParseFailed": "Der Inhalt der Zwischenablage konnte nicht gelesen werden",
   "battleLogs.input.copyFirst": "Bitte kopiere zuerst ein Kampflog.",

@@ -135,6 +135,8 @@
   "battleLogs.editLogs": "Modifier les journaux",
   "battleLogs.header": "Journaux PTCG",
   "battleLogs.input.addLog": "Ajouter un journal",
+  "battleLogs.input.clipboardBlocked": "Impossible de lire le presse-papiers",
+  "battleLogs.input.clipboardBlockedHint": "Colle plutôt ton journal de combat dans la zone de texte.",
   "battleLogs.input.clipboardEmpty": "Le presse-papiers est vide",
   "battleLogs.input.clipboardParseFailed": "Impossible d'analyser le contenu du presse-papiers",
   "battleLogs.input.copyFirst": "Copiez d'abord un journal de combat.",
