@@ -88,8 +88,8 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
   const { toast } = useToast();
   const gt = useGT();
   const lockLabel = locked
-    ? gt("Unlock and use detected deck", { $id: "battleLogs.input.unlock" })
-    : gt("Lock this deck for 24 hours", { $id: "battleLogs.input.lock" });
+    ? gt("Unlock this deck", { $id: "battleLogs.input.unlock" })
+    : gt("Lock this deck", { $id: "battleLogs.input.lock" });
 
   useEffect(() => {
     if (parsedLogDetails) {
@@ -287,7 +287,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
                     title={lockLabel}
                     aria-label={lockLabel}
                     aria-pressed={locked}
-                    disabled={isSaving || !archetype.trim()}
+                    disabled={isSaving || (!locked && !archetype.trim())}
                     onClick={toggle}
                   >
                     {locked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}

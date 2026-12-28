@@ -78,32 +78,3 @@ describe('battle log decklist local storage', () => {
     expect(getStoredBattleLogDecklistId('user-1')).toBeNull();
   });
 });
-
-import { act, renderHook } from '@testing-library/react';
-import { useArchetypeLock } from '@/components/battle-logs/BattleLogInput/useArchetypeLock';
-
-it('keeps edited sprites for one account until the original 24-hour deadline', () => {
-  jest.useFakeTimers();
-  try {
-    const review = { archetype: 'dragapult' };
-    const { result, rerender } = renderHook(({ id, log }) => useArchetypeLock(id, log),
-      { initialProps: { id: 'one', log: review } });
-    act(() => result.current.toggle());
-    act(() => jest.advanceTimersByTime(3600000));
-    act(() => result.current.setArchetype('dragapult,dusknoir'));
-    const log = { archetype: 'gardevoir' };
-    rerender({ id: 'two', log });
-    expect(result.current.archetype).toBe('gardevoir');
-    rerender({ id: 'one', log });
-    expect(result.current.archetype).toBe('dragapult,dusknoir');
-    act(() => jest.advanceTimersByTime(23 * 3600000));
-    expect(result.current.locked).toBe(false);
-    expect(result.current.archetype).toBe('gardevoir');
-    act(() => result.current.setArchetype('pikachu'));
-    act(() => result.current.toggle());
-    act(() => result.current.toggle());
-    expect(result.current.archetype).toBe('gardevoir');
-  } finally {
-    jest.useRealTimers();
-  }
-});
