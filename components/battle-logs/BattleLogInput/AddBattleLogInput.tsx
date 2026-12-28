@@ -275,9 +275,10 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
           {(selectedPlayer && parsedLogDetails && (
             <>
               <div className="grid grid-cols-[auto_1fr] items-center gap-x-1 gap-y-4 [&>:last-child]:col-span-full">
-                <TooltipProvider delayDuration={200}>
+                <TooltipProvider delayDuration={200} disableHoverableContent>
                   <Tooltip>
-                    <TooltipTrigger asChild>
+                    {/* The dialog can autofocus the lock. Keep focus without opening the tooltip. */}
+                    <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
                       <Button
                         type="button"
                         variant="ghost"
