@@ -141,6 +141,7 @@ export type Database = {
       }
       logs: {
         Row: {
+          archetype_corrections?: Json | null
           archetype: string | null
           created_at: string
           decklist_id: string | null
@@ -154,6 +155,7 @@ export type Database = {
           format: string
         }
         Insert: {
+          archetype_corrections?: Json | null
           archetype?: string | null
           created_at?: string
           decklist_id?: string | null
@@ -167,6 +169,7 @@ export type Database = {
           format: string
         }
         Update: {
+          archetype_corrections?: Json | null
           archetype?: string | null
           created_at?: string
           decklist_id?: string | null

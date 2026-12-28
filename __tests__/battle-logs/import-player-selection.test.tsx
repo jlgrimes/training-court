@@ -1,3 +1,4 @@
+import Cookies from 'js-cookie';
 import React from 'react';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -17,7 +18,8 @@ jest.mock('recoil', () => ({ useSetRecoilState: () => mockSetUserData, atom: (v:
 jest.mock('../../components/ui/use-toast', () => ({ useToast: () => ({ toast: mockToast }) }));
 jest.mock('@vercel/analytics', () => ({ track: jest.fn() }));
 jest.mock('gt-react', () => ({ T: ({ children }: { children: React.ReactNode }) => children, useGT: () => (text: string) => text }));
-jest.mock('../../components/archetype/AddArchetype/AddArchetype', () => ({ AddArchetype: () => null }));
+jest.mock('../../components/archetype/AddArchetype/AddArchetype', () => ({ AddArchetype: ({ archetype, setArchetype }: { archetype: string; setArchetype: (value: string) => void }) =>
+  <input aria-label="Sprites" value={archetype ?? ''} onChange={event => setArchetype(event.target.value)} /> }));
 jest.mock('../../components/ptcg/deckbuilder/DecklistSelect', () => ({ DecklistSelect: () => null }));
 jest.mock('../../components/ui/select', () => {
   const React = require('react');
@@ -118,4 +120,48 @@ it.each(['response', 'exception'])('handles a saved log with a failed username u
   expect(mockSetUserData).not.toHaveBeenCalled();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByPlaceholderText('Paste PTCGL log here')).toHaveValue('');
+});
+
+it('stores both explicit corrections with the original predictions on one log', async () => {
+  render(<AddBattleLogInput userData={userData('Gregamilenko')} />);
+  paste();
+  const [player, opponent] = screen.getAllByLabelText<HTMLInputElement>('Sprites');
+  const predictions = [player.value, opponent.value];
+  fireEvent.change(player, { target: { value: 'dragapult' } });
+  fireEvent.change(player, { target: { value: 'dragapult,dusknoir' } });
+  fireEvent.change(opponent, { target: { value: 'gardevoir' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await waitFor(() => expect(mockInsert).toHaveBeenCalledTimes(1));
+  expect(mockInsert.mock.calls[0][0].archetype_corrections).toMatchObject({
+    player: { predicted: predictions[0] || null, selected: 'dragapult,dusknoir' },
+    opponent: { predicted: predictions[1] || null, selected: 'gardevoir' },
+  });
+});
+
+it('ignores reverted edits, unedited defaults and automatic overrides', async () => {
+  Cookies.set('ptcg-log-archetype-owner', 'lucario');
+  try {
+    render(<AddBattleLogInput userData={userData('Gregamilenko')} />);
+    paste();
+    const opponent = screen.getAllByLabelText<HTMLInputElement>('Sprites')[1];
+    const initial = opponent.value;
+    fireEvent.change(opponent, { target: { value: 'gardevoir' } });
+    fireEvent.change(opponent, { target: { value: initial } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(mockInsert).toHaveBeenCalledTimes(1));
+    expect(mockInsert.mock.calls[0][0]).not.toHaveProperty('archetype_corrections');
+  } finally {
+    Cookies.remove('ptcg-log-archetype-owner');
+  }
+});
+
+it('still imports a corrected deck when the feedback column is missing', async () => {
+  mockInsert.mockResolvedValueOnce({ error: { code: 'PGRST204', message: 'Missing archetype_corrections' } });
+  render(<AddBattleLogInput userData={userData('Gregamilenko')} />);
+  paste();
+  fireEvent.change(screen.getAllByLabelText('Sprites')[0], { target: { value: 'dragapult' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await waitFor(() => expect(mockInsert).toHaveBeenCalledTimes(2));
+  expect(mockInsert.mock.calls[1][0]).not.toHaveProperty('archetype_corrections');
+  expect(mockInsert.mock.calls[1][0].archetype).toBe('dragapult');
 });
