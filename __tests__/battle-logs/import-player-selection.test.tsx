@@ -1,3 +1,4 @@
+import Cookies from 'js-cookie';
 import React from 'react';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -138,7 +139,7 @@ it('stores both explicit corrections with the original predictions on one log', 
 });
 
 it('ignores reverted edits, unedited defaults and automatic overrides', async () => {
-  localStorage.setItem('ptcg-log-archetype:owner', JSON.stringify({ value: 'lucario', expires: Date.now() + 60000 }));
+  Cookies.set('ptcg-log-archetype-owner', 'lucario');
   try {
     render(<AddBattleLogInput userData={userData('Gregamilenko')} />);
     paste();
@@ -150,7 +151,7 @@ it('ignores reverted edits, unedited defaults and automatic overrides', async ()
     await waitFor(() => expect(mockInsert).toHaveBeenCalledTimes(1));
     expect(mockInsert.mock.calls[0][0]).not.toHaveProperty('archetype_corrections');
   } finally {
-    localStorage.clear();
+    Cookies.remove('ptcg-log-archetype-owner');
   }
 });
 
