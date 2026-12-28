@@ -2,6 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   defaultLogFormat,
   getBattleLogMetadataFromLog,
+  importDeck,
+  importDeckKey,
+  readImportDeck,
+  type ImportDeck,
   logFormats,
   parseBattleLog,
   samePtcglUsername,
@@ -13,6 +17,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 
+import { useAuth } from '@/auth/auth-provider';
 import { useImportLog, useUserData } from '@/data/queries';
 import { openDeckPicker } from '@/features/deck-picker/store';
 import { FORMAT_KEY } from '@/features/logs/quick-import';
@@ -55,8 +60,22 @@ function parse(text: string): Parsed {
 const looksLikeBattleLog = (text: string) => /Setup|Turn #|'s Turn/.test(text);
 
 export default function ImportLogScreen() {
+  const { userId } = useAuth();
+  return userId ? <ImportLog key={userId} userId={userId} /> : null;
+}
+
+function ImportLog({ userId }: { userId: string }) {
   const { colors } = useTheme();
   const user = useUserData();
+  const key = importDeckKey(userId);
+  const [lock, setLock] = useState<ImportDeck | null>();
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(key).then(raw => {
+      if (active) setLock(readImportDeck(raw));
+    }).catch(() => { if (active) setLock(null); });
+    return () => { active = false; };
+  }, [key]);
   const mutation = useImportLog();
   const params = useLocalSearchParams<{ log?: string }>();
   const [text, setLogText] = useState(() => (typeof params.log === 'string' ? params.log : ''));
@@ -79,7 +98,17 @@ export default function ImportLogScreen() {
   // Keep only explicit choices in state so a late profile load cannot overwrite a selection.
   const player = selectedPlayer ?? names.find((name) => samePtcglUsername(name, user.data?.live_screen_name)) ?? null;
   const meta = log && player ? getBattleLogMetadataFromLog(log, player) : null;
-  const myDeck = myOverride ?? meta?.archetype ?? '';
+  const myDeck = myOverride ?? importDeck(meta?.archetype ?? null, lock ?? null).archetype;
+  function remember(value: string | null) {
+    const next = value === null ? null : { archetype: value, decklistId: null };
+    setLock(next);
+    const write = next ? AsyncStorage.setItem(key, JSON.stringify(next)) : AsyncStorage.removeItem(key);
+    void write.catch(() => haptics.error());
+  }
+  function editDeck(value: string) {
+    setMyDeck(value);
+    if (lock) remember(value);
+  }
   const oppDeck = oppOverride ?? meta?.opp_archetype ?? '';
   // Same rule as quick import and the website: the current format unless you last picked Expanded.
   const format = pickedFormat ?? defaultLogFormat(lastFormat);
@@ -115,11 +144,12 @@ export default function ImportLogScreen() {
   const pasteFallback = async () => accept(await Clipboard.getStringAsync().catch(() => ''));
 
   const save = async () => {
-    if (!log || !player || !meta?.result || !meta.turn_order) return;
+    if (lock === undefined || !log || !player || !meta?.result || !meta.turn_order) return;
     try {
       const res = await mutation.mutateAsync({
         log: text,
         playerName: player,
+        locked: !!lock,
         archetype: myDeck.trim() || null,
         oppArchetype: oppDeck.trim() || null,
         turnOrder: meta.turn_order as '1' | '2',
@@ -151,7 +181,7 @@ export default function ImportLogScreen() {
         onCancel={() => router.back()}
         cancelLabel={t('common.cancel', 'Cancel')}
         actionLabel={!log ? undefined : mutation.isPending ? t('mobile.common.saving', 'Saving…') : t('battleLogs.notes.save', 'Save')}
-        actionDisabled={!meta?.result || mutation.isPending}
+        actionDisabled={lock === undefined || !meta?.result || mutation.isPending}
         onAction={save}
       />}>
         {!log ? (
@@ -229,11 +259,20 @@ export default function ImportLogScreen() {
               <NativeSegmented<string> value={player} onChange={setPlayer} options={names.map((n) => ({ value: n, label: n }))} />
             </Card>
 
-            {meta?.result ? (
+            {meta?.result && lock !== undefined ? (
               <Animated.View entering={FadeInDown.springify().damping(18)}>
                 <Card style={styles.section}>
                   <View style={styles.matchup}>
-                    <DeckSlot label={t('battleLogs.input.yourDeck', 'Your deck')} archetype={myDeck} onPress={() => openDeckPicker(myDeck, t('battleLogs.input.yourDeck', 'Your deck'), setMyDeck)} />
+                    <DeckSlot
+                      label={t('battleLogs.input.yourDeck', 'Your deck')}
+                      archetype={myDeck}
+                      onPress={() => openDeckPicker(myDeck, t('battleLogs.input.yourDeck', 'Your deck'), editDeck)}
+                      locked={!!lock}
+                      onToggle={() => {
+                        setMyDeck(myDeck);
+                        remember(lock ? null : myDeck);
+                      }}
+                    />
                     <View style={styles.middle}>
                       <ResultBadge result={meta.result} size="lg" />
                       <Text variant="caption" tone="secondary">
@@ -268,34 +307,53 @@ export default function ImportLogScreen() {
   );
 }
 
-function DeckSlot({ label, archetype, onPress }: { label: string; archetype: string; onPress: () => void }) {
+function DeckSlot({ label, archetype, onPress, locked, onToggle }: {
+  label: string; archetype: string; onPress: () => void; locked?: boolean; onToggle?: () => void;
+}) {
   const { colors } = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('mobile.import.deckSlotA11y', '{label}: {deck}. Double tap to change.', { label, deck: archetypeLabel(archetype) || t('mobile.import.notSet', 'not set') })}
-      onPress={() => {
-        haptics.tap();
-        onPress();
-      }}
-      style={({ pressed }) => [styles.side, { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' }]}>
-      {archetype ? (
-        <DeckSprites archetype={archetype} size={size.sprite.lg} />
-      ) : (
-        <View style={[styles.unknown, { backgroundColor: colors.surfaceMuted }]}>
-          <Icon name="circle-help" size={size.icon.lg} color={colors.textSecondary} />
-        </View>
-      )}
-      <Text variant="footnote" weight="semibold" numberOfLines={1}>
-        {archetype ? archetypeLabel(archetype) : t('mobile.common.unknown', 'Unknown')}
-      </Text>
-      <View style={styles.edit}>
-        <Icon name="pencil" size={size.icon.xs} color={colors.accent} />
-        <Text variant="caption" tone="accent">
-          {label}
+    <View style={styles.side}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('mobile.import.deckSlotA11y', '{label}: {deck}. Double tap to change.', { label, deck: archetypeLabel(archetype) || t('mobile.import.notSet', 'not set') })}
+        onPress={() => {
+          haptics.tap();
+          onPress();
+        }}
+        style={({ pressed }) => [styles.sprites, { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' }]}>
+        {archetype ? (
+          <DeckSprites archetype={archetype} size={size.sprite.lg} />
+        ) : (
+          <View style={[styles.unknown, { backgroundColor: colors.surfaceMuted }]}>
+            <Icon name="circle-help" size={size.icon.lg} color={colors.textSecondary} />
+          </View>
+        )}
+        <Text variant="footnote" weight="semibold" numberOfLines={1}>
+          {archetype ? archetypeLabel(archetype) : t('mobile.common.unknown', 'Unknown')}
         </Text>
+      </Pressable>
+      <View style={styles.edit}>
+        <Pressable onPress={onPress} accessible={false} style={[styles.edit, { flexShrink: 1 }]}>
+          <Icon name="pencil" size={size.icon.xs} color={colors.accent} />
+          <Text variant="caption" tone="accent" style={{ flexShrink: 1 }}>
+            {label}
+          </Text>
+        </Pressable>
+        {onToggle ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={locked ? t('battleLogs.input.unlock', 'Unlock this deck') : t('battleLogs.input.lock', 'Lock this deck')}
+            accessibilityState={{ selected: locked }}
+            disabled={!locked && !archetype.trim()}
+            hitSlop={8}
+            onPress={onToggle}
+            style={styles.lock}>
+            <View style={[styles.shackle, { borderColor: colors.textSecondary }, !locked && styles.open]} />
+            <View style={[styles.body, { borderColor: colors.textSecondary }]} />
+          </Pressable>
+        ) : null}
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -309,8 +367,13 @@ const styles = StyleSheet.create({
   errorCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: size.borderSelected },
   pasted: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   matchup: { flexDirection: 'row', alignItems: 'center' },
-  side: { flex: 1, alignItems: 'center', gap: space.xs, paddingVertical: space.sm, borderRadius: radius.md },
+  side: { flex: 1, alignItems: 'center', paddingVertical: space.sm },
+  sprites: { alignItems: 'center', gap: space.xs, borderRadius: radius.md, width: '100%' },
+  lock: { width: size.icon.lg, height: size.icon.lg, alignItems: 'center', justifyContent: 'center' },
+  shackle: { width: 8, height: 6, borderWidth: 1.5, borderBottomWidth: 0, borderTopLeftRadius: 5, borderTopRightRadius: 5 },
+  open: { transform: [{ translateX: 3 }, { rotate: '25deg' }] },
+  body: { width: 13, height: 9, borderWidth: 1.5, borderRadius: 2 },
   unknown: { width: size.sprite.lg, height: size.sprite.lg, borderRadius: size.sprite.lg / 2, alignItems: 'center', justifyContent: 'center' },
   middle: { alignItems: 'center', gap: space.xs },
-  edit: { flexDirection: 'row', alignItems: 'center', gap: space.xxs },
+  edit: { flexDirection: 'row', alignItems: 'center', gap: space.xxs, minHeight: size.icon.lg, maxWidth: '100%' },
 });

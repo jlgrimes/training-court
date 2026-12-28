@@ -68,7 +68,7 @@ describe('battle logs', () => {
     paste(logText);
     fireEvent.click(screen.getAllByText('Pick deck')[0]);
     await press('Lock this deck');
-    expect(Cookies.get('ptcg-log-archetype-owner')).toBe('charizard');
+    expect(JSON.parse(Cookies.get('ptcg-log-archetype-owner')!)).toEqual({ archetype: 'charizard', decklistId: null });
     await press('Confirm');
     paste(logText);
     await press('Confirm');

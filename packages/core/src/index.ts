@@ -14,6 +14,7 @@ export * from './battle-log/battle-log.types';
 export * from './battle-log/battle-log.utils';
 export * from './battle-log/battle-log-metadata';
 export * from './battle-log/log-row';
+export * from './battle-log/import-deck';
 export * from './tournaments/formats';
 export * from './tournaments/options';
 export * from './tournaments/tournament-decks';

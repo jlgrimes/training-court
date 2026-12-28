@@ -109,6 +109,23 @@ describe('import a battle log', () => {
     expect(writesTo('logs', 'insert')[0].values?.archetype).toMatch(/gardevoir/);
   });
 
+  test('locking remembers sprite edits, and unlocking preserves the current review only', async () => {
+    await renderApp('/import-log', { screenName: ME });
+    await pasteLog(DEMO_LOG);
+    await pressLabel('Lock this deck');
+    await pressLabel(/^Your deck: /);
+    await pressLabel(/^Remove /);
+    await pickDeck('gardevoir');
+    await waitForRoute('/import-log');
+    const key = 'ptcg-log-archetype-' + USER.id;
+    expect(JSON.parse((await AsyncStorage.getItem(key))!).archetype).toMatch(/gardevoir/);
+    await pressLabel('Unlock this deck');
+    expect(await AsyncStorage.getItem(key)).toBeNull();
+    await pressText('Save');
+    await waitForRoute('/logs/[id]');
+    expect(writesTo('logs', 'insert')[0].values?.archetype).toMatch(/gardevoir/);
+  });
+
   test('a non-log and a truncated log show the parse error and save nothing', async () => {
     await renderApp('/import-log');
     await pasteLog('hello world');
@@ -152,6 +169,12 @@ describe('format of a new log (feedback #1090)', () => {
   test('one-tap import with a known username saves the current format, not "Standard"', async () => {
     await renderApp('/', { screenName: ME });
     expect(await quickImport()).toMatchObject({ result: meta.result, format: currentLogFormat });
+  });
+
+  test('one-tap import uses the locked sprites and still detects the opponent', async () => {
+    await AsyncStorage.setItem('ptcg-log-archetype-' + USER.id, JSON.stringify({ archetype: 'gardevoir', decklistId: null }));
+    await renderApp('/', { screenName: ME });
+    expect(await quickImport()).toMatchObject({ archetype: 'gardevoir', opp_archetype: meta.opp_archetype, decklist_id: null });
   });
 
   test('one-tap import keeps a remembered Expanded pick', async () => {

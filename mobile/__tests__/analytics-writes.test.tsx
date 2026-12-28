@@ -25,11 +25,16 @@ test('only successful new records count as activation; edits and errors are sepa
     await result.current.round.mutateAsync({ ...round, id: 'r' });
     const log = { log: 'private', playerName: 'private', archetype: null, oppArchetype: null, turnOrder: '1', result: 'W', format: null } as const;
     await result.current.log.mutateAsync(log);
+    await result.current.log.mutateAsync({ ...log, locked: true });
     mockSource.importLog.mockRejectedValueOnce(new Error('private'));
     await expect(result.current.log.mutateAsync(log)).rejects.toThrow('private');
   });
   expect(jest.mocked(track).mock.calls).toEqual([
-    'tournament_created', 'tournament_edited', 'tournament_round_added', 'tournament_round_edited',
-    'battle_log_imported', 'battle_log_save_failed',
-  ].map(event => [['live', 'player'], event]));
+    ...[
+      'tournament_created', 'tournament_edited', 'tournament_round_added', 'tournament_round_edited',
+      'battle_log_imported',
+    ].map(event => [['live', 'player'], event]),
+    [['live', 'player'], 'battle_log_imported', { locked: true }],
+    [['live', 'player'], 'battle_log_save_failed'],
+  ]);
 });
