@@ -207,8 +207,9 @@ export function useImportLog() {
   return useMutation({
     mutationFn: (input: ImportLogInput) => source.importLog(userId!, input),
     onError: () => track(scope, 'battle_log_save_failed'),
-    onSuccess: () => {
-      track(scope, 'battle_log_imported');
+    onSuccess: (_, input) => {
+      if (input.locked) track(scope, 'battle_log_imported', { locked: true });
+      else track(scope, 'battle_log_imported');
       staleStats(client, scope);
       void client.invalidateQueries({ queryKey: [...scope, 'logs'] });
       void client.invalidateQueries({ queryKey: [...scope, 'user-data'] });

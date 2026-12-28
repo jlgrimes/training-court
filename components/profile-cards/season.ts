@@ -5,6 +5,8 @@ export type SeasonEvent = {
   id: string;
   name: string;
   date_from: string;
+  championship_points?: number | null;
+  money_earned: number | null;
 };
 
 export const FIRST_SEASON = 2020;
@@ -36,7 +38,6 @@ export type CardSettings = PeriodSettings & {
   useMatchPoints?: boolean;
   visible?: Partial<Record<Metric, boolean>>;
   artwork?: string;
-  awards?: Record<string, { points?: number; cents?: number }>;
 };
 
 export function seasonYear(game: GameId, today: string) {

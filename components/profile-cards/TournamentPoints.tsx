@@ -1,12 +1,12 @@
 'use client';
 
 import { useGT } from 'gt-react';
-import { useProfileCardSettings } from './useProfileCardSettings';
+import { useTournamentAwards } from './tournamentAwards';
 
-export function TournamentPoints({ userId, tournamentId }: { userId: string; tournamentId: string }) {
+export function TournamentPoints({ tournamentId }: { tournamentId: string }) {
   const gt = useGT();
-  const { settings } = useProfileCardSettings(userId, 'pokemon-tcg');
-  const points = settings.awards?.[tournamentId]?.points;
+  const { data } = useTournamentAwards('pokemon-tcg', tournamentId, true);
+  const points = data?.championship_points;
   if (points == null) return null;
 
   return (

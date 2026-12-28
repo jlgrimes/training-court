@@ -15,7 +15,7 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { ProfileCardEditor } from './ProfileCardEditor';
 import { fetchSummary, emptySummary } from './fetch-season';
 import { useProfileCardLabels } from './labels';
-import { FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
+import { type CardSettings, FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -28,8 +28,8 @@ import { trackEvent } from '@/lib/analytics';
 function ProfileCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
   const { settings: saved, revision, error: cardError, retry, saveSettings } = useProfileCardSettings(active ? userId : '', game);
   const ready = revision !== undefined;
-  async function saveCard(...args: Parameters<typeof saveSettings>) {
-    await saveSettings(...args);
+  async function saveCard(patch: CardSettings) {
+    if (Object.keys(patch).length) await saveSettings(patch);
     trackEvent('profile_card_saved', { game });
   }
   const [open, setOpen] = useState(false);
@@ -124,8 +124,8 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
                 <span className="sr-only"><T id="profileCard.edit">Edit profile card</T></span>
               </Button>
             </DialogTrigger>
-            {open && <ProfileCardEditor game={game} today={today} userId={userId} settings={settings} onSave={async (next, edits) => {
-              await saveCard(next, edits);
+            {open && <ProfileCardEditor game={game} today={today} userId={userId} settings={settings} onSave={async next => {
+              await saveCard(next);
               setOpen(false);
             }} />}
           </Dialog>

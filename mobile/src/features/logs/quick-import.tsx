@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { defaultLogFormat, getBattleLogMetadataFromLog, parseBattleLog, samePtcglUsername } from '@training-court/core';
+import { defaultLogFormat, getBattleLogMetadataFromLog, importDeck, importDeckKey, readImportDeck, parseBattleLog, samePtcglUsername } from '@training-court/core';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,11 +21,11 @@ const openSheet = (log?: string) => router.push(log ? { pathname: '/import-log',
 
 /**
  * One-tap import: clipboard -> parse -> save, with the same defaults the website uses
- * (decks auto-detected, you = your saved PTCGL username, format = defaultLogFormat: the current
+ * (player lock or detection, you = your saved PTCGL username, format = defaultLogFormat: the current
  * Standard rotation unless you last picked Expanded).
  */
 export function useQuickImport() {
-  const { isDemo } = useAuth();
+  const { isDemo, userId } = useAuth();
   const user = useUserData();
   const mutation = useImportLog();
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -55,11 +55,17 @@ export function useQuickImport() {
 
       haptics.tap();
       try {
-        const format = defaultLogFormat(await AsyncStorage.getItem(FORMAT_KEY).catch(() => null));
+        const [lastFormat, raw] = await Promise.all([
+          AsyncStorage.getItem(FORMAT_KEY).catch(() => null),
+          userId ? AsyncStorage.getItem(importDeckKey(userId)).catch(() => null) : null,
+        ]);
+        const lock = readImportDeck(raw);
+        const format = defaultLogFormat(lastFormat);
         const res = await mutation.mutateAsync({
           log: text,
           playerName: me.name,
-          archetype: meta.archetype ?? null,
+          archetype: importDeck(meta.archetype, lock).archetype.trim() || null,
+          locked: !!lock,
           oppArchetype: meta.opp_archetype ?? null,
           turnOrder: meta.turn_order as '1' | '2',
           result: meta.result as 'W' | 'L',
@@ -71,7 +77,7 @@ export function useQuickImport() {
         haptics.error();
       }
     },
-    [isDemo, mutation, user.data?.live_screen_name],
+    [isDemo, mutation, user.data?.live_screen_name, userId],
   );
 
   const fromClipboard = useCallback(async () => run(await Clipboard.getStringAsync().catch(() => '')), [run]);

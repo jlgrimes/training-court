@@ -11,7 +11,7 @@ import type { GameId } from '@/lib/game-preferences';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import type { AwardEdits } from './useProfileCardSettings';
+import { refreshProfileTotals, saveTournament, type AwardEdits, type Awards } from './tournamentAwards';
 import { fetchSeason } from './fetch-season';
 import { useProfileCardLabels } from './labels';
 import { PeriodPicker, selectStyle } from './PeriodPicker';
@@ -89,7 +89,7 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
   settings: CardSettings;
   today: string;
   userId: string;
-  onSave: (settings: CardSettings, edits: AwardEdits) => Promise<void>;
+  onSave: (settings: CardSettings) => Promise<void>;
 }) {
   const gt = useGT();
   const locale = useLocale();
@@ -98,6 +98,7 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
   const draft = { ...settings, ...changes };
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const originals = useRef<Record<string, Awards>>({});
   const [entries, setEntries] = useState<AwardEdits>({});
   const [failed, setFailed] = useState(false);
   const { start, end } = seasonFor(game, today, draft.period);
@@ -124,7 +125,21 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
     if (saving) return;
     setSaving(true);
     try {
-      await onSave(changes, entries);
+      const edits = Object.entries(entries);
+      try {
+        for (const [id, edit] of edits) {
+          await saveTournament(game, userId, id, edit, originals.current[id]);
+          delete originals.current[id];
+          setEntries(prev => {
+            const next = { ...prev };
+            delete next[id];
+            return next;
+          });
+        }
+      } finally {
+        if (edits.length) await refreshProfileTotals(userId, game);
+      }
+      await onSave(changes);
     } catch {
       setFailed(true);
       setSaving(false);
@@ -208,22 +223,23 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
                 <thead><tr><th scope="col"><span className="sr-only">{metrics.tournaments}</span></th>{hasCP && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
                 <tbody>{events.map(event => {
                   const id = event.id;
-                  const award = settings.awards?.[id];
                   const title = event.name + ' ' + date(event.date_from);
                   return <tr key={id} className="border-t">
                     <td className="break-words py-2 pr-1">{event.name}<div className="text-xs text-muted-foreground">{date(event.date_from)}</div></td>
                     {(['points', 'usd'] as const).map(field => {
                       const points = field === 'points';
                       if (points && !hasCP) return null;
-                      const initial = points ? award?.points : award?.cents == null ? '' : award.cents / 100;
+                      const initial = points ? event.championship_points : event.money_earned;
                       return <td key={field} className="pr-1">
                         <Input className="px-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-                          type="number" min="0" max={points ? 9999 : 9999999} step={points ? 1 : 0.01}
+                          type="number" disabled={saving} min="0" max={points ? 9999 : 9999999} step={points ? 1 : 0.01}
                           inputMode={points ? 'numeric' : 'decimal'} aria-label={title + (points ? ' CP' : ' USD')}
                           name={(points ? 'cp-' : 'usd-') + id} value={entries[id]?.[field] ?? initial ?? ''}
                           onChange={e => {
                             const value = e.target.value;
-                            if (e.target.validity.valid) setEntries(prev => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
+                            if (!e.target.validity.valid) return;
+                            originals.current[id] ??= event;
+                            setEntries(prev => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
                           }} />
                       </td>;
                     })}

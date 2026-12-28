@@ -15,7 +15,7 @@ export async function fetchSeason(userId: string, game: GameId, today: string, p
   for (let offset = 0; ; offset += size) {
     const { data, error } = await client
       .from(pocket ? 'pocket_tournaments' : 'tournaments')
-      .select('id,name,date_from')
+      .select(pocket ? 'id,name,date_from,money_earned' : 'id,name,date_from,money_earned,championship_points')
       .eq('user', userId)
       .gte('date_from', start)
       .lte('date_from', through + 'T23:59:59.999999Z')
@@ -36,7 +36,7 @@ export async function fetchSummary(game: GameId, start: string, through: string,
   if (through < start) return emptySummary;
   const until = new Date(through + 'T00:00:00');
   until.setDate(until.getDate() + 1);
-  const { data, error } = await createClient().rpc('season_summary', {
+  const { data, error } = await createClient().rpc('profile_card_summary', {
     p_game: game, p_start: start, p_through: through,
     p_log_start: new Date(start + 'T00:00:00').toISOString(), p_log_end: until.toISOString(),
     p_rounds: rounds, p_logs: logs,

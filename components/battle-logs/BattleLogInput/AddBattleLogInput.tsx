@@ -26,12 +26,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
 import { defaultLogFormat, LogFormats, logFormats } from '@/components/tournaments/Format/tournament-format.types';
 import Cookies from 'js-cookie';
-import { ClipboardPaste, X } from 'lucide-react';
+import { useArchetypeLock } from './useArchetypeLock';
+import { ClipboardPaste, Lock, Unlock, X } from 'lucide-react';
 import type { BattleLogListRecord } from '@/app/recoil/atoms/battle-logs';
 import { BATTLE_LOG_LIST_COLUMNS } from '../utils/battle-log.server.utils';
 import { DecklistSelect } from '@/components/ptcg/deckbuilder/DecklistSelect';
 import { T, useGT } from 'gt-react';
-import { getStoredBattleLogDecklistId, storeBattleLogDecklistId } from './BattleLogDecklistStorage';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface AddBattleLogInputProps {
   userData: Database['public']['Tables']['user data']['Row'] | null;
@@ -50,9 +51,8 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
     turn_order: string | null;
     result: string | null;
   } | null>(null);
-  const [archetype, setArchetype] = useState<string | undefined>();
+  const { archetype, setArchetype, decklistId, setDecklistId, locked, toggle } = useArchetypeLock(props.userData?.id, parsedLogDetails);
   const [oppArchetype, setOppArchetype] = useState<string | undefined>();
-  const [decklistId, setDecklistId] = useState<string | null>(null);
   const setUserData = useSetRecoilState(userDataAtom);
   const [playerNames, setPlayerNames] = useState<string[]>([]);
   const [selectedPlayer, setSelectedPlayer] = useState('');
@@ -86,17 +86,15 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
   };
   const { toast } = useToast();
   const gt = useGT();
+  const lockLabel = locked
+    ? gt("Unlock this deck", { $id: "battleLogs.input.unlock" })
+    : gt("Lock this deck", { $id: "battleLogs.input.lock" });
 
   useEffect(() => {
     if (parsedLogDetails) {
-      setArchetype(parsedLogDetails.archetype ?? '');
       setOppArchetype(parsedLogDetails.opp_archetype ?? '');
     }
   }, [parsedLogDetails]);
-
-  useEffect(() => {
-    setDecklistId(getStoredBattleLogDecklistId(props.userData?.id));
-  }, [props.userData?.id]);
 
   const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const pastedText = event.clipboardData.getData('Text');
@@ -164,7 +162,8 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
       return;
     }
 
-    trackEvent('battle_log_imported');
+    if (locked) trackEvent('battle_log_imported', { locked: true });
+    else trackEvent('battle_log_imported');
 
     const trimmedUsername = selectedPlayer.trim();
     let usernameSaved = false;
@@ -260,7 +259,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
           <DialogHeader>
             <DialogTitle><T id="battleLogs.input.reviewTitle">Review Battle Log</T></DialogTitle>
             <DialogDescription>
-              <T id="battleLogs.input.reviewDescription">Below is the parsed information from your battle log. Confirm to add this result to your logs.</T>
+              <T id="battleLogs.input.reviewDescription">Confirm to add this result to your logs.</T>
             </DialogDescription>
           </DialogHeader>
           {needsSelection && (
@@ -275,9 +274,33 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
           )}
           {(selectedPlayer && parsedLogDetails && (
             <>
+              <div className="grid grid-cols-[auto_1fr] items-center gap-x-1 gap-y-4 [&>:last-child]:col-span-full">
+                <TooltipProvider delayDuration={200} disableHoverableContent>
+                  <Tooltip>
+                    {/* The dialog can autofocus the lock. Keep focus without opening the tooltip. */}
+                    <TooltipTrigger asChild onFocus={(event) => event.preventDefault()}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="col-start-2 row-start-1 -my-2 h-8 w-8 text-muted-foreground aria-pressed:text-foreground"
+                        aria-label={lockLabel}
+                        aria-pressed={locked}
+                        disabled={isSaving || (!locked && !archetype.trim())}
+                        onClick={toggle}
+                      >
+                        {locked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent align="start" collisionPadding={12} className="max-w-64">
+                      {gt("Locking will keep the same sprites and deck list for future imports.", { $id: "battleLogs.input.lockHint" })}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
                 <Label><T id="battleLogs.input.yourDeck">Your deck</T></Label>
                 <AddArchetype archetype={archetype} setArchetype={setArchetype} />
 
+              </div>
                 {props.userData?.id && (
                   <>
                     <Label><T id="battleLogs.input.decklist">Decklist</T></Label>
@@ -285,11 +308,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
                       userId={props.userData.id}
                       value={decklistId}
                       noneLabel={gt("No decklist", { $id: "deckbuilder.noDecklist" })}
-                      onChange={(decklist) => {
-                        const nextDecklistId = decklist?.id ?? null;
-                        setDecklistId(nextDecklistId);
-                        storeBattleLogDecklistId(props.userData?.id, nextDecklistId);
-                      }}
+                      onChange={(decklist) => setDecklistId(decklist?.id ?? null)}
                     />
                   </>
                 )}

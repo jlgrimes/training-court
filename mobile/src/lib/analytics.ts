@@ -12,13 +12,15 @@ export const isPostHogTarget = (config: { token: string; project: string }) =>
 // Explicit capture only: no screen parameters, user-entered text or automatic recording.
 export function createTracker(config: Config, send: typeof fetch) {
   const enabled = !config.development && isPostHogTarget(config);
-  return ([mode, userId]: Scope, event: AnalyticsEvent) => {
+  return ([mode, userId]: Scope, event: AnalyticsEvent, options?: { locked: boolean }) => {
     if (!enabled || mode !== 'live' || !userId) return;
     // Never make a successful save depend on the analytics network request.
     void send(POSTHOG_CAPTURE_URL, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
       body: buildPostHogEvent(config.token, userId, event, {
-        platform: Platform.OS, app_version: Constants.expoConfig?.version ?? 'unknown',
+        platform: Platform.OS,
+        ...(options?.locked ? { archetype_locked: 'true' } : {}),
+        app_version: Constants.expoConfig?.version ?? 'unknown',
       }),
     }).catch(() => undefined);
   };
