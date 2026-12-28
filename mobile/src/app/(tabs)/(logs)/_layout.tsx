@@ -1,5 +1,5 @@
-import { Stack } from 'expo-router';
-import { Platform } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { Platform, View } from 'react-native';
 
 import { HeaderButton } from '@/features/header-button';
 import { openLogDecks, openLogNotes } from '@/features/logs/log-detail';
@@ -13,12 +13,22 @@ import { t } from '@/i18n';
 // before the screen's first frame (nothing is set from an effect after data loads).
 export default function LogsLayout() {
   const { colors } = useTheme();
+  const reviewLabel = t('battleLogs.input.reviewTitle', 'Review battle log');
+  const review = () => router.push('/import-log');
   return (
     <Stack screenOptions={tabStackOptions(colors)}>
       <Stack.Screen name="index" options={{ title: t('sidebar.tcg.battleLogs', 'Battle Logs'), ...(Platform.OS === 'ios'
                 ? {
                     // iOS: the same native bar button as the three-dot more menu on the detail screen (same glass background, size and position), with a plus.
                     unstable_headerRightItems: () => [
+                      {
+                        type: 'button' as const,
+                        label: reviewLabel,
+                        accessibilityLabel: reviewLabel,
+                        icon: symbol('square.and.pencil'),
+                        tintColor: colors.accent,
+                        onPress: review,
+                      },
                       {
                         type: 'button' as const,
                         label: t('mobile.logs.import', 'Import battle log'),
@@ -29,7 +39,12 @@ export default function LogsLayout() {
                       },
                     ],
                   }
-                : { headerRight: () => <HeaderButton name="plus" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} /> }),
+                : { headerRight: () => (
+                    <View style={{ flexDirection: 'row' }}>
+                      <HeaderButton name="square-pen" label={reviewLabel} onPress={review} />
+                      <HeaderButton name="plus" label={t('mobile.logs.import', 'Import battle log')} onPress={importRequests.emit} />
+                    </View>
+                  ) }),
             }} />
       {/* Same native bar as the tournament detail (system back button, which morphs from the list on push, and the actions on the right: the more menu, Edit decks / Notes). Untitled on iOS: the matchup is the first row of the page, not a navigation title view (a custom title view zoomed and re-centered after the push on iOS 26). The back button is the system one, as on tournaments. */}
       <Stack.Screen

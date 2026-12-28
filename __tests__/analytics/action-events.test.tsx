@@ -1,3 +1,4 @@
+import Cookies from 'js-cookie';
 import React from 'react';
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -60,6 +61,23 @@ afterEach(() => jest.restoreAllMocks());
 describe('battle logs', () => {
   const paste = (text: string) => fireEvent.paste(screen.getByPlaceholderText('Paste PTCGL log here'), { clipboardData: { getData: () => text } });
   const renderInput = () => render(<AddBattleLogInput userData={{ id: 'owner', live_screen_name: 'Gregamilenko' } as any} />);
+
+  it('marks subsequent locked imports without sending the deck or extra events', async () => {
+    Cookies.remove('ptcg-log-archetype-owner');
+    renderInput();
+    paste(logText);
+    fireEvent.click(screen.getAllByText('Pick deck')[0]);
+    await press('Lock this deck');
+    expect(JSON.parse(Cookies.get('ptcg-log-archetype-owner')!)).toEqual({ archetype: 'charizard', decklistId: null });
+    await press('Confirm');
+    paste(logText);
+    await press('Confirm');
+    expect(sent()).toEqual([
+      ['log_import_opened'], ['battle_log_imported', { locked: true }],
+      ['log_import_opened'], ['battle_log_imported', { locked: true }],
+    ]);
+    Cookies.remove('ptcg-log-archetype-owner');
+  });
 
   it('counts an import once it is saved', async () => {
     renderInput();

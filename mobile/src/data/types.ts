@@ -48,6 +48,7 @@ export interface TournamentWithRecord extends Tournament {
 export interface ImportLogInput {
   log: string;
   playerName: string;
+  locked?: boolean;
   archetype: string | null;
   oppArchetype: string | null;
   turnOrder: '1' | '2';
