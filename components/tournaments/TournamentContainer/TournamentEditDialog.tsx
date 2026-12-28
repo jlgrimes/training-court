@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { T, useGT } from "gt-react";
-import { useCardSettings } from "@/components/season-wallet/useCardSettings";
+import { useProfileCardSettings } from "@/components/profile-cards/useProfileCardSettings";
 import { Input } from "../../ui/input";
 import { Button } from "../../ui/button";
 import { createClient } from "@/utils/supabase/client";
@@ -68,7 +68,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   const config = props.config ?? PTCG_TOURNAMENT_CONFIG;
 
   const gt = useGT();
-  const { settings, saveSettings, revision, error: cardError, retry } = useCardSettings(
+  const { settings, saveSettings, revision, error: cardError, retry } = useProfileCardSettings(
     config.gameId === 'pokemon-tcg' ? props.user?.id ?? '' : '', config.gameId);
   const canEditPoints = config.gameId === 'pokemon-tcg' && !!props.user?.id;
   const points = settings.awards?.[props.tournamentId]?.points;
@@ -173,8 +173,8 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
         setSaving(false);
         toast({
           variant: "destructive",
-          title: gt('Championship Points', { $id: 'wallet.cp' }),
-          description: gt('Could not save changes. Please try again.', { $id: 'wallet.saveError' }),
+          title: gt('Championship Points', { $id: 'profileCard.cp' }),
+          description: gt('Could not save changes. Please try again.', { $id: 'profileCard.saveError' }),
         });
         return;
       }
@@ -298,7 +298,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
 
             {canEditPoints && (
               <label className="flex items-center justify-between gap-3 text-sm font-medium">
-                <span><T id="wallet.cp">Championship Points</T> (CP)</span>
+                <span><T id="profileCard.cp">Championship Points</T> (CP)</span>
                 <Input
                   ref={pointsInput}
                   name="championship-points"
@@ -313,7 +313,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
                   onChange={event => setPointsDraft(event.target.value)}
                 />
                 {cardError && <Button type="button" variant="link" onClick={() => retry()}>
-                  <T id="wallet.retry">Retry loading results</T>
+                  <T id="profileCard.retry">Retry loading results</T>
                 </Button>}
               </label>
             )}

@@ -11,9 +11,9 @@ import type { GameId } from '@/lib/game-preferences';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import type { AwardEdits } from './useCardSettings';
+import type { AwardEdits } from './useProfileCardSettings';
 import { fetchSeason } from './fetch-season';
-import { useWalletLabels } from './labels';
+import { useProfileCardLabels } from './labels';
 import { PeriodPicker, selectStyle } from './PeriodPicker';
 import { metricsFor, seasonFor, shown, tieRuleFor, type CardSettings } from './season';
 
@@ -52,13 +52,13 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
   return (
     <form ref={form} className="space-y-2 pt-2" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); }}>
       <div className="flex gap-2">
-        <Input aria-labelledby="wallet-artwork" className="min-w-0 flex-1" value={query} onChange={e => setQuery(e.target.value)} />
+        <Input aria-labelledby="profile-card-artwork" className="min-w-0 flex-1" value={query} onChange={e => setQuery(e.target.value)} />
         <Button variant="outline" className="self-end" disabled={!query.trim()}>
-          <T id="wallet.search">Search</T>
+          <T id="profileCard.search">Search</T>
         </Button>
       </div>
-      {error && <Button type="button" variant="link" onClick={() => mutate()}><T id="wallet.retry">Retry loading results</T></Button>}
-      {data?.length === 0 && <p className="text-sm"><T id="wallet.empty">No cards found</T></p>}
+      {error && <Button type="button" variant="link" onClick={() => mutate()}><T id="profileCard.retry">Retry loading results</T></Button>}
+      {data?.length === 0 && <p className="text-sm"><T id="profileCard.empty">No cards found</T></p>}
       {(isLoading || !!data?.length) && (
         <div key={search} aria-busy={isLoading} className="grid h-48 grid-cols-4 content-start gap-2 overflow-y-auto">
           {isLoading ? Array.from({ length: 8 }, (_, i) => (
@@ -77,14 +77,14 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
         </div>
       )}
       {value && <Button variant="link" size="sm" type="button" onClick={() => onChange()}>
-        <T id="wallet.reset">Reset artwork</T>
+        <T id="profileCard.reset">Reset artwork</T>
       </Button>}
     </form>
   );
 }
 
 
-export function CardEditor({ game, settings, today, userId, onSave }: {
+export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
   game: GameId;
   settings: CardSettings;
   today: string;
@@ -93,7 +93,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
 }) {
   const gt = useGT();
   const locale = useLocale();
-  const { games, metrics, gamesPlayed, matches } = useWalletLabels();
+  const { games, metrics, gamesPlayed, matches } = useProfileCardLabels();
   const [changes, setChanges] = useState<CardSettings>({});
   const draft = { ...settings, ...changes };
   const [saving, setSaving] = useState(false);
@@ -108,6 +108,8 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   );
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const date = (value: string) => dates.format(new Date(value.slice(0, 10)));
+  const metricsForGame = metricsFor(game);
+  const hasCP = metricsForGame.includes('cp');
   const isTcg = game === 'pokemon-tcg';
   const fromLogs = isTcg && draft.source === 'logs';
   const showRates = shown(game, draft, 'winRate');
@@ -132,15 +134,15 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
   return (
     <DialogContent aria-describedby={undefined} closeLabel={gt('Close', { $id: 'common.close' })} className="flex h-[45rem] max-h-[90dvh] w-[94vw] max-w-[30.8rem] flex-col gap-0 overflow-hidden rounded-xl p-0">
       <DialogHeader className="border-b pl-5 pr-9 py-4 text-left">
-        <DialogTitle><T id="wallet.edit">Edit card</T> · {games[game]}</DialogTitle>
+        <DialogTitle>{games[game]}</DialogTitle>
       </DialogHeader>
       <ScrollArea className="min-h-0 flex-1 text-sm [&_[data-radix-scroll-area-viewport]]:overscroll-contain [&_[data-radix-scroll-area-viewport]>div]:!block">
-        <form className="px-5" id="wallet-settings" onSubmit={event => { event.preventDefault(); save(); }}>
+        <form className="px-5" id="profile-card-settings" onSubmit={event => { event.preventDefault(); save(); }}>
           <div className="space-y-3 border-b py-4">
             <PeriodPicker game={game} today={today} settings={draft} onChange={update} />
           </div>
           <div className="space-y-3 border-b py-4">
-            {metricsFor(game).map(metric => (
+            {metricsForGame.map(metric => (
               <div key={metric} className="flex items-center justify-between gap-2">
                 <label htmlFor={'show-' + metric} className="flex-1 cursor-pointer">
                   {metrics[metric]}
@@ -150,9 +152,9 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
               </div>
             ))}
             {isTcg && showResults && (
-              <div role="group" aria-labelledby="wallet-results-from" className="space-y-3 border-t pt-3">
-                <div id="wallet-results-from" className="text-sm font-medium">
-                  <T id="wallet.resultsFrom">Results from</T>
+              <div role="group" aria-labelledby="profile-card-results-from" className="space-y-3 border-t pt-3">
+                <div id="profile-card-results-from" className="text-sm font-medium">
+                  <T id="profileCard.resultsFrom">Results from</T>
                 </div>
                 {(['tournaments', 'logs'] as const).map(source => {
                   const selected = draft.source ?? 'tournaments';
@@ -183,13 +185,13 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
             )}
             {isTcg && showRates && (
               <label className="block font-medium">
-                <T id="wallet.tieRule">Ties in win rate</T>
+                <T id="profileCard.tieRule">Ties in win rate</T>
                 <select id="tie-rule" className={selectStyle} value={tieRuleFor(game, draft)}
                   onChange={e => update({ tieRule: e.target.value as CardSettings['tieRule'], useMatchPoints: undefined })}>
-                  <option value="zero">{gt('Count ties as losses', { $id: 'wallet.zero' })}</option>
-                  <option value="ignore">{gt('Ignore ties', { $id: 'wallet.ignore' })}</option>
-                  <option value="third">{gt('Count as ⅓ win', { $id: 'wallet.third' })}</option>
-                  <option value="half">{gt('Count as ½ win', { $id: 'wallet.half' })}</option>
+                  <option value="zero">{gt('Count ties as losses', { $id: 'profileCard.zero' })}</option>
+                  <option value="ignore">{gt('Ignore ties', { $id: 'profileCard.ignore' })}</option>
+                  <option value="third">{gt('Count as ⅓ win', { $id: 'profileCard.third' })}</option>
+                  <option value="half">{gt('Count as ½ win', { $id: 'profileCard.half' })}</option>
                 </select>
               </label>
             )}
@@ -198,12 +200,12 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
             setExpanded(event.currentTarget.open);
             revealSection(event);
           }} className="border-b py-3">
-            <summary className="cursor-pointer font-medium"><T id="wallet.awards">Tournament awards</T></summary>
-            {error ? <Button type="button" variant="link" onClick={() => mutate()}><T id="wallet.retry">Retry loading results</T></Button>
+            <summary className="cursor-pointer font-medium"><T id="profileCard.awards">Tournament awards</T></summary>
+            {error ? <Button type="button" variant="link" onClick={() => mutate()}><T id="profileCard.retry">Retry loading results</T></Button>
               : !events ? valid && <Loader2 className="mt-2 animate-spin" size={18} />
-              : !events.length ? <p className="pt-2 text-muted-foreground"><T id="wallet.noEvents">No tournaments in this period yet.</T></p>
+              : !events.length ? <p className="pt-2 text-muted-foreground"><T id="profileCard.noEvents">No tournaments in this period yet.</T></p>
               : <table className="mt-3 w-full table-fixed text-left">
-                <thead><tr><th scope="col"><span className="sr-only">{metrics.tournaments}</span></th>{isTcg && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
+                <thead><tr><th scope="col"><span className="sr-only">{metrics.tournaments}</span></th>{hasCP && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
                 <tbody>{events.map(event => {
                   const id = event.id;
                   const award = settings.awards?.[id];
@@ -212,7 +214,7 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
                     <td className="break-words py-2 pr-1">{event.name}<div className="text-xs text-muted-foreground">{date(event.date_from)}</div></td>
                     {(['points', 'usd'] as const).map(field => {
                       const points = field === 'points';
-                      if (points && !isTcg) return null;
+                      if (points && !hasCP) return null;
                       const initial = points ? award?.points : award?.cents == null ? '' : award.cents / 100;
                       return <td key={field} className="pr-1">
                         <Input className="px-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
@@ -231,13 +233,13 @@ export function CardEditor({ game, settings, today, userId, onSave }: {
           </details>
         </form>
         <details onToggle={revealSection} className="px-5 py-3">
-          <summary id="wallet-artwork" className="cursor-pointer font-medium"><T id="wallet.art">Card artwork</T></summary>
+          <summary id="profile-card-artwork" className="cursor-pointer font-medium"><T id="profileCard.art">Profile card artwork</T></summary>
           <ArtworkPicker value={draft.artwork} onChange={artwork => update({ artwork })} />
         </details>
       </ScrollArea>
       <div className="border-t px-5 py-3">
-        {failed && <p role="alert" className="text-sm text-destructive"><T id="wallet.saveError">Could not save changes. Please try again.</T></p>}
-        <Button type="submit" form="wallet-settings" disabled={!valid || saving} className="w-full"><T id="battleLogs.notes.save">Save</T></Button>
+        {failed && <p role="alert" className="text-sm text-destructive"><T id="profileCard.saveError">Could not save changes. Please try again.</T></p>}
+        <Button type="submit" form="profile-card-settings" disabled={!valid || saving} className="w-full"><T id="battleLogs.notes.save">Save</T></Button>
       </div>
     </DialogContent>
   );

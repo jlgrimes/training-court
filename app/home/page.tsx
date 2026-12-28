@@ -4,7 +4,7 @@ import { BattleLogsHomePreview } from '@/components/battle-logs/BattleLogsHome/B
 import { StatlerEventSuggestions } from '@/components/tournaments/StatlerEventSuggestions';
 import { PTCG_TOURNAMENT_CONFIG } from '@/components/tournaments/utils/tournament-game-config';
 import { TournamentsHomePreview } from '@/components/tournaments/TournamentsHome/TournamentsHomePreview';
-import { SeasonWallet } from '@/components/season-wallet/SeasonWallet';
+import { ProfileCards } from '@/components/profile-cards/ProfileCards';
 import { PatreonBanner } from '@/components/PatreonBanner';
 import { TrainingCourtWelcome } from '@/components/TrainingCourtWelcome';
 import { GamePreferences } from '@/components/preferences/GamePreferences';
@@ -31,7 +31,7 @@ export default function Home() {
       <TrainingCourtWelcome userId={user.id} />
 
       {hasPreferredGames && (
-        <SeasonWallet key={user.id} userId={user.id} games={preferredGames} />
+        <ProfileCards key={user.id} userId={user.id} games={preferredGames} />
       )}
 
       {!hasPreferredGames && (

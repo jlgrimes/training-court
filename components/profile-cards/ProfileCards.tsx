@@ -12,9 +12,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { QuickPeriodForm } from './PeriodPicker';
-import { CardEditor } from './CardEditor';
+import { ProfileCardEditor } from './ProfileCardEditor';
 import { fetchSummary, emptySummary } from './fetch-season';
-import { useWalletLabels } from './labels';
+import { useProfileCardLabels } from './labels';
 import { FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
 const themes = {
@@ -22,22 +22,22 @@ const themes = {
   'pokemon-pocket': { color: 'bg-emerald-950', art: '/images/replay/mee-001.webp' },
 };
 
-import { useCardSettings } from './useCardSettings';
+import { useProfileCardSettings } from './useProfileCardSettings';
 import { trackEvent } from '@/lib/analytics';
 
-function SeasonCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
-  const { settings: saved, revision, error: cardError, retry, saveSettings } = useCardSettings(active ? userId : '', game);
+function ProfileCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
+  const { settings: saved, revision, error: cardError, retry, saveSettings } = useProfileCardSettings(active ? userId : '', game);
   const ready = revision !== undefined;
   async function saveCard(...args: Parameters<typeof saveSettings>) {
     await saveSettings(...args);
-    trackEvent('season_card_saved', { game });
+    trackEvent('profile_card_saved', { game });
   }
   const [open, setOpen] = useState(false);
   const [choosingPeriod, setChoosingPeriod] = useState(false);
   const today = format(new Date(), 'yyyy-MM-dd');
   const gt = useGT();
   const locale = useLocale();
-  const { games, metrics, gamesPlayed, matches } = useWalletLabels();
+  const { games, metrics, gamesPlayed, matches } = useProfileCardLabels();
   const year = seasonYear(game, today);
   // Preserve an older saved range as custom dates without offering it as a preset.
   const legacy = typeof saved.period === 'number' && saved.period < FIRST_SEASON
@@ -72,10 +72,10 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
   const labels = {
     ...metrics,
     record: combined ? metrics.record : fromLogs ? logLabel : settings.individual ? gamesPlayed : matches,
-    winRate: tieRule === 'third' && (settings.individual || fromLogs) ? gt('Win rate (⅓ ties)', { $id: 'wallet.thirdRate' })
-      : tieRule === 'third' ? gt('Match points %', { $id: 'wallet.matchPointsPct' })
-      : tieRule === 'half' ? gt('Win rate (½ ties)', { $id: 'wallet.halfRate' })
-      : tieRule === 'ignore' ? gt('Win rate (no ties)', { $id: 'wallet.noTieRate' })
+    winRate: tieRule === 'third' && (settings.individual || fromLogs) ? gt('Win rate (⅓ ties)', { $id: 'profileCard.thirdRate' })
+      : tieRule === 'third' ? gt('Match points %', { $id: 'profileCard.matchPointsPct' })
+      : tieRule === 'half' ? gt('Win rate (½ ties)', { $id: 'profileCard.halfRate' })
+      : tieRule === 'ignore' ? gt('Win rate (no ties)', { $id: 'profileCard.noTieRate' })
       : metrics.winRate,
   };
   if (fromLogs && !shown(game, settings, 'record')) labels.winRate += ' · ' + logLabel;
@@ -96,18 +96,18 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
       <CardContent className="relative flex h-full min-h-56 sm:min-h-[252px] flex-col justify-between gap-4 bg-gradient-to-t from-black/90 via-black/10 to-black/35 p-4 tabular-nums sm:px-7 sm:pb-6">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="truncate font-semibold sm:text-lg">{label}</h2>
+            <h2 className="break-words font-semibold leading-tight sm:text-lg">{label}</h2>
             <Popover open={active && choosingPeriod} onOpenChange={setChoosingPeriod}>
               <PopoverTrigger asChild>
                 <button type="button" disabled={!ready} tabIndex={active ? 0 : -1}
                   className="-ml-1.5 rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
-                  <span className="sr-only"><T id="wallet.period">Date range</T> </span>
+                  <span className="sr-only"><T id="profileCard.period">Date range</T> </span>
                   {typeof settings.period === 'object'
                     ? dates.format(parseISO(start)) + ' – ' + dates.format(parseISO(end))
-                    : gt('{year} season', { year: end.slice(0, 4), $id: 'wallet.namedSeason' })}
+                    : gt('{year} season', { year: end.slice(0, 4), $id: 'profileCard.namedSeason' })}
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'wallet.period' })}
+              <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'profileCard.period' })}
                 className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
                 {choosingPeriod && <QuickPeriodForm game={game} today={today} settings={settings} onChange={async patch => {
                   await saveCard(patch);
@@ -121,10 +121,10 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
               <Button variant="ghost" size="icon" disabled={!ready} tabIndex={active ? 0 : -1}
                 style={{ visibility: active ? "visible" : "hidden" }} className="-mt-2 -mr-2 sm:-mr-5 h-9 w-9 shrink-0 rounded-full bg-black/50 hover:bg-black/70 hover:text-white">
                 <MoreHorizontal size={20} />
-                <span className="sr-only"><T id="wallet.edit">Edit card</T></span>
+                <span className="sr-only"><T id="profileCard.edit">Edit profile card</T></span>
               </Button>
             </DialogTrigger>
-            {open && <CardEditor game={game} today={today} userId={userId} settings={settings} onSave={async (next, edits) => {
+            {open && <ProfileCardEditor game={game} today={today} userId={userId} settings={settings} onSave={async (next, edits) => {
               await saveCard(next, edits);
               setOpen(false);
             }} />}
@@ -132,7 +132,7 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
         </div>
         {error || cardError ? (
           <Button variant="secondary" className="self-start" tabIndex={active ? 0 : -1} onClick={() => { if (cardError) retry(); else mutate(); }}>
-            <T id="wallet.retry">Retry loading results</T>
+            <T id="profileCard.retry">Retry loading results</T>
           </Button>
         ) : !data ? (
           <Skeleton className="h-24 bg-white/10" />
@@ -159,8 +159,8 @@ function SeasonCard({ userId, game, active }: { userId: string; game: GameId; ac
 const behind = 'translateY(-44px) perspective(1300px) rotateX(0deg) scaleX(0.96)';
 const flat = 'translateY(0) perspective(1300px) rotateX(0deg) scaleX(1)';
 
-export function SeasonWallet({ userId, games }: { userId: string; games: GameId[] }) {
-  const { games: names } = useWalletLabels();
+export function ProfileCards({ userId, games }: { userId: string; games: GameId[] }) {
+  const { games: names } = useProfileCardLabels();
   const cards = GAME_OPTIONS.filter(card => card.available && games.includes(card.id) && card.id in themes);
   const preference = 'season-front:' + userId;
   const [selected, setSelected] = useState(() => {
@@ -244,7 +244,7 @@ export function SeasonWallet({ userId, games }: { userId: string; games: GameId[
             className="relative col-start-1 row-start-1 min-w-0"
             style={{ transform: active ? flat : behind, zIndex: active ? 1 : 0, cursor: next ? 'pointer' : undefined }}
           >
-            <SeasonCard userId={userId} game={card.id} active={active} />
+            <ProfileCard userId={userId} game={card.id} active={active} />
           </div>
         );
       })}

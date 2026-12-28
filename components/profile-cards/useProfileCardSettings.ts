@@ -66,8 +66,8 @@ export async function writeCard(userId: string, game: GameId, current: CardRow, 
   return data;
 }
 
-export function useCardSettings(userId: string, game: GameId) {
-  const { data, error, mutate } = useSWR(userId ? ['season-card', userId, game] : null,
+export function useProfileCardSettings(userId: string, game: GameId) {
+  const { data, error, mutate } = useSWR(userId ? ['profile-card', userId, game] : null,
     () => loadCard(userId, game), { errorRetryCount: 1 });
 
   async function saveSettings(patch: CardSettings, edits: AwardEdits = {}) {

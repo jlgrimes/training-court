@@ -1,6 +1,6 @@
-import { loadCard, writeCard, mergeAwards } from '../components/season-wallet/useCardSettings';
-import { metricsFor, shown, seasonFor, switchPeriod, summarize, type SeasonSummary } from '../components/season-wallet/season';
-import { fetchSeason, fetchSummary } from '../components/season-wallet/fetch-season';
+import { loadCard, writeCard, mergeAwards } from '../components/profile-cards/useProfileCardSettings';
+import { metricsFor, shown, seasonFor, switchPeriod, summarize, type SeasonSummary } from '../components/profile-cards/season';
+import { fetchSeason, fetchSummary } from '../components/profile-cards/fetch-season';
 import { createClient } from '../utils/supabase/client';
 
 jest.mock('../utils/supabase/client', () => ({ createClient: jest.fn() }));
