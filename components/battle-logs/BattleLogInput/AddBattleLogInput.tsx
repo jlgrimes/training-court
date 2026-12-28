@@ -293,9 +293,7 @@ export const AddBattleLogInput = (props: AddBattleLogInputProps) => {
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent align="start" collisionPadding={12} className="max-w-64">
-                      {locked
-                        ? gt("Stop using this deck and decklist for future imports.", { $id: "battleLogs.input.unlockHint" })
-                        : gt("Use this deck and decklist for future imports.", { $id: "battleLogs.input.lockHint" })}
+                      {gt("Locking will keep the same sprites and deck list for future imports.", { $id: "battleLogs.input.lockHint" })}
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
