@@ -7,7 +7,7 @@ import { getRecord } from "../../../packages/core/src/tournaments/record";
 
 export { getRecordObj, getRecord, convertGameResultsToRoundResult } from "../../../packages/core/src/tournaments/record";
 
-export const getRecordFromLogs = (logs: BattleLog[]) => getRecord(logs.map((log) => ({ result: [log.players[0].result] })));
+export const getRecordFromLogs = (logs: BattleLog[]) => getRecord(logs.map((log) => ({ result: [log.players[0].result ?? ''] })));
 
 export const displayTournamentDate = (from: string, to: string) => {
   return displayTournamentDateRange({

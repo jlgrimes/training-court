@@ -30,6 +30,7 @@
   "tournaments.rounds.deleteTitle": "Hapus ronde {n}?",
   "tournaments.rounds.deleteDescription": "Hasil dan dek ronde ini akan dihapus.",
   "tournaments.rounds.deleteConfirm": "Ya, hapus",
+  "battleLogs.preview.noResult": "Tanpa hasil",
   "battleLogs.replay.evidence.reason.attachmentSource": "Asal kartu yang dipasang (tangan, dek, atau tumpukan buangan) tidak dapat ditentukan dari log dan aturan yang didukung.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "Log tidak menjelaskan apakah kartu yang dikocok berasal dari tangan atau arena.",
   "battleLogs.replay.evidence.reason.ability": "Log tidak menjelaskan salinan Pokémon mana yang menggunakan Ability.",

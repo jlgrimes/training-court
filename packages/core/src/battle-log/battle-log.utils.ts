@@ -118,6 +118,8 @@ function inferPlayerFromTurnBody(turnLines: string[], playerNames: string[]) {
 export function getTurnOrderOfPlayer(battleLog: BattleLog, playerName: string) {
   if (battleLog.turnOrder === '1') return '1st';
   if (battleLog.turnOrder === '2') return '2nd';
+  // A list row has no turns to look at, so without a saved turn order there is nothing to show.
+  if (battleLog.sections.length === 0) return '';
 
   const foundTurnIdx = battleLog.sections.findIndex((turn) => turn.player === playerName);
 
@@ -135,8 +137,8 @@ export function battleLogListRecordToPreview(
 ): BattleLog {
   const currentPlayerName = currentUserScreenName || 'You';
   const opponentName = 'Opponent';
-  const currentResult = row.result === 'L' || row.result === 'T' ? row.result : 'W';
-  const opponentResult = currentResult === 'W' ? 'L' : currentResult === 'L' ? 'W' : 'T';
+  const currentResult = row.result === 'W' || row.result === 'L' || row.result === 'T' ? row.result : null;
+  const opponentResult = currentResult === 'W' ? 'L' : currentResult === 'L' ? 'W' : currentResult;
 
   return {
     id: row.id,

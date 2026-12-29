@@ -32,6 +32,17 @@ describe('battle log utils', () => {
     expect(getTurnOrderOfPlayer(preview, 'Player One')).toBe('1st');
   });
 
+  it('does not turn a log saved without a result into a win going second', () => {
+    const preview = battleLogListRecordToPreview({
+      id: 'old-log', created_at: '2024-10-01T00:00:00.000Z', user: 'user-id', archetype: 'gardevoir', opp_archetype: 'charizard',
+      result: null, turn_order: null, format: 'Standard', decklist_id: null, notes: null,
+    }, 'Player One');
+
+    expect(preview.players.map((player) => player.result)).toEqual([null, null]);
+    expect(preview.winner).toBe('');
+    expect(getTurnOrderOfPlayer(preview, 'Player One')).toBe('');
+  });
+
   it('should correctly extract player names', () => {
     const mockLog = [
       `Bassoonboy135 drew 7 cards for the opening hand. - 7 drawn cards.`,

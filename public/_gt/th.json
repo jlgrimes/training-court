@@ -30,6 +30,7 @@
   "tournaments.rounds.deleteTitle": "ลบรอบ {n} ใช่ไหม",
   "tournaments.rounds.deleteDescription": "ผลและเด็คของรอบนี้จะถูกลบ",
   "tournaments.rounds.deleteConfirm": "ใช่ ลบเลย",
+  "battleLogs.preview.noResult": "ไม่มีผล",
   "battleLogs.replay.evidence.reason.attachmentSource": "ไม่สามารถระบุแหล่งที่มาของการ์ดที่ติดอยู่ (บนมือ สำรับ หรือกองทิ้ง) จากบันทึกและกฎที่รองรับได้",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "บันทึกไม่ได้ระบุว่าการ์ดที่สับกลับมาจากบนมือหรือสนาม",
   "battleLogs.replay.evidence.reason.ability": "บันทึกไม่ได้ระบุว่าโปเกมอนตัวใดใช้ความสามารถ",
