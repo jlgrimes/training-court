@@ -30,6 +30,7 @@
   "tournaments.rounds.deleteTitle": "ラウンド{n}を削除しますか？",
   "tournaments.rounds.deleteDescription": "このラウンドの結果とデッキが削除されます。",
   "tournaments.rounds.deleteConfirm": "削除する",
+  "battleLogs.preview.noResult": "結果なし",
   "battleLogs.replay.evidence.reason.attachmentSource": "ログと対応ルールからは、つけたカードの移動元（手札・山札・トラッシュ）を特定できません。",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "ログでは、山札に戻したカードが手札と場のどちらにあったかを区別できません。",
   "battleLogs.replay.evidence.reason.ability": "ログでは、同じポケモンのどの個体が特性を使ったかを区別できません。",

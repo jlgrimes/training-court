@@ -30,6 +30,7 @@
   "tournaments.rounds.deleteTitle": "Runde {n} löschen?",
   "tournaments.rounds.deleteDescription": "Ergebnis und Deck dieser Runde werden entfernt.",
   "tournaments.rounds.deleteConfirm": "Ja, löschen",
+  "battleLogs.preview.noResult": "Kein Ergebnis",
   "battleLogs.replay.evidence.reason.attachmentSource": "Die Quelle der angelegten Karte (Hand, Deck oder Ablagestapel) lässt sich anhand des Protokolls und der unterstützten Regeln nicht bestimmen.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "Das Protokoll unterscheidet nicht, ob die eingemischte Karte aus der Hand oder aus dem Spiel kam.",
   "battleLogs.replay.evidence.reason.ability": "Das Protokoll unterscheidet nicht, welches Pokémon-Exemplar die Fähigkeit eingesetzt hat.",
