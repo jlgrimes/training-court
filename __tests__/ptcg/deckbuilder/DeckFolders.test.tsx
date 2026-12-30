@@ -43,9 +43,11 @@ it('limits depth, files new decks, and records only completed changes', () => {
     click('Save');
   };
   const first = library();
-  for (const name of ['A', 'B', 'C']) {
+  for (const [name, parent] of [['A', undefined], ['B', 'A'], ['C', 'B']] as const) {
     click('Create');
     click('Create New Folder');
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.querySelector('p')?.textContent).toBe(parent);
     submit(name);
     fireEvent.click(within(screen.getByRole('list')).getByText(name));
   }
@@ -53,7 +55,7 @@ it('limits depth, files new decks, and records only completed changes', () => {
   click('Create New Folder');
   expect(mockToast).toHaveBeenCalledWith({ title: expect.stringContaining('deeper') });
   const folder = new URLSearchParams(location.search).get('folder');
-  fireEvent.click(screen.getAllByText('Library')[0]);
+  fireEvent.click(screen.getByText('My decks'));
   const root = within(screen.getByRole('list'));
   expect(root.queryByText('B')).toBeNull();
   drop('2', root.getByText('A'));
@@ -82,7 +84,7 @@ it('limits depth, files new decks, and records only completed changes', () => {
   click('Cancel');
   for (const [id, name] of [['1', 'Alpha'], ['2', 'Beta']]) {
     screen.getByText(name);
-    drop(id, screen.getAllByText('Library')[0]);
+    drop(id, screen.getByText('My decks'));
   }
   action('Final', 'Delete folder');
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete folder' }));
@@ -117,7 +119,7 @@ it('restores nested navigation and preserves contents after reordering and delet
   expect(location.search).toBe('?folder=a');
   history.forward();
   await waitFor(() => expect(screen.queryByText('Beta')).toBeNull());
-  fireEvent.click(screen.getByText('Library'));
+  fireEvent.click(screen.getByText('My decks'));
   const a = tile('A').closest('li')!;
   jest.spyOn(a, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100 } as DOMRect);
   const transfer = { setData: jest.fn(), getData: () => 'folder:b', types: ['application/x-trainingcourt-deck'] };

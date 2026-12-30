@@ -472,7 +472,7 @@ describe('DeckbuilderClient', () => {
     expect(dbState.lastInsert.cards[0].qty).toBe(4);
     expect(dbState.lastUpdate).toBeNull();
     expect(JSON.parse(storage.get(key)!).locations['deck-created']).toBe('a');
-    fireEvent.click(screen.getByText('Library'));
+    fireEvent.click(screen.getByText('My decks'));
     expect(screen.queryByText('Imported Deck')).toBeNull();
     storage.clear();
   });

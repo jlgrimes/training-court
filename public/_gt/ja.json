@@ -392,7 +392,7 @@
   "deckbuilder.folders.newDeck": "新しいデッキを作成",
   "deckbuilder.folders.paste": "クリップボードからデッキを読み込む",
   "deckbuilder.folders.imported": "読み込んだデッキ",
-  "deckbuilder.folders.root": "ライブラリ",
+  "deckbuilder.folders.root": "マイデッキ",
   "deckbuilder.folders.create": "新規フォルダー",
   "deckbuilder.folders.rename": "フォルダー名を変更",
   "deckbuilder.folders.remove": "フォルダーを削除",

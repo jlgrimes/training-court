@@ -60,7 +60,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     newFolder: gt('Create New Folder', { $id: 'deckbuilder.folders.newFolder' }),
     newDeck: gt('Create New Deck', { $id: 'deckbuilder.folders.newDeck' }),
     paste: gt('Import Deck from Clipboard', { $id: 'deckbuilder.folders.paste' }),
-    root: gt('Library', { $id: 'deckbuilder.folders.root' }),
+    root: gt('My decks', { $id: 'deckbuilder.folders.root' }),
     create: gt('New folder', { $id: 'deckbuilder.folders.create' }),
     rename: gt('Rename folder', { $id: 'deckbuilder.folders.rename' }),
     remove: gt('Delete folder', { $id: 'deckbuilder.folders.remove' }),
@@ -125,6 +125,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
   const { folders, locations } = data;
   const byId = new Map(folders.map(f => [f.id, f]));
   const active = byId.get(current);
+  const dialogFolder = action === 'rename' ? editingFolder : action === 'remove' ? removing : active;
   const parent = active?.id ?? '';
   const children = (id: string) => folders.filter(f => f.parent === id);
   const contents = (id: string) => decks.filter(d => (byId.get(locations[d.id])?.id ?? '') === id);
@@ -592,10 +593,10 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
         </div>
       )}
       <Dialog open={!!action} onOpenChange={value => { if (!value) show(null); }}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm" {...(!dialogFolder && { 'aria-describedby': undefined })}>
           <DialogHeader>
             <DialogTitle>{action && labels[action]}</DialogTitle>
-            <DialogDescription className="break-words">{action === 'rename' ? editingFolder?.name : action === 'remove' ? removing?.name : active?.name ?? labels.root}</DialogDescription>
+            {dialogFolder && <DialogDescription className="break-words">{dialogFolder.name}</DialogDescription>}
           </DialogHeader>
           {action === 'remove' && removing ? (
             <>
