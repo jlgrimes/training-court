@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "コピーを作成",
   "deckbuilder.folders.deleteDeck": "削除",
   "deckbuilder.folders.drag": "ドラッグして移動または並べ替え",
+  "deckbuilder.folders.full": "ここに置けるフォルダーは100個までです。先にいくつかのフォルダーを移動してください。",
   "deckbuilder.folders.limit": "これ以上フォルダーを入れ子にできません。",
   "deckbuilder.folders.duplicate": "同じ名前のフォルダーが既にあります。",
   "deckbuilder.folders.error": "このブラウザーにフォルダーを保存できませんでした。",

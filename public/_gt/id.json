@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "Buat salinan",
   "deckbuilder.folders.deleteDeck": "Hapus",
   "deckbuilder.folders.drag": "Seret untuk memindahkan atau mengurutkan",
+  "deckbuilder.folders.full": "Lokasi ini dapat menampung hingga 100 folder. Pindahkan beberapa folder terlebih dahulu.",
   "deckbuilder.folders.limit": "Tidak bisa menambah tingkat folder lagi.",
   "deckbuilder.folders.duplicate": "Sudah ada folder dengan nama ini di sini.",
   "deckbuilder.folders.error": "Folder tidak dapat disimpan di peramban ini.",

@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
 import { trackEvent } from '@/lib/analytics';
 
+const MAX_CHILD_FOLDERS = 100;
+
 type FolderRow = { id: string; name: string; parent: string };
 type Library = { order?: string[]; folders: FolderRow[]; locations: Record<string, string> };
 const storageKey = (user: string) => 'ptcg-folders-v1:' + user;
@@ -69,6 +71,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     clone: gt('Make a copy', { $id: 'deckbuilder.folders.clone' }),
     deleteDeck: gt('Delete', { $id: 'deckbuilder.folders.deleteDeck' }),
     drag: gt('Drag to move or reorder', { $id: 'deckbuilder.folders.drag' }),
+    full: gt('This location can hold up to 100 folders. Move some folders out first.', { $id: 'deckbuilder.folders.full' }),
     limit: gt('You can’t nest folders any deeper.', { $id: 'deckbuilder.folders.limit' }),
     duplicate: gt('A folder with this name already exists here.', { $id: 'deckbuilder.folders.duplicate' }),
     error: gt('Couldn’t save folders in this browser.', { $id: 'deckbuilder.folders.error' }),
@@ -221,6 +224,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     highlight(null);
     const folder = byId.get(id);
     if (!folder || folder.parent === to || id === to || contains(id, to)) return;
+    if (children(to).length >= MAX_CHILD_FOLDERS) return toast({ title: labels.full });
     const height = (key: string): number => 1 + Math.max(0, ...children(key).map(f => height(f.id)));
     if (depth(to) + height(id) > 3) return toast({ title: labels.limit });
     if (children(to).some(f => f.name.toLowerCase() === folder.name.toLowerCase())) {
@@ -259,7 +263,14 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
   }
 
   function begin(mode: Action, folder?: FolderRow) {
-    if (mode === 'create' && depth(parent) >= 3) return toast({ title: labels.limit });
+    if (mode === 'create') {
+      if (depth(parent) >= 3) return toast({ title: labels.limit });
+      if (children(parent).length >= MAX_CHILD_FOLDERS) return toast({ title: labels.full });
+    }
+    if (mode === 'remove' && folder &&
+      children(folder.parent).length - 1 + children(folder.id).length > MAX_CHILD_FOLDERS) {
+      return toast({ title: labels.full });
+    }
 
     setError('');
     setEditingFolder(folder ?? null);
@@ -488,7 +499,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
             onClick={() => {
               if (!folder) return onDelete(item as D);
               setRemoving(folder);
-              begin('remove');
+              begin('remove', folder);
             }}>
             <Trash2 className="size-4" />{folder ? labels.remove : labels.deleteDeck}
           </button>

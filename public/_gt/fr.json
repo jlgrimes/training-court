@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "Créer une copie",
   "deckbuilder.folders.deleteDeck": "Supprimer",
   "deckbuilder.folders.drag": "Faire glisser pour déplacer ou réorganiser",
+  "deckbuilder.folders.full": "Cet emplacement peut contenir jusqu’à 100 dossiers. Déplacez d’abord quelques dossiers ailleurs.",
   "deckbuilder.folders.limit": "Impossible d’imbriquer davantage de dossiers.",
   "deckbuilder.folders.duplicate": "Un dossier porte déjà ce nom ici.",
   "deckbuilder.folders.error": "Impossible d’enregistrer les dossiers dans ce navigateur.",

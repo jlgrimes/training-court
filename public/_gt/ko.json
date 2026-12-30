@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "사본 만들기",
   "deckbuilder.folders.deleteDeck": "삭제",
   "deckbuilder.folders.drag": "드래그하여 이동하거나 순서 변경",
+  "deckbuilder.folders.full": "여기에는 폴더를 최대 100개까지 둘 수 있습니다. 먼저 일부 폴더를 다른 곳으로 옮기세요.",
   "deckbuilder.folders.limit": "더 이상 하위 폴더를 만들 수 없습니다.",
   "deckbuilder.folders.duplicate": "같은 이름의 폴더가 이미 있습니다.",
   "deckbuilder.folders.error": "이 브라우저에 폴더를 저장할 수 없습니다.",

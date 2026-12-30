@@ -131,7 +131,27 @@ test.describe('Decklist associations', () => {
     expect(savedPayload.cards).toHaveLength(1);
   });
 
-  test('associates a selected decklist when importing a battle log', async ({ page }) => {
+  test('selects a third-level decklist and saves its original ID when importing a battle log', async ({ page }) => {
+    await page.goto('/ptcg/deckbuilder');
+    const deck = page.locator('[data-kind="deck"]').filter({ hasText: decklist.name });
+    await expect(deck).toBeVisible();
+    for (const name of ['E2E Season', 'E2E Events', 'E2E Worlds']) {
+      await page.getByRole('button', { name: 'Create', exact: true }).click();
+      await page.getByRole('button', { name: 'Create New Folder' }).click();
+      const folderDialog = page.getByRole('dialog');
+      await folderDialog.getByRole('textbox').fill(name);
+      await folderDialog.getByRole('button', { name: 'Save' }).click();
+      await expect(folderDialog).toBeHidden();
+      const folder = page.getByRole('button', { name, exact: true });
+      await deck.dragTo(folder);
+      await expect(deck).toBeHidden();
+      await folder.click();
+      await expect(deck).toBeVisible();
+    }
+    await page.reload();
+    await expect(page.getByRole('navigation').getByText('E2E Worlds', { exact: true })).toBeVisible();
+    await expect(deck).toBeVisible();
+
     let logPayload: any = null;
     await page.route('**/rest/v1/logs*', async (route) => {
       const method = route.request().method();

@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "创建副本",
   "deckbuilder.folders.deleteDeck": "删除",
   "deckbuilder.folders.drag": "拖动以移动或重新排序",
+  "deckbuilder.folders.full": "此处最多可容纳 100 个文件夹。请先移出一些文件夹。",
   "deckbuilder.folders.limit": "无法再添加更深层的文件夹。",
   "deckbuilder.folders.duplicate": "此处已有同名文件夹。",
   "deckbuilder.folders.error": "无法在此浏览器中保存文件夹。",

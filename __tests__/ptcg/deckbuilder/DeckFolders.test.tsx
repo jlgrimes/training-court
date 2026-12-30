@@ -34,8 +34,13 @@ function library(user = 'player') {
     renderDeck={(deck, move) => <section>{deck.name}{move}</section>} />);
 }
 
-it('limits depth, files new decks, and records only completed changes', () => {
+beforeEach(() => {
   Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: randomUUID });
+  mockTrack.mockClear();
+  mockToast.mockClear();
+});
+
+it('limits depth, files new decks, and records only completed changes', () => {
   localStorage.clear();
   const click = (text: string) => fireEvent.click(screen.getByText(text));
   const submit = (name: string) => {
@@ -175,3 +180,45 @@ it('opens nested destinations during a drag and undoes the move without navigati
   screen.getByText('Alpha');
   expect(JSON.parse(localStorage.getItem(key)!).locations).toEqual({});
 });
+
+it('allows 100 direct folders per location and protects a full parent during moves and deletion', () => {
+  history.replaceState({}, '', '/ptcg/deckbuilder');
+  const key = 'ptcg-folders-v1:player';
+  const siblings = (parent: string) => Array.from({ length: 99 }, (_, index) => ({
+    id: parent + 'f' + index, name: parent + 'Folder ' + index, parent,
+  }));
+  localStorage.setItem(key, JSON.stringify({ folders: [...siblings(''), ...siblings('f0')], locations: {} }));
+  library();
+  const create = () => {
+    fireEvent.click(screen.getByText('Create'));
+    fireEvent.click(screen.getByText('Create New Folder'));
+  };
+  const saved = () => JSON.parse(localStorage.getItem(key)!);
+  const addLast = (name: string) => {
+    create();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: name } });
+    fireEvent.click(screen.getByText('Save'));
+    screen.getByText(name);
+    create();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(mockToast).toHaveBeenLastCalledWith({ title: expect.stringContaining('100 folders') });
+  };
+  addLast('Last root');
+  drop('1', screen.getByText('Folder 0'));
+  expect(saved().locations['1']).toBe('f0');
+  fireEvent.click(screen.getByText('Folder 0'));
+  addLast('Last child');
+  expect(saved().folders).toHaveLength(200);
+  mockToast.mockClear();
+  drop('folder:f0f1', screen.getByText('My decks'));
+  expect(saved().folders).toHaveLength(200);
+  expect(mockToast).toHaveBeenCalledWith({ title: expect.stringContaining('100 folders') });
+  screen.getByText('f0Folder 1');
+  drop('1', screen.getByText('f0Folder 1'));
+  expect(saved().locations['1']).toBe('f0f1');
+  mockToast.mockClear();
+  action('Folder 0', 'Delete folder');
+  expect(mockToast).toHaveBeenCalledWith({ title: expect.stringContaining('100 folders') });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(saved().folders).toHaveLength(200);
+}, 15000);

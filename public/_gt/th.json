@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "สร้างสำเนา",
   "deckbuilder.folders.deleteDeck": "ลบ",
   "deckbuilder.folders.drag": "ลากเพื่อย้ายหรือจัดลำดับใหม่",
+  "deckbuilder.folders.full": "ตำแหน่งนี้เก็บได้สูงสุด 100 โฟลเดอร์ โปรดย้ายบางโฟลเดอร์ออกก่อน",
   "deckbuilder.folders.limit": "ไม่สามารถสร้างโฟลเดอร์ซ้อนลึกกว่านี้ได้",
   "deckbuilder.folders.duplicate": "มีโฟลเดอร์ชื่อนี้อยู่แล้วที่นี่",
   "deckbuilder.folders.error": "ไม่สามารถบันทึกโฟลเดอร์ในเบราว์เซอร์นี้ได้",

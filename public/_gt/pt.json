@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "Fazer uma cópia",
   "deckbuilder.folders.deleteDeck": "Excluir",
   "deckbuilder.folders.drag": "Arraste para mover ou reordenar",
+  "deckbuilder.folders.full": "Este local comporta até 100 pastas. Primeiro mova algumas para outro local.",
   "deckbuilder.folders.limit": "Não é possível criar mais níveis de pastas.",
   "deckbuilder.folders.duplicate": "Já existe uma pasta com esse nome aqui.",
   "deckbuilder.folders.error": "Não foi possível salvar as pastas neste navegador.",

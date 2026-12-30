@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "Kopie erstellen",
   "deckbuilder.folders.deleteDeck": "Löschen",
   "deckbuilder.folders.drag": "Zum Verschieben oder Sortieren ziehen",
+  "deckbuilder.folders.full": "Hier sind bis zu 100 Ordner möglich. Verschiebe zuerst einige Ordner an einen anderen Ort.",
   "deckbuilder.folders.limit": "Weitere Unterordner sind hier nicht möglich.",
   "deckbuilder.folders.duplicate": "Hier gibt es bereits einen Ordner mit diesem Namen.",
   "deckbuilder.folders.error": "Ordner konnten in diesem Browser nicht gespeichert werden.",

@@ -401,6 +401,7 @@
   "deckbuilder.folders.clone": "Crea una copia",
   "deckbuilder.folders.deleteDeck": "Elimina",
   "deckbuilder.folders.drag": "Trascina per spostare o riordinare",
+  "deckbuilder.folders.full": "Qui puoi avere fino a 100 cartelle. Spostane prima alcune altrove.",
   "deckbuilder.folders.limit": "Non puoi creare altri livelli di cartelle.",
   "deckbuilder.folders.duplicate": "Qui esiste già una cartella con questo nome.",
   "deckbuilder.folders.error": "Impossibile salvare le cartelle in questo browser.",
