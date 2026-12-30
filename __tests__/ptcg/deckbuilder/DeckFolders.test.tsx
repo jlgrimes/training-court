@@ -28,11 +28,16 @@ it('limits depth, files new decks, and records only completed changes', () => {
   for (const name of ['A', 'B', 'C']) {
     click('New folder');
     submit(name);
+    fireEvent.click(within(screen.getByRole('list')).getByText(name));
   }
   click('New folder');
   expect(mockToast).toHaveBeenCalledWith({ title: expect.stringContaining('deeper') });
   const folder = screen.getByText('New Deck').dataset.folder;
   click('Top level');
+  const root = within(screen.getByRole('list'));
+  expect(root.queryByText('B')).toBeNull();
+  fireEvent.drop(root.getByText('A'), { dataTransfer: { getData: () => '2' } });
+  expect(screen.queryByText('Beta')).toBeNull();
   fireEvent.click(screen.getByLabelText('Move to · Alpha'));
   fireEvent.click(within(screen.getByRole('dialog')).getByText('C'));
   click('C');
@@ -58,6 +63,6 @@ it('limits depth, files new decks, and records only completed changes', () => {
   expect(screen.queryByText('Final')).toBeNull();
   expect(mockTrack.mock.calls.flat()).toEqual([
     'deck_folder_created', 'deck_folder_created', 'deck_folder_created',
-    'decklist_moved', 'deck_folder_renamed', 'decklist_moved', 'decklist_moved', 'deck_folder_deleted',
+    'decklist_moved', 'decklist_moved', 'deck_folder_renamed', 'decklist_moved', 'decklist_moved', 'deck_folder_deleted',
   ]);
 });

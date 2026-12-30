@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight, Folder, FolderOpen, FolderPlus, FolderInput, Pencil, Trash2 } from 'lucide-react';
+import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
+import { Library as LibraryIcon, ChevronRight, Folder, FolderOpen, FolderPlus, FolderInput, Pencil, Trash2 } from 'lucide-react';
 import { useGT } from 'gt-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -117,7 +117,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
 
   function open(id: string) {
     select(id);
-    collapse(prev => prev.filter(key => key !== id));
+    collapse(prev => prev.filter(key => key !== id && !contains(key, id)));
   }
 
   function move(deck: string, to: string) {
@@ -149,31 +149,36 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
       const folder = { id: crypto.randomUUID(), parent, name: name.trim() };
       if (commit({ locations, folders: [...folders, folder] }, 'deck_folder_created')) {
         collapse(prev => prev.filter(id => id !== parent));
-        select(folder.id);
       }
     }
+  }
+
+  function dropTarget(id: string) {
+    return {
+      onDragOver(e: DragEvent<HTMLElement>) {
+        if (e.dataTransfer.types.includes(dragType)) {
+          e.preventDefault();
+          highlight(id);
+        }
+      },
+      onDragLeave: () => highlight(null),
+      onDrop(e: DragEvent<HTMLElement>) {
+        e.preventDefault();
+        move(e.dataTransfer.getData(dragType), id);
+      },
+    };
   }
 
   function tree(id: string, choosing = false): ReactNode {
     const sub = children(id);
     const expanded = !closed.includes(id);
     const label = byId.get(id)?.name ?? labels.root;
-    const Icon = parent === id ? FolderOpen : Folder;
+    const Icon = !id ? LibraryIcon : parent === id ? FolderOpen : Folder;
     return (
       <div key={id}>
         <div className={`flex items-center rounded-md text-sm hover:bg-muted ${target === id ? 'ring-2 ring-primary' : ''} ${parent === id ? 'bg-muted font-semibold' : ''}`}
-          onDragOver={e => {
-            if (e.dataTransfer.types.includes(dragType)) {
-              e.preventDefault();
-              highlight(id);
-            }
-          }}
-          onDragLeave={() => highlight(null)}
-          onDrop={e => {
-            e.preventDefault();
-            move(e.dataTransfer.getData(dragType), id);
-          }}>
-          {!choosing && sub.length > 0 && (
+          {...dropTarget(id)}>
+          {!choosing && id && sub.length > 0 && (
             <button type="button" aria-label={label} aria-expanded={expanded} className="p-1"
               onClick={() => {
                 if (expanded && parent !== id && contains(id, parent)) select(id);
@@ -183,7 +188,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
             </button>
           )}
           <button type="button" disabled={choosing && parent === id} aria-current={parent === id ? 'true' : undefined}
-            className={`flex min-w-0 flex-1 items-center gap-2 py-2 pr-2 text-left disabled:opacity-50 ${choosing ? 'pl-2' : sub.length ? '' : 'pl-6'}`}
+            className={`flex min-w-0 flex-1 items-center gap-2 py-2 pr-2 text-left disabled:opacity-50 ${choosing || !id ? 'pl-2' : sub.length ? '' : 'pl-6'}`}
             onClick={() => choosing && moving ? move(moving.id, id) : open(id)}>
             <Icon className="size-4 shrink-0 text-muted-foreground" />
             <span className="truncate" title={label}>{label}</span>
@@ -191,7 +196,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
           </button>
         </div>
         {(choosing || expanded) && sub.length > 0 && (
-          <div className="ml-3 border-l pl-1">{sub.map(f => tree(f.id, choosing))}</div>
+          <div className={id ? 'ml-3 border-l pl-1' : 'mt-1 border-t pt-1'}>{sub.map(f => tree(f.id, choosing))}</div>
         )}
       </div>
     );
@@ -213,6 +218,20 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
         <p className="px-1 text-xs text-muted-foreground">{labels.local}</p>
       </aside>
       <div className="grid content-start gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {children(parent).length > 0 && (
+          <ul className="col-span-full grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {children(parent).map(folder => (
+              <li key={folder.id} className="min-w-0">
+                <button type="button" onClick={() => open(folder.id)} {...dropTarget(folder.id)}
+                  className={`flex w-full items-center gap-3 rounded-lg border bg-muted/30 px-4 py-3 text-left text-sm font-medium hover:bg-muted ${target === folder.id ? 'ring-2 ring-primary' : ''}`}>
+                  <Folder className="size-5 shrink-0 fill-primary/10 text-primary" />
+                  <span className="truncate" title={folder.name}>{folder.name}</span>
+                  <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         {newDeck(parent)}
         {visible.map(deck => (
           <div key={deck.id} draggable onDragStart={e => {
