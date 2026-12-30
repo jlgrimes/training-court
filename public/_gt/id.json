@@ -383,5 +383,17 @@
   "mobile.tournaments.shareError": "Gagal membagikan gambar",
   "mobile.tournaments.saveError": "Gagal menyimpan gambar",
   "mobile.tournaments.photosAccess": "Izinkan Training Court menambahkan foto di Pengaturan.",
-  "mobile.tournaments.settings": "Pengaturan"
+  "mobile.tournaments.settings": "Pengaturan",
+  "deckbuilder.folders.root": "Tingkat teratas",
+  "deckbuilder.folders.create": "Folder baru",
+  "deckbuilder.folders.rename": "Ubah nama folder",
+  "deckbuilder.folders.remove": "Hapus folder",
+  "deckbuilder.folders.move": "Pindahkan ke",
+  "deckbuilder.folders.limit": "Tidak bisa menambah tingkat folder lagi.",
+  "deckbuilder.folders.duplicate": "Sudah ada folder dengan nama ini di sini.",
+  "deckbuilder.folders.error": "Folder tidak dapat disimpan di peramban ini.",
+  "deckbuilder.folders.empty": "Pindahkan dek dan subfolder ke tempat lain terlebih dahulu.",
+  "deckbuilder.folders.name": "Nama folder",
+  "deckbuilder.folders.save": "Simpan",
+  "deckbuilder.folders.local": "Folder disimpan di peramban ini."
 }

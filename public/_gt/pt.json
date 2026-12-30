@@ -383,5 +383,17 @@
   "mobile.tournaments.shareError": "Não foi possível compartilhar a imagem",
   "mobile.tournaments.saveError": "Não foi possível salvar a imagem",
   "mobile.tournaments.photosAccess": "Permita que o Training Court adicione fotos nos Ajustes.",
-  "mobile.tournaments.settings": "Ajustes"
+  "mobile.tournaments.settings": "Ajustes",
+  "deckbuilder.folders.root": "Nível superior",
+  "deckbuilder.folders.create": "Nova pasta",
+  "deckbuilder.folders.rename": "Renomear pasta",
+  "deckbuilder.folders.remove": "Excluir pasta",
+  "deckbuilder.folders.move": "Mover para",
+  "deckbuilder.folders.limit": "Não é possível criar mais níveis de pastas.",
+  "deckbuilder.folders.duplicate": "Já existe uma pasta com esse nome aqui.",
+  "deckbuilder.folders.error": "Não foi possível salvar as pastas neste navegador.",
+  "deckbuilder.folders.empty": "Primeiro mova os baralhos e as subpastas para outro local.",
+  "deckbuilder.folders.name": "Nome da pasta",
+  "deckbuilder.folders.save": "Salvar",
+  "deckbuilder.folders.local": "As pastas são salvas neste navegador."
 }

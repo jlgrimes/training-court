@@ -383,5 +383,17 @@
   "mobile.tournaments.shareError": "Impossibile condividere l’immagine",
   "mobile.tournaments.saveError": "Impossibile salvare l’immagine",
   "mobile.tournaments.photosAccess": "Consenti a Training Court di aggiungere foto in Impostazioni.",
-  "mobile.tournaments.settings": "Impostazioni"
+  "mobile.tournaments.settings": "Impostazioni",
+  "deckbuilder.folders.root": "Livello principale",
+  "deckbuilder.folders.create": "Nuova cartella",
+  "deckbuilder.folders.rename": "Rinomina cartella",
+  "deckbuilder.folders.remove": "Elimina cartella",
+  "deckbuilder.folders.move": "Sposta in",
+  "deckbuilder.folders.limit": "Non puoi creare altri livelli di cartelle.",
+  "deckbuilder.folders.duplicate": "Qui esiste già una cartella con questo nome.",
+  "deckbuilder.folders.error": "Impossibile salvare le cartelle in questo browser.",
+  "deckbuilder.folders.empty": "Prima sposta altrove i mazzi e le sottocartelle.",
+  "deckbuilder.folders.name": "Nome cartella",
+  "deckbuilder.folders.save": "Salva",
+  "deckbuilder.folders.local": "Le cartelle vengono salvate in questo browser."
 }

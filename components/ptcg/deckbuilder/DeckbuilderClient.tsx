@@ -25,6 +25,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
+import { DeckFolders, fileNewDeck } from './DeckFolders';
 import { MAX_SAVED_DECKLISTS } from './deckbuilder.constants';
 import { T, useGT } from 'gt-react';
 
@@ -1078,9 +1079,16 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     setSavedDecks(nextSavedDecks);
     setSelectedSavedDeckId(nextDeck.id);
     setDeckName(nextName);
+    if (!existingById) {
+      try {
+        fileNewDeck(props.userId, nextDeck.id);
+      } catch {
+        toast({ title: gt('Couldn’t save folders in this browser.', { $id: 'deckbuilder.folders.error' }), variant: 'destructive' });
+      }
+    }
     router.replace(`/ptcg/deckbuilder/${nextDeck.id}`);
     toast({ title: `Saved "${nextName}"` });
-  }, [cacheDecklist, deck, deckName, getLinkedUsageCounts, props.userId, router, savedDecks, selectedSavedDeckId, toast]);
+  }, [cacheDecklist, deck, deckName, getLinkedUsageCounts, gt, props.userId, router, savedDecks, selectedSavedDeckId, toast]);
 
   const openSavedDeck = useCallback((savedDeck: SavedDeck) => {
     setPendingLinkedSave(null);
@@ -1152,12 +1160,12 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     setPendingDeleteDeck(null);
   }, [getLinkedUsageCounts, mutate, props.userId, savedDecks, selectedSavedDeckId, toast]);
 
-  const startNewDeck = useCallback(() => {
+  const startNewDeck = useCallback((folder: string) => {
     setSelectedSavedDeckId('');
     setDeckName('Untitled Deck');
     setDeck({});
     setView('editor');
-    router.push('/ptcg/deckbuilder/new');
+    router.push('/ptcg/deckbuilder/new' + (folder ? `?folder=${encodeURIComponent(folder)}` : ''));
   }, [router]);
 
   const isOverLimit = totalCards > MAX_DECK_SIZE;
@@ -1332,10 +1340,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       <>
         <UICard>
           <CardContent className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <DeckFolders key={props.userId} user={props.userId} decks={savedDecks}
+              newDeck={folder => (
               <button
                 type="button"
-                onClick={startNewDeck}
+                onClick={() => startNewDeck(folder)}
                 className="rounded-md bg-muted/20 p-3 text-left transition-colors hover:bg-muted/40"
               >
                 <div className="mb-2 grid aspect-[8/5] place-items-center rounded bg-muted">
@@ -1344,8 +1353,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                 <p className="truncate text-sm font-semibold">New Deck</p>
                 <p className="text-xs text-muted-foreground">Create from scratch</p>
               </button>
-
-              {savedDecks.map((savedDeck) => (
+              )}
+              renderDeck={(savedDeck, moveButton) => (
                 <div key={savedDeck.id} className="rounded-md p-3">
                   <button
                     type="button"
@@ -1384,6 +1393,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                         Last Saved {new Date(savedDeck.savedAt).toLocaleString()}
                       </p>
                     </button>
+                    {moveButton}
                     <button
                       type="button"
                       aria-label={`Delete ${savedDeck.name}`}
@@ -1396,8 +1406,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            />
             {savedDecks.length === 0 && (
               <p className="text-sm text-muted-foreground">No saved decks yet. Use New Deck to get started.</p>
             )}

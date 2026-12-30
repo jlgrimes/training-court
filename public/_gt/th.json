@@ -383,5 +383,17 @@
   "mobile.tournaments.shareError": "แชร์รูปภาพไม่ได้",
   "mobile.tournaments.saveError": "บันทึกรูปภาพไม่ได้",
   "mobile.tournaments.photosAccess": "อนุญาตให้ Training Court เพิ่มรูปภาพในการตั้งค่า",
-  "mobile.tournaments.settings": "การตั้งค่า"
+  "mobile.tournaments.settings": "การตั้งค่า",
+  "deckbuilder.folders.root": "ระดับบนสุด",
+  "deckbuilder.folders.create": "โฟลเดอร์ใหม่",
+  "deckbuilder.folders.rename": "เปลี่ยนชื่อโฟลเดอร์",
+  "deckbuilder.folders.remove": "ลบโฟลเดอร์",
+  "deckbuilder.folders.move": "ย้ายไปที่",
+  "deckbuilder.folders.limit": "ไม่สามารถสร้างโฟลเดอร์ซ้อนลึกกว่านี้ได้",
+  "deckbuilder.folders.duplicate": "มีโฟลเดอร์ชื่อนี้อยู่แล้วที่นี่",
+  "deckbuilder.folders.error": "ไม่สามารถบันทึกโฟลเดอร์ในเบราว์เซอร์นี้ได้",
+  "deckbuilder.folders.empty": "โปรดย้ายเด็คและโฟลเดอร์ย่อยออกก่อน",
+  "deckbuilder.folders.name": "ชื่อโฟลเดอร์",
+  "deckbuilder.folders.save": "บันทึก",
+  "deckbuilder.folders.local": "โฟลเดอร์จะถูกบันทึกในเบราว์เซอร์นี้"
 }
