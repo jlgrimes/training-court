@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, Library as LibraryIcon, ChevronRight, Folder, FolderOpen, FolderPlus, FolderInput, Pencil, Trash2 } from 'lucide-react';
+import { GripVertical, MoreVertical, ClipboardCopy, Copy, Library as LibraryIcon, ChevronRight, Folder, FolderOpen, FolderPlus, Pencil, Trash2 } from 'lucide-react';
 import { useGT } from 'gt-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
 import { trackEvent } from '@/lib/analytics';
@@ -36,14 +37,18 @@ export function fileNewDeck(user: string, id: string) {
 }
 
 type Item = { id: string; name: string };
-type Action = 'create' | 'rename' | 'remove' | 'move';
+type Action = 'create' | 'rename' | 'remove';
 const dragType = 'application/x-trainingcourt-deck';
 
-export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }: {
+export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, onCopy, onDuplicate, onDelete, busy }: {
   user: string;
   decks: D[];
   newDeck: (folder: string) => ReactNode;
-  renderDeck: (deck: D, move: ReactNode) => ReactNode;
+  busy: boolean;
+  onCopy: (deck: D) => void;
+  onDuplicate: (deck: D) => Promise<string | undefined>;
+  onDelete: (deck: D) => void;
+  renderDeck: (deck: D, actions: ReactNode) => ReactNode;
 }) {
   const gt = useGT();
   const { toast } = useToast();
@@ -52,14 +57,16 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
     create: gt('New folder', { $id: 'deckbuilder.folders.create' }),
     rename: gt('Rename folder', { $id: 'deckbuilder.folders.rename' }),
     remove: gt('Delete folder', { $id: 'deckbuilder.folders.remove' }),
-    move: gt('Move to', { $id: 'deckbuilder.folders.move' }),
+    actions: gt('More actions', { $id: 'deckbuilder.folders.actions' }),
+    copy: gt('Copy to clipboard', { $id: 'deckbuilder.folders.copy' }),
+    clone: gt('Make a copy', { $id: 'deckbuilder.folders.clone' }),
+    deleteDeck: gt('Delete', { $id: 'deckbuilder.folders.deleteDeck' }),
+    drag: gt('Drag to move or reorder', { $id: 'deckbuilder.folders.drag' }),
     limit: gt('You can’t nest folders any deeper.', { $id: 'deckbuilder.folders.limit' }),
     duplicate: gt('A folder with this name already exists here.', { $id: 'deckbuilder.folders.duplicate' }),
     error: gt('Couldn’t save folders in this browser.', { $id: 'deckbuilder.folders.error' }),
     confirm: gt('Delete this folder? Its decks and subfolders will move to the parent level.', { $id: 'deckbuilder.folders.confirm' }),
     cancel: gt('Cancel', { $id: 'deckbuilder.folders.cancel' }),
-    earlier: gt('Move earlier', { $id: 'deckbuilder.folders.earlier' }),
-    later: gt('Move later', { $id: 'deckbuilder.folders.later' }),
     name: gt('Folder name', { $id: 'deckbuilder.folders.name' }),
     save: gt('Save', { $id: 'deckbuilder.folders.save' }),
     local: gt('Folders are saved in this browser.', { $id: 'deckbuilder.folders.local' }),
@@ -69,7 +76,9 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
   const [closed, collapse] = useState<string[]>([]);
   const [target, highlight] = useState<string | null>(null);
   const [action, show] = useState<Action | null>(null);
-  const [moving, setMoving] = useState<(Item & { folder: boolean }) | null>(null);
+  const [source, setSource] = useState('');
+  const [menu, setMenu] = useState('');
+  const [editingFolder, setEditingFolder] = useState<FolderRow | null>(null);
   const [removing, setRemoving] = useState<FolderRow | null>(null);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
@@ -175,14 +184,15 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
     commit({ folders: folders.map(f => f.id === id ? { ...f, parent: to } : f), locations }, 'deck_folder_moved');
   }
 
-  function reorder(folder: boolean, id: string, destination: string) {
+  function reorder(folder: boolean, id: string, destination: string, after: boolean) {
     highlight(null);
     const ids = (folder ? children(parent) : visible).map(item => item.id);
     const from = ids.indexOf(id);
     const to = ids.indexOf(destination);
     if (from < 0 || to < 0 || from === to) return;
     ids.splice(from, 1);
-    ids.splice(to, 0, id);
+    ids.splice(ids.indexOf(destination) + Number(after), 0, id);
+    if (ids.indexOf(id) === from) return;
     if (folder) {
       let index = 0;
       commit({ locations, folders: folders.map(f => f.parent === parent ? byId.get(ids[index++])! : f) }, 'deck_folder_moved');
@@ -201,22 +211,23 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
     }
   }
 
-  function begin(mode: Action) {
+  function begin(mode: Action, folder?: FolderRow) {
     if (mode === 'create' && depth(parent) >= 3) return toast({ title: labels.limit });
 
     setError('');
-    setName(mode === 'rename' ? active?.name ?? '' : '');
+    setEditingFolder(folder ?? null);
+    setName(folder?.name ?? '');
     show(mode);
   }
 
   function save() {
     if (!name.trim()) return;
-    const editing = action === 'rename';
-    const container = editing ? active?.parent ?? '' : parent;
-    if (children(container).some(f => (!editing || f.id !== parent) &&
+    const editing = action === 'rename' ? editingFolder : null;
+    const container = editing?.parent ?? parent;
+    if (children(container).some(f => f.id !== editing?.id &&
       f.name.toLowerCase() === name.trim().toLowerCase())) return setError(labels.duplicate);
     if (editing) {
-      commit({ locations, folders: folders.map(f => f.id === parent ? { ...f, name: name.trim() } : f) }, 'deck_folder_renamed');
+      commit({ locations, folders: folders.map(f => f.id === editing.id ? { ...f, name: name.trim() } : f) }, 'deck_folder_renamed');
     } else {
       const folder = { id: crypto.randomUUID(), parent, name: name.trim() };
       if (commit({ locations, folders: [...folders, folder] }, 'deck_folder_created')) {
@@ -225,64 +236,178 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
     }
   }
 
+  function finishDrag() {
+    highlight(null);
+    setSource('');
+  }
+
   function draggable(id: string, folder: boolean) {
+    const value = folder ? 'folder:' + id : id;
     return {
       draggable: true,
       onDragStart(e: DragEvent<HTMLElement>) {
-        e.dataTransfer.setData(dragType, folder ? 'folder:' + id : id);
+        e.dataTransfer.setData(dragType, value);
         e.dataTransfer.effectAllowed = 'move';
+        setSource(value);
       },
-      onDragEnd: () => highlight(null),
+      onDragEnd: finishDrag,
+      style: { opacity: source === value ? 0.45 : 1 },
     };
+  }
+
+  function destination(value: string, element: HTMLElement, x: number, y: number) {
+    const { kind, item = '' } = element.dataset;
+    const folder = value.startsWith('folder:');
+    const id = folder ? value.slice(7) : value;
+    if (!id || (kind === 'deck' && folder) || (item === id && (folder || kind === 'deck'))) return null;
+    const rect = element.getBoundingClientRect();
+    const horizontal = rect.width ? (x - rect.left) / rect.width : 0;
+    if (kind === 'deck' || (kind === 'folder' && folder && (horizontal < 0.25 || horizontal > 0.75))) {
+      const vertical = element.parentElement?.clientWidth === element.offsetWidth && rect.height > 0;
+      const after = vertical && kind === 'deck' ? y > rect.top + rect.height / 2 : horizontal > 0.5;
+      const side = vertical && kind === 'deck' ? (after ? 'bottom' : 'top') : (after ? 'right' : 'left');
+      return { key: side + item, run: () => reorder(folder, id, item, after) };
+    }
+    if (item === parent || (folder && contains(id, item))) return null;
+    return { key: 'inside' + item, run: () => folder ? moveFolder(id, item) : move(id, item) };
+  }
+
+  function marker(id: string) {
+    if (target === 'inside' + id) return 'bg-primary/15 ring-2 ring-primary';
+    if (target === 'left' + id) return 'shadow-[-4px_0_0_0_hsl(var(--primary))]';
+    if (target === 'right' + id) return 'shadow-[4px_0_0_0_hsl(var(--primary))]';
+    if (target === 'top' + id) return 'shadow-[0_-4px_0_0_hsl(var(--primary))]';
+    if (target === 'bottom' + id) return 'shadow-[0_4px_0_0_hsl(var(--primary))]';
+    return '';
   }
 
   function dropTarget(id: string, kind: 'tree' | 'folder' | 'deck' = 'tree') {
     return {
+      'data-kind': kind,
+      'data-item': id,
       onDragOver(e: DragEvent<HTMLElement>) {
-        if (e.dataTransfer.types.includes(dragType)) {
+        if (!source || !e.dataTransfer.types.includes(dragType)) return;
+        const result = destination(source, e.currentTarget, e.clientX, e.clientY);
+        highlight(result?.key ?? null);
+        if (result) {
           e.preventDefault();
-          highlight(kind + id);
+          e.dataTransfer.dropEffect = 'move';
         }
       },
-      onDragLeave: () => highlight(null),
+      onDragLeave(e: DragEvent<HTMLElement>) {
+        if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) highlight(null);
+      },
       onDrop(e: DragEvent<HTMLElement>) {
         e.preventDefault();
-        highlight(null);
         const value = e.dataTransfer.getData(dragType);
-        const folder = value.startsWith('folder:');
-        const source = folder ? value.slice(7) : value;
-        if (kind === 'deck') {
-          if (!folder) reorder(false, source, id);
-        } else if (!folder) move(source, id);
-        else if (kind === 'folder') reorder(true, source, id);
-        else moveFolder(source, id);
+        if (source && source === value) destination(value, e.currentTarget, e.clientX, e.clientY)?.run();
+        finishDrag();
       },
     };
   }
 
-  function moveButton(item: Item, folder: boolean) {
+  function grip(item: Item, folder: boolean) {
+    const value = folder ? 'folder:' + item.id : item.id;
+    function hit(x: number, y: number) {
+      const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-kind][data-item]');
+      return element && destination(value, element, x, y);
+    }
     return (
-      <button type="button" aria-label={labels.move + ' · ' + item.name} title={labels.move}
-        className="ml-auto shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-        onClick={() => { setMoving({ ...item, folder }); begin('move'); }}>
-        <FolderInput className="size-4" />
+      <button type="button" title={labels.drag} aria-label={labels.drag + ' · ' + item.name}
+        className="flex size-8 shrink-0 touch-none cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing"
+        onPointerDown={e => {
+          if (e.pointerType === 'mouse') return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setSource(value);
+        }}
+        onPointerMove={e => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          highlight(hit(e.clientX, e.clientY)?.key ?? null);
+          if (e.clientY < 64 || e.clientY > window.innerHeight - 64) window.scrollBy(0, e.clientY < 64 ? -18 : 18);
+        }}
+        onPointerUp={e => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          hit(e.clientX, e.clientY)?.run();
+          finishDrag();
+        }}
+        onPointerCancel={e => { if (e.pointerType !== 'mouse') finishDrag(); }}
+        onKeyDown={e => {
+          const siblings = folder ? children(parent) : visible;
+          const index = siblings.findIndex(row => row.id === item.id);
+          const delta = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : 0;
+          if (delta && siblings[index + delta]) {
+            e.preventDefault();
+            reorder(folder, item.id, siblings[index + delta].id, delta > 0);
+          }
+        }}>
+        <GripVertical className="size-4" />
       </button>
     );
   }
 
-  const siblings = moving?.folder ? children(parent) : visible;
-  const position = siblings.findIndex(item => item.id === moving?.id);
+  async function duplicate(deck: D) {
+    const id = await onDuplicate(deck);
+    if (!id || !parent) return;
+    try {
+      const next = read(user);
+      if (!next.folders.some(folder => folder.id === parent)) return;
+      next.locations[id] = parent;
+      localStorage.setItem(storageKey(user), JSON.stringify(next));
+      setData(next);
+    } catch {
+      toast({ title: labels.error, variant: 'destructive' });
+    }
+  }
 
-  function tree(id: string, choosing = false): ReactNode {
+  function actions(item: D | FolderRow, folder?: FolderRow) {
+    const row = 'flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-muted focus:bg-muted disabled:opacity-50';
+    return (
+      <Popover open={menu === item.id} onOpenChange={open => setMenu(open ? item.id : '')}>
+        <PopoverTrigger asChild>
+          <button type="button" aria-label={labels.actions + ' · ' + item.name} title={labels.actions}
+            className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
+            <MoreVertical className="size-4" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-52 p-1" onClick={() => setMenu('')}>
+          {folder ? (
+            <button type="button" className={row} onClick={() => begin('rename', folder)}>
+              <Pencil className="size-4" />{labels.rename}
+            </button>
+          ) : (
+            <>
+              <button type="button" className={row} onClick={() => onCopy(item as D)}>
+                <ClipboardCopy className="size-4" />{labels.copy}
+              </button>
+              <button type="button" className={row} disabled={busy} onClick={() => void duplicate(item as D)}>
+                <Copy className="size-4" />{labels.clone}
+              </button>
+            </>
+          )}
+          <div className="my-1 border-t" />
+          <button type="button" className={row + ' text-destructive'} disabled={!folder && busy}
+            onClick={() => {
+              if (!folder) return onDelete(item as D);
+              setRemoving(folder);
+              begin('remove');
+            }}>
+            <Trash2 className="size-4" />{folder ? labels.remove : labels.deleteDeck}
+          </button>
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
+  function tree(id: string): ReactNode {
     const sub = children(id);
     const expanded = !closed.includes(id);
     const label = byId.get(id)?.name ?? labels.root;
     const Icon = !id ? LibraryIcon : parent === id ? FolderOpen : Folder;
     return (
       <div key={id}>
-        <div className={`flex items-center rounded-md text-sm hover:bg-muted ${target === 'tree' + id ? 'ring-2 ring-primary' : ''} ${parent === id ? 'bg-muted font-semibold' : ''}`}
+        <div className={`flex items-center rounded-md text-sm hover:bg-muted ${marker(id)} ${parent === id ? 'bg-muted font-semibold' : ''}`}
           {...dropTarget(id)}>
-          {!choosing && id && sub.length > 0 && (
+          {id && sub.length > 0 && (
             <button type="button" aria-label={label} aria-expanded={expanded} className="p-1"
               onClick={() => {
                 if (expanded && parent !== id && contains(id, parent)) open(id);
@@ -291,20 +416,16 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
               <ChevronRight className={`size-4 ${expanded ? 'rotate-90' : ''}`} />
             </button>
           )}
-          <button type="button" disabled={choosing && (parent === id || (!!moving?.folder && (id === moving.id || contains(moving.id, id))))} aria-current={parent === id ? 'true' : undefined}
-            className={`flex min-w-0 flex-1 items-center gap-2 py-2 pr-2 text-left disabled:opacity-50 ${choosing || !id ? 'pl-2' : sub.length ? '' : 'pl-6'}`}
-            onClick={() => {
-              if (!choosing || !moving) open(id);
-              else if (moving.folder) moveFolder(moving.id, id);
-              else move(moving.id, id);
-            }}>
+          <button type="button" aria-current={parent === id ? 'true' : undefined}
+            className={`flex min-w-0 flex-1 items-center gap-2 py-2 pr-2 text-left disabled:opacity-50 ${!id ? 'pl-2' : sub.length ? '' : 'pl-6'}`}
+            onClick={() => open(id)}>
             <Icon className="size-4 shrink-0 text-muted-foreground" />
             <span className="truncate" title={label}>{label}</span>
             <span className="ml-auto text-xs tabular-nums text-muted-foreground">{contents(id).length}</span>
           </button>
         </div>
-        {(choosing || expanded) && sub.length > 0 && (
-          <div className={id ? 'ml-3 border-l pl-1' : 'mt-1 border-t pt-1'}>{sub.map(f => tree(f.id, choosing))}</div>
+        {expanded && sub.length > 0 && (
+          <div className={id ? 'ml-3 border-l pl-1' : 'mt-1 border-t pt-1'}>{sub.map(f => tree(f.id))}</div>
         )}
       </div>
     );
@@ -312,15 +433,12 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
 
   return (
     <div className="grid gap-4 pt-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <aside className="min-w-0 space-y-2 md:border-r md:pr-3">
+      <aside className="min-w-0 space-y-2 md:sticky md:top-16 md:self-start md:border-r md:pr-3">
         <div className="flex items-center gap-1">
           <Button size="sm" variant="outline" className="min-w-0 flex-1 gap-2" onClick={() => begin('create')}>
             <FolderPlus className="size-4 shrink-0" /><span className="truncate">{labels.create}</span>
           </Button>
-          {active && <>
-            <Button size="icon" variant="ghost" aria-label={labels.rename} onClick={() => begin('rename')}><Pencil className="size-4" /></Button>
-            <Button size="icon" variant="ghost" aria-label={labels.remove} onClick={() => { setRemoving(active); begin('remove'); }}><Trash2 className="size-4" /></Button>
-          </>}
+          {active && actions(active, active)}
         </div>
         <nav className="max-h-60 overflow-auto p-1 md:max-h-[65vh]">{tree('')}</nav>
         <p className="px-1 text-xs text-muted-foreground">{labels.local}</p>
@@ -328,11 +446,11 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
       <div className="grid content-start gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {active && (
           <nav className="col-span-full flex flex-wrap items-center gap-1 text-sm">
-            <button type="button" className="p-1 text-muted-foreground hover:underline" {...dropTarget('')} onClick={() => open('')}>{labels.root}</button>
+            <button type="button" className={`p-1 text-muted-foreground hover:underline ${marker('')}`} {...dropTarget('')} onClick={() => open('')}>{labels.root}</button>
             {path.map(f => (
               <span key={f.id} className="flex min-w-0 items-center gap-1">
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                <button type="button" className="truncate p-1 hover:underline aria-current:font-semibold"
+                <button type="button" className={`truncate p-1 hover:underline aria-current:font-semibold ${marker(f.id)}`}
                   {...dropTarget(f.id)} aria-current={f.id === parent ? 'page' : undefined} onClick={() => open(f.id)}>{f.name}</button>
               </span>
             ))}
@@ -342,18 +460,14 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
           <ul className="col-span-full grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {children(parent).map(folder => (
               <li key={folder.id} {...draggable(folder.id, true)} {...dropTarget(folder.id, 'folder')}
-                className={`flex min-w-0 items-center gap-1 rounded-lg border bg-muted/30 pr-2 hover:bg-muted ${target === 'folder' + folder.id ? 'ring-2 ring-primary' : ''}`}>
+                className={`flex min-w-0 items-center gap-1 rounded-lg border bg-muted/30 pr-2 hover:bg-muted ${marker(folder.id)}`}>
+                {grip(folder, true)}
                 <button type="button" onClick={() => open(folder.id)}
-                  className="flex min-w-0 flex-1 items-center gap-2 py-3 pl-3 text-left text-sm font-medium">
+                  className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left text-sm font-medium">
                   <Folder className="size-5 shrink-0 fill-primary/10 text-primary" />
                   <span className="truncate" title={folder.name}>{folder.name}</span>
                 </button>
-                {moveButton(folder, true)}
-                <button type="button" aria-label={labels.remove + ' · ' + folder.name} title={labels.remove}
-                  className="rounded p-1 text-muted-foreground hover:text-destructive"
-                  onClick={() => { setRemoving(folder); begin('remove'); }}>
-                  <Trash2 className="size-4" />
-                </button>
+                {actions(folder, folder)}
               </li>
             ))}
           </ul>
@@ -361,8 +475,8 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
         {newDeck(parent)}
         {visible.map(deck => (
           <div key={deck.id} {...draggable(deck.id, false)} {...dropTarget(deck.id, 'deck')}
-            className={`min-w-0 rounded-md [&_img]:pointer-events-none ${target === 'deck' + deck.id ? 'ring-2 ring-primary' : ''}`}>
-            {renderDeck(deck, moveButton(deck, false))}
+            className={`min-w-0 rounded-md [&_img]:pointer-events-none ${marker(deck.id)}`}>
+            {renderDeck(deck, <div className="ml-auto flex shrink-0">{grip(deck, false)}{actions(deck)}</div>)}
           </div>
         ))}
       </div>
@@ -370,25 +484,9 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck }
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>{action && labels[action]}</DialogTitle>
-            <DialogDescription className="break-words">{action === 'move' ? moving?.name : action === 'remove' ? removing?.name : active?.name ?? labels.root}</DialogDescription>
+            <DialogDescription className="break-words">{action === 'rename' ? editingFolder?.name : action === 'remove' ? removing?.name : active?.name ?? labels.root}</DialogDescription>
           </DialogHeader>
-          {action === 'move' && moving ? (
-            <>
-              {siblings.length > 1 && (
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" disabled={position <= 0}
-                    onClick={() => reorder(moving.folder, moving.id, siblings[position - 1].id)}>
-                    <ArrowUp className="mr-1 size-4" />{labels.earlier}
-                  </Button>
-                  <Button variant="outline" size="sm" disabled={position < 0 || position >= siblings.length - 1}
-                    onClick={() => reorder(moving.folder, moving.id, siblings[position + 1].id)}>
-                    <ArrowDown className="mr-1 size-4" />{labels.later}
-                  </Button>
-                </div>
-              )}
-              <div className="max-h-[55vh] overflow-auto">{tree('', true)}</div>
-            </>
-          ) : action === 'remove' && removing ? (
+          {action === 'remove' && removing ? (
             <>
               {(children(removing.id).length > 0 || Object.values(locations).includes(removing.id)) && (
                 <p className="text-sm">{labels.confirm}</p>

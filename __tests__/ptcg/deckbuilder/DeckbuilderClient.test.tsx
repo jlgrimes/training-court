@@ -458,12 +458,28 @@ describe('DeckbuilderClient', () => {
     expect(dbState.decklistReads.map(({ columns }) => columns)).toEqual(['*', 'id,name']);
   });
 
+  it('copies the selected library deck without opening or updating the original', async () => {
+    dbState.decklists = [baseDecklist(), baseDecklist({ id: 'deck-2', name: 'Other', cards: [makeCard({ qty: 2 })] })];
+    render(<DeckbuilderClient userId="user-1" />);
+    fireEvent.click(await screen.findByLabelText('More actions · Other'));
+    fireEvent.click(screen.getByText('Copy to clipboard'));
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('2 Buddy-Buddy Poffin')));
+    fireEvent.click(screen.getByLabelText('More actions · Other'));
+    fireEvent.click(screen.getByText('Make a copy'));
+    await screen.findByText('Other Copy');
+    expect(dbState.lastInsert.cards[0].qty).toBe(2);
+    expect(dbState.lastUpdate).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it('removes a deleted deck from the shared cache', async () => {
     dbState.decklists = [baseDecklist(), baseDecklist({ id: 'deck-2', name: 'Second Deck' })];
     const library = render(<DeckbuilderClient userId="user-1" />);
     await screen.findByText('Test Deck');
+    fireEvent.click(screen.getByLabelText('More actions · Test Deck'));
     await act(async () => {
-      fireEvent.click(screen.getByLabelText('Delete Test Deck'));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     });
     expect(dbState.deletedIds).toEqual(['deck-1']);
     library.unmount();
@@ -713,8 +729,9 @@ describe('DeckbuilderClient', () => {
     render(<DeckbuilderClient userId="user-1" />);
     await screen.findByText('Test Deck');
 
+    fireEvent.click(screen.getByLabelText('More actions · Test Deck'));
     await act(async () => {
-      fireEvent.click(screen.getByLabelText('Delete Test Deck'));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
       await Promise.resolve();
     });
 

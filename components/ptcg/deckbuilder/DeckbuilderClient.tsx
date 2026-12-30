@@ -4,7 +4,7 @@ import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
-import { Download, Save, Search, Trash2, Upload, XCircle } from 'lucide-react';
+import { Download, Save, Search, Upload, XCircle } from 'lucide-react';
 
 import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { Button } from '@/components/ui/button';
@@ -937,11 +937,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     };
   }, [props.userId]);
 
-  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean }) => {
-    const normalizedName = deckName.trim() || 'Untitled Deck';
+  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean; source?: SavedDeck }) => {
+    const normalizedName = (options?.source?.name ?? deckName).trim() || 'Untitled Deck';
     const now = new Date().toISOString();
-    const entries = Object.values(deck);
-    const shouldSaveAsNew = Boolean(options?.saveAsNew);
+    const entries = options?.source?.entries ?? Object.values(deck);
+    const shouldSaveAsNew = Boolean(options?.saveAsNew || options?.source);
 
     if (entries.length === 0) {
       toast({ title: 'Add at least one card before saving.' });
@@ -1071,6 +1071,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     trackEvent(existingById ? 'decklist_edited' : 'decklist_created');
     await cacheDecklist(data);
     const nextDeck = toSavedDeck(data);
+    if (options?.source) {
+      setSavedDecks(previous => [nextDeck, ...previous]);
+      toast({ title: `Saved "${nextName}"` });
+      return nextDeck.id;
+    }
     const nextSavedDecks = existingById
       ? [nextDeck, ...savedDecks.filter((savedDeck) => savedDeck.id !== existingById.id && savedDeck.id !== nextDeck.id)]
       : [nextDeck, ...savedDecks];
@@ -1291,9 +1296,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     }
   }, [importDecklistText, manualImportText]);
 
-  const exportToClipboard = useCallback(async () => {
+  const exportToClipboard = useCallback(async (deckEntries = Object.values(deck)) => {
     try {
-      const deckEntries = Object.values(deck);
       let exportEntries = deckEntries;
       const unclassified = deckEntries.filter((entry) => getDecklistSection(entry) === 'other');
       if (unclassified.length > 0) {
@@ -1341,6 +1345,10 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         <UICard>
           <CardContent className="space-y-3">
             <DeckFolders key={props.userId} user={props.userId} decks={savedDecks}
+              busy={isSavingDeck}
+              onCopy={item => void exportToClipboard(item.entries)}
+              onDuplicate={source => saveDeck({ source })}
+              onDelete={item => void deleteSavedDeck(item)}
               newDeck={folder => (
               <button
                 type="button"
@@ -1354,7 +1362,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                 <p className="text-xs text-muted-foreground">Create from scratch</p>
               </button>
               )}
-              renderDeck={(savedDeck, moveButton) => (
+              renderDeck={(savedDeck, actions) => (
                 <div key={savedDeck.id} className="rounded-md p-3">
                   <button
                     type="button"
@@ -1393,17 +1401,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                         Last Saved {new Date(savedDeck.savedAt).toLocaleString()}
                       </p>
                     </button>
-                    {moveButton}
-                    <button
-                      type="button"
-                      aria-label={`Delete ${savedDeck.name}`}
-                      className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                      onClick={() => {
-                        void deleteSavedDeck(savedDeck);
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    {actions}
                   </div>
                 </div>
               )}
@@ -1520,7 +1518,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                     aria-label="Export"
                     className="w-full gap-2 px-0 sm:w-auto sm:px-4"
                     variant="outline"
-                    onClick={exportToClipboard}
+                    onClick={() => void exportToClipboard()}
                   >
                     <Download className="h-4 w-4" />
                     <span className="hidden sm:inline">Export</span>

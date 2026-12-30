@@ -10,8 +10,26 @@ jest.mock('gt-react', () => ({ useGT: () => (value: string) => value }));
 
 const { DeckFolders, fileNewDeck } = jest.requireActual<typeof import('@/components/ptcg/deckbuilder/DeckFolders')>('@/components/ptcg/deckbuilder/DeckFolders');
 
+const copy = jest.fn();
+const clone = jest.fn(async () => '3');
+const remove = jest.fn();
+
+function drop(value: string, target: HTMLElement) {
+  const id = value.replace('folder:', '');
+  const source = document.querySelector('[data-item="' + id + '"][draggable]')!;
+  const dataTransfer = { setData: jest.fn(), getData: () => value, types: ['application/x-trainingcourt-deck'] };
+  fireEvent.dragStart(source, { dataTransfer });
+  fireEvent.dragOver(target, { dataTransfer });
+  fireEvent.drop(target, { dataTransfer });
+}
+
+function action(name: string, label: string) {
+  fireEvent.click(screen.getByLabelText('More actions · ' + name));
+  fireEvent.click(screen.getByRole('button', { name: label }));
+}
+
 function library(user = 'player') {
-  return render(<DeckFolders user={user} decks={[{ id: '1', name: 'Alpha' }, { id: '2', name: 'Beta' }]}
+  return render(<DeckFolders user={user} busy={false} onCopy={copy} onDuplicate={clone} onDelete={remove} decks={[{ id: '1', name: 'Alpha' }, { id: '2', name: 'Beta' }]}
     newDeck={id => <button data-folder={id}>New Deck</button>}
     renderDeck={(deck, move) => <section>{deck.name}{move}</section>} />);
 }
@@ -36,12 +54,11 @@ it('limits depth, files new decks, and records only completed changes', () => {
   fireEvent.click(screen.getAllByText('Library')[0]);
   const root = within(screen.getByRole('list'));
   expect(root.queryByText('B')).toBeNull();
-  fireEvent.drop(root.getByText('A'), { dataTransfer: { getData: () => '2' } });
+  drop('2', root.getByText('A'));
   expect(screen.queryByText('Beta')).toBeNull();
-  fireEvent.click(screen.getByLabelText('Move to · Alpha'));
-  fireEvent.click(within(screen.getByRole('dialog')).getByText('C'));
+  drop('1', screen.getByText('C'));
   click('C');
-  fireEvent.click(screen.getByLabelText('Rename folder'));
+  action('C', 'Rename folder');
   submit('Final');
   first.unmount();
   history.replaceState({}, '', '?folder=' + folder);
@@ -52,14 +69,14 @@ it('limits depth, files new decks, and records only completed changes', () => {
   other.unmount();
   library();
   click('Final');
-  fireEvent.click(screen.getByLabelText('Delete folder'));
+  action('Final', 'Delete folder');
   screen.getByText(/Delete this folder/);
   click('Cancel');
   for (const [id, name] of [['1', 'Alpha'], ['2', 'Beta']]) {
     screen.getByText(name);
-    fireEvent.drop(screen.getAllByText('Library')[0], { dataTransfer: { getData: () => id } });
+    drop(id, screen.getAllByText('Library')[0]);
   }
-  fireEvent.click(screen.getByLabelText('Delete folder'));
+  action('Final', 'Delete folder');
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete folder' }));
   expect(screen.queryByText('Final')).toBeNull();
   expect(mockTrack.mock.calls.flat()).toEqual([
@@ -80,8 +97,6 @@ it('restores nested navigation and preserves contents after reordering and delet
   }));
   const view = library();
   const tile = (name: string) => within(screen.getByRole('list')).getByText(name);
-  const drop = (value: string, target: HTMLElement) =>
-    fireEvent.drop(target, { dataTransfer: { getData: () => value } });
   drop('folder:b', tile('A'));
   expect(screen.getAllByRole('listitem')[0].textContent).toBe('B');
   fireEvent.click(tile('A'));
@@ -95,9 +110,8 @@ it('restores nested navigation and preserves contents after reordering and delet
   history.forward();
   await waitFor(() => expect(screen.queryByText('Beta')).toBeNull());
   fireEvent.click(screen.getAllByText('Library')[1]);
-  fireEvent.click(screen.getByLabelText('Move to · B'));
-  fireEvent.click(within(screen.getByRole('dialog')).getByText('A'));
-  fireEvent.click(screen.getByLabelText('Delete folder · A'));
+  drop('folder:b', within(screen.getAllByRole('navigation')[0]).getByText('A'));
+  action('A', 'Delete folder');
   screen.getByText(/Delete this folder/);
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete folder' }));
   view.unmount();
@@ -108,4 +122,19 @@ it('restores nested navigation and preserves contents after reordering and delet
   tile('C');
   expect(screen.queryByText('A')).toBeNull();
   expect(mockTrack.mock.calls.filter(([event]) => event === 'deck_folder_moved')).toHaveLength(2);
+});
+
+it('offers deck actions only in the overflow menu', () => {
+  localStorage.clear();
+  history.replaceState({}, '', '/ptcg/deckbuilder');
+  library();
+  expect(screen.queryByText('Delete')).toBeNull();
+  expect(screen.queryByLabelText(/Move to/)).toBeNull();
+  action('Alpha', 'Copy to clipboard');
+  action('Alpha', 'Make a copy');
+  action('Alpha', 'Delete');
+  for (const callback of [copy, clone, remove]) {
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledWith({ name: 'Alpha', id: '1' });
+  }
 });
