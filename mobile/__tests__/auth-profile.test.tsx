@@ -3,6 +3,7 @@
  * the website's /api/account/delete only scrubs the profile and removes the sign-in).
  */
 import { screen, waitFor } from '@testing-library/react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { Alert } from 'react-native';
 
 import { renderApp, USER } from '../test/app';
@@ -22,6 +23,13 @@ test('sign in: wrong password shows the error, right password opens the logs', a
   await type(screen.getByTestId('sign-in-password'), 'pikachu123');
   await pressText('Sign in');
   expect(await screen.findByText('No battle logs yet')).toBeTruthy();
+});
+
+test('sign in: a forgotten password opens the website reset page', async () => {
+  await renderApp('/', { signedIn: false });
+  await pressText('Forgot Password?');
+  expect(WebBrowser.openBrowserAsync).toHaveBeenCalledTimes(1);
+  expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith('https://www.trainingcourt.app/forgot-password');
 });
 
 test('profile shows the PTCGL username and email; sign out returns to sign in', async () => {
