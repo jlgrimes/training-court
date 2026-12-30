@@ -487,6 +487,32 @@ describe('DeckbuilderClient', () => {
     storage.clear();
   });
 
+  it('shares a saved snapshot from the editor header that opens signed out', async () => {
+    const card = makeCard({ metadata: { setCode: 'SVI', number: '001', supertype: 'Trainer' } });
+    dbState.decklists = [baseDecklist({ id: sharedId, cards: [card] })];
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [card] }) });
+    const owner = render(<DeckbuilderClient userId="user-1" initialDeckId={sharedId} />);
+    await screen.findByDisplayValue('Test Deck');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    window.dispatchEvent(new CustomEvent('ptcg:share-deck', { detail: '/ptcg/deckbuilder/' + sharedId }));
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1));
+    const link = new URL((navigator.clipboard.writeText as jest.Mock).mock.calls[0][0]);
+    expect(link.origin).toBe(window.location.origin);
+    expect(link.pathname).toBe('/shared-deck');
+    owner.unmount();
+    dbState.decklistReads = [];
+    history.replaceState({}, '', link.pathname + link.hash);
+    try {
+      render(<SharedDeckPage />);
+      await screen.findByAltText('Buddy-Buddy Poffin');
+      expect(screen.getByText('Cards: 4/60')).toBeTruthy();
+      expect(dbState.decklistReads).toEqual([]);
+      expect(replace).not.toHaveBeenCalled();
+    } finally {
+      history.replaceState({}, '', '/');
+    }
+  });
+
   it('shares only the selected third-level deck without exposing the owner or folders', async () => {
     const layout = {
       folders: [

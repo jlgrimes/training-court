@@ -1244,6 +1244,21 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     }
   }, [deck, gt, toast]);
 
+  useEffect(() => {
+    if (view !== 'editor' || isLoadingInitialDeck || !selectedSavedDeckId) return;
+    const saved = savedDecks.find(item => item.id === selectedSavedDeckId);
+    if (!saved) return;
+
+    const shareSavedDeck = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail === '/ptcg/deckbuilder/' + selectedSavedDeckId) {
+        void exportToClipboard(saved.entries, saved.id);
+      }
+    };
+
+    window.addEventListener('ptcg:share-deck', shareSavedDeck);
+    return () => window.removeEventListener('ptcg:share-deck', shareSavedDeck);
+  }, [exportToClipboard, isLoadingInitialDeck, savedDecks, selectedSavedDeckId, view]);
+
   const manualImportDialog = (
       <Dialog open={isManualImportOpen} onOpenChange={setIsManualImportOpen}>
         <DialogContent>
