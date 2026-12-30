@@ -10,6 +10,7 @@ import { getMainSelectableAvatars } from "@/components/avatar/avatar.utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge";
+import { RiftboundAccess } from "@/components/admin/RiftboundAccess";
 import { FeedbackCard } from "@/components/admin/FeedbackCard";
 import { Activity, NotebookPen } from "lucide-react";
 import { Users } from "lucide-react";
@@ -186,6 +187,7 @@ export function AdminPageClient({ allAvatarImages }: { allAvatarImages: string[]
             </Card>
 
           </div>
+          <RiftboundAccess key={user.id} />
         </TabsContent>
       </Tabs>
     </div>
