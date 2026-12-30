@@ -491,7 +491,9 @@ describe('DeckbuilderClient', () => {
       ],
       locations: { 'deck-1': 'private-c', 'deck-2': 'private-c' },
     };
-    dbState.decklists = [baseDecklist(), baseDecklist({
+    const card = makeCard({ metadata: { setCode: 'SVI', number: '001', supertype: 'Trainer' } });
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [card] }) });
+    dbState.decklists = [baseDecklist({ cards: [card] }), baseDecklist({
       id: 'deck-2', name: 'Private sibling', cards: [makeCard({ name: 'Hidden card' })],
     })];
     (localStorage.getItem as jest.Mock).mockImplementation(key =>
@@ -514,7 +516,15 @@ describe('DeckbuilderClient', () => {
       (localStorage.getItem as jest.Mock).mockClear();
       history.replaceState({}, '', link.pathname + '?folder=private-a' + link.hash);
       render(<SharedDeckPage />);
-      await screen.findByText(/Buddy-Buddy Poffin/);
+      await screen.findByAltText('Buddy-Buddy Poffin');
+      expect(screen.getByText('4/60')).toBeTruthy();
+      expect(screen.getByText('4')).toBeTruthy();
+      expect(global.fetch).toHaveBeenCalledWith('/api/ptcg/cards/import', expect.objectContaining({
+        body: JSON.stringify({ decklist: payload.slice(4) }),
+      }));
+      fireEvent.click(screen.getByRole('button', { name: /4 × Buddy-Buddy Poffin/ }));
+      expect(screen.getByRole('dialog').textContent).toContain('Buddy-Buddy Poffin');
+      fireEvent.keyDown(document, { key: 'Escape' });
       expect(screen.queryByRole('navigation')).toBeNull();
       expect(screen.queryByRole('link')).toBeNull();
       expect(screen.queryByText(/Private sibling|Season|Testing|Hidden card/)).toBeNull();
@@ -525,6 +535,24 @@ describe('DeckbuilderClient', () => {
     } finally {
       history.replaceState({}, '', '/');
       (localStorage.getItem as jest.Mock).mockReturnValue(null);
+    }
+  });
+
+  it('matches shared scans by printing and preserves missing printings as text', async () => {
+    const text = 'Pokemon: 3\n\n1 Bayleef ASC 009\n1 Bayleef MEG 009\n1 Bayleef XYZ 009\n\nTrainer: 0\n\nEnergy: 0';
+    const entries = ['MEG', 'ASC'].map(code => makeCard({
+      id: code + '-9', name: 'Bayleef', qty: 1, imageUrlHiRes: 'https://images.test/' + code,
+      metadata: { setCode: code, number: '9' },
+    }));
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries }) });
+    history.replaceState({}, '', '/shared-deck#v1=' + encodeURIComponent(text));
+    try {
+      render(<SharedDeckPage />);
+      const scans = await screen.findAllByAltText('Bayleef');
+      expect(scans.map(scan => scan.getAttribute('src'))).toEqual(['https://images.test/ASC', 'https://images.test/MEG']);
+      expect(screen.getByText('Bayleef XYZ 009')).toBeTruthy();
+    } finally {
+      history.replaceState({}, '', '/');
     }
   });
 

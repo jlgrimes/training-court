@@ -25,6 +25,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
+import { buildImageUrl, deckGrid, DeckCardTile } from './DeckCardTile';
 import { sharedDeckLink } from './sharedDeck';
 import { DeckFolders, fileNewDeck } from './DeckFolders';
 import { MAX_SAVED_DECKLISTS } from './deckbuilder.constants';
@@ -116,21 +117,6 @@ type SearchCardsResponse = {
   cards: CatalogCard[];
   returned: number;
   code: number;
-};
-
-const buildImageUrl = (imageUrlHiRes?: string, imageUrl?: string): string | undefined => {
-  if (imageUrlHiRes) {
-    return imageUrlHiRes;
-  }
-
-  if (imageUrl) {
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      return imageUrl;
-    }
-    return `${imageUrl}/low.png`;
-  }
-
-  return undefined;
 };
 
 const normalizeStoredDeck = (parsed: StoredDeck): StoredDeck => {
@@ -1499,7 +1485,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
               <Skeleton className="h-10 w-20" />
             </div>
             <Skeleton className="h-5 w-28" />
-            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-8">
+            <div className={deckGrid}>
               {Array.from({ length: 24 }).map((_, index) => (
                 <Skeleton key={index} className="aspect-[5/7] w-full rounded-md" />
               ))}
@@ -1594,7 +1580,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
             )}
 
             {deckEntries.length > 0 && (
-              <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-8">
+              <div className={deckGrid}>
                 {deckEntries.map((entry) => (
                   <div
                     key={entry.id}
@@ -1672,22 +1658,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                       dragCardIdRef.current = null;
                     }}
                   >
-                    <div className="relative overflow-hidden rounded-md bg-muted [container-type:inline-size]">
-                      {buildImageUrl(entry.imageUrlHiRes, entry.imageUrl) ? (
-                        <LocalizedCardImage
-                          card={entry}
-                          src={buildImageUrl(entry.imageUrlHiRes, entry.imageUrl)}
-                          alt={entry.name}
-                          className="w-full aspect-[5/7] object-contain bg-muted"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="w-full aspect-[5/7] bg-muted" />
-                      )}
-                      <div className="absolute bottom-[7%] left-1/2 flex aspect-square w-1/2 -translate-x-1/2 items-center justify-center rounded-full bg-black/85 text-[26cqw] font-extrabold tabular-nums leading-none text-white shadow">
-                        {entry.qty}
-                      </div>
-                    </div>
+                    <DeckCardTile entry={entry} />
                   </div>
                 ))}
               </div>

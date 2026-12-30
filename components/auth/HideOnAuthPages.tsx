@@ -3,17 +3,16 @@
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 
-const STANDALONE_PAGES = new Set([
-  '/shared-deck',
+const AUTH_PAGES = new Set([
   '/login',
   '/forgot-password',
   '/reset-password',
   '/auth/confirm',
 ]);
 
-/** Leaves out app navigation on standalone pages. */
+/** Leaves out app navigation on the sign-in and password pages. */
 export function HideOnAuthPages({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
-  return STANDALONE_PAGES.has(pathname) ? null : <>{children}</>;
+  return AUTH_PAGES.has(pathname) ? null : <>{children}</>;
 }
