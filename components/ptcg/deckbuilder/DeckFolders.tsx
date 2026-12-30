@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type DragEvent, type ReactNode, type TouchEvent as ReactTouchEvent } from 'react';
-import { GripVertical, MoreVertical, ClipboardCopy, Copy, ArrowUpLeft, Plus, Layers, ClipboardPaste, ChevronRight, Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react';
+import { GripVertical, Link2, MoreVertical, ClipboardCopy, Copy, ArrowUpLeft, Plus, Layers, ClipboardPaste, ChevronRight, Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react';
 import { useGT } from 'gt-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -41,12 +41,13 @@ type Item = { id: string; name: string };
 type Action = 'create' | 'rename' | 'remove';
 const dragType = 'application/x-trainingcourt-deck';
 
-export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, renderDeck, onCopy, onDuplicate, onDelete, busy }: {
+export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, renderDeck, onShare, onCopy, onDuplicate, onDelete, busy }: {
   user: string;
   decks: D[];
   newDeck: (folder: string) => void;
   onImport: (folder: string) => void;
   busy: boolean;
+  onShare: (deck: D) => void;
   onCopy: (deck: D) => void;
   onDuplicate: (deck: D) => Promise<string | undefined>;
   onDelete: (deck: D) => void;
@@ -67,6 +68,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     rename: gt('Rename folder', { $id: 'deckbuilder.folders.rename' }),
     remove: gt('Delete folder', { $id: 'deckbuilder.folders.remove' }),
     actions: gt('More actions', { $id: 'deckbuilder.folders.actions' }),
+    share: gt('Copy share link', { $id: 'deckbuilder.share.link' }),
     copy: gt('Copy to clipboard', { $id: 'deckbuilder.folders.copy' }),
     clone: gt('Make a copy', { $id: 'deckbuilder.folders.clone' }),
     deleteDeck: gt('Delete', { $id: 'deckbuilder.folders.deleteDeck' }),
@@ -486,6 +488,9 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
             </button>
           ) : (
             <>
+              <button type="button" className={row} onClick={() => onShare(item as D)}>
+                <Link2 className="size-4" />{labels.share}
+              </button>
               <button type="button" className={row} onClick={() => onCopy(item as D)}>
                 <ClipboardCopy className="size-4" />{labels.copy}
               </button>

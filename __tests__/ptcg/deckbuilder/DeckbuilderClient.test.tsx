@@ -225,6 +225,9 @@ function executeQuery(query: any, single: boolean) {
   return { data: [], error: null };
 }
 
+const trackEvent = jest.fn();
+jest.doMock('@/lib/analytics', () => ({ trackEvent }));
+
 jest.doMock('../../../components/ui/use-toast', () => ({
   useToast: () => ({ toast }),
 }));
@@ -247,6 +250,8 @@ jest.doMock('@supabase/ssr', () => ({
 }));
 
 const { DeckbuilderClient: ActualDeckbuilderClient } = require('../../../components/ptcg/deckbuilder/DeckbuilderClient') as typeof import('../../../components/ptcg/deckbuilder/DeckbuilderClient');
+
+const SharedDeckPage = require('../../../app/shared-deck/page').default;
 
 let swrTestCache = new Map();
 const swrProvider = () => swrTestCache;
@@ -475,6 +480,64 @@ describe('DeckbuilderClient', () => {
     fireEvent.click(screen.getByText('My decks'));
     expect(screen.queryByText('Imported Deck')).toBeNull();
     storage.clear();
+  });
+
+  it('shares only the selected third-level deck without exposing the owner or folders', async () => {
+    const layout = {
+      folders: [
+        { id: 'private-a', name: 'Season', parent: '' },
+        { id: 'private-b', name: 'Events', parent: 'private-a' },
+        { id: 'private-c', name: 'Testing', parent: 'private-b' },
+      ],
+      locations: { 'deck-1': 'private-c', 'deck-2': 'private-c' },
+    };
+    dbState.decklists = [baseDecklist(), baseDecklist({
+      id: 'deck-2', name: 'Private sibling', cards: [makeCard({ name: 'Hidden card' })],
+    })];
+    (localStorage.getItem as jest.Mock).mockImplementation(key =>
+      key === 'ptcg-folders-v1:user-1' ? JSON.stringify(layout) : null);
+    history.replaceState({}, '', '/ptcg/deckbuilder?folder=private-c');
+    const owner = render(<DeckbuilderClient userId="user-1" />);
+    try {
+      await screen.findByText('Testing');
+      fireEvent.click(await screen.findByLabelText('More actions · Test Deck'));
+      fireEvent.click(screen.getByText('Copy share link'));
+      await waitFor(() => expect(trackEvent.mock.calls).toEqual([['decklist_link_copied']]));
+      const link = new URL((navigator.clipboard.writeText as jest.Mock).mock.calls[0][0]);
+      expect(link.pathname).toBe('/shared-deck');
+      expect(link.search).toBe('');
+      const payload = decodeURIComponent(link.hash);
+      expect(payload).toContain('4 Buddy-Buddy Poffin');
+      expect(payload).not.toMatch(/private|user-1|deck-[12]|Test Deck|Season|Events|Testing|Hidden card/i);
+      owner.unmount();
+      dbState.decklistReads = [];
+      (localStorage.getItem as jest.Mock).mockClear();
+      history.replaceState({}, '', link.pathname + '?folder=private-a' + link.hash);
+      render(<SharedDeckPage />);
+      await screen.findByText(/Buddy-Buddy Poffin/);
+      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(screen.queryByText(/Private sibling|Season|Testing|Hidden card/)).toBeNull();
+      expect(dbState.decklistReads).toEqual([]);
+      expect(localStorage.getItem).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByText('Copy to clipboard'));
+      expect((navigator.clipboard.writeText as jest.Mock).mock.calls[1][0]).toBe(payload.slice(4));
+    } finally {
+      history.replaceState({}, '', '/');
+      (localStorage.getItem as jest.Mock).mockReturnValue(null);
+    }
+  });
+
+  it('rejects a shared deck link without a valid snapshot', async () => {
+    history.replaceState({}, '', '/shared-deck?folder=private-c#v1=%');
+    try {
+      render(<SharedDeckPage />);
+      await screen.findByRole('alert');
+      expect(dbState.decklistReads).toEqual([]);
+      expect(screen.queryByRole('button')).toBeNull();
+    } finally {
+      history.replaceState({}, '', '/');
+    }
   });
 
   it('copies the selected library deck without opening or updating the original', async () => {

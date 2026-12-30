@@ -10,6 +10,7 @@ jest.mock('gt-react', () => ({ useGT: () => (value: string) => value }));
 
 const { DeckFolders, fileNewDeck } = jest.requireActual<typeof import('@/components/ptcg/deckbuilder/DeckFolders')>('@/components/ptcg/deckbuilder/DeckFolders');
 
+const share = jest.fn();
 const copy = jest.fn();
 const clone = jest.fn(async () => '3');
 const remove = jest.fn();
@@ -29,7 +30,7 @@ function action(name: string, label: string) {
 }
 
 function library(user = 'player') {
-  return render(<DeckFolders user={user} busy={false} onCopy={copy} onDuplicate={clone} onDelete={remove} decks={[{ id: '1', name: 'Alpha' }, { id: '2', name: 'Beta' }]}
+  return render(<DeckFolders user={user} busy={false} onShare={share} onCopy={copy} onDuplicate={clone} onDelete={remove} decks={[{ id: '1', name: 'Alpha' }, { id: '2', name: 'Beta' }]}
     newDeck={jest.fn()} onImport={jest.fn()}
     renderDeck={(deck, move) => <section>{deck.name}{move}</section>} />);
 }
@@ -151,10 +152,11 @@ it('offers deck actions only in the overflow menu', () => {
   expect(screen.queryByLabelText(/Drag to move or reorder/)).toBeNull();
   expect(screen.queryByText('Delete')).toBeNull();
   expect(screen.queryByLabelText(/Move to/)).toBeNull();
+  action('Alpha', 'Copy share link');
   action('Alpha', 'Copy to clipboard');
   action('Alpha', 'Make a copy');
   action('Alpha', 'Delete');
-  for (const callback of [copy, clone, remove]) {
+  for (const callback of [share, copy, clone, remove]) {
     expect(callback).toHaveBeenCalledTimes(1);
     expect(callback).toHaveBeenCalledWith({ name: 'Alpha', id: '1' });
   }

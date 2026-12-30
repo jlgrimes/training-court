@@ -25,6 +25,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
+import { sharedDeckLink } from './sharedDeck';
 import { DeckFolders, fileNewDeck } from './DeckFolders';
 import { MAX_SAVED_DECKLISTS } from './deckbuilder.constants';
 import { T, useGT } from 'gt-react';
@@ -1308,7 +1309,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     }
   }, [importDecklistText, manualImportText]);
 
-  const exportToClipboard = useCallback(async (deckEntries = Object.values(deck)) => {
+  const exportToClipboard = useCallback(async (deckEntries = Object.values(deck), share = false) => {
     try {
       let exportEntries = deckEntries;
       const unclassified = deckEntries.filter((entry) => getDecklistSection(entry) === 'other');
@@ -1343,13 +1344,19 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         });
       }
       const decklistText = buildDecklistText(exportEntries);
+      if (share) {
+        await navigator.clipboard.writeText(sharedDeckLink(decklistText));
+        trackEvent('decklist_link_copied');
+        toast({ title: gt('Link copied. Anyone with it can view this deck snapshot.', { $id: 'deckbuilder.share.success' }) });
+        return;
+      }
       await navigator.clipboard.writeText(decklistText);
       trackEvent('decklist_copied');
       toast({ title: 'Decklist copied to clipboard.' });
     } catch {
-      toast({ title: 'Unable to copy decklist to clipboard.' });
+      toast({ title: share ? gt('Could not copy the deck link.', { $id: 'deckbuilder.share.failed' }) : 'Unable to copy decklist to clipboard.' });
     }
-  }, [deck, toast]);
+  }, [deck, gt, toast]);
 
   const manualImportDialog = (
       <Dialog open={isManualImportOpen} onOpenChange={setIsManualImportOpen}>
@@ -1391,6 +1398,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
           <CardContent className="space-y-3">
             <DeckFolders key={props.userId} user={props.userId} decks={savedDecks}
               busy={isSavingDeck || isImporting}
+              onShare={item => void exportToClipboard(item.entries, true)}
               onCopy={item => void exportToClipboard(item.entries)}
               onDuplicate={source => saveDeck({ source })}
               onDelete={item => void deleteSavedDeck(item)}
