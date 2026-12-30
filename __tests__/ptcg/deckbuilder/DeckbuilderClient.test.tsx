@@ -514,23 +514,45 @@ describe('DeckbuilderClient', () => {
       owner.unmount();
       dbState.decklistReads = [];
       (localStorage.getItem as jest.Mock).mockClear();
+      (localStorage.setItem as jest.Mock).mockClear();
       history.replaceState({}, '', link.pathname + '?folder=private-a' + link.hash);
       render(<SharedDeckPage />);
       await screen.findByAltText('Buddy-Buddy Poffin');
-      expect(screen.getByText('4/60')).toBeTruthy();
+      expect(screen.getByText('Cards: 4/60')).toBeTruthy();
+      expect(screen.getByDisplayValue('Shared deck').hasAttribute('readonly')).toBe(true);
+      for (const name of ['Save', 'Import', 'Clear']) {
+        expect(screen.getByRole('button', { name }).hasAttribute('disabled')).toBe(true);
+      }
       expect(screen.getByText('4')).toBeTruthy();
       expect(global.fetch).toHaveBeenCalledWith('/api/ptcg/cards/import', expect.objectContaining({
         body: JSON.stringify({ decklist: payload.slice(4) }),
       }));
-      fireEvent.click(screen.getByRole('button', { name: /4 × Buddy-Buddy Poffin/ }));
-      expect(screen.getByRole('dialog').textContent).toContain('Buddy-Buddy Poffin');
+      const tile = screen.getByRole('button', { name: /4 × Buddy-Buddy Poffin/ });
+      expect(tile.getAttribute('draggable')).toBe('false');
+      fireEvent.keyDown(tile, { key: 'Delete' });
+      fireEvent.contextMenu(tile);
+      fireEvent.click(tile);
+      expect(screen.getByRole('dialog', { name: 'Buddy-Buddy Poffin' })).toBeTruthy();
       fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: true, json: async () => ({ cards: [makeCard({ id: 'other', name: 'Ultra Ball' })] }),
+      });
+      fireEvent.change(screen.getByPlaceholderText('Search by name'), { target: { value: 'Ultra Ball' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Search cards' }));
+      fireEvent.click(await screen.findByAltText('Ultra Ball'));
+      expect(screen.getByRole('dialog', { name: 'Ultra Ball' })).toBeTruthy();
+      expect(screen.queryByText('Add to Deck')).toBeNull();
+      fireEvent.click(screen.getByText('Close'));
+      expect(screen.getByText('Cards: 4/60')).toBeTruthy();
       expect(screen.queryByRole('navigation')).toBeNull();
       expect(screen.queryByRole('link')).toBeNull();
       expect(screen.queryByText(/Private sibling|Season|Testing|Hidden card/)).toBeNull();
       expect(dbState.decklistReads).toEqual([]);
       expect(localStorage.getItem).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByText('Copy to clipboard'));
+      expect(localStorage.setItem).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Export' }));
       expect((navigator.clipboard.writeText as jest.Mock).mock.calls[1][0]).toBe(payload.slice(4));
     } finally {
       history.replaceState({}, '', '/');

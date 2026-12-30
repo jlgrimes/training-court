@@ -1,15 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClipboardCopy } from 'lucide-react';
 import { useGT } from 'gt-react';
 import { parseSharedDeck } from '@/components/ptcg/deckbuilder/sharedDeck';
-import { DeckCardTile, buildImageUrl, deckGrid, type DeckArtwork } from '@/components/ptcg/deckbuilder/DeckCardTile';
-import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
+import { DeckEditorView, type DeckEntry } from '@/components/ptcg/deckbuilder/DeckbuilderClient';
+import { Header } from '@/components/ui/header';
+import { Skeleton } from '@/components/ui/skeleton';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
-import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 
 function printing(code: string, number: string) {
@@ -17,8 +14,8 @@ function printing(code: string, number: string) {
   return live.setCode + ' ' + live.number.toUpperCase().replace(/^0+(?=\d)/, '');
 }
 
-function indexArtwork(entries: DeckArtwork[]) {
-  const byPrinting = new Map<string, DeckArtwork>();
+function indexArtwork(entries: DeckEntry[]) {
+  const byPrinting = new Map<string, DeckEntry>();
   for (const entry of entries) {
     const { setCode, setId, number } = entry.metadata ?? {};
     if (!number) continue;
@@ -34,13 +31,11 @@ export default function SharedDeckPage() {
   const { toast } = useToast();
   const [deck, setDeck] = useState<ReturnType<typeof parseSharedDeck>>();
 
-  const [artwork, setArtwork] = useState<Map<string, DeckArtwork>>();
-  const [preview, setPreview] = useState<DeckArtwork | null>(null);
+  const [artwork, setArtwork] = useState<Map<string, DeckEntry>>();
 
   useEffect(() => {
     function readLink() {
       setArtwork(undefined);
-      setPreview(null);
       setDeck(parseSharedDeck(window.location.hash));
     }
     readLink();
@@ -79,56 +74,27 @@ export default function SharedDeckPage() {
     }
   }
 
-  const cards = deck?.groups.flatMap(group => group.cards) ?? [];
-  const count = cards.reduce((sum, card) => sum + card.quantity, 0);
+  const title = gt('Shared deck', { $id: 'deckbuilder.share.title' });
+  const entries = deck?.groups.flatMap(group => group.cards).map(({ name, quantity }, index) => {
+    const match = name.match(/ (\S+) (\S+)$/);
+    const card = match ? artwork?.get(printing(match[1], match[2])) : undefined;
+    return {
+      ...(card ?? { name, localId: '' }),
+      id: card?.id ?? 'missing-' + index,
+      qty: quantity,
+    };
+  });
 
   return (
-    <article className="w-full space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{gt('Shared deck', { $id: 'deckbuilder.share.title' })}</h1>
-        {deck && (
-          <Button size="sm" variant="outline" onClick={copy}>
-            <ClipboardCopy className="mr-2 size-4" />
-            {gt('Copy to clipboard', { $id: 'deckbuilder.folders.copy' })}
-          </Button>
-        )}
-      </header>
-      {deck === null && <p role="alert">{gt('This deck link is invalid or incomplete.', { $id: 'deckbuilder.share.invalid' })}</p>}
-      {deck && (
-        <Card>
-          <CardContent className="space-y-4 pt-4">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
-              <span className="font-medium tabular-nums text-foreground">{count}/60</span>
-              {deck.groups.map(group => <span key={group.title}>{group.title}</span>)}
-            </div>
-            <div className={deckGrid} aria-busy={!artwork}>
-              {cards.map(({ name, quantity }, index) => {
-                if (!artwork) return <div key={index} className="aspect-[5/7] animate-pulse rounded-md bg-muted" />;
-                const match = name.match(/ (\S+) (\S+)$/);
-                const card = match ? artwork.get(printing(match[1], match[2])) : undefined;
-                const src = card && buildImageUrl(card.imageUrlHiRes, card.imageUrl);
-                return (
-                  <button key={index} type="button" disabled={!src} title={name}
-                    aria-label={quantity + ' × ' + name}
-                    className="rounded-md enabled:cursor-zoom-in enabled:hover:ring-2 enabled:hover:ring-primary"
-                    onClick={() => card && setPreview(card)}>
-                    <DeckCardTile entry={{ ...(card || { name }), qty: quantity }} />
-                  </button>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+    <>
+      <Header>{title}</Header>
+      {deck === null ? (
+        <p role="alert">{gt('This deck link is invalid or incomplete.', { $id: 'deckbuilder.share.invalid' })}</p>
+      ) : deck && entries && artwork ? (
+        <DeckEditorView key={deck.text} deckName={title} deckEntries={entries} onExport={copy} />
+      ) : (
+        <Skeleton className="h-96 w-full" />
       )}
-      <Dialog open={!!preview} onOpenChange={open => { if (!open) setPreview(null); }}>
-        {preview && (
-          <DialogContent aria-describedby={undefined} className="max-w-md p-3">
-            <DialogTitle className="pr-8">{preview.name}</DialogTitle>
-            <LocalizedCardImage card={preview} src={buildImageUrl(preview.imageUrlHiRes, preview.imageUrl)}
-              alt={preview.name} className="max-h-[75vh] w-full object-contain" />
-          </DialogContent>
-        )}
-      </Dialog>
-    </article>
+    </>
   );
 }

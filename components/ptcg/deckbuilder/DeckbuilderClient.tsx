@@ -68,7 +68,7 @@ type CatalogCard = {
   metadata: CardMetadata;
 };
 
-type DeckEntry = {
+export type DeckEntry = {
   id: string;
   localId: string;
   name: string;
@@ -542,24 +542,14 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     { row, cachedAt: Date.now() },
     { revalidate: false }
   ), [mutate, props.userId]);
-  const deckClickTimersRef = useRef<Record<string, number>>({});
-  const lastDeckClickAtRef = useRef<Record<string, number>>({});
-  const dragCardIdRef = useRef<string | null>(null);
-  const [cards, setCards] = useState<Array<CatalogCard>>([]);
-  const [isLoadingCards, setIsLoadingCards] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const [deckName, setDeckName] = useState('Untitled Deck');
   const [selectedSavedDeckId, setSelectedSavedDeckId] = useState('');
-  const [query, setQuery] = useState('');
-  const [submittedQuery, setSubmittedQuery] = useState('');
   const [deck, setDeck] = useState<Record<string, DeckEntry>>({});
   const [isHydrated, setIsHydrated] = useState(false);
   const [savedDecks, setSavedDecks] = useState<SavedDeck[]>([]);
   const [view, setView] = useState<DeckbuilderView>(props.initialDeckId ? 'editor' : 'library');
   const [isLoadingInitialDeck, setIsLoadingInitialDeck] = useState(Boolean(props.initialDeckId && props.initialDeckId !== 'new'));
-  const [previewCard, setPreviewCard] = useState<CatalogCard | null>(null);
-  const [previewSource, setPreviewSource] = useState<PreviewSource>('search');
   const [isImporting, setIsImporting] = useState(false);
   const [isManualImportOpen, setIsManualImportOpen] = useState(false);
   const [manualImportText, setManualImportText] = useState('');
@@ -688,44 +678,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
   }, [cache, cacheDecklist, props.initialDeckId, props.userId, toast]);
 
   useEffect(() => {
-    if (!submittedQuery.trim()) {
-      setCards([]);
-      setIsLoadingCards(false);
-      return;
-    }
-
-    let isActive = true;
-
-    const loadCards = async () => {
-      setIsLoadingCards(true);
-      setError(null);
-
-      try {
-        const cardsForSet = await readCardsBySet(ALL_SETS_ID, submittedQuery);
-        if (!isActive) {
-          return;
-        }
-        setCards(cardsForSet);
-      } catch {
-        if (isActive) {
-          setError('Failed to load cards for the selected set.');
-          setCards([]);
-        }
-      } finally {
-        if (isActive) {
-          setIsLoadingCards(false);
-        }
-      }
-    };
-
-    void loadCards();
-
-    return () => {
-      isActive = false;
-    };
-  }, [submittedQuery]);
-
-  useEffect(() => {
     writeBreadcrumbDeckPreviews(savedDecks);
   }, [savedDecks]);
 
@@ -743,26 +695,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   }, [deck, deckName, isHydrated]);
 
-  const filteredCards = useMemo(() => cards, [cards]);
-
-  const submitCardSearch = useCallback(() => {
-    const nextQuery = query.trim();
-    if (!nextQuery) {
-      setSubmittedQuery('');
-      setCards([]);
-      return;
-    }
-
-    setSubmittedQuery(nextQuery);
-  }, [query]);
-
-  const handleCardSearchChange = useCallback((value: string) => {
-    setQuery(value);
-    setSubmittedQuery('');
-    setCards([]);
-    setIsLoadingCards(false);
-  }, []);
-
   const deckEntries = useMemo(() => {
     return Object.values(deck).sort((a, b) => {
       if (typeof a.order === 'number' && typeof b.order === 'number' && a.order !== b.order) {
@@ -771,10 +703,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return a.name.localeCompare(b.name);
     });
   }, [deck]);
-
-  const totalCards = useMemo(() => {
-    return deckEntries.reduce((sum, entry) => sum + entry.qty, 0);
-  }, [deckEntries]);
 
   const addCard = useCallback((card: CatalogCard) => {
     let blockedReason: string | null = null;
@@ -817,24 +745,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     }
   }, [toast]);
 
-  const toCatalogCard = useCallback((entry: DeckEntry): CatalogCard => {
-    return {
-      id: entry.id,
-      localId: entry.localId,
-      name: entry.name,
-      imageUrlHiRes: entry.imageUrlHiRes,
-      imageUrl: entry.imageUrl,
-      category: entry.category ?? 'Unknown',
-      metadata: entry.metadata ?? {
-        cardText: [],
-        weakness: [],
-        resistance: [],
-        retreatCost: [],
-        rulebox: [],
-      },
-    };
-  }, []);
-
   const decrementCard = useCallback((cardId: string) => {
     setDeck((prev) => {
       const existing = prev[cardId];
@@ -855,15 +765,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         },
       };
     });
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(deckClickTimersRef.current).forEach((timerId) => {
-        window.clearTimeout(timerId);
-      });
-      deckClickTimersRef.current = {};
-    };
   }, []);
 
   const clearDeck = useCallback(() => {
@@ -1167,7 +1068,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     router.push('/ptcg/deckbuilder/new' + (folder ? `?folder=${encodeURIComponent(folder)}` : ''));
   }, [router]);
 
-  const isOverLimit = totalCards > MAX_DECK_SIZE;
 
   const importFolder = useRef<string | undefined>(undefined);
   const importDecklistText = useCallback(async (decklistText: string, folder?: string) => {
@@ -1497,255 +1397,17 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-8">
-      <UICard className="lg:col-span-5">
-        <CardContent className="space-y-4 pt-4">
-          <TooltipProvider delayDuration={250}>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
-              <Input
-                className="col-span-4 sm:col-span-1"
-                value={deckName}
-                onChange={(event) => setDeckName(event.target.value)}
-                placeholder="Deck name"
-              />
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    aria-label="Save"
-                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
-                    onClick={() => void saveDeck()}
-                    disabled={deckEntries.length === 0 || isSavingDeck}
-                  >
-                    <Save className="h-4 w-4" />
-                    <span className="hidden sm:inline">{isSavingDeck ? 'Saving...' : 'Save'}</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Save deck</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    aria-label="Import"
-                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
-                    variant="outline"
-                    onClick={() => void importFromClipboard()}
-                    disabled={isImporting}
-                  >
-                    <Upload className="h-4 w-4" />
-                    <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Import decklist</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    aria-label="Export"
-                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
-                    variant="outline"
-                    onClick={() => void exportToClipboard()}
-                  >
-                    <Download className="h-4 w-4" />
-                    <span className="hidden sm:inline">Export</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Export decklist</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    aria-label="Clear"
-                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
-                    variant="outline"
-                    onClick={clearDeck}
-                  >
-                    <XCircle className="h-4 w-4" />
-                    <span className="hidden sm:inline">Clear</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Clear deck</TooltipContent>
-              </Tooltip>
-            </div>
-          </TooltipProvider>
-
-          <div className="text-sm text-muted-foreground">
-            <div className={isOverLimit ? 'text-red-400 font-semibold' : undefined}>
-              Cards: {totalCards}/{MAX_DECK_SIZE}
-            </div>
-          </div>
-
-          <div className="pr-1">
-            {deckEntries.length === 0 && (
-              <p className="text-sm text-muted-foreground">No cards in deck yet.</p>
-            )}
-
-            {deckEntries.length > 0 && (
-              <div className={deckGrid}>
-                {deckEntries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    role="button"
-                    tabIndex={0}
-                    draggable
-                    onClick={(event) => {
-                      const now = Date.now();
-                      const lastClickAt = lastDeckClickAtRef.current[entry.id] ?? 0;
-                      const isDoubleClick = now - lastClickAt <= 280;
-
-                      if (isDoubleClick) {
-                        const existingTimer = deckClickTimersRef.current[entry.id];
-                        if (existingTimer) {
-                          window.clearTimeout(existingTimer);
-                          delete deckClickTimersRef.current[entry.id];
-                        }
-                        lastDeckClickAtRef.current[entry.id] = 0;
-                        setPreviewCard(toCatalogCard(entry));
-                        setPreviewSource('deck');
-                        return;
-                      }
-
-                      lastDeckClickAtRef.current[entry.id] = now;
-                      const existingTimer = deckClickTimersRef.current[entry.id];
-                      if (existingTimer) {
-                        window.clearTimeout(existingTimer);
-                      }
-                      deckClickTimersRef.current[entry.id] = window.setTimeout(() => {
-                        addCard(toCatalogCard(entry));
-                        delete deckClickTimersRef.current[entry.id];
-                        lastDeckClickAtRef.current[entry.id] = 0;
-                      }, 210);
-                    }}
-                    onContextMenu={(event) => {
-                      event.preventDefault();
-                      const existingTimer = deckClickTimersRef.current[entry.id];
-                      if (existingTimer) {
-                        window.clearTimeout(existingTimer);
-                        delete deckClickTimersRef.current[entry.id];
-                      }
-                      decrementCard(entry.id);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') {
-                        event.preventDefault();
-                        addCard(toCatalogCard(entry));
-                      }
-                      if (event.key === ' ') {
-                        event.preventDefault();
-                        setPreviewCard(toCatalogCard(entry));
-                        setPreviewSource('deck');
-                      }
-                      if (event.key === 'Backspace' || event.key === 'Delete') {
-                        event.preventDefault();
-                        decrementCard(entry.id);
-                      }
-                    }}
-                    onDragStart={() => {
-                      dragCardIdRef.current = entry.id;
-                    }}
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const fromCardId = dragCardIdRef.current;
-                      if (!fromCardId) {
-                        return;
-                      }
-                      moveDeckCard(fromCardId, entry.id);
-                      dragCardIdRef.current = null;
-                    }}
-                    onDragEnd={() => {
-                      dragCardIdRef.current = null;
-                    }}
-                  >
-                    <DeckCardTile entry={entry} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-        </CardContent>
-      </UICard>
-
-      <UICard className="flex h-[calc(100vh-9rem)] flex-col lg:sticky lg:top-4 lg:col-span-3">
-        <CardHeader>
-          <CardTitle className="text-base text-slate-100" />
-        </CardHeader>
-        <CardContent className="flex min-h-0 flex-1 flex-col space-y-4">
-          <div>
-            <div className="flex gap-2">
-              <Input
-                id="card-search"
-                value={query}
-                onChange={(event) => handleCardSearchChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    submitCardSearch();
-                  }
-                }}
-                placeholder="Search by name"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label="Search cards"
-                onClick={submitCardSearch}
-              >
-                <Search className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {error && <p className="text-sm text-red-400">{error}</p>}
-
-          <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
-            {isLoadingCards && <p className="text-sm text-muted-foreground">Loading cards...</p>}
-
-            {!isLoadingCards &&
-              submittedQuery.trim() &&
-              filteredCards.map((card) => (
-                <div
-                  key={card.id}
-                  className="cursor-pointer rounded-md p-1 transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => addCard(card)}
-                  onContextMenu={(event) => {
-                    event.preventDefault();
-                    setPreviewCard(card);
-                    setPreviewSource('search');
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      addCard(card);
-                    }
-                    if (event.key === ' ') {
-                      event.preventDefault();
-                      setPreviewCard(card);
-                      setPreviewSource('search');
-                    }
-                  }}
-                >
-                  {buildImageUrl(card.imageUrlHiRes, card.imageUrl) ? (
-                    <LocalizedCardImage
-                      card={card}
-                      src={buildImageUrl(card.imageUrlHiRes, card.imageUrl)}
-                      alt={card.name}
-                      className="w-full aspect-[5/7] rounded object-contain bg-muted"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-full aspect-[5/7] rounded bg-muted" />
-                  )}
-                </div>
-              ))}
-          </div>
-        </CardContent>
-      </UICard>
+    <>
+      <DeckEditorView
+        deckName={deckName}
+        deckEntries={deckEntries}
+        onExport={() => void exportToClipboard()}
+        edits={{
+          setDeckName, addCard, decrementCard, moveDeckCard, clearDeck,
+          save: () => void saveDeck(), isSavingDeck,
+          importDeck: () => void importFromClipboard(), isImporting,
+        }}
+      />
 
       <Dialog open={Boolean(pendingLinkedSave)} onOpenChange={(open) => {
         if (!open) {
@@ -1812,12 +1474,410 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </>
+  );
+}
+
+type DeckEditorProps = {
+  deckName: string;
+  deckEntries: DeckEntry[];
+  onExport: () => void;
+  edits?: {
+    setDeckName: (name: string) => void;
+    addCard: (card: CatalogCard) => void;
+    decrementCard: (id: string) => void;
+    moveDeckCard: (from: string, to: string) => void;
+    clearDeck: () => void;
+    save: () => void;
+    isSavingDeck: boolean;
+    importDeck: () => void;
+    isImporting: boolean;
+  };
+};
+
+export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckEditorProps) {
+  const { isSavingDeck, isImporting } = edits ?? {};
+  const deckClickTimersRef = useRef<Record<string, number>>({});
+  const lastDeckClickAtRef = useRef<Record<string, number>>({});
+  const dragCardIdRef = useRef<string | null>(null);
+  const [cards, setCards] = useState<Array<CatalogCard>>([]);
+  const [isLoadingCards, setIsLoadingCards] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [previewCard, setPreviewCard] = useState<CatalogCard | null>(null);
+  const [previewSource, setPreviewSource] = useState<PreviewSource>('search');
+  useEffect(() => {
+    if (!submittedQuery.trim()) {
+      setCards([]);
+      setIsLoadingCards(false);
+      return;
+    }
+
+    let isActive = true;
+
+    const loadCards = async () => {
+      setIsLoadingCards(true);
+      setError(null);
+
+      try {
+        const cardsForSet = await readCardsBySet(ALL_SETS_ID, submittedQuery);
+        if (!isActive) {
+          return;
+        }
+        setCards(cardsForSet);
+      } catch {
+        if (isActive) {
+          setError('Failed to load cards for the selected set.');
+          setCards([]);
+        }
+      } finally {
+        if (isActive) {
+          setIsLoadingCards(false);
+        }
+      }
+    };
+
+    void loadCards();
+
+    return () => {
+      isActive = false;
+    };
+  }, [submittedQuery]);
+
+  const filteredCards = useMemo(() => cards, [cards]);
+
+  const submitCardSearch = useCallback(() => {
+    const nextQuery = query.trim();
+    if (!nextQuery) {
+      setSubmittedQuery('');
+      setCards([]);
+      return;
+    }
+
+    setSubmittedQuery(nextQuery);
+  }, [query]);
+
+  const handleCardSearchChange = useCallback((value: string) => {
+    setQuery(value);
+    setSubmittedQuery('');
+    setCards([]);
+    setIsLoadingCards(false);
+  }, []);
+
+  const totalCards = useMemo(() => {
+    return deckEntries.reduce((sum, entry) => sum + entry.qty, 0);
+  }, [deckEntries]);
+
+  const toCatalogCard = useCallback((entry: DeckEntry): CatalogCard => {
+    return {
+      id: entry.id,
+      localId: entry.localId,
+      name: entry.name,
+      imageUrlHiRes: entry.imageUrlHiRes,
+      imageUrl: entry.imageUrl,
+      category: entry.category ?? 'Unknown',
+      metadata: entry.metadata ?? {
+        cardText: [],
+        weakness: [],
+        resistance: [],
+        retreatCost: [],
+        rulebox: [],
+      },
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      Object.values(deckClickTimersRef.current).forEach((timerId) => {
+        window.clearTimeout(timerId);
+      });
+      deckClickTimersRef.current = {};
+    };
+  }, []);
+
+  const isOverLimit = totalCards > MAX_DECK_SIZE;
+
+  function preview(card: CatalogCard, source: PreviewSource) {
+    setPreviewCard(card);
+    setPreviewSource(source);
+  }
+
+  useEffect(() => {
+    if (!previewCard) return;
+    function close(event: KeyboardEvent) {
+      if (event.key === 'Escape') setPreviewCard(null);
+    }
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [previewCard]);
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-8">
+      <UICard className="lg:col-span-5">
+        <CardContent className="space-y-4 pt-4">
+          <TooltipProvider delayDuration={250}>
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
+              <Input
+                className="col-span-4 sm:col-span-1"
+                value={deckName}
+                readOnly={!edits}
+                onChange={(event) => edits?.setDeckName(event.target.value)}
+                placeholder="Deck name"
+              />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    aria-label="Save"
+                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
+                    onClick={edits?.save}
+                    disabled={!edits || deckEntries.length === 0 || isSavingDeck}
+                  >
+                    <Save className="h-4 w-4" />
+                    <span className="hidden sm:inline">{isSavingDeck ? 'Saving...' : 'Save'}</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Save deck</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    aria-label="Import"
+                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
+                    variant="outline"
+                    onClick={edits?.importDeck}
+                    disabled={!edits || isImporting}
+                  >
+                    <Upload className="h-4 w-4" />
+                    <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Import decklist</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    aria-label="Export"
+                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
+                    variant="outline"
+                    onClick={onExport}
+                  >
+                    <Download className="h-4 w-4" />
+                    <span className="hidden sm:inline">Export</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Export decklist</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    aria-label="Clear"
+                    className="w-full gap-2 px-0 sm:w-auto sm:px-4"
+                    variant="outline"
+                    disabled={!edits}
+                    onClick={edits?.clearDeck}
+                  >
+                    <XCircle className="h-4 w-4" />
+                    <span className="hidden sm:inline">Clear</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Clear deck</TooltipContent>
+              </Tooltip>
+            </div>
+          </TooltipProvider>
+
+          <div className="text-sm text-muted-foreground">
+            <div className={isOverLimit ? 'text-red-400 font-semibold' : undefined}>
+              Cards: {totalCards}/{MAX_DECK_SIZE}
+            </div>
+          </div>
+
+          <div className="pr-1">
+            {deckEntries.length === 0 && (
+              <p className="text-sm text-muted-foreground">No cards in deck yet.</p>
+            )}
+
+            {deckEntries.length > 0 && (
+              <div className={deckGrid}>
+                {deckEntries.map((entry, index) => (
+                  <div
+                    key={edits ? entry.id : `${entry.id}-${index}`}
+                    role="button"
+                    tabIndex={0}
+                    draggable={!!edits}
+                    aria-label={edits ? undefined : entry.qty + ' × ' + entry.name}
+                    onClick={() => {
+                      if (!edits) return preview(toCatalogCard(entry), 'deck');
+                      const now = Date.now();
+                      const lastClickAt = lastDeckClickAtRef.current[entry.id] ?? 0;
+                      const isDoubleClick = now - lastClickAt <= 280;
+
+                      if (isDoubleClick) {
+                        const existingTimer = deckClickTimersRef.current[entry.id];
+                        if (existingTimer) {
+                          window.clearTimeout(existingTimer);
+                          delete deckClickTimersRef.current[entry.id];
+                        }
+                        lastDeckClickAtRef.current[entry.id] = 0;
+                        preview(toCatalogCard(entry), 'deck');
+                        return;
+                      }
+
+                      lastDeckClickAtRef.current[entry.id] = now;
+                      const existingTimer = deckClickTimersRef.current[entry.id];
+                      if (existingTimer) {
+                        window.clearTimeout(existingTimer);
+                      }
+                      deckClickTimersRef.current[entry.id] = window.setTimeout(() => {
+                        edits.addCard(toCatalogCard(entry));
+                        delete deckClickTimersRef.current[entry.id];
+                        lastDeckClickAtRef.current[entry.id] = 0;
+                      }, 210);
+                    }}
+                    onContextMenu={(event) => {
+                      if (!edits) return;
+                      event.preventDefault();
+                      const existingTimer = deckClickTimersRef.current[entry.id];
+                      if (existingTimer) {
+                        window.clearTimeout(existingTimer);
+                        delete deckClickTimersRef.current[entry.id];
+                      }
+                      edits.decrementCard(entry.id);
+                    }}
+                    onKeyDown={(event) => {
+                      if (!edits) {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          preview(toCatalogCard(entry), 'deck');
+                        }
+                        return;
+                      }
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        edits.addCard(toCatalogCard(entry));
+                      }
+                      if (event.key === ' ') {
+                        event.preventDefault();
+                        preview(toCatalogCard(entry), 'deck');
+                      }
+                      if (event.key === 'Backspace' || event.key === 'Delete') {
+                        event.preventDefault();
+                        edits.decrementCard(entry.id);
+                      }
+                    }}
+                    onDragStart={() => {
+                      if (edits) dragCardIdRef.current = entry.id;
+                    }}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const fromCardId = dragCardIdRef.current;
+                      if (!fromCardId) {
+                        return;
+                      }
+                      edits?.moveDeckCard(fromCardId, entry.id);
+                      dragCardIdRef.current = null;
+                    }}
+                    onDragEnd={() => {
+                      dragCardIdRef.current = null;
+                    }}
+                  >
+                    <DeckCardTile entry={entry} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+        </CardContent>
+      </UICard>
+
+      <UICard className="flex h-[calc(100vh-9rem)] flex-col lg:sticky lg:top-4 lg:col-span-3">
+        <CardHeader>
+          <CardTitle className="text-base text-slate-100" />
+        </CardHeader>
+        <CardContent className="flex min-h-0 flex-1 flex-col space-y-4">
+          <div>
+            <div className="flex gap-2">
+              <Input
+                id="card-search"
+                value={query}
+                onChange={(event) => handleCardSearchChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    submitCardSearch();
+                  }
+                }}
+                placeholder="Search by name"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Search cards"
+                onClick={submitCardSearch}
+              >
+                <Search className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {error && <p className="text-sm text-red-400">{error}</p>}
+
+          <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
+            {isLoadingCards && <p className="text-sm text-muted-foreground">Loading cards...</p>}
+
+            {!isLoadingCards &&
+              submittedQuery.trim() &&
+              filteredCards.map((card) => (
+                <div
+                  key={card.id}
+                  className="cursor-pointer rounded-md p-1 transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => edits ? edits.addCard(card) : preview(card, 'search')}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    preview(card, 'search');
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      if (edits) edits.addCard(card);
+                      else preview(card, 'search');
+                    }
+                    if (event.key === ' ') {
+                      event.preventDefault();
+                      preview(card, 'search');
+                    }
+                  }}
+                >
+                  {buildImageUrl(card.imageUrlHiRes, card.imageUrl) ? (
+                    <LocalizedCardImage
+                      card={card}
+                      src={buildImageUrl(card.imageUrlHiRes, card.imageUrl)}
+                      alt={card.name}
+                      className="w-full aspect-[5/7] rounded object-contain bg-muted"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full aspect-[5/7] rounded bg-muted" />
+                  )}
+                </div>
+              ))}
+          </div>
+        </CardContent>
+      </UICard>
 
       {previewCard && (
         <div
           className="fixed inset-0 z-50 bg-black/90 p-4"
           role="dialog"
           aria-modal="true"
+          aria-label={previewCard.name}
           onClick={() => setPreviewCard(null)}
         >
           <div className="relative mx-auto flex h-full max-w-5xl items-center justify-center">
@@ -1832,12 +1892,12 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
               Close
             </button>
 
-            {previewSource === 'search' && (
+            {edits && previewSource === 'search' && (
               <Button
                 className="absolute left-2 top-2"
                 onClick={(event) => {
                   event.stopPropagation();
-                  addCard(previewCard);
+                  edits.addCard(previewCard);
                 }}
               >
                 Add to Deck
@@ -1853,7 +1913,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                 onClick={(event) => event.stopPropagation()}
               />
             ) : (
-              <div className="h-[80vh] w-full max-w-3xl rounded bg-muted" onClick={(event) => event.stopPropagation()} />
+              <div className="rounded bg-muted p-6" onClick={(event) => event.stopPropagation()}>{previewCard.name}</div>
             )}
           </div>
         </div>
@@ -1861,3 +1921,4 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     </div>
   );
 }
+
