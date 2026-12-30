@@ -306,8 +306,9 @@ afterEach(() => {
 
 async function openNewDeckAndImport() {
   render(<DeckbuilderClient userId="user-1" />);
-  await screen.findByText('New Deck');
-  fireEvent.click(screen.getByText('New Deck'));
+  await screen.findByText('Create');
+  fireEvent.click(screen.getByText('Create'));
+  fireEvent.click(screen.getByText('Create New Deck'));
   await screen.findByPlaceholderText('Deck name');
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
@@ -456,6 +457,24 @@ describe('DeckbuilderClient', () => {
     await screen.findByDisplayValue('Saved Name');
     expect(screen.getByText('Cards: 3/60')).toBeVisible();
     expect(dbState.decklistReads.map(({ columns }) => columns)).toEqual(['*', 'id,name']);
+  });
+
+  it('imports a new clipboard deck directly into the current folder', async () => {
+    const key = 'ptcg-folders-v1:user-1';
+    const storage = new Map([[key, JSON.stringify({ locations: {}, folders: [{ id: 'a', name: 'Worlds', parent: '' }] })]]);
+    (localStorage.getItem as jest.Mock).mockImplementation(id => storage.get(id) ?? null);
+    (localStorage.setItem as jest.Mock).mockImplementation((id, value) => storage.set(id, value));
+    render(<DeckbuilderClient userId="user-1" />);
+    fireEvent.click(await screen.findByText('Worlds'));
+    fireEvent.click(screen.getByText('Create'));
+    fireEvent.click(screen.getByText('Import Deck from Clipboard'));
+    await screen.findByText('Imported Deck');
+    expect(dbState.lastInsert.cards[0].qty).toBe(4);
+    expect(dbState.lastUpdate).toBeNull();
+    expect(JSON.parse(storage.get(key)!).locations['deck-created']).toBe('a');
+    fireEvent.click(screen.getByText('Library'));
+    expect(screen.queryByText('Imported Deck')).toBeNull();
+    storage.clear();
   });
 
   it('copies the selected library deck without opening or updating the original', async () => {
@@ -650,8 +669,9 @@ describe('DeckbuilderClient', () => {
     (navigator.clipboard.readText as jest.Mock).mockRejectedValueOnce(new Error('NotAllowedError'));
 
     render(<DeckbuilderClient userId="user-1" />);
-    await screen.findByText('New Deck');
-    fireEvent.click(screen.getByText('New Deck'));
+    await screen.findByText('Create');
+    fireEvent.click(screen.getByText('Create'));
+    fireEvent.click(screen.getByText('Create New Deck'));
     await screen.findByPlaceholderText('Deck name');
 
     await act(async () => {

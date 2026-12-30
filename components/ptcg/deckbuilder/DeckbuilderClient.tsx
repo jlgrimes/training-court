@@ -937,11 +937,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     };
   }, [props.userId]);
 
-  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean; source?: SavedDeck }) => {
+  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean; source?: SavedDeck; imported?: { entries: DeckEntry[]; folder: string } }) => {
     const normalizedName = (options?.source?.name ?? deckName).trim() || 'Untitled Deck';
     const now = new Date().toISOString();
-    const entries = options?.source?.entries ?? Object.values(deck);
-    const shouldSaveAsNew = Boolean(options?.saveAsNew || options?.source);
+    const entries = options?.imported?.entries ?? options?.source?.entries ?? Object.values(deck);
+    const shouldSaveAsNew = Boolean(options?.saveAsNew || options?.source || options?.imported);
 
     if (entries.length === 0) {
       toast({ title: 'Add at least one card before saving.' });
@@ -972,7 +972,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       ? savedDecks.find((savedDeck) => savedDeck.id === selectedSavedDeckId)
       : undefined;
     const nextName = shouldSaveAsNew
-      ? getUniqueDeckName(`${normalizedName} Copy`, deckNames ?? [])
+      ? getUniqueDeckName(options?.imported ? gt('Imported Deck', { $id: 'deckbuilder.folders.imported' }) : `${normalizedName} Copy`, deckNames ?? [])
       : normalizedName;
     const duplicateName = (deckNames ?? []).find((savedDeck) => (
       savedDeck.id !== existingById?.id
@@ -1071,9 +1071,16 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     trackEvent(existingById ? 'decklist_edited' : 'decklist_created');
     await cacheDecklist(data);
     const nextDeck = toSavedDeck(data);
-    if (options?.source) {
+    if (options?.imported) {
+      try {
+        fileNewDeck(props.userId, nextDeck.id, options.imported.folder);
+      } catch {
+        toast({ title: gt('Couldn’t save folders in this browser.', { $id: 'deckbuilder.folders.error' }), variant: 'destructive' });
+      }
+    }
+    if (options?.source || options?.imported) {
       setSavedDecks(previous => [nextDeck, ...previous]);
-      toast({ title: `Saved "${nextName}"` });
+      if (!options.imported) toast({ title: `Saved "${nextName}"` });
       return nextDeck.id;
     }
     const nextSavedDecks = existingById
@@ -1175,7 +1182,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
 
   const isOverLimit = totalCards > MAX_DECK_SIZE;
 
-  const importDecklistText = useCallback(async (decklistText: string) => {
+  const importFolder = useRef<string | undefined>(undefined);
+  const importDecklistText = useCallback(async (decklistText: string, folder?: string) => {
     const trimmedDecklistText = decklistText.trim();
     if (!trimmedDecklistText) {
       toast({ title: 'Clipboard is empty.' });
@@ -1247,11 +1255,14 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         }
       }
 
+      if (folder !== undefined) {
+        const savedId = await saveDeck({ imported: { entries: Object.values(importDeckMap), folder } });
+        if (!savedId) return false;
+      } else {
+        setDeck(importDeckMap);
+        setSelectedSavedDeckId('');
+      }
       trackEvent('decklist_imported');
-      // Import is authoritative: replace current deck contents entirely.
-      setDeck({});
-      setDeck(importDeckMap);
-      setSelectedSavedDeckId('');
 
       if (importViolations.length > 0) {
         toast({ title: `Imported with deck rule limits (${importViolations.length} line(s) capped).` });
@@ -1272,9 +1283,10 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     } finally {
       setIsImporting(false);
     }
-  }, [toast]);
+  }, [toast, saveDeck]);
 
-  const importFromClipboard = useCallback(async () => {
+  const importFromClipboard = useCallback(async (folder?: string) => {
+    importFolder.current = folder;
     let clipboardText = '';
 
     try {
@@ -1285,11 +1297,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return;
     }
 
-    await importDecklistText(clipboardText);
+    await importDecklistText(clipboardText, folder);
   }, [importDecklistText]);
 
   const submitManualImport = useCallback(async () => {
-    const didImport = await importDecklistText(manualImportText);
+    const didImport = await importDecklistText(manualImportText, importFolder.current);
     if (didImport) {
       setIsManualImportOpen(false);
       setManualImportText('');
@@ -1339,29 +1351,51 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     }
   }, [deck, toast]);
 
+  const manualImportDialog = (
+      <Dialog open={isManualImportOpen} onOpenChange={setIsManualImportOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              <T id="deckbuilder.import.manual.title">Paste decklist</T>
+            </DialogTitle>
+            <DialogDescription>
+              <T id="deckbuilder.import.manual.description">
+                Clipboard access is blocked on this device. Paste your decklist here to import it.
+              </T>
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            value={manualImportText}
+            onChange={(event) => setManualImportText(event.target.value)}
+            className="min-h-64"
+            placeholder={gt('Paste decklist text', { $id: 'deckbuilder.import.manual.placeholder' })}
+            aria-label={gt('Decklist text', { $id: 'deckbuilder.import.manual.textareaLabel' })}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsManualImportOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => void submitManualImport()} disabled={isImporting}>
+              <T id="deckbuilder.import.manual.submit">Import decklist</T>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+  );
+
   if (view === 'library') {
     return (
       <>
+        {manualImportDialog}
         <UICard>
           <CardContent className="space-y-3">
             <DeckFolders key={props.userId} user={props.userId} decks={savedDecks}
-              busy={isSavingDeck}
+              busy={isSavingDeck || isImporting}
               onCopy={item => void exportToClipboard(item.entries)}
               onDuplicate={source => saveDeck({ source })}
               onDelete={item => void deleteSavedDeck(item)}
-              newDeck={folder => (
-              <button
-                type="button"
-                onClick={() => startNewDeck(folder)}
-                className="rounded-md bg-muted/20 p-3 text-left transition-colors hover:bg-muted/40"
-              >
-                <div className="mb-2 grid aspect-[8/5] place-items-center rounded bg-muted">
-                  <span className="text-4xl font-semibold text-muted-foreground">+</span>
-                </div>
-                <p className="truncate text-sm font-semibold">New Deck</p>
-                <p className="text-xs text-muted-foreground">Create from scratch</p>
-              </button>
-              )}
+              newDeck={startNewDeck}
+              onImport={folder => void importFromClipboard(folder)}
               renderDeck={(savedDeck, actions) => (
                 <div key={savedDeck.id} className="rounded-md p-3">
                   <button
@@ -1406,9 +1440,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                 </div>
               )}
             />
-            {savedDecks.length === 0 && (
-              <p className="text-sm text-muted-foreground">No saved decks yet. Use New Deck to get started.</p>
-            )}
           </CardContent>
         </UICard>
 
@@ -1503,7 +1534,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                     aria-label="Import"
                     className="w-full gap-2 px-0 sm:w-auto sm:px-4"
                     variant="outline"
-                    onClick={importFromClipboard}
+                    onClick={() => void importFromClipboard()}
                     disabled={isImporting}
                   >
                     <Upload className="h-4 w-4" />
@@ -1769,35 +1800,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isManualImportOpen} onOpenChange={setIsManualImportOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              <T id="deckbuilder.import.manual.title">Paste decklist</T>
-            </DialogTitle>
-            <DialogDescription>
-              <T id="deckbuilder.import.manual.description">
-                Clipboard access is blocked on this device. Paste your decklist here to import it.
-              </T>
-            </DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={manualImportText}
-            onChange={(event) => setManualImportText(event.target.value)}
-            className="min-h-64"
-            placeholder={gt('Paste decklist text', { $id: 'deckbuilder.import.manual.placeholder' })}
-            aria-label={gt('Decklist text', { $id: 'deckbuilder.import.manual.textareaLabel' })}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsManualImportOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={() => void submitManualImport()} disabled={isImporting}>
-              <T id="deckbuilder.import.manual.submit">Import decklist</T>
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {manualImportDialog}
 
       <Dialog open={Boolean(pendingDeleteDeck)} onOpenChange={(open) => {
         if (!open) {

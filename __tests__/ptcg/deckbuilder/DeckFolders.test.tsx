@@ -30,7 +30,7 @@ function action(name: string, label: string) {
 
 function library(user = 'player') {
   return render(<DeckFolders user={user} busy={false} onCopy={copy} onDuplicate={clone} onDelete={remove} decks={[{ id: '1', name: 'Alpha' }, { id: '2', name: 'Beta' }]}
-    newDeck={id => <button data-folder={id}>New Deck</button>}
+    newDeck={jest.fn()} onImport={jest.fn()}
     renderDeck={(deck, move) => <section>{deck.name}{move}</section>} />);
 }
 
@@ -44,13 +44,15 @@ it('limits depth, files new decks, and records only completed changes', () => {
   };
   const first = library();
   for (const name of ['A', 'B', 'C']) {
-    click('New folder');
+    click('Create');
+    click('Create New Folder');
     submit(name);
     fireEvent.click(within(screen.getByRole('list')).getByText(name));
   }
-  click('New folder');
+  click('Create');
+  click('Create New Folder');
   expect(mockToast).toHaveBeenCalledWith({ title: expect.stringContaining('deeper') });
-  const folder = screen.getByText('New Deck').dataset.folder;
+  const folder = new URLSearchParams(location.search).get('folder');
   fireEvent.click(screen.getAllByText('Library')[0]);
   const root = within(screen.getByRole('list'));
   expect(root.queryByText('B')).toBeNull();
@@ -138,6 +140,8 @@ it('offers deck actions only in the overflow menu', () => {
   localStorage.clear();
   history.replaceState({}, '', '/ptcg/deckbuilder');
   library();
+  expect(screen.queryByText('Library')).toBeNull();
+  expect(screen.queryByLabelText(/Drag to move or reorder/)).toBeNull();
   expect(screen.queryByText('Delete')).toBeNull();
   expect(screen.queryByLabelText(/Move to/)).toBeNull();
   action('Alpha', 'Copy to clipboard');
