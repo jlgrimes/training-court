@@ -237,8 +237,12 @@ jest.doMock('gt-react', () => ({
   useGT: () => (text: string) => text,
 }));
 
+const getUser = jest.fn();
+const sharedId = '00000000-0000-4000-8000-000000000001';
+
 jest.doMock('@/utils/supabase/client', () => ({
   createClient: () => ({
+    auth: { getUser },
     from: (table: string) => createQueryBuilder(table),
   }),
 }), { virtual: true });
@@ -266,6 +270,7 @@ function DeckbuilderClient(props: React.ComponentProps<typeof ActualDeckbuilderC
 beforeEach(() => {
   swrTestCache = new Map();
   jest.clearAllMocks();
+  getUser.mockResolvedValue({ data: { user: null }, error: null });
   dbState.decklists = [];
   dbState.tournamentsLinkedCount = 0;
   dbState.logsLinkedCount = 0;
@@ -489,11 +494,11 @@ describe('DeckbuilderClient', () => {
         { id: 'private-b', name: 'Events', parent: 'private-a' },
         { id: 'private-c', name: 'Testing', parent: 'private-b' },
       ],
-      locations: { 'deck-1': 'private-c', 'deck-2': 'private-c' },
+      locations: { [sharedId]: 'private-c', 'deck-2': 'private-c' },
     };
     const card = makeCard({ metadata: { setCode: 'SVI', number: '001', supertype: 'Trainer' } });
     (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [card] }) });
-    dbState.decklists = [baseDecklist({ cards: [card] }), baseDecklist({
+    dbState.decklists = [baseDecklist({ id: sharedId, cards: [card] }), baseDecklist({
       id: 'deck-2', name: 'Private sibling', cards: [makeCard({ name: 'Hidden card' })],
     })];
     (localStorage.getItem as jest.Mock).mockImplementation(key =>
@@ -508,7 +513,8 @@ describe('DeckbuilderClient', () => {
       const link = new URL((navigator.clipboard.writeText as jest.Mock).mock.calls[0][0]);
       expect(link.pathname).toBe('/shared-deck');
       expect(link.search).toBe('');
-      const payload = decodeURIComponent(link.hash);
+      expect(link.hash.endsWith('&deck=' + sharedId)).toBe(true);
+      const payload = decodeURIComponent(link.hash.split('&deck=')[0]);
       expect(payload).toContain('4 Buddy-Buddy Poffin');
       expect(payload).not.toMatch(/private|user-1|deck-[12]|Test Deck|Season|Events|Testing|Hidden card/i);
       owner.unmount();
@@ -552,11 +558,40 @@ describe('DeckbuilderClient', () => {
       expect(dbState.decklistReads).toEqual([]);
       expect(localStorage.getItem).not.toHaveBeenCalled();
       expect(localStorage.setItem).not.toHaveBeenCalled();
+      expect(replace).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Export' }));
       expect((navigator.clipboard.writeText as jest.Mock).mock.calls[1][0]).toBe(payload.slice(4));
     } finally {
       history.replaceState({}, '', '/');
       (localStorage.getItem as jest.Mock).mockReturnValue(null);
+    }
+  });
+
+  it.each([
+    { scenario: 'owner', userId: 'user-1', editable: true },
+    { scenario: 'another user', userId: 'user-2', editable: false },
+    { scenario: 'deleted deck', userId: 'user-1', editable: false },
+  ])('opens the original only for its owner ($scenario)', async ({ scenario, userId, editable }) => {
+    const text = 'Pokemon: 1\n\n1 Bayleef ASC 009\n\nTrainer: 0\n\nEnergy: 0';
+    getUser.mockResolvedValue({ data: { user: { id: userId } }, error: null });
+    dbState.decklists = scenario === 'deleted deck' ? [] : [baseDecklist({ id: sharedId })];
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) });
+    history.replaceState({}, '', '/shared-deck#v1=' + encodeURIComponent(text) + '&deck=' + sharedId);
+    try {
+      render(<SharedDeckPage />);
+      if (editable) {
+        await waitFor(() => expect(replace).toHaveBeenCalledWith('/ptcg/deckbuilder/' + sharedId));
+        expect(global.fetch).not.toHaveBeenCalled();
+      } else {
+        await screen.findByText('Bayleef ASC 009');
+        expect(replace).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(true);
+      }
+      expect(dbState.decklistReads).toEqual([{
+        columns: 'id', filters: { id: sharedId, user_id: userId, game: 'pokemon-tcg' },
+      }]);
+    } finally {
+      history.replaceState({}, '', '/');
     }
   });
 

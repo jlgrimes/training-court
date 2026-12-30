@@ -1195,7 +1195,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     }
   }, [importDecklistText, manualImportText]);
 
-  const exportToClipboard = useCallback(async (deckEntries = Object.values(deck), share = false) => {
+  const exportToClipboard = useCallback(async (deckEntries = Object.values(deck), shareDeckId?: string) => {
     try {
       let exportEntries = deckEntries;
       const unclassified = deckEntries.filter((entry) => getDecklistSection(entry) === 'other');
@@ -1230,8 +1230,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         });
       }
       const decklistText = buildDecklistText(exportEntries);
-      if (share) {
-        await navigator.clipboard.writeText(sharedDeckLink(decklistText));
+      if (shareDeckId) {
+        await navigator.clipboard.writeText(sharedDeckLink(decklistText, shareDeckId));
         trackEvent('decklist_link_copied');
         toast({ title: gt('Link copied. Anyone with it can view this deck snapshot.', { $id: 'deckbuilder.share.success' }) });
         return;
@@ -1240,7 +1240,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       trackEvent('decklist_copied');
       toast({ title: 'Decklist copied to clipboard.' });
     } catch {
-      toast({ title: share ? gt('Could not copy the deck link.', { $id: 'deckbuilder.share.failed' }) : 'Unable to copy decklist to clipboard.' });
+      toast({ title: shareDeckId ? gt('Could not copy the deck link.', { $id: 'deckbuilder.share.failed' }) : 'Unable to copy decklist to clipboard.' });
     }
   }, [deck, gt, toast]);
 
@@ -1284,7 +1284,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
           <CardContent className="space-y-3">
             <DeckFolders key={props.userId} user={props.userId} decks={savedDecks}
               busy={isSavingDeck || isImporting}
-              onShare={item => void exportToClipboard(item.entries, true)}
+              onShare={item => void exportToClipboard(item.entries, item.id)}
               onCopy={item => void exportToClipboard(item.entries)}
               onDuplicate={source => saveDeck({ source })}
               onDelete={item => void deleteSavedDeck(item)}

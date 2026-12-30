@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/utils/supabase/client';
 import { useGT } from 'gt-react';
 import { parseSharedDeck } from '@/components/ptcg/deckbuilder/sharedDeck';
 import { DeckEditorView, type DeckEntry } from '@/components/ptcg/deckbuilder/DeckbuilderClient';
@@ -26,7 +28,26 @@ function indexArtwork(entries: DeckEntry[]) {
   return byPrinting;
 }
 
+async function ownsDeck(deckId: string) {
+  try {
+    const supabase = createClient();
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) return false;
+
+    const result = await supabase.from('decklists')
+      .select('id')
+      .eq('id', deckId)
+      .eq('user_id', user.id)
+      .eq('game', 'pokemon-tcg')
+      .maybeSingle();
+    return !result.error && result.data?.id === deckId;
+  } catch {
+    return false;
+  }
+}
+
 export default function SharedDeckPage() {
+  const { replace } = useRouter();
   const gt = useGT();
   const { toast } = useToast();
   const [deck, setDeck] = useState<ReturnType<typeof parseSharedDeck>>();
@@ -46,7 +67,12 @@ export default function SharedDeckPage() {
   useEffect(() => {
     if (!deck) return;
     const controller = new AbortController();
-    async function resolveArtwork(text: string) {
+    async function openDeck(text: string, deckId?: string) {
+      if (deckId && await ownsDeck(deckId)) {
+        if (!controller.signal.aborted) replace('/ptcg/deckbuilder/' + deckId);
+        return;
+      }
+      if (controller.signal.aborted) return;
       try {
         const response = await fetch('/api/ptcg/cards/import', {
           method: 'POST',
@@ -60,9 +86,9 @@ export default function SharedDeckPage() {
         if (!controller.signal.aborted) setArtwork(new Map());
       }
     }
-    void resolveArtwork(deck.text);
+    void openDeck(deck.text, deck.deckId);
     return () => controller.abort();
-  }, [deck]);
+  }, [deck, replace]);
 
   async function copy() {
     if (!deck) return;
