@@ -56,6 +56,10 @@ it('limits depth, files new decks, and records only completed changes', () => {
   expect(root.queryByText('B')).toBeNull();
   drop('2', root.getByText('A'));
   expect(screen.queryByText('Beta')).toBeNull();
+  drop('1', root.getByText('A'));
+  click('A');
+  drop('1', screen.getByText('B'));
+  click('B');
   drop('1', screen.getByText('C'));
   click('C');
   action('C', 'Rename folder');
@@ -68,6 +72,8 @@ it('limits depth, files new decks, and records only completed changes', () => {
   expect(screen.queryByText('Final')).toBeNull();
   other.unmount();
   library();
+  click('A');
+  click('B');
   click('Final');
   action('Final', 'Delete folder');
   screen.getByText(/Delete this folder/);
@@ -81,7 +87,7 @@ it('limits depth, files new decks, and records only completed changes', () => {
   expect(screen.queryByText('Final')).toBeNull();
   expect(mockTrack.mock.calls.flat()).toEqual([
     'deck_folder_created', 'deck_folder_created', 'deck_folder_created',
-    'decklist_moved', 'decklist_moved', 'deck_folder_renamed', 'decklist_moved', 'decklist_moved', 'deck_folder_deleted',
+    'decklist_moved', 'decklist_moved', 'decklist_moved', 'decklist_moved', 'deck_folder_renamed', 'decklist_moved', 'decklist_moved', 'deck_folder_deleted',
   ]);
 });
 
@@ -109,8 +115,12 @@ it('restores nested navigation and preserves contents after reordering and delet
   expect(location.search).toBe('?folder=a');
   history.forward();
   await waitFor(() => expect(screen.queryByText('Beta')).toBeNull());
-  fireEvent.click(screen.getAllByText('Library')[1]);
-  drop('folder:b', within(screen.getAllByRole('navigation')[0]).getByText('A'));
+  fireEvent.click(screen.getByText('Library'));
+  const a = tile('A').closest('li')!;
+  jest.spyOn(a, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100 } as DOMRect);
+  const transfer = { setData: jest.fn(), getData: () => 'folder:b', types: ['application/x-trainingcourt-deck'] };
+  fireEvent.dragStart(tile('B'), { dataTransfer: transfer });
+  fireEvent.drop(a, { dataTransfer: transfer });
   action('A', 'Delete folder');
   screen.getByText(/Delete this folder/);
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete folder' }));
@@ -137,4 +147,25 @@ it('offers deck actions only in the overflow menu', () => {
     expect(callback).toHaveBeenCalledTimes(1);
     expect(callback).toHaveBeenCalledWith({ name: 'Alpha', id: '1' });
   }
+});
+
+it('opens nested destinations during a drag and undoes the move without navigating', async () => {
+  history.replaceState({}, '', '/ptcg/deckbuilder');
+  const key = 'ptcg-folders-v1:player';
+  localStorage.setItem(key, JSON.stringify({
+    folders: [{ id: 'a', name: 'A', parent: '' }, { id: 'b', name: 'B', parent: 'a' }],
+    locations: {},
+  }));
+  library();
+  expect(screen.queryByRole('complementary')).toBeNull();
+  const dataTransfer = { setData: jest.fn(), getData: () => '1', types: ['application/x-trainingcourt-deck'] };
+  fireEvent.dragStart(screen.getByText('Alpha'), { dataTransfer });
+  fireEvent.dragOver(screen.getByText('A'), { dataTransfer });
+  fireEvent.dragOver(await screen.findByText('B'), { dataTransfer });
+  fireEvent.drop(await screen.findByText('Drop here · B'), { dataTransfer });
+  expect(location.search).toBe('');
+  expect(JSON.parse(localStorage.getItem(key)!).locations['1']).toBe('b');
+  fireEvent.click(screen.getByText('Undo'));
+  screen.getByText('Alpha');
+  expect(JSON.parse(localStorage.getItem(key)!).locations).toEqual({});
 });

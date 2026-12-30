@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
-import { GripVertical, MoreVertical, ClipboardCopy, Copy, Library as LibraryIcon, ChevronRight, Folder, FolderOpen, FolderPlus, Pencil, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { GripVertical, MoreVertical, ClipboardCopy, Copy, Library as LibraryIcon, ChevronRight, Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react';
 import { useGT } from 'gt-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -53,6 +53,9 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
   const gt = useGT();
   const { toast } = useToast();
   const labels = {
+    undo: gt('Undo', { $id: 'deckbuilder.folders.undo' }),
+    moved: gt('Moved', { $id: 'deckbuilder.folders.moved' }),
+    drop: gt('Drop here', { $id: 'deckbuilder.folders.drop' }),
     root: gt('Library', { $id: 'deckbuilder.folders.root' }),
     create: gt('New folder', { $id: 'deckbuilder.folders.create' }),
     rename: gt('Rename folder', { $id: 'deckbuilder.folders.rename' }),
@@ -73,7 +76,9 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
   };
   const [data, setData] = useState<Library>(empty);
   const [current, select] = useState('');
-  const [closed, collapse] = useState<string[]>([]);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [undo, setUndo] = useState<{ before: Library; after: Library; text: string } | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
   const [target, highlight] = useState<string | null>(null);
   const [action, show] = useState<Action | null>(null);
   const [source, setSource] = useState('');
@@ -92,13 +97,15 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
     }
     function sync(event: StorageEvent) {
       if (!event.key || event.key === storageKey(user)) {
+        setUndo(null);
+        finishDrag();
         reload();
         show(null);
       }
     }
     function restore() {
       select(new URLSearchParams(window.location.search).get('folder') ?? '');
-      collapse([]);
+      finishDrag();
       show(null);
     }
     reload();
@@ -120,10 +127,43 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
   const rank = new Map(data.order?.map((id, index) => [id, index]));
   const visible = contents(parent).sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
   const path: FolderRow[] = [];
-  for (let f = active; f; f = byId.get(f.parent)) path.unshift(f);
+  const browsing = preview ?? parent;
+  for (let f = byId.get(browsing); f; f = byId.get(f.parent)) path.unshift(f);
   const depth = (id: string): number => id ? 1 + depth(byId.get(id)?.parent ?? '') : 0;
 
-  function commit(next: Library, event: 'deck_folder_moved' | 'deck_folder_created' | 'decklist_moved' | 'deck_folder_renamed' | 'deck_folder_deleted') {
+  useEffect(() => {
+    if (!source || !target?.startsWith('inside')) return;
+    const id = target.slice(6);
+    if (id === browsing) return;
+    const timer = window.setTimeout(() => {
+      setPreview(id === parent ? null : id);
+      highlight(null);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [source, target, browsing, parent]);
+
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
+  function undoMove() {
+    if (!undo) return;
+    try {
+      if (localStorage.getItem(storageKey(user)) === JSON.stringify(undo.after)) {
+        localStorage.setItem(storageKey(user), JSON.stringify(undo.before));
+        setData(undo.before);
+      } else {
+        setData(read(user));
+      }
+      setUndo(null);
+    } catch {
+      toast({ title: labels.error, variant: 'destructive' });
+    }
+  }
+
+  function commit(next: Library, event: 'deck_folder_moved' | 'deck_folder_created' | 'decklist_moved' | 'deck_folder_renamed' | 'deck_folder_deleted', message?: string) {
     next = { ...data, ...next };
     try {
       localStorage.setItem(storageKey(user), JSON.stringify(next));
@@ -131,6 +171,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
       toast({ title: labels.error, variant: 'destructive' });
       return false;
     }
+    setUndo(message ? { before: data, after: next, text: message } : null);
     setData(next);
     show(null);
     trackEvent(event);
@@ -151,7 +192,6 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
       else window.history.pushState(null, '', url);
     }
     select(id);
-    collapse(prev => prev.filter(key => key !== id && !contains(key, id)));
   }
 
   function remove(folder: FolderRow) {
@@ -181,24 +221,38 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
     if (children(to).some(f => f.name.toLowerCase() === folder.name.toLowerCase())) {
       return toast({ title: labels.duplicate });
     }
-    commit({ folders: folders.map(f => f.id === id ? { ...f, parent: to } : f), locations }, 'deck_folder_moved');
+    commit({ folders: folders.map(f => f.id === id ? { ...f, parent: to } : f), locations }, 'deck_folder_moved',
+      folder.name + ' → ' + (byId.get(to)?.name ?? labels.root));
   }
 
   function reorder(folder: boolean, id: string, destination: string, after: boolean) {
     highlight(null);
-    const ids = (folder ? children(parent) : visible).map(item => item.id);
+    const rows = folder ? children(parent) : visible;
+    const ids = rows.map(item => item.id);
     const from = ids.indexOf(id);
     const to = ids.indexOf(destination);
     if (from < 0 || to < 0 || from === to) return;
     ids.splice(from, 1);
     ids.splice(ids.indexOf(destination) + Number(after), 0, id);
     if (ids.indexOf(id) === from) return;
+    const message = labels.moved + ' · ' + rows[from].name;
+    const positions = Array.from(grid.current?.querySelectorAll<HTMLElement>('[draggable=true]') ?? [])
+      .map(node => ({ node, left: node.offsetLeft, top: node.offsetTop }));
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      window.requestAnimationFrame?.(() => {
+        for (const { node, left, top } of positions) {
+          const x = left - node.offsetLeft;
+          const y = top - node.offsetTop;
+          if (x || y) node.animate?.([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+        }
+      });
+    }
     if (folder) {
       let index = 0;
-      commit({ locations, folders: folders.map(f => f.parent === parent ? byId.get(ids[index++])! : f) }, 'deck_folder_moved');
+      commit({ locations, folders: folders.map(f => f.parent === parent ? byId.get(ids[index++])! : f) }, 'deck_folder_moved', message);
     } else {
       const other = (data.order ?? []).filter(key => !ids.includes(key));
-      commit({ folders, locations, order: [...other, ...ids] }, 'decklist_moved');
+      commit({ folders, locations, order: [...other, ...ids] }, 'decklist_moved', message);
     }
   }
 
@@ -206,9 +260,8 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
     highlight(null);
     const source = visible.find(d => d.id === deck);
     if (to === parent || !source) return;
-    if (commit({ folders, locations: { ...locations, [deck]: to } }, 'decklist_moved')) {
-      toast({ title: (byId.get(to)?.name ?? labels.root) + ' ← ' + source.name });
-    }
+    commit({ folders, locations: { ...locations, [deck]: to } }, 'decklist_moved',
+      source.name + ' → ' + (byId.get(to)?.name ?? labels.root));
   }
 
   function begin(mode: Action, folder?: FolderRow) {
@@ -230,13 +283,12 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
       commit({ locations, folders: folders.map(f => f.id === editing.id ? { ...f, name: name.trim() } : f) }, 'deck_folder_renamed');
     } else {
       const folder = { id: crypto.randomUUID(), parent, name: name.trim() };
-      if (commit({ locations, folders: [...folders, folder] }, 'deck_folder_created')) {
-        collapse(prev => prev.filter(id => id !== parent));
-      }
+      commit({ locations, folders: [...folders, folder] }, 'deck_folder_created');
     }
   }
 
   function finishDrag() {
+    setPreview(null);
     highlight(null);
     setSource('');
   }
@@ -268,16 +320,16 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
       const side = vertical && kind === 'deck' ? (after ? 'bottom' : 'top') : (after ? 'right' : 'left');
       return { key: side + item, run: () => reorder(folder, id, item, after) };
     }
-    if (item === parent || (folder && contains(id, item))) return null;
+    if ((item === parent && preview === null) || (folder && contains(id, item))) return null;
     return { key: 'inside' + item, run: () => folder ? moveFolder(id, item) : move(id, item) };
   }
 
   function marker(id: string) {
     if (target === 'inside' + id) return 'bg-primary/15 ring-2 ring-primary';
-    if (target === 'left' + id) return 'shadow-[-4px_0_0_0_hsl(var(--primary))]';
-    if (target === 'right' + id) return 'shadow-[4px_0_0_0_hsl(var(--primary))]';
-    if (target === 'top' + id) return 'shadow-[0_-4px_0_0_hsl(var(--primary))]';
-    if (target === 'bottom' + id) return 'shadow-[0_4px_0_0_hsl(var(--primary))]';
+    if (target === 'left' + id) return 'motion-safe:translate-x-1 shadow-[-4px_0_0_0_hsl(var(--primary))]';
+    if (target === 'right' + id) return 'motion-safe:-translate-x-1 shadow-[4px_0_0_0_hsl(var(--primary))]';
+    if (target === 'top' + id) return 'motion-safe:translate-y-1 shadow-[0_-4px_0_0_hsl(var(--primary))]';
+    if (target === 'bottom' + id) return 'motion-safe:-translate-y-1 shadow-[0_4px_0_0_hsl(var(--primary))]';
     return '';
   }
 
@@ -287,6 +339,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
       'data-item': id,
       onDragOver(e: DragEvent<HTMLElement>) {
         if (!source || !e.dataTransfer.types.includes(dragType)) return;
+        e.stopPropagation();
         const result = destination(source, e.currentTarget, e.clientX, e.clientY);
         highlight(result?.key ?? null);
         if (result) {
@@ -295,10 +348,12 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
         }
       },
       onDragLeave(e: DragEvent<HTMLElement>) {
+        e.stopPropagation();
         if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) highlight(null);
       },
       onDrop(e: DragEvent<HTMLElement>) {
         e.preventDefault();
+        e.stopPropagation();
         const value = e.dataTransfer.getData(dragType);
         if (source && source === value) destination(value, e.currentTarget, e.clientX, e.clientY)?.run();
         finishDrag();
@@ -353,6 +408,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
       if (!next.folders.some(folder => folder.id === parent)) return;
       next.locations[id] = parent;
       localStorage.setItem(storageKey(user), JSON.stringify(next));
+      setUndo(null);
       setData(next);
     } catch {
       toast({ title: labels.error, variant: 'destructive' });
@@ -398,69 +454,49 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
     );
   }
 
-  function tree(id: string): ReactNode {
-    const sub = children(id);
-    const expanded = !closed.includes(id);
-    const label = byId.get(id)?.name ?? labels.root;
-    const Icon = !id ? LibraryIcon : parent === id ? FolderOpen : Folder;
-    return (
-      <div key={id}>
-        <div className={`flex items-center rounded-md text-sm hover:bg-muted ${marker(id)} ${parent === id ? 'bg-muted font-semibold' : ''}`}
-          {...dropTarget(id)}>
-          {id && sub.length > 0 && (
-            <button type="button" aria-label={label} aria-expanded={expanded} className="p-1"
-              onClick={() => {
-                if (expanded && parent !== id && contains(id, parent)) open(id);
-                collapse(expanded ? [...closed, id] : closed.filter(key => key !== id));
-              }}>
-              <ChevronRight className={`size-4 ${expanded ? 'rotate-90' : ''}`} />
-            </button>
-          )}
-          <button type="button" aria-current={parent === id ? 'true' : undefined}
-            className={`flex min-w-0 flex-1 items-center gap-2 py-2 pr-2 text-left disabled:opacity-50 ${!id ? 'pl-2' : sub.length ? '' : 'pl-6'}`}
-            onClick={() => open(id)}>
-            <Icon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate" title={label}>{label}</span>
-            <span className="ml-auto text-xs tabular-nums text-muted-foreground">{contents(id).length}</span>
-          </button>
-        </div>
-        {expanded && sub.length > 0 && (
-          <div className={id ? 'ml-3 border-l pl-1' : 'mt-1 border-t pt-1'}>{sub.map(f => tree(f.id))}</div>
-        )}
-      </div>
-    );
-  }
-
   return (
-    <div className="grid gap-4 pt-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <aside className="min-w-0 space-y-2 md:sticky md:top-16 md:self-start md:border-r md:pr-3">
-        <div className="flex items-center gap-1">
-          <Button size="sm" variant="outline" className="min-w-0 flex-1 gap-2" onClick={() => begin('create')}>
-            <FolderPlus className="size-4 shrink-0" /><span className="truncate">{labels.create}</span>
-          </Button>
-          {active && actions(active, active)}
-        </div>
-        <nav className="max-h-60 overflow-auto p-1 md:max-h-[65vh]">{tree('')}</nav>
-        <p className="px-1 text-xs text-muted-foreground">{labels.local}</p>
-      </aside>
-      <div className="grid content-start gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {active && (
-          <nav className="col-span-full flex flex-wrap items-center gap-1 text-sm">
-            <button type="button" className={`p-1 text-muted-foreground hover:underline ${marker('')}`} {...dropTarget('')} onClick={() => open('')}>{labels.root}</button>
+    <div className="space-y-4 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+          <nav className="flex min-w-0 flex-wrap items-center gap-1 text-sm">
+            <button type="button" className={`flex items-center gap-2 rounded-md px-2 py-2 hover:bg-muted aria-current:font-semibold ${marker('')}`}
+              aria-current={!browsing ? 'page' : undefined} {...dropTarget('')} onClick={() => open('')}>
+              <LibraryIcon className="size-4" />{labels.root}
+            </button>
             {path.map(f => (
               <span key={f.id} className="flex min-w-0 items-center gap-1">
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                 <button type="button" className={`truncate p-1 hover:underline aria-current:font-semibold ${marker(f.id)}`}
-                  {...dropTarget(f.id)} aria-current={f.id === parent ? 'page' : undefined} onClick={() => open(f.id)}>{f.name}</button>
+                  {...dropTarget(f.id)} aria-current={f.id === browsing ? 'page' : undefined} onClick={() => open(f.id)}>{f.name}</button>
               </span>
             ))}
+            {active && preview === null && actions(active, active)}
           </nav>
+          <Button size="sm" variant="outline" className="gap-2" onClick={() => begin('create')}>
+            <FolderPlus className="size-4" />{labels.create}
+          </Button>
+      </div>
+      <div ref={grid} className="relative grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {preview !== null && (
+          <div {...dropTarget(browsing)}
+            className="absolute inset-0 z-10 min-h-52 overflow-y-auto rounded-lg border-2 border-dashed border-primary bg-background p-3">
+            <div className="pointer-events-none flex items-center justify-center gap-2 py-5 text-sm font-medium">
+              <Folder className="size-5" />{labels.drop} · {byId.get(browsing)?.name ?? labels.root}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {children(browsing).filter(f => source !== 'folder:' + f.id).map(f => (
+                <div key={f.id} {...dropTarget(f.id)}
+                  className={`flex min-w-0 items-center gap-2 rounded-lg border p-4 text-sm ${marker(f.id)}`}>
+                  <Folder className="size-5 shrink-0" /><span className="truncate">{f.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
         {children(parent).length > 0 && (
-          <ul className="col-span-full grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <ul className="col-span-full grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {children(parent).map(folder => (
               <li key={folder.id} {...draggable(folder.id, true)} {...dropTarget(folder.id, 'folder')}
-                className={`flex min-w-0 items-center gap-1 rounded-lg border bg-muted/30 pr-2 hover:bg-muted ${marker(folder.id)}`}>
+                className={`flex min-w-0 items-center gap-1 rounded-lg border transition-transform bg-muted/30 pr-2 hover:bg-muted ${marker(folder.id)}`}>
                 {grip(folder, true)}
                 <button type="button" onClick={() => open(folder.id)}
                   className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left text-sm font-medium">
@@ -475,11 +511,18 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, renderDeck, 
         {newDeck(parent)}
         {visible.map(deck => (
           <div key={deck.id} {...draggable(deck.id, false)} {...dropTarget(deck.id, 'deck')}
-            className={`min-w-0 rounded-md [&_img]:pointer-events-none ${marker(deck.id)}`}>
+            className={`min-w-0 rounded-md transition-transform [&_img]:pointer-events-none ${marker(deck.id)}`}>
             {renderDeck(deck, <div className="ml-auto flex shrink-0">{grip(deck, false)}{actions(deck)}</div>)}
           </div>
         ))}
       </div>
+      <p className="text-xs text-muted-foreground">{labels.local}</p>
+      {undo && !source && (
+        <div role="status" className="fixed bottom-5 left-1/2 z-50 flex max-w-[95vw] -translate-x-1/2 items-center gap-4 rounded-lg border bg-popover px-4 py-2 text-sm text-popover-foreground shadow-lg">
+          <span className="truncate">{undo.text}</span>
+          <Button size="sm" variant="outline" onClick={undoMove}>{labels.undo}</Button>
+        </div>
+      )}
       <Dialog open={!!action} onOpenChange={value => { if (!value) show(null); }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
