@@ -8,33 +8,47 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
+import { createClient } from '@/utils/supabase/client';
 import { trackEvent } from '@/lib/analytics';
 
 const MAX_CHILD_FOLDERS = 100;
 
 type FolderRow = { id: string; name: string; parent: string };
 type Library = { order?: string[]; folders: FolderRow[]; locations: Record<string, string> };
-const storageKey = (user: string) => 'ptcg-folders-v1:' + user;
-const empty = (): Library => ({ folders: [], locations: {} });
+const empty = (): Library => ({ folders: [], locations: {}, order: [] });
 
-function read(user: string): Library {
-  const raw = localStorage.getItem(storageKey(user));
-  if (!raw) return empty();
-  const data: Library = JSON.parse(raw);
-  if (!Array.isArray(data.folders) || !data.locations ||
-    !data.folders.every(f => f.id && typeof f.name === 'string' && typeof f.parent === 'string')) {
-    throw new Error('Invalid folder data');
-  }
-  return data;
+async function saveLayout(user: string, before: Library, next: Library): Promise<Library> {
+  const { data, error } = await createClient().rpc('save_ptcg_deck_layout', {
+    p_user: user, p_expected: before, p_layout: { ...next, order: next.order ?? [] },
+  });
+  if (error || !data) throw error ?? new Error('Missing deck layout');
+  return data as Library;
 }
 
-export function fileNewDeck(user: string, id: string, folder = new URLSearchParams(window.location.search).get('folder')) {
-  if (!folder) return;
-  const data = read(user);
-  if (data.folders.some(f => f.id === folder)) {
-    data.locations[id] = folder;
-    localStorage.setItem(storageKey(user), JSON.stringify(data));
+async function loadLayout(user: string, isActive: () => boolean): Promise<Library> {
+  const { data, error } = await createClient().rpc('ptcg_deck_layout', { p_user: user });
+  if (error || !data) throw error ?? new Error('Missing deck layout');
+  const layout = data as Library;
+  if (!isActive() || layout.folders.length || layout.order?.length || Object.keys(layout.locations).length) return layout;
+
+  // Only migrate an owner-scoped preview layout into an empty database layout.
+  const key = 'ptcg-folders-v1:' + user;
+  let legacy: Library;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return layout;
+    legacy = JSON.parse(raw);
+    if (!Array.isArray(legacy?.folders) || !legacy.locations) return layout;
+  } catch {
+    return layout;
   }
+  const migrated = await saveLayout(user, layout, legacy);
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // The database is already authoritative.
+  }
+  return migrated;
 }
 
 type Item = { id: string; name: string };
@@ -49,7 +63,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
   busy: boolean;
   onShare: (deck: D) => void;
   onCopy: (deck: D) => void;
-  onDuplicate: (deck: D) => Promise<string | undefined>;
+  onDuplicate: (deck: D, folder: string) => Promise<string | undefined>;
   onDelete: (deck: D) => void;
   renderDeck: (deck: D, actions: ReactNode) => ReactNode;
 }) {
@@ -76,18 +90,19 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     full: gt('This location can hold up to 100 folders. Move some folders out first.', { $id: 'deckbuilder.folders.full' }),
     limit: gt('You can’t nest folders any deeper.', { $id: 'deckbuilder.folders.limit' }),
     duplicate: gt('A folder with this name already exists here.', { $id: 'deckbuilder.folders.duplicate' }),
-    error: gt('Couldn’t save folders in this browser.', { $id: 'deckbuilder.folders.error' }),
+    error: gt('Couldn’t sync folders. Reload and try again.', { $id: 'deckbuilder.folders.error' }),
     confirm: gt('Delete this folder? Its decks and subfolders will move to the parent level.', { $id: 'deckbuilder.folders.confirm' }),
     cancel: gt('Cancel', { $id: 'deckbuilder.folders.cancel' }),
     name: gt('Folder name', { $id: 'deckbuilder.folders.name' }),
     save: gt('Save', { $id: 'deckbuilder.folders.save' }),
-    local: gt('Folders are saved in this browser.', { $id: 'deckbuilder.folders.local' }),
   };
   const [data, setData] = useState<Library>(empty);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'saving' | 'error'>('loading');
+  const [refresh, setRefresh] = useState(0);
   const [current, select] = useState('');
   useEffect(() => { select(new URLSearchParams(window.location.search).get('folder') ?? ''); }, []);
   const [preview, setPreview] = useState<string | null>(null);
-  const [undo, setUndo] = useState<{ before: Library; after: Library; text: string } | null>(null);
+  const [undo, setUndo] = useState<{ before: Library; text: string } | null>(null);
   const [creating, setCreating] = useState(false);
   const [target, highlight] = useState<string | null>(null);
   const [action, show] = useState<Action | null>(null);
@@ -98,34 +113,28 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   useEffect(() => {
-    function reload() {
-      try {
-        setData(read(user));
-      } catch {
-        toast({ title: labels.error, variant: 'destructive' });
-      }
-    }
-    function sync(event: StorageEvent) {
-      if (!event.key || event.key === storageKey(user)) {
-        setUndo(null);
-        finishDrag();
-        reload();
-        show(null);
-      }
-    }
+    let active = true;
+    setStatus('loading');
+    setUndo(null);
+    loadLayout(user, () => active).then(layout => {
+      if (!active) return;
+      setData(layout);
+      setStatus('ready');
+    }).catch(() => {
+      if (active) setStatus('error');
+    });
+    return () => { active = false; };
+  }, [user, decks.length, refresh]);
+
+  useEffect(() => {
     function restore() {
       select(new URLSearchParams(window.location.search).get('folder') ?? '');
       finishDrag();
       show(null);
     }
-    reload();
     window.addEventListener('popstate', restore);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener('storage', sync);
-      window.removeEventListener('popstate', restore);
-    };
-  }, [user, toast, labels.error, decks.length]);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
 
   const { folders, locations } = data;
   const byId = new Map(folders.map(f => [f.id, f]));
@@ -159,33 +168,26 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
   }, [undo]);
 
   function undoMove() {
-    if (!undo) return;
-    try {
-      if (localStorage.getItem(storageKey(user)) === JSON.stringify(undo.after)) {
-        localStorage.setItem(storageKey(user), JSON.stringify(undo.before));
-        setData(undo.before);
-      } else {
-        setData(read(user));
-      }
-      setUndo(null);
-    } catch {
-      toast({ title: labels.error, variant: 'destructive' });
-    }
+    if (undo) void commit(undo.before);
   }
 
-  function commit(next: Library, event: 'deck_folder_moved' | 'deck_folder_created' | 'decklist_moved' | 'deck_folder_renamed' | 'deck_folder_deleted', message?: string) {
-    next = { ...data, ...next };
+  async function commit(next: Library, event?: 'deck_folder_moved' | 'deck_folder_created' | 'decklist_moved' | 'deck_folder_renamed' | 'deck_folder_deleted', message?: string) {
+    if (status !== 'ready') return false;
+    setStatus('saving');
     try {
-      localStorage.setItem(storageKey(user), JSON.stringify(next));
+      const saved = await saveLayout(user, data, { ...data, ...next });
+      setData(saved);
+      setUndo(message ? { before: data, text: message } : null);
+      setStatus('ready');
+      show(null);
+      if (event) trackEvent(event);
+      return true;
     } catch {
+      show(null);
       toast({ title: labels.error, variant: 'destructive' });
+      setRefresh(n => n + 1);
       return false;
     }
-    setUndo(message ? { before: data, after: next, text: message } : null);
-    setData(next);
-    show(null);
-    trackEvent(event);
-    return true;
   }
 
   function contains(id: string, child: string): boolean {
@@ -204,7 +206,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     select(id);
   }
 
-  function remove(folder: FolderRow) {
+  async function remove(folder: FolderRow) {
     const names = new Set(children(folder.parent).filter(f => f.id !== folder.id).map(f => f.name.toLowerCase()));
     const remaining = folders.filter(f => f.id !== folder.id).map(f => {
       if (f.parent !== folder.id) return f;
@@ -217,7 +219,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     for (const id of Object.keys(next)) {
       if (next[id] === folder.id) next[id] = folder.parent;
     }
-    if (commit({ folders: remaining, locations: next }, 'deck_folder_deleted') && folder.id === parent) {
+    if (await commit({ folders: remaining, locations: next }, 'deck_folder_deleted') && folder.id === parent) {
       open(folder.parent, true);
     }
   }
@@ -456,21 +458,6 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     );
   }
 
-  async function duplicate(deck: D) {
-    const id = await onDuplicate(deck);
-    if (!id || !parent) return;
-    try {
-      const next = read(user);
-      if (!next.folders.some(folder => folder.id === parent)) return;
-      next.locations[id] = parent;
-      localStorage.setItem(storageKey(user), JSON.stringify(next));
-      setUndo(null);
-      setData(next);
-    } catch {
-      toast({ title: labels.error, variant: 'destructive' });
-    }
-  }
-
   function actions(item: D | FolderRow, folder?: FolderRow) {
     const row = 'flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-muted focus:bg-muted disabled:opacity-50';
     return (
@@ -494,7 +481,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
               <button type="button" className={row} onClick={() => onCopy(item as D)}>
                 <ClipboardCopy className="size-4" />{labels.copy}
               </button>
-              <button type="button" className={row} disabled={busy} onClick={() => void duplicate(item as D)}>
+              <button type="button" className={row} disabled={busy} onClick={() => void onDuplicate(item as D, parent)}>
                 <Copy className="size-4" />{labels.clone}
               </button>
             </>
@@ -513,8 +500,13 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
     );
   }
 
+  if (status === 'loading') return <div aria-busy="true" className="h-32 animate-pulse rounded-md bg-muted" />;
+  if (status === 'error') return (
+    <Button variant="outline" onClick={() => setRefresh(n => n + 1)}>{labels.error}</Button>
+  );
+
   return (
-    <div className="space-y-4 pt-4">
+    <div aria-busy={status === 'saving'} className="space-y-4 pt-4 aria-busy:pointer-events-none">
       {(browsing || preview !== null) && (
           <nav className="flex min-w-0 flex-wrap items-center gap-1 text-sm">
             <button type="button" className={`flex items-center gap-2 rounded-md px-2 py-2 hover:bg-muted aria-current:font-semibold ${marker('')}`}
@@ -601,7 +593,6 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">{labels.local}</p>
       {undo && !source && (
         <div role="status" className="fixed bottom-5 left-1/2 z-50 flex max-w-[95vw] -translate-x-1/2 items-center gap-4 rounded-lg border bg-popover px-4 py-2 text-sm text-popover-foreground shadow-lg">
           <span className="truncate">{undo.text}</span>
@@ -621,7 +612,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
               )}
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => show(null)}>{labels.cancel}</Button>
-                <Button variant="destructive" onClick={() => remove(removing)}>{labels.remove}</Button>
+                <Button variant="destructive" disabled={status === 'saving'} onClick={() => void remove(removing)}>{labels.remove}</Button>
               </div>
             </>
             ) : (
@@ -629,7 +620,7 @@ export function DeckFolders<D extends Item>({ user, decks, newDeck, onImport, re
                 <Input autoFocus aria-label={labels.name} placeholder={labels.name} maxLength={80} value={name}
                   onChange={e => { setName(e.target.value); setError(''); }} />
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-                <Button disabled={!name.trim()} type="submit">{labels.save}</Button>
+                <Button disabled={!name.trim() || status === 'saving'} type="submit">{labels.save}</Button>
               </form>
             )}
         </DialogContent>

@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "ตำแหน่งนี้เก็บได้สูงสุด 100 โฟลเดอร์ โปรดย้ายบางโฟลเดอร์ออกก่อน",
   "deckbuilder.folders.limit": "ไม่สามารถสร้างโฟลเดอร์ซ้อนลึกกว่านี้ได้",
   "deckbuilder.folders.duplicate": "มีโฟลเดอร์ชื่อนี้อยู่แล้วที่นี่",
-  "deckbuilder.folders.error": "ไม่สามารถบันทึกโฟลเดอร์ในเบราว์เซอร์นี้ได้",
+  "deckbuilder.folders.error": "ซิงค์โฟลเดอร์ไม่ได้ โปรดโหลดหน้าใหม่แล้วลองอีกครั้ง",
   "deckbuilder.folders.confirm": "ลบโฟลเดอร์นี้ไหม เด็คและโฟลเดอร์ย่อยจะถูกย้ายขึ้นไปหนึ่งระดับ",
   "deckbuilder.folders.cancel": "ยกเลิก",
   "deckbuilder.folders.name": "ชื่อโฟลเดอร์",
-  "deckbuilder.folders.save": "บันทึก",
-  "deckbuilder.folders.local": "โฟลเดอร์จะถูกบันทึกในเบราว์เซอร์นี้"
+  "deckbuilder.folders.save": "บันทึก"
 }

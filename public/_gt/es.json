@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "Aquí caben hasta 100 carpetas. Mueve algunas a otro lugar primero.",
   "deckbuilder.folders.limit": "No puedes anidar más carpetas.",
   "deckbuilder.folders.duplicate": "Ya existe una carpeta con ese nombre aquí.",
-  "deckbuilder.folders.error": "No se pudieron guardar las carpetas en este navegador.",
+  "deckbuilder.folders.error": "No se pudieron sincronizar las carpetas. Vuelve a cargar la página e inténtalo de nuevo.",
   "deckbuilder.folders.confirm": "¿Eliminar esta carpeta? Sus mazos y subcarpetas subirán al nivel superior.",
   "deckbuilder.folders.cancel": "Cancelar",
   "deckbuilder.folders.name": "Nombre de la carpeta",
-  "deckbuilder.folders.save": "Guardar",
-  "deckbuilder.folders.local": "Las carpetas se guardan en este navegador."
+  "deckbuilder.folders.save": "Guardar"
 }

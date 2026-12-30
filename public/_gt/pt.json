@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "Este local comporta até 100 pastas. Primeiro mova algumas para outro local.",
   "deckbuilder.folders.limit": "Não é possível criar mais níveis de pastas.",
   "deckbuilder.folders.duplicate": "Já existe uma pasta com esse nome aqui.",
-  "deckbuilder.folders.error": "Não foi possível salvar as pastas neste navegador.",
+  "deckbuilder.folders.error": "Não foi possível sincronizar as pastas. Recarregue a página e tente novamente.",
   "deckbuilder.folders.confirm": "Excluir esta pasta? Os baralhos e as subpastas serão movidos para o nível acima.",
   "deckbuilder.folders.cancel": "Cancelar",
   "deckbuilder.folders.name": "Nome da pasta",
-  "deckbuilder.folders.save": "Salvar",
-  "deckbuilder.folders.local": "As pastas são salvas neste navegador."
+  "deckbuilder.folders.save": "Salvar"
 }

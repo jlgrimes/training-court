@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "ここに置けるフォルダーは100個までです。先にいくつかのフォルダーを移動してください。",
   "deckbuilder.folders.limit": "これ以上フォルダーを入れ子にできません。",
   "deckbuilder.folders.duplicate": "同じ名前のフォルダーが既にあります。",
-  "deckbuilder.folders.error": "このブラウザーにフォルダーを保存できませんでした。",
+  "deckbuilder.folders.error": "フォルダーを同期できませんでした。ページを再読み込みしてもう一度お試しください。",
   "deckbuilder.folders.confirm": "このフォルダーを削除しますか？中のデッキとサブフォルダーは1つ上の階層に移動します。",
   "deckbuilder.folders.cancel": "キャンセル",
   "deckbuilder.folders.name": "フォルダー名",
-  "deckbuilder.folders.save": "保存",
-  "deckbuilder.folders.local": "フォルダーはこのブラウザーに保存されます。"
+  "deckbuilder.folders.save": "保存"
 }

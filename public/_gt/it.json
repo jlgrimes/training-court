@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "Qui puoi avere fino a 100 cartelle. Spostane prima alcune altrove.",
   "deckbuilder.folders.limit": "Non puoi creare altri livelli di cartelle.",
   "deckbuilder.folders.duplicate": "Qui esiste già una cartella con questo nome.",
-  "deckbuilder.folders.error": "Impossibile salvare le cartelle in questo browser.",
+  "deckbuilder.folders.error": "Impossibile sincronizzare le cartelle. Ricarica la pagina e riprova.",
   "deckbuilder.folders.confirm": "Eliminare questa cartella? I mazzi e le sottocartelle verranno spostati al livello superiore.",
   "deckbuilder.folders.cancel": "Annulla",
   "deckbuilder.folders.name": "Nome cartella",
-  "deckbuilder.folders.save": "Salva",
-  "deckbuilder.folders.local": "Le cartelle vengono salvate in questo browser."
+  "deckbuilder.folders.save": "Salva"
 }

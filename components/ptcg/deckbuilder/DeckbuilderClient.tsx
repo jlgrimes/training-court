@@ -27,13 +27,10 @@ import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
 import { buildImageUrl, deckGrid, DeckCardTile } from './DeckCardTile';
 import { sharedDeckLink } from './sharedDeck';
-import { DeckFolders, fileNewDeck } from './DeckFolders';
+import { DeckFolders } from './DeckFolders';
 import { MAX_SAVED_DECKLISTS } from './deckbuilder.constants';
 import { T, useGT } from 'gt-react';
 
-const STORAGE_KEY = 'ptcg-deckbuilder-v2';
-const SAVED_DECKS_BREADCRUMB_STORAGE_KEY = 'ptcg-deckbuilder-saved-v1';
-const SAVED_DECKS_BREADCRUMB_EVENT = 'ptcg-deckbuilder-saved-decks-updated';
 const MAX_DECK_SIZE = 60;
 const ALL_SETS_ID = 'all';
 const DECKLIST_CACHE_TTL_MS = 60 * 1000;
@@ -89,6 +86,7 @@ type StoredDeck = {
 };
 
 type SavedDeck = StoredDeck & {
+  folderId: string | null;
   id: string;
   savedAt: string;
   contentHash: string | null;
@@ -160,6 +158,7 @@ const normalizeDeckEntries = (entries: unknown): DeckEntry[] => {
 };
 
 const toSavedDeck = (row: DecklistRow): SavedDeck => ({
+  folderId: row.folder_id ?? null,
   id: row.id,
   name: row.name,
   selectedSetId: ALL_SETS_ID,
@@ -300,15 +299,6 @@ const buildDeckContentHash = async (entries: DeckEntry[]): Promise<string> => {
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
-};
-
-const writeBreadcrumbDeckPreviews = (decks: SavedDeck[]) => {
-  const previews = decks.map((deck) => ({
-    id: deck.id,
-    name: deck.name,
-  }));
-  localStorage.setItem(SAVED_DECKS_BREADCRUMB_STORAGE_KEY, JSON.stringify(previews));
-  window.dispatchEvent(new Event(SAVED_DECKS_BREADCRUMB_EVENT));
 };
 
 const getDecklistSection = (entry: DeckEntry): 'pokemon' | 'trainer' | 'energy' | 'other' => {
@@ -546,7 +536,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
   const [deckName, setDeckName] = useState('Untitled Deck');
   const [selectedSavedDeckId, setSelectedSavedDeckId] = useState('');
   const [deck, setDeck] = useState<Record<string, DeckEntry>>({});
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [libraryLoaded, setLibraryLoaded] = useState(false);
   const [savedDecks, setSavedDecks] = useState<SavedDeck[]>([]);
   const [view, setView] = useState<DeckbuilderView>(props.initialDeckId ? 'editor' : 'library');
   const [isLoadingInitialDeck, setIsLoadingInitialDeck] = useState(Boolean(props.initialDeckId && props.initialDeckId !== 'new'));
@@ -565,32 +555,19 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
   } | null>(null);
 
   useEffect(() => {
+    // Retire the browser-only editor cache from earlier versions.
     try {
-      if (!props.initialDeckId) {
-        setView('library');
-        setIsLoadingInitialDeck(false);
-        setSelectedSavedDeckId('');
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = normalizeStoredDeck(JSON.parse(raw) as StoredDeck);
-          if (parsed.name) {
-            setDeckName(parsed.name);
-          }
-          setDeck(toDeckMap(parsed.entries));
-        }
-      }
-
-      if (props.initialDeckId === 'new') {
-        setIsLoadingInitialDeck(false);
-        setSelectedSavedDeckId('');
-        setDeckName('Untitled Deck');
-        setDeck({});
-        setView('editor');
-      }
+      localStorage.removeItem('ptcg-deckbuilder-v2');
+      localStorage.removeItem('ptcg-deckbuilder-saved-v1');
     } catch {
-      // Ignore corrupted local deck state and keep defaults.
-    } finally {
-      setIsHydrated(true);
+      // Storage can be disabled.
+    }
+    if (!props.initialDeckId || props.initialDeckId === 'new') {
+      setView(props.initialDeckId ? 'editor' : 'library');
+      setIsLoadingInitialDeck(false);
+      setSelectedSavedDeckId('');
+      setDeckName('Untitled Deck');
+      setDeck({});
     }
   }, [props.initialDeckId]);
 
@@ -639,6 +616,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       if (!isActive) {
         return;
       }
+      setLibraryLoaded(true);
 
       if (error) {
         setIsLoadingInitialDeck(false);
@@ -677,23 +655,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     };
   }, [cache, cacheDecklist, props.initialDeckId, props.userId, toast]);
 
-  useEffect(() => {
-    writeBreadcrumbDeckPreviews(savedDecks);
-  }, [savedDecks]);
-
-  useEffect(() => {
-    if (!isHydrated) {
-      return;
-    }
-
-    const payload: StoredDeck = {
-      name: deckName,
-      selectedSetId: ALL_SETS_ID,
-      entries: Object.values(deck),
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  }, [deck, deckName, isHydrated]);
 
   const deckEntries = useMemo(() => {
     return Object.values(deck).sort((a, b) => {
@@ -825,7 +786,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     };
   }, [props.userId]);
 
-  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean; source?: SavedDeck; imported?: { entries: DeckEntry[]; folder: string } }) => {
+  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean; source?: SavedDeck; folder?: string; imported?: { entries: DeckEntry[]; folder: string } }) => {
     const normalizedName = (options?.source?.name ?? deckName).trim() || 'Untitled Deck';
     const now = new Date().toISOString();
     const entries = options?.imported?.entries ?? options?.source?.entries ?? Object.values(deck);
@@ -929,6 +890,10 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       updated_at: now,
     };
 
+    const destination = options?.imported?.folder ?? options?.folder ??
+      (selectedSavedDeckId
+        ? savedDecks.find(item => item.id === selectedSavedDeckId)?.folderId
+        : new URLSearchParams(window.location.search).get('folder'));
     const request = existingById
       ? supabase
           .from('decklists')
@@ -939,7 +904,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
           .single<DecklistRow>()
       : supabase
           .from('decklists')
-          .insert(payload)
+          .insert({ ...payload, folder_id: destination || null })
           .select()
           .single<DecklistRow>();
 
@@ -959,13 +924,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     trackEvent(existingById ? 'decklist_edited' : 'decklist_created');
     await cacheDecklist(data);
     const nextDeck = toSavedDeck(data);
-    if (options?.imported) {
-      try {
-        fileNewDeck(props.userId, nextDeck.id, options.imported.folder);
-      } catch {
-        toast({ title: gt('Couldn’t save folders in this browser.', { $id: 'deckbuilder.folders.error' }), variant: 'destructive' });
-      }
-    }
     if (options?.source || options?.imported) {
       setSavedDecks(previous => [nextDeck, ...previous]);
       if (!options.imported) toast({ title: `Saved "${nextName}"` });
@@ -979,13 +937,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     setSavedDecks(nextSavedDecks);
     setSelectedSavedDeckId(nextDeck.id);
     setDeckName(nextName);
-    if (!existingById) {
-      try {
-        fileNewDeck(props.userId, nextDeck.id);
-      } catch {
-        toast({ title: gt('Couldn’t save folders in this browser.', { $id: 'deckbuilder.folders.error' }), variant: 'destructive' });
-      }
-    }
     router.replace(`/ptcg/deckbuilder/${nextDeck.id}`);
     toast({ title: `Saved "${nextName}"` });
   }, [cacheDecklist, deck, deckName, getLinkedUsageCounts, gt, props.userId, router, savedDecks, selectedSavedDeckId, toast]);
@@ -1292,6 +1243,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
   );
 
   if (view === 'library') {
+    if (!libraryLoaded) return <Skeleton className="h-48 w-full" />;
     return (
       <>
         {manualImportDialog}
@@ -1301,7 +1253,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
               busy={isSavingDeck || isImporting}
               onShare={item => void exportToClipboard(item.entries, item.id)}
               onCopy={item => void exportToClipboard(item.entries)}
-              onDuplicate={source => saveDeck({ source })}
+              onDuplicate={(source, folder) => saveDeck({ source, folder })}
               onDelete={item => void deleteSavedDeck(item)}
               newDeck={startNewDeck}
               onImport={folder => void importFromClipboard(folder)}

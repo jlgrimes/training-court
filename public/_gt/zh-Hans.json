@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "此处最多可容纳 100 个文件夹。请先移出一些文件夹。",
   "deckbuilder.folders.limit": "无法再添加更深层的文件夹。",
   "deckbuilder.folders.duplicate": "此处已有同名文件夹。",
-  "deckbuilder.folders.error": "无法在此浏览器中保存文件夹。",
+  "deckbuilder.folders.error": "无法同步文件夹。请刷新页面后重试。",
   "deckbuilder.folders.confirm": "删除此文件夹？其中的牌组和子文件夹将移至上一级。",
   "deckbuilder.folders.cancel": "取消",
   "deckbuilder.folders.name": "文件夹名称",
-  "deckbuilder.folders.save": "保存",
-  "deckbuilder.folders.local": "文件夹保存在此浏览器中。"
+  "deckbuilder.folders.save": "保存"
 }

@@ -175,6 +175,7 @@ function executeQuery(query: any, single: boolean) {
         format: null,
         ...query.payload,
       };
+      if (query.payload.folder_id) layoutState.locations[row.id] = query.payload.folder_id;
       dbState.lastInsert = query.payload;
       dbState.decklists.unshift(row);
       return { data: single ? row : [row], error: null };
@@ -237,12 +238,17 @@ jest.doMock('gt-react', () => ({
   useGT: () => (text: string) => text,
 }));
 
+let layoutState: { folders: unknown[]; locations: Record<string, string>; order: string[] };
 const getUser = jest.fn();
 const sharedId = '00000000-0000-4000-8000-000000000001';
 
 jest.doMock('@/utils/supabase/client', () => ({
   createClient: () => ({
     auth: { getUser },
+    rpc: async (_name: string, args: { p_layout?: typeof layoutState }) => {
+      if (args.p_layout) layoutState = args.p_layout;
+      return { data: layoutState, error: null };
+    },
     from: (table: string) => createQueryBuilder(table),
   }),
 }), { virtual: true });
@@ -268,6 +274,7 @@ function DeckbuilderClient(props: React.ComponentProps<typeof ActualDeckbuilderC
 }
 
 beforeEach(() => {
+  layoutState = { folders: [], locations: {}, order: [] };
   swrTestCache = new Map();
   jest.clearAllMocks();
   getUser.mockResolvedValue({ data: { user: null }, error: null });
@@ -334,6 +341,7 @@ describe('DeckbuilderClient', () => {
 
     await screen.findByText('Test Deck');
     expect(screen.getByText('Second Deck')).toBeVisible();
+    expect(localStorage.setItem).not.toHaveBeenCalled();
     expect(screen.getAllByAltText('Buddy-Buddy Poffin')).toHaveLength(2);
     expect(dbState.decklistReads).toEqual([{
       columns: '*', filters: { user_id: 'user-1', game: 'pokemon-tcg' }, limit: 100,
@@ -481,7 +489,8 @@ describe('DeckbuilderClient', () => {
     await screen.findByText('Imported Deck');
     expect(dbState.lastInsert.cards[0].qty).toBe(4);
     expect(dbState.lastUpdate).toBeNull();
-    expect(JSON.parse(storage.get(key)!).locations['deck-created']).toBe('a');
+    expect(dbState.lastInsert.folder_id).toBe('a');
+    expect(localStorage.setItem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('My decks'));
     expect(screen.queryByText('Imported Deck')).toBeNull();
     storage.clear();

@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "Hier sind bis zu 100 Ordner möglich. Verschiebe zuerst einige Ordner an einen anderen Ort.",
   "deckbuilder.folders.limit": "Weitere Unterordner sind hier nicht möglich.",
   "deckbuilder.folders.duplicate": "Hier gibt es bereits einen Ordner mit diesem Namen.",
-  "deckbuilder.folders.error": "Ordner konnten in diesem Browser nicht gespeichert werden.",
+  "deckbuilder.folders.error": "Ordner konnten nicht synchronisiert werden. Seite neu laden und erneut versuchen.",
   "deckbuilder.folders.confirm": "Diesen Ordner löschen? Seine Decks und Unterordner werden eine Ebene nach oben verschoben.",
   "deckbuilder.folders.cancel": "Abbrechen",
   "deckbuilder.folders.name": "Ordnername",
-  "deckbuilder.folders.save": "Speichern",
-  "deckbuilder.folders.local": "Ordner werden in diesem Browser gespeichert."
+  "deckbuilder.folders.save": "Speichern"
 }

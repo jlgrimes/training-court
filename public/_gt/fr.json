@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "Cet emplacement peut contenir jusqu’à 100 dossiers. Déplacez d’abord quelques dossiers ailleurs.",
   "deckbuilder.folders.limit": "Impossible d’imbriquer davantage de dossiers.",
   "deckbuilder.folders.duplicate": "Un dossier porte déjà ce nom ici.",
-  "deckbuilder.folders.error": "Impossible d’enregistrer les dossiers dans ce navigateur.",
+  "deckbuilder.folders.error": "Impossible de synchroniser les dossiers. Rechargez la page et réessayez.",
   "deckbuilder.folders.confirm": "Supprimer ce dossier ? Ses decks et sous-dossiers seront déplacés au niveau supérieur.",
   "deckbuilder.folders.cancel": "Annuler",
   "deckbuilder.folders.name": "Nom du dossier",
-  "deckbuilder.folders.save": "Enregistrer",
-  "deckbuilder.folders.local": "Les dossiers sont enregistrés dans ce navigateur."
+  "deckbuilder.folders.save": "Enregistrer"
 }

@@ -411,10 +411,9 @@
   "deckbuilder.folders.full": "Lokasi ini dapat menampung hingga 100 folder. Pindahkan beberapa folder terlebih dahulu.",
   "deckbuilder.folders.limit": "Tidak bisa menambah tingkat folder lagi.",
   "deckbuilder.folders.duplicate": "Sudah ada folder dengan nama ini di sini.",
-  "deckbuilder.folders.error": "Folder tidak dapat disimpan di peramban ini.",
+  "deckbuilder.folders.error": "Folder gagal disinkronkan. Muat ulang halaman dan coba lagi.",
   "deckbuilder.folders.confirm": "Hapus folder ini? Dek dan subfolder di dalamnya akan dipindahkan satu tingkat ke atas.",
   "deckbuilder.folders.cancel": "Batal",
   "deckbuilder.folders.name": "Nama folder",
-  "deckbuilder.folders.save": "Simpan",
-  "deckbuilder.folders.local": "Folder disimpan di peramban ini."
+  "deckbuilder.folders.save": "Simpan"
 }

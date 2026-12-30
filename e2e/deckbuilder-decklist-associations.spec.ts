@@ -33,6 +33,14 @@ const decklist = {
 };
 
 async function mockDecklistReads(page: Page) {
+  let layout = { folders: [], locations: {}, order: [] };
+  await page.route('**/rest/v1/rpc/ptcg_deck_layout*', route => route.fulfill({ json: layout }));
+  await page.route('**/rest/v1/rpc/save_ptcg_deck_layout*', async route => {
+    const { p_expected, p_layout } = route.request().postDataJSON();
+    expect(p_expected).toEqual(layout);
+    layout = p_layout;
+    await route.fulfill({ json: layout });
+  });
   await page.route('**/rest/v1/decklists*', async (route) => {
     const method = route.request().method();
     if (method === 'GET') {
@@ -148,6 +156,9 @@ test.describe('Decklist associations', () => {
       await folder.click();
       await expect(deck).toBeVisible();
     }
+    expect(await page.evaluate(() => Object.keys(localStorage).filter(key =>
+      key.startsWith('ptcg-folders-v1:') || key.startsWith('ptcg-deckbuilder-')
+    ))).toEqual([]);
     await page.reload();
     await expect(page.getByRole('navigation').getByText('E2E Worlds', { exact: true })).toBeVisible();
     await expect(deck).toBeVisible();
