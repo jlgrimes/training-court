@@ -17,12 +17,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEffect, useRef, useState } from "react";
-import { T, useGT } from "gt-react";
-import { refreshProfileTotals, saveTournament, useTournamentAwards, type AwardDraft, type Awards } from "@/components/profile-cards/tournamentAwards";
-import { Label } from "@/components/ui/label";
+import { useCallback, useEffect, useState } from "react";
 import { Input } from "../../ui/input";
 import { Button } from "../../ui/button";
+import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useToast } from "../../ui/use-toast";
 import { Pencil } from "lucide-react";
@@ -67,14 +65,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   const { toast } = useToast();
   const config = props.config ?? PTCG_TOURNAMENT_CONFIG;
 
-  const gt = useGT();
-  const [draft, setDraft] = useState<AwardDraft>({});
-  const original = useRef<Awards>();
-  const pointsInput = useRef<HTMLInputElement>(null);
-  const moneyInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const { data: awards, error: awardError, mutate: retry } = useTournamentAwards(
-    config.gameId, props.tournamentId, open && !!props.user);
   const [saving, setSaving] = useState(false);
 
   const [tournamentName, setTournamentName] = useState('');
@@ -92,50 +83,93 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   useEffect(() => setTournamentFormat(props.tournamentFormat), [props.tournamentFormat]);
   useEffect(() => setDecklistId(props.tournamentDecklistId), [props.tournamentDecklistId]);
 
-  async function handleUpdateTournament() {
-    if (!props.user || !tournamentDate?.from || saving ||
-        pointsInput.current?.reportValidity() === false || moneyInput.current?.reportValidity() === false) return;
+  const handleUpdateTournament = useCallback(async () => {
+    if (!tournamentDate?.from) return;
 
-    const detailsChanged = tournamentName !== props.tournamentName ||
-      tournamentDate.from.getTime() !== props.tournamentDateRange.from?.getTime() ||
-      tournamentDate.to?.getTime() !== props.tournamentDateRange.to?.getTime() ||
-      tournamentCategory !== props.tournamentCategory || tournamentPlacement !== props.tournamentPlacement ||
-      tournamentFormat !== props.tournamentFormat || decklistId !== props.tournamentDecklistId;
-    const details = detailsChanged || !Object.keys(draft).length ? {
-      name: tournamentName,
-      date_from: toUtcNoon(tournamentDate.from),
-      date_to: toUtcNoon(tournamentDate.to ?? tournamentDate.from),
-      category: tournamentCategory,
-      placement: tournamentPlacement,
-      format: tournamentFormat,
-      ...(config.gameId === 'pokemon-tcg' ? { decklist_id: decklistId } : {}),
-    } : {};
+    // optimistic update
+    const prev = {
+      name: props.tournamentName,
+      date: props.tournamentDateRange,
+      category: props.tournamentCategory,
+      placement: props.tournamentPlacement,
+      format: props.tournamentFormat,
+      deck: props.tournamentDeck,
+      decklistId: props.tournamentDecklistId,
+    };
+    props.updateClientTournament(
+      tournamentName,
+      tournamentDate as DateRange,
+      tournamentCategory,
+      tournamentPlacement,
+      tournamentFormat,
+      decklistId
+    );
 
     setSaving(true);
-    try {
-      await saveTournament(config.gameId, props.user.id, props.tournamentId, draft, original.current ?? {}, details);
-    } catch {
-      void retry();
+    const supabase = createClient();
+
+    const { error } = await supabase
+      .from(config.tournamentsTable)
+      .update({
+        name: tournamentName,
+        date_from: toUtcNoon(tournamentDate.from),
+        date_to: toUtcNoon(tournamentDate.to ?? tournamentDate.from),
+        category: tournamentCategory,
+        placement: tournamentPlacement,
+        format: tournamentFormat,
+        ...(config.gameId === 'pokemon-tcg'
+          ? {
+              decklist_id: decklistId,
+            }
+          : {}),
+      })
+      .eq('id', props.tournamentId);
+
+    setSaving(false);
+
+    if (error) {
+      // rollback on failure
+      props.updateClientTournament(
+        prev.name,
+        prev.date,
+        prev.category,
+        prev.placement,
+        prev.format,
+        prev.decklistId
+      );
       toast({
-        variant: 'destructive',
-        title: gt('Could not save changes. Please try again.', { $id: 'profileCard.saveError' }),
+        variant: "destructive",
+        title: "Couldn’t save changes",
+        description: error.message,
       });
       return;
-    } finally {
-      setSaving(false);
     }
-    void refreshProfileTotals(props.user.id, config.gameId);
-    props.updateClientTournament(tournamentName, tournamentDate, tournamentCategory, tournamentPlacement, tournamentFormat, decklistId);
-    original.current = undefined;
-    setDraft({});
+
     trackEvent('tournament_edited', { game: config.gameId });
     toast({ title: "Tournament changes saved." });
     setOpen(false);
-  }
+  }, [
+    tournamentName,
+    tournamentDate,
+    tournamentCategory,
+    tournamentPlacement,
+    tournamentFormat,
+    decklistId,
+    props.tournamentId,
+    props.updateClientTournament,
+    props.tournamentName,
+    props.tournamentDateRange,
+    props.tournamentCategory,
+    props.tournamentPlacement,
+    props.tournamentFormat,
+    props.tournamentDeck,
+    props.tournamentDecklistId,
+    toast,
+    config.tournamentsTable,
+    config.gameId,
+  ]);
 
   const resetLocal = () => {
-    original.current = undefined;
-    setDraft({});
     setTournamentName(props.tournamentName);
     setTournamentDate(props.tournamentDateRange);
     setTournamentCategory(props.tournamentCategory);
@@ -162,7 +196,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
         className="
           w-[min(92vw,560px)]
           p-0
-          max-h-[90dvh] overflow-y-auto
+          overflow-hidden
           sm:rounded-2xl
         "
       >
@@ -222,32 +256,6 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
               value={tournamentPlacement}
               onChange={(p: TournamentPlacement) => setTournamentPlacement(p)}
             />
-
-            {config.gameId === 'pokemon-tcg' && (
-              <Label className="flex items-center justify-between gap-3 text-sm font-medium">
-                <span><T id="profileCard.cp">Championship Points</T> (CP)</span>
-                <Input ref={pointsInput} name="championship-points" className="w-24 shrink-0 tabular-nums"
-                  type="number" inputMode="numeric" min={0} max={9999} step={1} disabled={saving || !awards}
-                  value={draft.points ?? awards?.championship_points ?? ''}
-                  onChange={event => {
-                    original.current ??= awards;
-                    setDraft({ ...draft, points: event.target.value });
-                  }} />
-              </Label>
-            )}
-            <Label className="flex items-center justify-between gap-3 text-sm font-medium">
-              <span><T id="profileCard.prizes">Money Earned</T></span>
-              <Input ref={moneyInput} name="money-earned" className="w-28 shrink-0 tabular-nums"
-                type="number" inputMode="decimal" min={0} max={9999999} step={0.01} disabled={saving || !awards}
-                value={draft.usd ?? awards?.money_earned ?? ''}
-                onChange={event => {
-                  original.current ??= awards;
-                  setDraft({ ...draft, usd: event.target.value });
-                }} />
-            </Label>
-            {awardError && <Button type="button" variant="link" onClick={() => retry()}>
-              <T id="profileCard.retry">Retry loading results</T>
-            </Button>}
 
             {config.gameId === 'pokemon-tcg' && props.user?.id && (
               <DecklistSelect
