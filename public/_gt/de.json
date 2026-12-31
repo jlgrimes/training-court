@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Deine Sitzung konnte nicht wiederhergestellt werden.",
+  "auth.profileError": "Dein Profil konnte nicht geladen werden.",
+  "common.historyError": "Dein Spielverlauf konnte nicht geladen werden.",
   "preferences.languages.title": "Sprachen",
   "preferences.languages.app": "App-Sprache",
   "preferences.languages.system": "System",

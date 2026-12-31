@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "セッションを復元できませんでした。",
+  "auth.profileError": "プロフィールを読み込めませんでした。",
+  "common.historyError": "対戦履歴を読み込めませんでした。",
   "preferences.languages.title": "言語",
   "preferences.languages.app": "アプリの言語",
   "preferences.languages.system": "システム設定",

@@ -1,7 +1,7 @@
 'use client';
 
 import { trackEvent } from '@/lib/analytics';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { T, useGT } from 'gt-react';
 import { useSetRecoilState } from 'recoil';
 import { userDataAtom } from '@/app/recoil/atoms/user';
@@ -17,6 +17,11 @@ type LanguageField = 'app_language' | 'card_language';
 export function LanguagePreferences({ userId }: { userId: string }) {
   const { data } = useUserData(userId);
   const setData = useSetRecoilState(userDataAtom);
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const saving = useRef(false);
   const [pendingCardLanguage, setPendingCardLanguage] = useState<string>();
   const [openField, setOpenField] = useState<LanguageField>();
@@ -35,6 +40,7 @@ export function LanguagePreferences({ userId }: { userId: string }) {
       const preference = value === 'system' ? null : value;
       const { data: saved, error } = await createClient().from('user data')
         .upsert({ id: userId, [field]: preference }).select('*').single();
+      if (!active.current) return;
       if (error) throw error;
       trackEvent(field === 'app_language' ? 'app_language_changed' : 'card_language_changed');
       if (field === 'app_language' && !preference) {

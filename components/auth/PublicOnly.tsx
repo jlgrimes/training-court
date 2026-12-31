@@ -19,6 +19,8 @@ export function PublicOnly({
   useEffect(() => {
     if (!loading && user) {
       router.replace(to);
+      const fallback = setTimeout(() => window.location.replace(to), 10000);
+      return () => clearTimeout(fallback);
     }
   }, [loading, user, to, router]);
 

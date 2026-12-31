@@ -12,6 +12,7 @@ import {
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
 import { AppBanner } from '@/components/AppBanner';
 import { VisitAnalytics } from '@/components/analytics/VisitAnalytics';
+import { AuthRecovery } from '@/components/auth/AuthRecovery';
 import { HideOnAuthPages } from '@/components/auth/HideOnAuthPages';
 import { RecoilProvider } from './recoil/recoil-provider';
 import { RealtimeProvider } from './recoil/providers/RealtimeProvider';
@@ -48,41 +49,43 @@ export default function RootLayout({
       </head>
       <body className='bg-background text-foreground'>
         <RecoilProvider>
-          <ClientAuthProvider />
-          <GTProviderClient>
-            <RealtimeProvider>
-              <DarkModeHydrationGuard>
-                <DarkModeProvider />
+          <ClientAuthProvider>
+            <GTProviderClient>
+              <RealtimeProvider>
+                <DarkModeHydrationGuard>
+                  <DarkModeProvider />
 
-                <SidebarProvider>
-                <HideOnAuthPages>
-                  <AppSidebar />
-                </HideOnAuthPages>
-                <main className='min-h-screen h-full w-full min-w-0'>
-                  <AppBanner />
-                  <HideOnAuthPages>
-                    <header className='sticky top-0 z-50 flex flex-col gap-2 bg-white dark:bg-zinc-900'>
-                      <div className='flex px-4 py-4 gap-4 items-center'>
-                        <SidebarTrigger />
-                        <HeaderBreadcrumbs />
+                  <SidebarProvider>
+                    <HideOnAuthPages>
+                      <AppSidebar />
+                    </HideOnAuthPages>
+                    <main className='min-h-screen h-full w-full min-w-0'>
+                      <AppBanner />
+                      <HideOnAuthPages>
+                        <header className='sticky top-0 z-50 flex flex-col gap-2 bg-white dark:bg-zinc-900'>
+                          <div className='flex px-4 py-4 gap-4 items-center'>
+                            <SidebarTrigger />
+                            <HeaderBreadcrumbs />
+                          </div>
+                        </header>
+                      </HideOnAuthPages>
+                      <div className='flex flex-col items-center h-full'>
+                        <div className='flex flex-col p-4 gap-6 w-full h-full'>
+                          <AuthRecovery />
+                          {children}
+                        </div>
                       </div>
-                    </header>
-                  </HideOnAuthPages>
-                  <div className='flex flex-col items-center h-full'>
-                    <div className='flex flex-col p-4 gap-6 w-full h-full'>
-                      {children}
-                    </div>
-                  </div>
-                  <Toaster />
-                  <Analytics />
-                  <VisitAnalytics />
-                  <SpeedInsights />
-                </main>
-              </SidebarProvider>
+                      <Toaster />
+                      <Analytics />
+                      <VisitAnalytics />
+                      <SpeedInsights />
+                    </main>
+                  </SidebarProvider>
 
-              </DarkModeHydrationGuard>
-            </RealtimeProvider>
-          </GTProviderClient>
+                </DarkModeHydrationGuard>
+              </RealtimeProvider>
+            </GTProviderClient>
+          </ClientAuthProvider>
         </RecoilProvider>
       </body>
     </html>

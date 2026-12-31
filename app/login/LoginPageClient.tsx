@@ -1,5 +1,6 @@
 'use client';
 
+import { withDeadline } from '@/lib/with-deadline';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -38,6 +39,16 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
     };
   };
 
+  async function request<T>(run: () => Promise<T>) {
+    try {
+      return await withDeadline(20000, run);
+    } catch {
+      setMessage('authentication-failed');
+      setPending(null);
+      return null;
+    }
+  }
+
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPending('sign-in');
@@ -45,8 +56,9 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
 
     const { email, password } = readForm(e.currentTarget);
     setLastEmail(email);
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const result = await request(() => createClient().auth.signInWithPassword({ email, password }));
+    if (!result) return;
+    const { data, error } = result;
 
     if (error) {
       logAuthError('password sign-in', error);
@@ -70,14 +82,15 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
 
     const { email, password } = readForm(form);
     setLastEmail(email);
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.signUp({
+    const result = await request(() => createClient().auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: confirmationRedirectTo,
       },
-    });
+    }));
+    if (!result) return;
+    const { data, error } = result;
 
     if (error) {
       logAuthError('email sign-up', error);
@@ -112,14 +125,15 @@ export function LoginPageClient({ initialMessage }: { initialMessage?: string })
 
     setPending('resend');
     setLastEmail(email);
-    const supabase = createClient();
-    const { error } = await supabase.auth.resend({
+    const result = await request(() => createClient().auth.resend({
       type: 'signup',
       email,
       options: {
         emailRedirectTo: confirmationRedirectTo,
       },
-    });
+    }));
+    if (!result) return;
+    const { error } = result;
 
     if (error) {
       logAuthError('resend confirmation email', error);

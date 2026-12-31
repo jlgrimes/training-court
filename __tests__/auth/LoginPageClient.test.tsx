@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/navigation';
 import { LoginPageClient } from '../../app/login/LoginPageClient';
 import { createClient } from '../../utils/supabase/client';
@@ -105,6 +105,23 @@ describe('LoginPageClient', () => {
     fireEvent.click(screen.getByRole('button', { name: button }));
     await waitFor(() => expect(mockPush.mock.calls.length + document.querySelectorAll('p.text-center.text-sm:not(.mt-4)').length).toBeGreaterThan(0));
     expect(jest.mocked(trackEvent).mock.calls).toEqual(events.map((event) => [event, { userId: 'player' }]));
+  });
+
+  it('re-enables sign-in if the auth client never responds', async () => {
+    jest.useFakeTimers();
+    try {
+      const auth = mockAuth();
+      auth.signInWithPassword.mockReturnValue(new Promise(() => {}));
+      render(<LoginPageClient />);
+      fillAuthForm();
+      fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+      await act(() => jest.advanceTimersByTimeAsync(20000));
+      expect(screen.getByText('Could not authenticate user.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Sign In' }).hasAttribute('disabled')).toBe(false);
+      expect(mockPush).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   let reportValiditySpy: jest.SpyInstance;

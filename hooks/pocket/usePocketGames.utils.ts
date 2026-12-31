@@ -13,9 +13,9 @@ export async function fetchPocketGames(userId: string | undefined, limit?: numbe
 
   if (limit) query = query.limit(limit);
 
-  const { data } = await query.returns<Database['public']['Tables']['pocket_games']['Row'][]>();
+  const { data, error } = await query.returns<Database['public']['Tables']['pocket_games']['Row'][]>();
 
-  if (!data) return null;
+  if (error) throw error;
 
   return data;
 }

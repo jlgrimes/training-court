@@ -54,7 +54,7 @@ async function checkRefresh(page: Page, path: string, heading: string, rows: (pa
     await expect(page.getByText(heading, { exact: true })).toBeVisible();
     for (const row of visibleRows) await expect(row).toBeVisible();
     for (const node of originalNodes) {
-      expect(await node.evaluate((element) => element.isConnected)).toBe(true);
+      expect(await node?.evaluate((element) => element.isConnected)).toBe(true);
     }
     await expect(page).toHaveURL(path);
   } finally {
@@ -91,4 +91,61 @@ test.describe('saved app language', () => {
       await checkRefresh(page, path, heading, rows);
     });
   }
+});
+
+test('a denied profile and a failed history read recover independently', async ({ page }) => {
+  await page.route('**/_gt/*.json', route => route.fulfill({ status: 404 }));
+  let denied = true;
+  let logsFailed = true;
+  let logReads = 0;
+  await page.route('**/rest/v1/user%20data?*', route => denied
+    ? route.fulfill({ status: 403, json: { message: 'Denied' } }) : route.continue());
+  await page.route('**/rest/v1/logs?*', route => {
+    logReads++;
+    return logsFailed ? route.fulfill({ status: 503, json: { message: 'Unavailable' } }) : route.continue();
+  });
+  await signIn(page, 'regular');
+  await expect(page.getByText(/couldn't load your profile/)).toBeVisible();
+  expect(logReads).toBe(0);
+  denied = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('link', { name: /Refresh League Cup/ })).toBeVisible();
+  await expect(page.getByText(/couldn't load your match history/)).toBeVisible();
+  logsFailed = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  for (const row of await showHomeRows(page)) await expect(row).toBeVisible();
+});
+
+test('a slow deck lookup leaves logs usable and records separate request timings', async ({ page }, info) => {
+  const stages = new Map([
+    ['/rest/v1/tournaments', 'events'],
+    ['/rest/v1/rpc/get_tournament_decks', 'decks'],
+    ['/rest/v1/tournament rounds', 'rounds'],
+  ]);
+  const timings: Record<string, number> = {};
+  page.on('requestfinished', request => {
+    const stage = stages.get(decodeURIComponent(new URL(request.url()).pathname));
+    if (!stage || request.method() === 'OPTIONS') return;
+    timings[stage] = Math.round(request.timing().responseEnd);
+  });
+
+  let release!: () => void;
+  const allowed = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/rpc/get_tournament_decks*', async route => {
+    await allowed;
+    await route.continue();
+  });
+  try {
+    await signIn(page, 'regular');
+    await expect(page.getByRole('button', { name: /1 total/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Refresh League Cup/ })).toHaveCount(0);
+  } finally {
+    release();
+  }
+  for (const row of await showHomeRows(page)) await expect(row).toBeVisible();
+  await expect.poll(() => Object.keys(timings).length).toBe(3);
+  await info.attach('Fixture request durations in ms (deck response held)', {
+    body: JSON.stringify(timings),
+    contentType: 'application/json',
+  });
 });

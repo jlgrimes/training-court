@@ -1,13 +1,16 @@
 'use client';
 
+import { HistoryLoadError } from '@/components/HistoryLoadError';
+
 import { useCallback, useEffect, useMemo } from "react";
+import { useOwnedLogWriter } from '@/hooks/logs/useOwnedLogWriter';
 import { useSWRConfig } from "swr";
 import { Header } from "@/components/ui/header";
 import { AddBattleLogInput } from "../BattleLogInput/AddBattleLogInput";
 import { BattleLogsByDayPreview } from "./BattleLogsByDayPreview";
 import { battleLogListRecordToPreview } from "../utils/battle-log.utils";
 import { TranslatedText } from "@/components/general-translation/TranslatedText";
-import { useRecoilValue, useSetRecoilState } from "recoil";
+import { useRecoilValue } from "recoil";
 import { userDataAtom } from "@/app/recoil/atoms/user";
 import { usePaginatedLiveLogs } from "@/hooks/logs/usePaginatedLiveLogs";
 import { battleLogsAtom, BattleLogListRecord } from "@/app/recoil/atoms/battle-logs";
@@ -21,14 +24,19 @@ interface BattleLogsHomePreviewProps {
  * Self-contained client widget for battle logs - can be placed on any page.
  */
 export function BattleLogsHomePreview({ userId }: BattleLogsHomePreviewProps) {
-  const userData = useRecoilValue(userDataAtom);
-  const { data: fetchedBattleLogs } = usePaginatedLiveLogs(userId, 0, 50);
+  const profile = useRecoilValue(userDataAtom);
+  const userData = profile?.id === userId ? profile : null;
+  const { data: fetchedBattleLogs, error, mutate: retry } = usePaginatedLiveLogs(userId, 0, 50);
   const battleLogRows = useRecoilValue(battleLogsAtom);
-  const setBattleLogs = useSetRecoilState(battleLogsAtom);
+  const setBattleLogs = useOwnedLogWriter(userId);
   const { mutate } = useSWRConfig();
 
   useEffect(() => {
-    if (!fetchedBattleLogs?.length) return;
+    if (!fetchedBattleLogs) return;
+    if (!fetchedBattleLogs.length) {
+      setBattleLogs([]);
+      return;
+    }
 
     setBattleLogs((prev) => {
       const seen = new Set(prev.map((log) => log.id));
@@ -83,6 +91,7 @@ export function BattleLogsHomePreview({ userId }: BattleLogsHomePreviewProps) {
     <div className="flex flex-col gap-4">
       <Header><TranslatedText id="battleLogs.header">PTCG Logs</TranslatedText></Header>
       <div className="flex flex-col gap-4">
+        {error && <HistoryLoadError retry={retry} />}
         {userData?.live_screen_name && parsedLogs.length > 0 && (
           <BattleLogsByDayPreview
             userData={userData}

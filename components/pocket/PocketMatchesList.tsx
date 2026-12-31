@@ -1,5 +1,7 @@
 'use client';
 
+import { HistoryLoadError } from '@/components/HistoryLoadError';
+
 import { usePocketGames } from '@/hooks/pocket/usePocketGames';
 import { Card } from '../ui/card';
 import { Sprite } from '../archetype/sprites/Sprite';
@@ -45,7 +47,7 @@ export const PocketMatchesList = ({
   const [visibleLimit, setVisibleLimit] = useState(limit ?? 50);
   const queryLimit = limit ?? visibleLimit + 1;
   // Only fetch via SWR if no initial games provided
-  const { data: swrGames } = usePocketGames(initialGames ? undefined : userId, queryLimit);
+  const { data: swrGames, error, mutate: retry } = usePocketGames(initialGames ? undefined : userId, queryLimit);
 
   const games = initialGames ?? swrGames;
   const hasMore = !limit && (games?.length ?? 0) > visibleLimit;
@@ -74,6 +76,8 @@ export const PocketMatchesList = ({
     },
     [userId, toast, mutate]
   );
+
+  if (error) return <HistoryLoadError retry={retry} />;
 
   return (
     <>

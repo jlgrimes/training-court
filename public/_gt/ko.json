@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "세션을 복원할 수 없습니다.",
+  "auth.profileError": "프로필을 불러올 수 없습니다.",
+  "common.historyError": "대전 기록을 불러올 수 없습니다.",
   "preferences.languages.title": "언어",
   "preferences.languages.app": "앱 언어",
   "preferences.languages.system": "시스템 설정",

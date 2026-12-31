@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Sesi Anda tidak dapat dipulihkan.",
+  "auth.profileError": "Profil Anda tidak dapat dimuat.",
+  "common.historyError": "Riwayat pertandingan Anda tidak dapat dimuat.",
   "preferences.languages.title": "Bahasa",
   "preferences.languages.app": "Bahasa aplikasi",
   "preferences.languages.system": "Sistem",

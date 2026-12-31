@@ -12,8 +12,11 @@ export const LogOutButton = () => {
 
     const userId = getAnalyticsUser();
     const supabase = createClient();
-    // @TODO: quick way to ensure darkMode doesn't persist between different users sharing same local settings.
-    localStorage.removeItem('darkMode');
+    try {
+      localStorage.removeItem('darkMode');
+    } catch {
+      // Browser storage restrictions must not prevent sign-out.
+    }
     const { error } = await supabase.auth.signOut();
     if (!error) {
       trackEvent('sign_out_completed', { userId });

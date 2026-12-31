@@ -1,5 +1,6 @@
 'use client'
 
+import { withDeadline } from '@/lib/with-deadline';
 import useSWR from 'swr'
 import { fetchTournamentFacets, fetchTournaments, tournamentFilterKey, TournamentListFilter } from './useTournaments.utils'
 import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
@@ -12,7 +13,7 @@ export function useTournaments(userId: string | undefined, limit?: number, filte
         ? ['tournaments', userId, limit ?? 'all', filterKey]
         : ['tournaments', userId, limit ?? 'all']
       : null,
-    () => fetchTournaments(userId, limit, filter),
+    () => withDeadline(20000, () => fetchTournaments(userId, limit, filter)),
     HISTORICAL_SWR_OPTIONS
   );
 
@@ -28,7 +29,7 @@ export function useTournaments(userId: string | undefined, limit?: number, filte
 export function useTournamentFacets(userId: string | undefined) {
   const { data, isLoading, error, mutate } = useSWR(
     userId ? ['tournament-facets', userId] : null,
-    () => fetchTournamentFacets(userId),
+    () => withDeadline(20000, () => fetchTournamentFacets(userId)),
     HISTORICAL_SWR_OPTIONS
   );
 

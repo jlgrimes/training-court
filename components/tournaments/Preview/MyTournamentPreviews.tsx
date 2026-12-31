@@ -36,7 +36,7 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
     categories: selectedCats,
     format: selectedFormat,
   });
-  const { data: facets, mutate: retryFacets } = useTournamentFacets(props.user?.id);
+  const { data: facets, error: facetsError, mutate: retryFacets } = useTournamentFacets(props.user?.id);
   const hasMore = (tournamentPage?.length ?? 0) > visibleLimit;
   const filteredTournaments = tournamentPage?.slice(0, visibleLimit);
   const tournamentIds = (filteredTournaments ?? []).map((tournament) => tournament.id);
@@ -78,7 +78,7 @@ export function MyTournamentPreviews (props: MyTournamentPreviewsProps) {
     void retryRounds();
   };
 
-  if (tournamentsError && !tournamentPage) {
+  if (tournamentsError || facetsError) {
     return (
       <TournamentListLoadError onRetry={retry} />
     );
