@@ -1,5 +1,7 @@
 # Repository Agent Instructions
 
+For browser sign-in, session recovery, game data loading or translation, start with [the web authentication guide](docs/WEB_AUTH.md).
+
 For Training Court mobile work, start with [the mobile playbook](mobile/AGENTS.md) and [the shared handoff](mobile/HANDOFF.md). For builds and updates, also read [the release procedure](mobile/RELEASING.md).
 
 ## One repo, one branch
