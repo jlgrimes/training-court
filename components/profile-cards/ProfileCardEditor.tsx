@@ -72,14 +72,14 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
       {data?.length === 0 && <p className="text-sm"><T id="profileCard.empty">No cards found</T></p>}
       {(isLoading || !!data?.length) && (
         <ScrollArea key={search} className="h-48 [&_[data-radix-scroll-area-viewport]>div]:!block">
-          <div aria-busy={isLoading} className="grid grid-cols-4 gap-2 pr-3">
+          <div aria-busy={isLoading} className="grid grid-cols-4 gap-2 p-1 pr-3">
             {isLoading ? Array.from({ length: 8 }, (_, i) => (
               <Skeleton key={i} aria-hidden className="aspect-[5/7] w-full motion-reduce:animate-none" />
             )) : data?.map(scan => {
               const url = scan.imageUrlHiRes || scan.imageUrl;
               if (!url) return null;
               return (
-                <Button key={scan.id} type="button" variant="ghost" className="relative h-auto p-0 aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent focus-visible:ring-inset focus-visible:ring-offset-0 aria-pressed:border-primary"
+                <Button key={scan.id} type="button" variant="ghost" className="relative h-auto p-0 aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent aria-pressed:border-primary"
                   aria-pressed={value === url} onClick={() => onChange(url)}>
                   <ArtworkThumbnail key={scan.imageUrl || url} src={scan.imageUrl || url} alt={scan.name + ' ' + scan.id} />
                   {value === url && <Check className="absolute right-1 top-1 rounded-full bg-primary p-1 text-primary-foreground" />}
