@@ -4,8 +4,8 @@ import { act, fireEvent, render, screen, within, waitFor } from '@testing-librar
 
 const mockTrack = jest.fn();
 const mockToast = jest.fn();
-jest.mock('@/lib/analytics', () => ({ trackEvent: (event: string) => mockTrack(event) }));
-jest.mock('@/components/ui/use-toast', () => ({ useToast: () => ({ toast: mockToast }) }));
+jest.mock('../../../lib/analytics', () => ({ trackEvent: (event: string) => mockTrack(event) }));
+jest.mock('../../../components/ui/use-toast', () => ({ useToast: () => ({ toast: mockToast }) }));
 jest.mock('gt-react', () => ({ useGT: () => (value: string) => value }));
 
 type Layout = { folders: unknown[]; locations: Record<string, string>; order?: string[] };
@@ -14,15 +14,15 @@ const mockRpc = jest.fn(async (_method: string, args: { p_user: string; p_layout
   if (args.p_layout) layouts.set(args.p_user, args.p_layout);
   return { data: layouts.get(args.p_user) ?? { folders: [], locations: {}, order: [] }, error: null as Error | null };
 });
-jest.mock('@/utils/supabase/client', () => ({
+jest.mock('../../../utils/supabase/client', () => ({
   createClient: () => ({ rpc: mockRpc }),
-}), { virtual: true });
+}));
 
 async function settled() {
   await act(async () => {});
 }
 
-const { DeckFolders } = jest.requireActual<typeof import('@/components/ptcg/deckbuilder/DeckFolders')>('@/components/ptcg/deckbuilder/DeckFolders');
+const { DeckFolders } = jest.requireActual<typeof import('../../../components/ptcg/deckbuilder/DeckFolders')>('../../../components/ptcg/deckbuilder/DeckFolders');
 
 const share = jest.fn();
 const copy = jest.fn();

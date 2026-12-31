@@ -227,7 +227,7 @@ function executeQuery(query: any, single: boolean) {
 }
 
 const trackEvent = jest.fn();
-jest.doMock('@/lib/analytics', () => ({ trackEvent }));
+jest.doMock('../../../lib/analytics', () => ({ trackEvent }));
 
 jest.doMock('../../../components/ui/use-toast', () => ({
   useToast: () => ({ toast }),
@@ -242,7 +242,7 @@ let layoutState: { folders: unknown[]; locations: Record<string, string>; order:
 const getUser = jest.fn();
 const sharedId = '00000000-0000-4000-8000-000000000001';
 
-jest.doMock('@/utils/supabase/client', () => ({
+jest.doMock('../../../utils/supabase/client', () => ({
   createClient: () => ({
     auth: { getUser },
     rpc: async (_name: string, args: { p_layout?: typeof layoutState }) => {
@@ -251,7 +251,7 @@ jest.doMock('@/utils/supabase/client', () => ({
     },
     from: (table: string) => createQueryBuilder(table),
   }),
-}), { virtual: true });
+}));
 
 jest.doMock('@supabase/ssr', () => ({
   createBrowserClient: () => ({
