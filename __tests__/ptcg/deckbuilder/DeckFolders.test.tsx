@@ -29,13 +29,28 @@ const copy = jest.fn();
 const clone = jest.fn(async () => '3');
 const remove = jest.fn();
 
-function drop(value: string, target: HTMLElement) {
+function startDrag(value: string) {
   const id = value.replace('folder:', '');
   const source = document.querySelector('[data-item="' + id + '"][draggable]')!;
-  const dataTransfer = { setData: jest.fn(), getData: () => value, types: ['application/x-trainingcourt-deck'] };
-  fireEvent.dragStart(source, { dataTransfer });
-  fireEvent.dragOver(target, { dataTransfer });
-  fireEvent.drop(target, { dataTransfer });
+  fireEvent.mouseDown(source, { button: 0, clientX: 10 });
+  fireEvent.mouseMove(document, { clientX: 15 });
+}
+
+function hover(target: HTMLElement, x = 50) {
+  document.elementFromPoint = jest.fn(() => target);
+  fireEvent.mouseMove(document, { clientX: x });
+}
+
+async function release() {
+  fireEvent.mouseUp(document, { clientX: 50 });
+  // dnd-kit suppresses the click following a drag for 50 ms.
+  await act(() => new Promise<void>(resolve => setTimeout(resolve, 55)));
+}
+
+async function drop(value: string, target: HTMLElement) {
+  startDrag(value);
+  hover(target);
+  await release();
 }
 
 function action(name: string, label: string) {
@@ -83,16 +98,16 @@ it('limits depth and records only completed changes', async () => {
   fireEvent.click(screen.getByText('My decks'));
   const root = within(screen.getByRole('list'));
   expect(root.queryByText('B')).toBeNull();
-  drop('2', root.getByText('A'));
+  await drop('2', root.getByText('A'));
   await settled();
   expect(screen.queryByText('Beta')).toBeNull();
-  drop('1', root.getByText('A'));
+  await drop('1', root.getByText('A'));
   await settled();
   click('A');
-  drop('1', screen.getByText('B'));
+  await drop('1', screen.getByText('B'));
   await settled();
   click('B');
-  drop('1', screen.getByText('C'));
+  await drop('1', screen.getByText('C'));
   await settled();
   click('C');
   action('C', 'Rename folder');
@@ -114,7 +129,7 @@ it('limits depth and records only completed changes', async () => {
   click('Cancel');
   for (const [id, name] of [['1', 'Alpha'], ['2', 'Beta']]) {
     screen.getByText(name);
-    drop(id, screen.getByText('My decks'));
+    await drop(id, screen.getByText('My decks'));
     await settled();
   }
   action('Final', 'Delete folder');
@@ -140,11 +155,11 @@ it('restores nested navigation and preserves contents after reordering and delet
   const view = await library();
   expect(localStorage.getItem(key)).toBeNull();
   const tile = (name: string) => within(screen.getByRole('list')).getByText(name);
-  drop('folder:b', tile('A'));
+  await drop('folder:b', tile('A'));
   await settled();
   expect(screen.getAllByRole('listitem')[0].textContent).toBe('B');
   fireEvent.click(tile('A'));
-  drop('2', screen.getByText('Alpha'));
+  await drop('2', screen.getByText('Alpha'));
   await settled();
   expect(view.container.querySelector('section')?.textContent).toBe('Beta');
   fireEvent.click(tile('C'));
@@ -157,9 +172,7 @@ it('restores nested navigation and preserves contents after reordering and delet
   fireEvent.click(screen.getByText('My decks'));
   const a = tile('A').closest('li')!;
   jest.spyOn(a, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100 } as DOMRect);
-  const transfer = { setData: jest.fn(), getData: () => 'folder:b', types: ['application/x-trainingcourt-deck'] };
-  fireEvent.dragStart(tile('B'), { dataTransfer: transfer });
-  fireEvent.drop(a, { dataTransfer: transfer });
+  await drop('folder:b', a);
   await settled();
   action('A', 'Delete folder');
   screen.getByText(/Delete this folder/);
@@ -203,11 +216,11 @@ it('opens nested destinations during a drag and undoes the move without navigati
   }));
   await library();
   expect(screen.queryByRole('complementary')).toBeNull();
-  const dataTransfer = { setData: jest.fn(), getData: () => '1', types: ['application/x-trainingcourt-deck'] };
-  fireEvent.dragStart(screen.getByText('Alpha'), { dataTransfer });
-  fireEvent.dragOver(screen.getByText('A'), { dataTransfer });
-  fireEvent.dragOver(await screen.findByText('B'), { dataTransfer });
-  fireEvent.drop(await screen.findByText('Drop here · B'), { dataTransfer });
+  startDrag('1');
+  hover(screen.getByText('A'));
+  hover(await screen.findByText('B'), 60);
+  hover(await screen.findByText('Drop here · B'), 70);
+  await release();
   await settled();
   expect(location.search).toBe('');
   expect(layouts.get('player')!.locations['1']).toBe('b');
@@ -241,19 +254,19 @@ it('allows 100 direct folders per location and protects a full parent during mov
     expect(mockToast).toHaveBeenLastCalledWith({ title: expect.stringContaining('100 folders') });
   };
   await addLast('Last root');
-  drop('1', screen.getByText('Folder 0'));
+  await drop('1', screen.getByText('Folder 0'));
   await settled();
   expect(saved().locations['1']).toBe('f0');
   fireEvent.click(screen.getByText('Folder 0'));
   await addLast('Last child');
   expect(saved().folders).toHaveLength(200);
   mockToast.mockClear();
-  drop('folder:f0f1', screen.getByText('My decks'));
+  await drop('folder:f0f1', screen.getByText('My decks'));
   await settled();
   expect(saved().folders).toHaveLength(200);
   expect(mockToast).toHaveBeenCalledWith({ title: expect.stringContaining('100 folders') });
   screen.getByText('f0Folder 1');
-  drop('1', screen.getByText('f0Folder 1'));
+  await drop('1', screen.getByText('f0Folder 1'));
   await settled();
   expect(saved().locations['1']).toBe('f0f1');
   mockToast.mockClear();
@@ -292,4 +305,23 @@ it('uses the remote layout on a new device and never overwrites it with a stale 
   await library();
   screen.getByText('Remote');
   expect(layouts.get('player')).toEqual(server);
+});
+
+it('allows swiping before activation and moves a deck after a touch hold', async () => {
+  history.replaceState({}, '', '/ptcg/deckbuilder');
+  layouts.set('player', { folders: [{ id: 'a', name: 'A', parent: '' }], locations: {} });
+  await library();
+  const deck = screen.getByText('Alpha');
+  document.elementFromPoint = jest.fn(() => screen.getByText('A'));
+  const touches = [{ clientX: 10, clientY: 10 }];
+  const move = () => fireEvent.touchMove(deck, { touches: [{ clientX: 55, clientY: 55 }] });
+  fireEvent.touchStart(deck, { touches });
+  move();
+  fireEvent.touchEnd(deck);
+  expect(layouts.get('player')!.locations).toEqual({});
+  fireEvent.touchStart(deck, { touches });
+  await waitFor(() => expect(deck.closest('[data-item]')?.getAttribute('style')).toContain('opacity: 0.45'));
+  move();
+  fireEvent.touchEnd(deck);
+  await waitFor(() => expect(layouts.get('player')!.locations).toEqual({ '1': 'a' }));
 });
