@@ -79,13 +79,6 @@ createServer(async (request, response) => {
       };
       return send(request.headers.accept?.includes('application/vnd.pgrst.object+json') ? profile : [profile], writing ? 201 : 200);
     }
-    case '/rest/v1/profile_cards':
-      return send([]);
-    case '/rest/v1/rpc/profile_card_summary': {
-      const { p_start, p_through } = await readJson(request);
-      const tournaments = p_start <= '2026-01-01' && p_through >= '2026-01-01' ? 1 : 0;
-      return send({ tournaments, points: 0, cents: 0, groups: [] });
-    }
     case '/rest/v1/logs':
       return send([{
         id: 'fixture-log', user: userId, created_at: today, archetype: 'dragapult',

@@ -334,16 +334,8 @@ export type Database = {
         }
         Relationships: []
       }
-      profile_cards: {
-        Row: { user_id: string; game: string; settings: Json; revision: number }
-        Insert: { user_id?: string; game: string; settings?: Json; revision?: number }
-        Update: { settings?: Json; revision?: number }
-        Relationships: []
-      }
       tournaments: {
         Row: {
-          money_earned?: number | null
-          championship_points?: number | null
           category: string | null
           created_at: string
           date_from: string
@@ -362,8 +354,6 @@ export type Database = {
           statler_tournament_id?: number | null
         }
         Insert: {
-          money_earned?: number | null
-          championship_points?: number | null
           category?: string | null
           created_at?: string
           date_from: string
@@ -382,8 +372,6 @@ export type Database = {
           statler_tournament_id?: number | null
         }
         Update: {
-          money_earned?: number | null
-          championship_points?: number | null
           category?: string | null
           created_at?: string
           date_from?: string
@@ -413,7 +401,6 @@ export type Database = {
       }
       pocket_tournaments: {
         Row: {
-          money_earned?: number | null
           category: string | null
           created_at: string
           date_from: string
@@ -428,7 +415,6 @@ export type Database = {
           notes: string | null
         }
         Insert: {
-          money_earned?: number | null
           category?: string | null
           created_at?: string
           date_from: string
@@ -443,7 +429,6 @@ export type Database = {
           notes: string | null
         }
         Update: {
-          money_earned?: number | null
           category?: string | null
           created_at?: string
           date_from?: string
@@ -566,18 +551,6 @@ export type Database = {
       }
     }
     Functions: {
-      profile_card_summary: {
-        Args: {
-          p_game: string
-          p_start: string
-          p_through: string
-          p_log_start: string
-          p_log_end: string
-          p_rounds: boolean
-          p_logs: boolean
-        }
-        Returns: Json
-      }
       ptcg_deck_layout: { Args: { p_user: string }; Returns: Json }
       save_ptcg_deck_layout: { Args: { p_user: string; p_expected: Json; p_layout: Json }; Returns: Json }
       avatar_count: {
