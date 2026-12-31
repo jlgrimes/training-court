@@ -80,7 +80,10 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
   };
   if (fromLogs && !shown(game, settings, 'record')) labels.winRate += ' · ' + logLabel;
   const theme = themes[game];
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
+  function dateRange(dateStyle: 'medium' | 'short') {
+    const dates = new Intl.DateTimeFormat(locale, { dateStyle });
+    return dates.format(parseISO(start)) + ' – ' + dates.format(parseISO(end));
+  }
 
   return (
     <Card className={`relative h-full overflow-hidden rounded-2xl border-0 text-white shadow-md ${theme.color}`}>
@@ -95,15 +98,18 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
       <div className={`absolute inset-0 bg-gradient-to-r ${isTcg ? 'from-blue-950 via-blue-950/80' : 'from-emerald-950 via-emerald-950/80'} to-transparent`} />
       <CardContent className="relative flex h-full min-h-56 sm:min-h-[252px] flex-col justify-between gap-4 bg-gradient-to-t from-black/90 via-black/10 to-black/35 p-4 tabular-nums sm:px-7 sm:pb-6">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 [container-type:inline-size]">
             <h2 className="break-words font-semibold leading-tight sm:text-lg">{label}</h2>
             <Popover open={active && choosingPeriod} onOpenChange={setChoosingPeriod}>
               <PopoverTrigger asChild>
                 <Button type="button" variant="ghost" disabled={!ready} tabIndex={active ? 0 : -1}
-                  className="-ml-1.5 h-auto max-w-full whitespace-normal font-normal hover:text-white rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
+                  className="-ml-1.5 h-auto max-w-full whitespace-nowrap font-normal hover:text-white rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
                   <span className="sr-only"><T id="profileCard.period">Date range</T> </span>
                   {typeof settings.period === 'object'
-                    ? dates.format(parseISO(start)) + ' – ' + dates.format(parseISO(end))
+                    ? <>
+                        <span className="[@container(max-width:14rem)]:hidden">{dateRange('medium')}</span>
+                        <span className="hidden [@container(max-width:14rem)]:inline">{dateRange('short')}</span>
+                      </>
                     : gt('{year} season', { year: end.slice(0, 4), $id: 'profileCard.namedSeason' })}
                 </Button>
               </PopoverTrigger>
