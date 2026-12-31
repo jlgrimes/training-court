@@ -1,12 +1,12 @@
 import { useGT } from 'gt-react';
-import type { GameId } from '@/lib/game-preferences';
+import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
+
+const games = Object.fromEntries(
+  GAME_OPTIONS.map(({ id, label }) => [id, label]),
+) as Record<GameId, string>;
 
 export function useProfileCardLabels() {
   const gt = useGT();
-  const games: Record<GameId, string> = {
-    'pokemon-tcg': gt('Pokémon profile card', { $id: 'profileCard.tcg' }),
-    'pokemon-pocket': gt('Pokémon Pocket profile card', { $id: 'profileCard.pocket' }),
-  };
   const metrics = {
     cp: gt('Championship Points', { $id: 'profileCard.cp' }),
     record: gt('Record', { $id: 'profileCard.record' }),

@@ -31,8 +31,8 @@ test('only the active card loads results and successful saves count once', async
     <ProfileCards userId="me" games={['pokemon-tcg', 'pokemon-pocket']} />
   </SWRConfig>);
   await screen.findByText('7-0');
-  expect(screen.getByRole('heading', { name: 'Pokémon profile card' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Pokémon Pocket profile card' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Pokémon TCG' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Pokémon Pocket' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Edit profile card' })).toBeTruthy();
   expect(table.maybeSingle).toHaveBeenCalledTimes(1);
   expect(fetchSummary).toHaveBeenCalledTimes(1);
