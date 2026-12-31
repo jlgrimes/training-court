@@ -320,6 +320,7 @@
   "preferences.toast.reset": "설정이 초기화되었습니다",
   "preferences.toast.themeUpdated": "테마 설정이 업데이트되었습니다",
   "sidebar.about": "소개",
+  "sidebar.account": "내 계정",
   "sidebar.admin": "관리자",
   "sidebar.adminStuff": "관리자 메뉴",
   "sidebar.logIn": "로그인",
