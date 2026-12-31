@@ -175,6 +175,7 @@ function executeQuery(query: any, single: boolean) {
         format: null,
         ...query.payload,
       };
+      if (query.payload.folder_id) layoutState.locations[row.id] = query.payload.folder_id;
       dbState.lastInsert = query.payload;
       dbState.decklists.unshift(row);
       return { data: single ? row : [row], error: null };
@@ -225,6 +226,9 @@ function executeQuery(query: any, single: boolean) {
   return { data: [], error: null };
 }
 
+const trackEvent = jest.fn();
+jest.doMock('../../../lib/analytics', () => ({ trackEvent }));
+
 jest.doMock('../../../components/ui/use-toast', () => ({
   useToast: () => ({ toast }),
 }));
@@ -234,11 +238,20 @@ jest.doMock('gt-react', () => ({
   useGT: () => (text: string) => text,
 }));
 
-jest.doMock('@/utils/supabase/client', () => ({
+let layoutState: { folders: unknown[]; locations: Record<string, string>; order: string[] };
+const getUser = jest.fn();
+const sharedId = '00000000-0000-4000-8000-000000000001';
+
+jest.doMock('../../../utils/supabase/client', () => ({
   createClient: () => ({
+    auth: { getUser },
+    rpc: async (_name: string, args: { p_layout?: typeof layoutState }) => {
+      if (args.p_layout) layoutState = args.p_layout;
+      return { data: layoutState, error: null };
+    },
     from: (table: string) => createQueryBuilder(table),
   }),
-}), { virtual: true });
+}));
 
 jest.doMock('@supabase/ssr', () => ({
   createBrowserClient: () => ({
@@ -247,6 +260,8 @@ jest.doMock('@supabase/ssr', () => ({
 }));
 
 const { DeckbuilderClient: ActualDeckbuilderClient } = require('../../../components/ptcg/deckbuilder/DeckbuilderClient') as typeof import('../../../components/ptcg/deckbuilder/DeckbuilderClient');
+
+const SharedDeckPage = require('../../../app/shared-deck/page').default;
 
 let swrTestCache = new Map();
 const swrProvider = () => swrTestCache;
@@ -259,8 +274,10 @@ function DeckbuilderClient(props: React.ComponentProps<typeof ActualDeckbuilderC
 }
 
 beforeEach(() => {
+  layoutState = { folders: [], locations: {}, order: [] };
   swrTestCache = new Map();
   jest.clearAllMocks();
+  getUser.mockResolvedValue({ data: { user: null }, error: null });
   dbState.decklists = [];
   dbState.tournamentsLinkedCount = 0;
   dbState.logsLinkedCount = 0;
@@ -306,8 +323,9 @@ afterEach(() => {
 
 async function openNewDeckAndImport() {
   render(<DeckbuilderClient userId="user-1" />);
-  await screen.findByText('New Deck');
-  fireEvent.click(screen.getByText('New Deck'));
+  await screen.findByText('Create');
+  fireEvent.click(screen.getByText('Create'));
+  fireEvent.click(screen.getByText('Create New Deck'));
   await screen.findByPlaceholderText('Deck name');
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
@@ -323,6 +341,7 @@ describe('DeckbuilderClient', () => {
 
     await screen.findByText('Test Deck');
     expect(screen.getByText('Second Deck')).toBeVisible();
+    expect(localStorage.setItem).not.toHaveBeenCalled();
     expect(screen.getAllByAltText('Buddy-Buddy Poffin')).toHaveLength(2);
     expect(dbState.decklistReads).toEqual([{
       columns: '*', filters: { user_id: 'user-1', game: 'pokemon-tcg' }, limit: 100,
@@ -458,12 +477,211 @@ describe('DeckbuilderClient', () => {
     expect(dbState.decklistReads.map(({ columns }) => columns)).toEqual(['*', 'id,name']);
   });
 
+  it('imports a new clipboard deck directly into the current folder', async () => {
+    const key = 'ptcg-folders-v1:user-1';
+    const storage = new Map([[key, JSON.stringify({ locations: {}, folders: [{ id: 'a', name: 'Worlds', parent: '' }] })]]);
+    (localStorage.getItem as jest.Mock).mockImplementation(id => storage.get(id) ?? null);
+    (localStorage.setItem as jest.Mock).mockImplementation((id, value) => storage.set(id, value));
+    render(<DeckbuilderClient userId="user-1" />);
+    fireEvent.click(await screen.findByText('Worlds'));
+    fireEvent.click(screen.getByText('Create'));
+    fireEvent.click(screen.getByText('Import Deck from Clipboard'));
+    await screen.findByText('Imported Deck');
+    expect(dbState.lastInsert.cards[0].qty).toBe(4);
+    expect(dbState.lastUpdate).toBeNull();
+    expect(dbState.lastInsert.folder_id).toBe('a');
+    expect(localStorage.setItem).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('My decks'));
+    expect(screen.queryByText('Imported Deck')).toBeNull();
+    storage.clear();
+  });
+
+  it('shares a saved snapshot from the editor header that opens signed out', async () => {
+    const card = makeCard({ metadata: { setCode: 'SVI', number: '001', supertype: 'Trainer' } });
+    dbState.decklists = [baseDecklist({ id: sharedId, cards: [card] })];
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [card] }) });
+    const owner = render(<DeckbuilderClient userId="user-1" initialDeckId={sharedId} />);
+    await screen.findByDisplayValue('Test Deck');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    window.dispatchEvent(new CustomEvent('ptcg:share-deck', { detail: '/ptcg/deckbuilder/' + sharedId }));
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1));
+    const link = new URL((navigator.clipboard.writeText as jest.Mock).mock.calls[0][0]);
+    expect(link.origin).toBe(window.location.origin);
+    expect(link.pathname).toBe('/shared-deck');
+    owner.unmount();
+    dbState.decklistReads = [];
+    history.replaceState({}, '', link.pathname + link.hash);
+    try {
+      render(<SharedDeckPage />);
+      await screen.findByAltText('Buddy-Buddy Poffin');
+      expect(screen.getByText('Cards: 4/60')).toBeTruthy();
+      expect(dbState.decklistReads).toEqual([]);
+      expect(replace).not.toHaveBeenCalled();
+    } finally {
+      history.replaceState({}, '', '/');
+    }
+  });
+
+  it('shares only the selected third-level deck without exposing the owner or folders', async () => {
+    const layout = {
+      folders: [
+        { id: 'private-a', name: 'Season', parent: '' },
+        { id: 'private-b', name: 'Events', parent: 'private-a' },
+        { id: 'private-c', name: 'Testing', parent: 'private-b' },
+      ],
+      locations: { [sharedId]: 'private-c', 'deck-2': 'private-c' },
+    };
+    const card = makeCard({ metadata: { setCode: 'SVI', number: '001', supertype: 'Trainer' } });
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [card] }) });
+    dbState.decklists = [baseDecklist({ id: sharedId, cards: [card] }), baseDecklist({
+      id: 'deck-2', name: 'Private sibling', cards: [makeCard({ name: 'Hidden card' })],
+    })];
+    (localStorage.getItem as jest.Mock).mockImplementation(key =>
+      key === 'ptcg-folders-v1:user-1' ? JSON.stringify(layout) : null);
+    history.replaceState({}, '', '/ptcg/deckbuilder?folder=private-c');
+    const owner = render(<DeckbuilderClient userId="user-1" />);
+    try {
+      await screen.findByText('Testing');
+      fireEvent.click(await screen.findByLabelText('More actions · Test Deck'));
+      fireEvent.click(screen.getByText('Copy share link'));
+      await waitFor(() => expect(trackEvent.mock.calls).toEqual([['decklist_link_copied']]));
+      const link = new URL((navigator.clipboard.writeText as jest.Mock).mock.calls[0][0]);
+      expect(link.pathname).toBe('/shared-deck');
+      expect(link.search).toBe('');
+      expect(link.hash.endsWith('&deck=' + sharedId)).toBe(true);
+      const payload = decodeURIComponent(link.hash.split('&deck=')[0]);
+      expect(payload).toContain('4 Buddy-Buddy Poffin');
+      expect(payload).not.toMatch(/private|user-1|deck-[12]|Test Deck|Season|Events|Testing|Hidden card/i);
+      owner.unmount();
+      dbState.decklistReads = [];
+      (localStorage.getItem as jest.Mock).mockClear();
+      (localStorage.setItem as jest.Mock).mockClear();
+      history.replaceState({}, '', link.pathname + '?folder=private-a' + link.hash);
+      render(<SharedDeckPage />);
+      await screen.findByAltText('Buddy-Buddy Poffin');
+      expect(screen.getByText('Cards: 4/60')).toBeTruthy();
+      expect(screen.getByDisplayValue('Shared deck').hasAttribute('readonly')).toBe(true);
+      for (const name of ['Save', 'Import', 'Clear']) {
+        expect(screen.getByRole('button', { name }).hasAttribute('disabled')).toBe(true);
+      }
+      expect(screen.getByText('4')).toBeTruthy();
+      expect(global.fetch).toHaveBeenCalledWith('/api/ptcg/cards/import', expect.objectContaining({
+        body: JSON.stringify({ decklist: payload.slice(4) }),
+      }));
+      const tile = screen.getByRole('button', { name: /4 × Buddy-Buddy Poffin/ });
+      expect(tile.getAttribute('draggable')).toBe('false');
+      fireEvent.keyDown(tile, { key: 'Delete' });
+      fireEvent.contextMenu(tile);
+      fireEvent.click(tile);
+      expect(screen.getByRole('dialog', { name: 'Buddy-Buddy Poffin' })).toBeTruthy();
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: true, json: async () => ({ cards: [makeCard({ id: 'other', name: 'Ultra Ball' })] }),
+      });
+      fireEvent.change(screen.getByPlaceholderText('Search by name'), { target: { value: 'Ultra Ball' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Search cards' }));
+      fireEvent.click(await screen.findByAltText('Ultra Ball'));
+      expect(screen.getByRole('dialog', { name: 'Ultra Ball' })).toBeTruthy();
+      expect(screen.queryByText('Add to Deck')).toBeNull();
+      fireEvent.click(screen.getByText('Close'));
+      expect(screen.getByText('Cards: 4/60')).toBeTruthy();
+      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(screen.queryByText(/Private sibling|Season|Testing|Hidden card/)).toBeNull();
+      expect(dbState.decklistReads).toEqual([]);
+      expect(localStorage.getItem).not.toHaveBeenCalled();
+      expect(localStorage.setItem).not.toHaveBeenCalled();
+      expect(replace).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+      expect((navigator.clipboard.writeText as jest.Mock).mock.calls[1][0]).toBe(payload.slice(4));
+    } finally {
+      history.replaceState({}, '', '/');
+      (localStorage.getItem as jest.Mock).mockReturnValue(null);
+    }
+  });
+
+  it.each([
+    { scenario: 'owner', userId: 'user-1', editable: true },
+    { scenario: 'another user', userId: 'user-2', editable: false },
+    { scenario: 'deleted deck', userId: 'user-1', editable: false },
+  ])('opens the original only for its owner ($scenario)', async ({ scenario, userId, editable }) => {
+    const text = 'Pokemon: 1\n\n1 Bayleef ASC 009\n\nTrainer: 0\n\nEnergy: 0';
+    getUser.mockResolvedValue({ data: { user: { id: userId } }, error: null });
+    dbState.decklists = scenario === 'deleted deck' ? [] : [baseDecklist({ id: sharedId })];
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries: [] }) });
+    history.replaceState({}, '', '/shared-deck#v1=' + encodeURIComponent(text) + '&deck=' + sharedId);
+    try {
+      render(<SharedDeckPage />);
+      if (editable) {
+        await waitFor(() => expect(replace).toHaveBeenCalledWith('/ptcg/deckbuilder/' + sharedId));
+        expect(global.fetch).not.toHaveBeenCalled();
+      } else {
+        await screen.findByText('Bayleef ASC 009');
+        expect(replace).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(true);
+      }
+      expect(dbState.decklistReads).toEqual([{
+        columns: 'id', filters: { id: sharedId, user_id: userId, game: 'pokemon-tcg' },
+      }]);
+    } finally {
+      history.replaceState({}, '', '/');
+    }
+  });
+
+  it('matches shared scans by printing and preserves missing printings as text', async () => {
+    const text = 'Pokemon: 3\n\n1 Bayleef ASC 009\n1 Bayleef MEG 009\n1 Bayleef XYZ 009\n\nTrainer: 0\n\nEnergy: 0';
+    const entries = ['MEG', 'ASC'].map(code => makeCard({
+      id: code + '-9', name: 'Bayleef', qty: 1, imageUrlHiRes: 'https://images.test/' + code,
+      metadata: { setCode: code, number: '9' },
+    }));
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ entries }) });
+    history.replaceState({}, '', '/shared-deck#v1=' + encodeURIComponent(text));
+    try {
+      render(<SharedDeckPage />);
+      const scans = await screen.findAllByAltText('Bayleef');
+      expect(scans.map(scan => scan.getAttribute('src'))).toEqual(['https://images.test/ASC', 'https://images.test/MEG']);
+      expect(screen.getByText('Bayleef XYZ 009')).toBeTruthy();
+    } finally {
+      history.replaceState({}, '', '/');
+    }
+  });
+
+  it('rejects a shared deck link without a valid snapshot', async () => {
+    history.replaceState({}, '', '/shared-deck?folder=private-c#v1=%');
+    try {
+      render(<SharedDeckPage />);
+      await screen.findByRole('alert');
+      expect(dbState.decklistReads).toEqual([]);
+      expect(screen.queryByRole('button')).toBeNull();
+    } finally {
+      history.replaceState({}, '', '/');
+    }
+  });
+
+  it('copies the selected library deck without opening or updating the original', async () => {
+    dbState.decklists = [baseDecklist(), baseDecklist({ id: 'deck-2', name: 'Other', cards: [makeCard({ qty: 2 })] })];
+    render(<DeckbuilderClient userId="user-1" />);
+    fireEvent.click(await screen.findByLabelText('More actions · Other'));
+    fireEvent.click(screen.getByText('Copy to clipboard'));
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('2 Buddy-Buddy Poffin')));
+    fireEvent.click(screen.getByLabelText('More actions · Other'));
+    fireEvent.click(screen.getByText('Make a copy'));
+    await screen.findByText('Other Copy');
+    expect(dbState.lastInsert.cards[0].qty).toBe(2);
+    expect(dbState.lastUpdate).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it('removes a deleted deck from the shared cache', async () => {
     dbState.decklists = [baseDecklist(), baseDecklist({ id: 'deck-2', name: 'Second Deck' })];
     const library = render(<DeckbuilderClient userId="user-1" />);
     await screen.findByText('Test Deck');
+    fireEvent.click(screen.getByLabelText('More actions · Test Deck'));
     await act(async () => {
-      fireEvent.click(screen.getByLabelText('Delete Test Deck'));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     });
     expect(dbState.deletedIds).toEqual(['deck-1']);
     library.unmount();
@@ -634,8 +852,9 @@ describe('DeckbuilderClient', () => {
     (navigator.clipboard.readText as jest.Mock).mockRejectedValueOnce(new Error('NotAllowedError'));
 
     render(<DeckbuilderClient userId="user-1" />);
-    await screen.findByText('New Deck');
-    fireEvent.click(screen.getByText('New Deck'));
+    await screen.findByText('Create');
+    fireEvent.click(screen.getByText('Create'));
+    fireEvent.click(screen.getByText('Create New Deck'));
     await screen.findByPlaceholderText('Deck name');
 
     await act(async () => {
@@ -713,8 +932,9 @@ describe('DeckbuilderClient', () => {
     render(<DeckbuilderClient userId="user-1" />);
     await screen.findByText('Test Deck');
 
+    fireEvent.click(screen.getByLabelText('More actions · Test Deck'));
     await act(async () => {
-      fireEvent.click(screen.getByLabelText('Delete Test Deck'));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
       await Promise.resolve();
     });
 

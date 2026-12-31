@@ -283,8 +283,16 @@ export type Database = {
           },
         ]
       }
+      deck_folders: {
+        Row: { id: string; user_id: string; parent_id: string | null; name: string; sort_order: number }
+        Insert: { id?: string; user_id: string; parent_id?: string | null; name: string; sort_order: number }
+        Update: { id?: string; user_id?: string; parent_id?: string | null; name?: string; sort_order?: number }
+        Relationships: []
+      }
       decklists: {
         Row: {
+          folder_id: string | null
+          sort_order: number | null
           archetype: string | null
           cards: Json
           content_hash: string | null
@@ -297,6 +305,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          folder_id?: string | null
+          sort_order?: number | null
           archetype?: string | null
           cards: Json
           content_hash?: string | null
@@ -309,6 +319,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          folder_id?: string | null
+          sort_order?: number | null
           archetype?: string | null
           cards?: Json
           content_hash?: string | null
@@ -539,6 +551,8 @@ export type Database = {
       }
     }
     Functions: {
+      ptcg_deck_layout: { Args: { p_user: string }; Returns: Json }
+      save_ptcg_deck_layout: { Args: { p_user: string; p_expected: Json; p_layout: Json }; Returns: Json }
       avatar_count: {
         Args: Record<PropertyKey, never>
         Returns: {
