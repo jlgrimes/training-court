@@ -17,6 +17,7 @@ import { RecoilProvider } from './recoil/recoil-provider';
 import { RealtimeProvider } from './recoil/providers/RealtimeProvider';
 import { ClientAuthProvider } from './recoil/providers/ClientAuthProvider';
 import { DarkModeProvider } from '@/components/theme/DarkModeProvider';
+import { themeScript } from './recoil/darkMode/theme';
 import { DarkModeHydrationGuard } from '@/components/theme/DarkModeHydrationGuard';
 import GTProviderClient from './general-translation/GTProviderClient';
 
@@ -42,6 +43,9 @@ export default function RootLayout({
 }) {
   return (
      <html lang="en" className={GeistSans.className} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className='bg-background text-foreground'>
         <RecoilProvider>
           <ClientAuthProvider />
