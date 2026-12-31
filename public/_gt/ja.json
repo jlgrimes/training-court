@@ -321,6 +321,7 @@
   "preferences.toast.reset": "設定をデフォルトに戻しました",
   "preferences.toast.themeUpdated": "テーマ設定を更新しました",
   "sidebar.about": "概要",
+  "sidebar.account": "マイアカウント",
   "sidebar.admin": "管理",
   "sidebar.adminStuff": "管理ツール",
   "sidebar.logIn": "ログイン",

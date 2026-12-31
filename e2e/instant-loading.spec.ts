@@ -44,7 +44,7 @@ test.describe('Instant Page Loading (No Spinners)', () => {
     expect(page.url()).toContain('/ptcg/logs');
   });
 
-  test('sidebar shows user email when authenticated', async ({ page }) => {
+  test('sidebar shows the account name when authenticated', async ({ page }) => {
     await page.goto('/home');
 
     // Open sidebar if needed
@@ -53,9 +53,11 @@ test.describe('Instant Page Loading (No Spinners)', () => {
       await sidebarTrigger.click();
     }
 
-    // User email should be visible in sidebar (from auth hydration)
-    // This confirms auth state was hydrated from server
-    await expect(page.getByText(/@/)).toBeVisible({ timeout: 5000 });
+    // The account button only renders once auth state is hydrated.
+    // It shows the screen name (or "My account"), never the email.
+    const accountName = page.getByTestId('sidebar-account-name');
+    await expect(accountName).toHaveText(/\S/, { timeout: 5000 });
+    await expect(accountName).not.toContainText('@');
   });
 });
 
