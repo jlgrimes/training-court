@@ -79,7 +79,7 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
               const url = scan.imageUrlHiRes || scan.imageUrl;
               if (!url) return null;
               return (
-                <Button key={scan.id} type="button" variant="ghost" className="relative h-auto p-0 aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent aria-pressed:border-primary"
+                <Button key={scan.id} type="button" variant="ghost" className="relative h-auto p-0 aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent focus-visible:ring-inset focus-visible:ring-offset-0 aria-pressed:border-primary"
                   aria-pressed={value === url} onClick={() => onChange(url)}>
                   <ArtworkThumbnail key={scan.imageUrl || url} src={scan.imageUrl || url} alt={scan.name + ' ' + scan.id} />
                   {value === url && <Check className="absolute right-1 top-1 rounded-full bg-primary p-1 text-primary-foreground" />}
@@ -263,11 +263,11 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
                 </Table>}
             </AccordionContent>
           </AccordionItem>
-          <AccordionItem value="artwork" className="border-b-0">
-            <AccordionTrigger className="py-3">
+          <AccordionItem value="artwork" className="-mx-1 border-b-0">
+            <AccordionTrigger className="px-1 py-3">
               <span id="profile-card-artwork"><T id="profileCard.art">Profile card artwork</T></span>
             </AccordionTrigger>
-            <AccordionContent onAnimationEnd={revealSection}>
+            <AccordionContent className="px-1" onAnimationEnd={revealSection}>
               <ArtworkPicker value={draft.artwork} onChange={artwork => update({ artwork })} />
             </AccordionContent>
           </AccordionItem>
