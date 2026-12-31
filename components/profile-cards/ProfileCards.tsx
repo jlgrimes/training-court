@@ -99,13 +99,13 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
             <h2 className="break-words font-semibold leading-tight sm:text-lg">{label}</h2>
             <Popover open={active && choosingPeriod} onOpenChange={setChoosingPeriod}>
               <PopoverTrigger asChild>
-                <button type="button" disabled={!ready} tabIndex={active ? 0 : -1}
-                  className="-ml-1.5 rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
+                <Button type="button" variant="ghost" disabled={!ready} tabIndex={active ? 0 : -1}
+                  className="-ml-1.5 h-auto max-w-full whitespace-normal font-normal hover:text-white rounded-md px-1.5 py-1 text-left text-xs text-white/90 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
                   <span className="sr-only"><T id="profileCard.period">Date range</T> </span>
                   {typeof settings.period === 'object'
                     ? dates.format(parseISO(start)) + ' – ' + dates.format(parseISO(end))
                     : gt('{year} season', { year: end.slice(0, 4), $id: 'profileCard.namedSeason' })}
-                </button>
+                </Button>
               </PopoverTrigger>
               <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'profileCard.period' })}
                 className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">

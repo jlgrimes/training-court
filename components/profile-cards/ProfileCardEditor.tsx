@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { T, useGT, useLocale } from 'gt-react';
 import { Check, Loader2 } from 'lucide-react';
 import useSWR from 'swr';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -14,7 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { refreshProfileTotals, saveTournament, type AwardEdits, type Awards } from './tournamentAwards';
 import { fetchSeason } from './fetch-season';
 import { useProfileCardLabels } from './labels';
-import { PeriodPicker, selectStyle } from './PeriodPicker';
+import { PeriodPicker, segmentStyle } from './PeriodPicker';
 import { metricsFor, seasonFor, shown, tieRuleFor, type CardSettings } from './season';
 
 type Scan = { id: string; name: string; imageUrl?: string; imageUrlHiRes?: string };
@@ -24,6 +29,12 @@ async function findScans(url: string): Promise<Scan[]> {
   if (!response.ok) throw new Error('Card search failed');
   const { cards } = await response.json();
   return cards.filter((card: Scan) => card.imageUrlHiRes || card.imageUrl);
+}
+
+function revealSection(event: React.AnimationEvent<HTMLDivElement>) {
+  if (event.target === event.currentTarget && event.currentTarget.dataset.state === 'open') {
+    event.currentTarget.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function ArtworkThumbnail({ src, alt }: { src: string; alt: string }) {
@@ -60,21 +71,23 @@ function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: s
       {error && <Button type="button" variant="link" onClick={() => mutate()}><T id="profileCard.retry">Retry loading results</T></Button>}
       {data?.length === 0 && <p className="text-sm"><T id="profileCard.empty">No cards found</T></p>}
       {(isLoading || !!data?.length) && (
-        <div key={search} aria-busy={isLoading} className="grid h-48 grid-cols-4 content-start gap-2 overflow-y-auto">
-          {isLoading ? Array.from({ length: 8 }, (_, i) => (
-            <Skeleton key={i} aria-hidden className="aspect-[5/7] w-full motion-reduce:animate-none" />
-          )) : data?.map(scan => {
-            const url = scan.imageUrlHiRes || scan.imageUrl;
-            if (!url) return null;
-            return (
-              <button key={scan.id} type="button" className="relative aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent aria-pressed:border-primary"
-                aria-pressed={value === url} onClick={() => onChange(url)}>
-                <ArtworkThumbnail key={scan.imageUrl || url} src={scan.imageUrl || url} alt={scan.name + ' ' + scan.id} />
-                {value === url && <Check className="absolute right-1 top-1 rounded-full bg-primary p-1 text-primary-foreground" />}
-              </button>
-            );
-          })}
-        </div>
+        <ScrollArea key={search} className="h-48 [&_[data-radix-scroll-area-viewport]>div]:!block">
+          <div aria-busy={isLoading} className="grid grid-cols-4 gap-2 pr-3">
+            {isLoading ? Array.from({ length: 8 }, (_, i) => (
+              <Skeleton key={i} aria-hidden className="aspect-[5/7] w-full motion-reduce:animate-none" />
+            )) : data?.map(scan => {
+              const url = scan.imageUrlHiRes || scan.imageUrl;
+              if (!url) return null;
+              return (
+                <Button key={scan.id} type="button" variant="ghost" className="relative h-auto p-0 aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent aria-pressed:border-primary"
+                  aria-pressed={value === url} onClick={() => onChange(url)}>
+                  <ArtworkThumbnail key={scan.imageUrl || url} src={scan.imageUrl || url} alt={scan.name + ' ' + scan.id} />
+                  {value === url && <Check className="absolute right-1 top-1 rounded-full bg-primary p-1 text-primary-foreground" />}
+                </Button>
+              );
+            })}
+          </div>
+        </ScrollArea>
       )}
       {value && <Button variant="link" size="sm" type="button" onClick={() => onChange()}>
         <T id="profileCard.reset">Reset artwork</T>
@@ -117,10 +130,6 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
   const showResults = shown(game, draft, 'record') || showRates;
   const update = (patch: Partial<CardSettings>) => setChanges(prev => ({ ...prev, ...patch }));
 
-  function revealSection(event: React.SyntheticEvent<HTMLDetailsElement>) {
-    if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'nearest' });
-  }
-
   async function save() {
     if (saving) return;
     setSaving(true);
@@ -159,9 +168,9 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
           <div className="space-y-3 border-b py-4">
             {metricsForGame.map(metric => (
               <div key={metric} className="flex items-center justify-between gap-2">
-                <label htmlFor={'show-' + metric} className="flex-1 cursor-pointer">
+                <Label htmlFor={'show-' + metric} className="flex-1 cursor-pointer">
                   {metrics[metric]}
-                </label>
+                </Label>
                 <Switch id={'show-' + metric} checked={shown(game, draft, metric)}
                   onCheckedChange={value => update({ visible: { ...draft.visible, [metric]: value } })} />
               </div>
@@ -176,9 +185,9 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
                   const other = source === 'logs' ? 'tournaments' : 'logs';
                   return (
                     <div key={source} className="flex items-center justify-between gap-2">
-                      <label htmlFor={'source-' + source} className="flex-1">
+                      <Label htmlFor={'source-' + source} className="flex-1">
                         {source === 'logs' ? gt('Battle logs', { $id: 'sidebar.tcg.battleLogs' }) : metrics.tournaments}
-                      </label>
+                      </Label>
                       <Switch id={'source-' + source} checked={selected !== other}
                         disabled={selected === source}
                         onCheckedChange={enabled => update({ source: enabled ? 'both' : other })} />
@@ -188,70 +197,81 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
               </div>
             )}
             {showResults && !fromLogs && (
-              <div role="group" aria-label={metrics.record} className="flex rounded-lg bg-muted p-1">
-                {[false, true].map(individual => (
-                  <Button key={String(individual)} type="button" size="sm" variant="ghost"
-                    className="h-auto min-h-8 flex-1 whitespace-normal px-1 text-xs text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
-                    aria-pressed={!!draft.individual === individual} onClick={() => update({ individual })}>
-                    {individual ? gamesPlayed : matches}
-                  </Button>
-                ))}
-              </div>
+              <ToggleGroup type="single" aria-label={metrics.record} className="rounded-lg bg-muted p-1"
+                value={draft.individual ? 'games' : 'matches'}
+                onValueChange={value => { if (value) update({ individual: value === 'games' }); }}>
+                <ToggleGroupItem value="matches" className={segmentStyle}>{matches}</ToggleGroupItem>
+                <ToggleGroupItem value="games" className={segmentStyle}>{gamesPlayed}</ToggleGroupItem>
+              </ToggleGroup>
             )}
             {isTcg && showRates && (
-              <label className="block font-medium">
-                <T id="profileCard.tieRule">Ties in win rate</T>
-                <select id="tie-rule" className={selectStyle} value={tieRuleFor(game, draft)}
-                  onChange={e => update({ tieRule: e.target.value as CardSettings['tieRule'], useMatchPoints: undefined })}>
-                  <option value="zero">{gt('Count ties as losses', { $id: 'profileCard.zero' })}</option>
-                  <option value="ignore">{gt('Ignore ties', { $id: 'profileCard.ignore' })}</option>
-                  <option value="third">{gt('Count as ⅓ win', { $id: 'profileCard.third' })}</option>
-                  <option value="half">{gt('Count as ½ win', { $id: 'profileCard.half' })}</option>
-                </select>
-              </label>
+              <div className="space-y-1.5">
+                <Label htmlFor="tie-rule"><T id="profileCard.tieRule">Ties in win rate</T></Label>
+                <Select value={tieRuleFor(game, draft)}
+                  onValueChange={tieRule => update({ tieRule: tieRule as CardSettings['tieRule'], useMatchPoints: undefined })}>
+                  <SelectTrigger id="tie-rule"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="zero">{gt('Count ties as losses', { $id: 'profileCard.zero' })}</SelectItem>
+                    <SelectItem value="ignore">{gt('Ignore ties', { $id: 'profileCard.ignore' })}</SelectItem>
+                    <SelectItem value="third">{gt('Count as ⅓ win', { $id: 'profileCard.third' })}</SelectItem>
+                    <SelectItem value="half">{gt('Count as ½ win', { $id: 'profileCard.half' })}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             )}
           </div>
-          <details onToggle={event => {
-            setExpanded(event.currentTarget.open);
-            revealSection(event);
-          }} className="border-b py-3">
-            <summary className="cursor-pointer font-medium"><T id="profileCard.awards">Tournament awards</T></summary>
-            {error ? <Button type="button" variant="link" onClick={() => mutate()}><T id="profileCard.retry">Retry loading results</T></Button>
-              : !events ? valid && <Loader2 className="mt-2 animate-spin" size={18} />
-              : !events.length ? <p className="pt-2 text-muted-foreground"><T id="profileCard.noEvents">No tournaments in this period yet.</T></p>
-              : <table className="mt-3 w-full table-fixed text-left">
-                <thead><tr><th scope="col"><span className="sr-only">{metrics.tournaments}</span></th>{hasCP && <th className="w-16">CP</th>}<th className="w-20">USD</th></tr></thead>
-                <tbody>{events.map(event => {
-                  const id = event.id;
-                  const title = event.name + ' ' + date(event.date_from);
-                  return <tr key={id} className="border-t">
-                    <td className="break-words py-2 pr-1">{event.name}<div className="text-xs text-muted-foreground">{date(event.date_from)}</div></td>
-                    {(['points', 'usd'] as const).map(field => {
-                      const points = field === 'points';
-                      if (points && !hasCP) return null;
-                      const initial = points ? event.championship_points : event.money_earned;
-                      return <td key={field} className="pr-1">
-                        <Input className="px-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-                          type="number" disabled={saving} min="0" max={points ? 9999 : 9999999} step={points ? 1 : 0.01}
-                          inputMode={points ? 'numeric' : 'decimal'} aria-label={title + (points ? ' CP' : ' USD')}
-                          name={(points ? 'cp-' : 'usd-') + id} value={entries[id]?.[field] ?? initial ?? ''}
-                          onChange={e => {
-                            const value = e.target.value;
-                            if (!e.target.validity.valid) return;
-                            originals.current[id] ??= event;
-                            setEntries(prev => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
-                          }} />
-                      </td>;
-                    })}
-                  </tr>;
-                })}</tbody>
-              </table>}
-          </details>
         </form>
-        <details onToggle={revealSection} className="px-5 py-3">
-          <summary id="profile-card-artwork" className="cursor-pointer font-medium"><T id="profileCard.art">Profile card artwork</T></summary>
-          <ArtworkPicker value={draft.artwork} onChange={artwork => update({ artwork })} />
-        </details>
+        <Accordion type="multiple" className="px-5" onValueChange={sections => setExpanded(sections.includes('awards'))}>
+          <AccordionItem value="awards">
+            <AccordionTrigger className="py-3"><T id="profileCard.awards">Tournament awards</T></AccordionTrigger>
+            <AccordionContent onAnimationEnd={revealSection}>
+              {error ? <Button type="button" variant="link" onClick={() => mutate()}><T id="profileCard.retry">Retry loading results</T></Button>
+                : !events ? valid && <Loader2 className="mt-2 animate-spin" size={18} />
+                : !events.length ? <p className="pt-2 text-muted-foreground"><T id="profileCard.noEvents">No tournaments in this period yet.</T></p>
+                : <Table className="table-fixed">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="h-8 px-0"><span className="sr-only">{metrics.tournaments}</span></TableHead>
+                      {hasCP && <TableHead className="h-8 w-16 px-1">CP</TableHead>}
+                      <TableHead className="h-8 w-20 px-1">USD</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>{events.map(event => {
+                    const id = event.id;
+                    const title = event.name + ' ' + date(event.date_from);
+                    return <TableRow key={id}>
+                      <TableCell className="break-words py-2 pl-0 pr-1">{event.name}<div className="text-xs text-muted-foreground">{date(event.date_from)}</div></TableCell>
+                      {(['points', 'usd'] as const).map(field => {
+                        const points = field === 'points';
+                        if (points && !hasCP) return null;
+                        const initial = points ? event.championship_points : event.money_earned;
+                        return <TableCell key={field} className="px-1">
+                          <Input form="profile-card-settings" className="px-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                            type="number" disabled={saving} min="0" max={points ? 9999 : 9999999} step={points ? 1 : 0.01}
+                            inputMode={points ? 'numeric' : 'decimal'} aria-label={title + (points ? ' CP' : ' USD')}
+                            name={(points ? 'cp-' : 'usd-') + id} value={entries[id]?.[field] ?? initial ?? ''}
+                            onChange={e => {
+                              const value = e.target.value;
+                              if (!e.target.validity.valid) return;
+                              originals.current[id] ??= event;
+                              setEntries(prev => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
+                            }} />
+                        </TableCell>;
+                      })}
+                    </TableRow>;
+                  })}</TableBody>
+                </Table>}
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="artwork" className="border-b-0">
+            <AccordionTrigger className="py-3">
+              <span id="profile-card-artwork"><T id="profileCard.art">Profile card artwork</T></span>
+            </AccordionTrigger>
+            <AccordionContent onAnimationEnd={revealSection}>
+              <ArtworkPicker value={draft.artwork} onChange={artwork => update({ artwork })} />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </ScrollArea>
       <div className="border-t px-5 py-3">
         {failed && <p role="alert" className="text-sm text-destructive"><T id="profileCard.saveError">Could not save changes. Please try again.</T></p>}

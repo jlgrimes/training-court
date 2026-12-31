@@ -1,5 +1,6 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
 import { useGT } from 'gt-react';
 import { useTournamentAwards } from './tournamentAwards';
 
@@ -10,9 +11,9 @@ export function TournamentPoints({ tournamentId }: { tournamentId: string }) {
   if (points == null) return null;
 
   return (
-    <span title={gt('Championship Points', { $id: 'profileCard.cp' })}
-      className="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium tabular-nums">
+    <Badge variant="outline" title={gt('Championship Points', { $id: 'profileCard.cp' })}
+      className="rounded-full px-2 font-medium tabular-nums">
       {points} CP
-    </span>
+    </Badge>
   );
 }

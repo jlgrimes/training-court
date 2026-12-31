@@ -20,6 +20,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { T, useGT } from "gt-react";
 import { refreshProfileTotals, saveTournament, useTournamentAwards, type AwardDraft, type Awards } from "@/components/profile-cards/tournamentAwards";
+import { Label } from "@/components/ui/label";
 import { Input } from "../../ui/input";
 import { Button } from "../../ui/button";
 import { User } from "@supabase/supabase-js";
@@ -223,7 +224,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
             />
 
             {config.gameId === 'pokemon-tcg' && (
-              <label className="flex items-center justify-between gap-3 text-sm font-medium">
+              <Label className="flex items-center justify-between gap-3 text-sm font-medium">
                 <span><T id="profileCard.cp">Championship Points</T> (CP)</span>
                 <Input ref={pointsInput} name="championship-points" className="w-24 shrink-0 tabular-nums"
                   type="number" inputMode="numeric" min={0} max={9999} step={1} disabled={saving || !awards}
@@ -232,9 +233,9 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
                     original.current ??= awards;
                     setDraft({ ...draft, points: event.target.value });
                   }} />
-              </label>
+              </Label>
             )}
-            <label className="flex items-center justify-between gap-3 text-sm font-medium">
+            <Label className="flex items-center justify-between gap-3 text-sm font-medium">
               <span><T id="profileCard.prizes">Money Earned</T></span>
               <Input ref={moneyInput} name="money-earned" className="w-28 shrink-0 tabular-nums"
                 type="number" inputMode="decimal" min={0} max={9999999} step={0.01} disabled={saving || !awards}
@@ -243,7 +244,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
                   original.current ??= awards;
                   setDraft({ ...draft, usd: event.target.value });
                 }} />
-            </label>
+            </Label>
             {awardError && <Button type="button" variant="link" onClick={() => retry()}>
               <T id="profileCard.retry">Retry loading results</T>
             </Button>}
