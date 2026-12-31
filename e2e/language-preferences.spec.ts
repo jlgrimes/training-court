@@ -18,7 +18,7 @@ test('translates the Preferences headings, remembers both choices, and returns t
     }
     const id = new URL(request.url()).searchParams.get('id')?.replace(/^eq\./, '')
       ?? request.postDataJSON()?.id;
-    const row = { id, live_screen_name: 'test', preferred_games: ['ptcg'], ...profile };
+    const row = { id, live_screen_name: 'test', preferred_games: ['pokemon-tcg'], ...profile };
     const single = request.headers().accept?.includes('application/vnd.pgrst.object+json');
     await route.fulfill({ json: single ? row : [row] });
   });
