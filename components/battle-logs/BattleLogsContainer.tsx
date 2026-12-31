@@ -1,9 +1,12 @@
 'use client';
 
+import { HistoryLoadError } from '@/components/HistoryLoadError';
+
 import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useOwnedLogWriter } from '@/hooks/logs/useOwnedLogWriter';
 import { useSWRConfig } from "swr";
-import { useRecoilValue, useSetRecoilState } from "recoil";
+import { useRecoilValue } from "recoil";
 import { EditIcon, Loader2 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -45,7 +48,7 @@ export function BattleLogsContainer({
   initialUserData,
 }: BattleLogsContainerProps) {
   const { data: fetchedUserData } = useUserData(userId);
-  const userData = fetchedUserData ?? initialUserData;
+  const userData = fetchedUserData ?? (initialUserData?.id === userId ? initialUserData : null);
 
   const [page, setPage] = useState(0);
   const [sortBy, setSortBy] = useState<BattleLogSortBy>("Day");
@@ -57,11 +60,11 @@ export function BattleLogsContainer({
   const effectivePage = allowPagination ? page : 0;
 
   // Day, Deck, and All are presentation modes over one bounded result page.
-  const { data: paginatedLogs, isLoading } =
+  const { data: paginatedLogs, isLoading, error, mutate: retry } =
     usePaginatedLiveLogs(userId, effectivePage, pageSize);
   const incoming: BattleLogListRecord[] = paginatedLogs ?? [];
 
-  const setBattleLogs = useSetRecoilState(battleLogsAtom);
+  const setBattleLogs = useOwnedLogWriter(userId);
   const rawRows = useRecoilValue(battleLogsAtom);
 
   const { mutate } = useSWRConfig();
@@ -94,10 +97,10 @@ export function BattleLogsContainer({
   // Initialize with server data on first render
   useEffect(() => {
     if (!initializedRef.current && initialLogs && initialLogs.length > 0) {
-      setBattleLogs(initialLogs);
+      setBattleLogs(initialLogs.filter(row => row.user === userId));
       initializedRef.current = true;
     }
-  }, [initialLogs, setBattleLogs]);
+  }, [initialLogs, setBattleLogs, userId]);
 
   const incomingIds = useMemo(
     () => incoming.map(r => r.id).join("|"),
@@ -107,14 +110,20 @@ export function BattleLogsContainer({
 
   useEffect(() => {
     if (!allowPagination) return;
-    if (isLoading) return;
+    if (isLoading || error) return;
     if (effectivePage > 0 && incoming.length === 0) {
       setHasReachedEnd(true);
     }
-  }, [allowPagination, effectivePage, incoming.length, isLoading]);
+  }, [allowPagination, effectivePage, incoming.length, isLoading, error]);
 
   useEffect(() => {
-    if (!incoming.length) return;
+    if (!incoming.length) {
+      if (paginatedLogs && effectivePage === 0 && !error) {
+        lastHydratedIdsRef.current = "";
+        setBattleLogs(prev => prev.length ? [] : prev);
+      }
+      return;
+    }
     if (incomingIds === lastHydratedIdsRef.current) return;
     lastHydratedIdsRef.current = incomingIds;
 
@@ -141,18 +150,18 @@ export function BattleLogsContainer({
 
       return changed ? merged : prev;
     });
-  }, [incoming, incomingIds, effectivePage, allowPagination, setBattleLogs]);
+  }, [paginatedLogs, error, incoming, incomingIds, effectivePage, allowPagination, setBattleLogs]);
 
   // Use initialLogs directly on first render (before useEffect runs)
   // This prevents the loading spinner from showing
-  const effectiveRows = rawRows.length > 0 ? rawRows : (effectivePage === 0 && initialLogs ? initialLogs : []);
+  const effectiveRows = rawRows.length > 0 ? rawRows : (effectivePage === 0 && !paginatedLogs && initialLogs ? initialLogs : []);
 
   const battleLogs: BattleLog[] = useMemo(
     () =>
-      effectiveRows.map((row) =>
+      effectiveRows.filter(row => row.user === userId).map((row) =>
         battleLogListRecordToPreview(row, userData?.live_screen_name)
       ),
-    [effectiveRows, userData?.live_screen_name]
+    [effectiveRows, userId, userData?.live_screen_name]
   );
 
   useEffect(() => {
@@ -168,11 +177,15 @@ export function BattleLogsContainer({
   const canLoadMore =
     showPagination &&
     !isLoading &&
+    !error &&
     !hasReachedEnd;
+
+  if (error && !battleLogs.length) return <HistoryLoadError retry={retry} />;
 
   return (
     <div className="grid grid-cols-1 gap-8">
       <div className="flex flex-col gap-4">
+        {error && <HistoryLoadError retry={retry} />}
         {userData?.id && (
           <AddBattleLogInput userData={userData} onLogAdded={handleLogAdded} />
         )}

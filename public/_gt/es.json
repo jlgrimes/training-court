@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "No pudimos restaurar tu sesión.",
+  "auth.profileError": "No pudimos cargar tu perfil.",
+  "common.historyError": "No pudimos cargar tu historial de partidas.",
   "preferences.languages.title": "Idiomas",
   "preferences.languages.app": "Idioma de la aplicación",
   "preferences.languages.system": "Sistema",

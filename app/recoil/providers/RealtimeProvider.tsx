@@ -3,7 +3,9 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
-import { useAuth } from '../hooks/useAuth';
+import { useRecoilValue } from 'recoil';
+import { userAtom } from '../atoms/user';
+import { usePreferredGames } from '@/hooks/useGameGuard';
 import { useBattleLogs } from '../hooks/useBattleLogs';
 import { BattleLog } from '../atoms/battle-logs';
 
@@ -21,12 +23,15 @@ function needsBattleLogRealtime(pathname: string) {
  */
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const user = useRecoilValue(userAtom);
+  const { loading, preferredGames } = usePreferredGames();
+  const enabled = !loading && preferredGames.includes('pokemon-tcg');
   const { addBattleLog, updateBattleLog, deleteBattleLog } = useBattleLogs();
 
   useEffect(() => {
-    if (!user?.id || !needsBattleLogRealtime(pathname)) return;
+    if (!enabled || !user?.id || !needsBattleLogRealtime(pathname)) return;
 
+    let active = true;
     const supabase = createClient();
     const channel = supabase
       .channel(`battle-logs-changes:${user.id}`)
@@ -39,6 +44,8 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
           filter: `user=eq.${user.id}`,
         },
         (payload) => {
+          if (!active) return;
+          if (payload.eventType !== 'DELETE' && payload.new?.user !== user.id) return;
           if (payload.eventType === 'INSERT' && payload.new) {
             addBattleLog(payload.new as BattleLog);
           } else if (payload.eventType === 'UPDATE' && payload.new) {
@@ -52,9 +59,10 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       .subscribe();
 
     return () => {
+      active = false;
       void supabase.removeChannel(channel);
     };
-  }, [pathname, user?.id, addBattleLog, updateBattleLog, deleteBattleLog]);
+  }, [enabled, pathname, user?.id, addBattleLog, updateBattleLog, deleteBattleLog]);
 
   return <>{children}</>;
 }

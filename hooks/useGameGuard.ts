@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useRecoilValue } from 'recoil';
-import { userDataAtom, userDataLoadingAtom } from '@/app/recoil/atoms/user';
+import { userAtom } from '@/app/recoil/atoms/user';
+import { useUserData } from './user-data/useUserData';
 import {
   GameId,
   isGameEnabled,
@@ -12,11 +13,11 @@ import {
 import { useAuthGuard } from './useAuthGuard';
 
 export function usePreferredGames() {
-  const userData = useRecoilValue(userDataAtom);
-  const loading = useRecoilValue(userDataLoadingAtom);
+  const user = useRecoilValue(userAtom);
+  const { data: userData, isLoading, error } = useUserData(user?.id);
   return {
     preferredGames: normalizePreferredGames(userData?.preferred_games),
-    loading,
+    loading: isLoading || !!error,
   };
 }
 
@@ -39,5 +40,5 @@ export function useGameGuard(gameId: GameId) {
     }
   }, [loading, user, enabled, router]);
 
-  return { user, loading, enabled };
+  return { user: enabled ? user : null, loading, enabled };
 }

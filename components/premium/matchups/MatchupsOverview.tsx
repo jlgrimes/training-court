@@ -1,5 +1,6 @@
 'use client';
 
+import { HistoryLoadError } from '@/components/HistoryLoadError';
 import { trackEvent } from '@/lib/analytics';
 import { useEffect, useMemo } from "react";
 import { MatchupProps } from "./Matchups.types";
@@ -22,7 +23,7 @@ import { T, useGT } from "gt-react";
 
 export const MatchupsOverview = (props: MatchupProps) => {
   const gt = useGT();
-  const { data, isLoading } = useMatchups(props.userId);
+  const { data, isLoading, error, mutate } = useMatchups(props.userId);
 
   const setRaw = useSetRecoilState(rawMatchupsAtom);
   useEffect(() => {
@@ -43,6 +44,8 @@ export const MatchupsOverview = (props: MatchupProps) => {
       ? [...options, formatFilter]
       : options;
   }, [data, formatFilter]);
+
+  if (error) return <HistoryLoadError retry={mutate} />;
 
   return (
     <div className="flex flex-col gap-4">

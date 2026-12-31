@@ -1,6 +1,8 @@
 import React from 'react';
 import { renderHook, act } from '@testing-library/react';
 import { RecoilRoot, useRecoilValue } from 'recoil';
+import type { User } from '@supabase/supabase-js';
+import { userAtom } from '@/app/recoil/atoms/user';
 import { useBattleLogs } from '@/app/recoil/hooks/useBattleLogs';
 import { battleLogsAtom, BattleLogRecord } from '@/app/recoil/atoms/battle-logs';
 
@@ -20,17 +22,12 @@ const createMockBattleLog = (overrides: Partial<BattleLogRecord> = {}): BattleLo
   ...overrides,
 });
 
-// Wrapper component for RecoilRoot
-const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <RecoilRoot>{children}</RecoilRoot>
-);
-
-// Wrapper with initial state
 const createWrapper = (initialLogs: BattleLogRecord[] = []) => {
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return (
       <RecoilRoot
         initializeState={({ set }) => {
+          set(userAtom, { id: 'test-user' } as User);
           set(battleLogsAtom, initialLogs);
         }}
       >
@@ -40,7 +37,20 @@ const createWrapper = (initialLogs: BattleLogRecord[] = []) => {
   };
 };
 
+const wrapper = createWrapper();
+
 describe('useBattleLogs', () => {
+  it('rejects rows from a different owner and duplicate inserts', () => {
+    const { result } = renderHook(() => useBattleLogs(), { wrapper });
+    const own = createMockBattleLog();
+    act(() => {
+      result.current.addBattleLog(own);
+      result.current.addBattleLog(own);
+      result.current.addBattleLog(createMockBattleLog({ user: 'another-user' }));
+    });
+    expect(result.current.battleLogs).toEqual([own]);
+  });
+
   describe('initial state', () => {
     it('should return empty battle logs initially', () => {
       const { result } = renderHook(() => useBattleLogs(), { wrapper });

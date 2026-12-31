@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Impossibile ripristinare la sessione.",
+  "auth.profileError": "Impossibile caricare il tuo profilo.",
+  "common.historyError": "Impossibile caricare la cronologia delle partite.",
   "preferences.languages.title": "Lingue",
   "preferences.languages.app": "Lingua dell’app",
   "preferences.languages.system": "Sistema",

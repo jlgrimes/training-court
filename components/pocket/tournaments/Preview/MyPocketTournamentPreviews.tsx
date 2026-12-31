@@ -86,7 +86,7 @@ export function MyPocketTournamentPreviews(props: MyPocketTournamentPreviewsProp
     void retryRounds();
   };
 
-  if (tournamentsError && !tournamentPage) {
+  if (tournamentsError) {
     return (
       <TournamentListLoadError onRetry={retry} />
     );

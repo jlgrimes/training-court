@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "ไม่สามารถกู้คืนเซสชันของคุณได้",
+  "auth.profileError": "ไม่สามารถโหลดโปรไฟล์ของคุณได้",
+  "common.historyError": "ไม่สามารถโหลดประวัติการแข่งขันของคุณได้",
   "preferences.languages.title": "ภาษา",
   "preferences.languages.app": "ภาษาของแอป",
   "preferences.languages.system": "ตามระบบ",

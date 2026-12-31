@@ -30,10 +30,7 @@ export const fetchPaginatedLogs = async (
     .order('created_at', { ascending: false })
     .range(from, to);
 
-  if (error) {
-    console.error('Supabase log fetch error:', error);
-    return [];
-  }
+  if (error) throw error;
 
   return (data ?? []) as BattleLogListRecord[];
 };

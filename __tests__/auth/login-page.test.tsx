@@ -51,6 +51,14 @@ describe('Login page', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it('allows explicit sign-in while restoration is still pending', () => {
+    (useRouter as jest.Mock).mockReturnValue({ replace });
+    (useRecoilValue as jest.Mock).mockImplementation(atom => atom === authLoadingAtom);
+    render(<Login searchParams={{ recover: '1' }} />);
+    expect(screen.getByText('Login form')).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it('keeps a message readable for signed-in users', () => {
     renderLogin({ loading: false, user: { id: 'user-1' } }, 'reset-email-sent');
     expect(screen.getByText(/reset-email-sent/)).toBeTruthy();

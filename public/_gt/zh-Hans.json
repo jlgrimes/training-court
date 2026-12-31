@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "无法恢复你的会话。",
+  "auth.profileError": "无法加载你的个人资料。",
+  "common.historyError": "无法加载你的对战记录。",
   "preferences.languages.title": "语言",
   "preferences.languages.app": "应用语言",
   "preferences.languages.system": "跟随系统",

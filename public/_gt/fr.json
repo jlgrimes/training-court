@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Impossible de restaurer ta session.",
+  "auth.profileError": "Impossible de charger ton profil.",
+  "common.historyError": "Impossible de charger ton historique de matchs.",
   "preferences.languages.title": "Langues",
   "preferences.languages.app": "Langue de l’application",
   "preferences.languages.system": "Système",
