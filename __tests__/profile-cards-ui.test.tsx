@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { RecoilRoot } from 'recoil';
 import { SWRConfig } from 'swr';
 import { ProfileCards } from '../components/profile-cards/ProfileCards';
 import { createClient } from '../utils/supabase/client';
@@ -17,7 +18,7 @@ jest.mock('gt-react', () => ({
 }));
 
 test('only the active card loads results and successful saves count once', async () => {
-  const settings = { source: 'both' };
+  const settings = { source: 'both', period: { start: '2024-01-01', end: '2027-10-30' } };
   const table = {
     from: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(), update: jest.fn().mockReturnThis(),
@@ -27,9 +28,9 @@ test('only the active card loads results and successful saves count once', async
   };
   (createClient as jest.Mock).mockReturnValue(table);
   (fetchSummary as jest.Mock).mockResolvedValue({ groups: [{ result: ['W'], n: 7 }], tournaments: 1, points: 30, cents: 0 });
-  render(<SWRConfig value={{ provider: () => new Map() }}>
+  render(<RecoilRoot><SWRConfig value={{ provider: () => new Map() }}>
     <ProfileCards userId="me" games={['pokemon-tcg', 'pokemon-pocket']} />
-  </SWRConfig>);
+  </SWRConfig></RecoilRoot>);
   await screen.findByText('7-0');
   expect(screen.getByRole('heading', { name: 'Pokémon TCG' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Pokémon Pocket' })).toBeTruthy();
@@ -45,4 +46,21 @@ test('only the active card loads results and successful saves count once', async
   fireEvent.click(screen.getByText('Save'));
   await waitFor(() => expect(trackEvent).toHaveBeenCalledTimes(1));
   expect(trackEvent).toHaveBeenCalledWith('profile_card_saved', { game: 'pokemon-tcg' });
+  expect(fetchSummary).toHaveBeenCalledTimes(1);
+
+  // A delayed range change must not pair the new dates with the previous record.
+  let finish!: (value: Awaited<ReturnType<typeof fetchSummary>>) => void;
+  (fetchSummary as jest.Mock).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  table.single.mockResolvedValueOnce({
+    data: { settings: { ...settings, period: { ...settings.period, start: '2025-01-01' } }, revision: 3 },
+  });
+  fireEvent.click(screen.getByRole('button', { name: /Date range/ }));
+  fireEvent.change(await screen.findByLabelText('Start'), { target: { value: '2025-01-01' } });
+  fireEvent.click(screen.getByText('Save'));
+  await waitFor(() => expect(fetchSummary).toHaveBeenCalledTimes(2));
+  expect(screen.getByText('7-0')).toBeTruthy();
+  expect(screen.getByText(/Jan 1, 2024/)).toBeTruthy();
+  finish({ groups: [{ result: ['W'], n: 3 }], tournaments: 1, points: 10, cents: 0 });
+  await screen.findByText('3-0');
+  expect(screen.getByText(/Jan 1, 2025/)).toBeTruthy();
 });

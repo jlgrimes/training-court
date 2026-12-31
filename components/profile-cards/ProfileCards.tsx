@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { atomFamily, useRecoilState } from 'recoil';
 import { format, parseISO } from 'date-fns';
 import { T, useGT, useLocale } from 'gt-react';
 import { ChevronDown, MoreHorizontal } from 'lucide-react';
@@ -15,7 +16,7 @@ import { QuickPeriodForm } from './PeriodPicker';
 import { ProfileCardEditor } from './ProfileCardEditor';
 import { fetchSummary, emptySummary } from './fetch-season';
 import { useProfileCardLabels } from './labels';
-import { type CardSettings, FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
+import { type CardSettings, type SeasonSummary, FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
 const themes = {
   'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
@@ -24,6 +25,12 @@ const themes = {
 
 import { useProfileCardSettings } from './useProfileCardSettings';
 import { trackEvent } from '@/lib/analytics';
+
+// Keep the last complete view together while a new period or source loads.
+const profileCardView = atomFamily<
+  { settings: CardSettings; summary: SeasonSummary } | null,
+  { userId: string; game: GameId }
+>({ key: 'profileCardView', default: null });
 
 function ProfileCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
   const { settings: saved, revision, error: cardError, retry, saveSettings } = useProfileCardSettings(active ? userId : '', game);
@@ -39,28 +46,39 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
   const locale = useLocale();
   const { games, metrics, gamesPlayed, matches } = useProfileCardLabels();
   const year = seasonYear(game, today);
-  // Preserve an older saved range as custom dates without offering it as a preset.
-  const legacy = typeof saved.period === 'number' && saved.period < FIRST_SEASON
-    ? seasonFor(game, today, saved.period) : null;
-  const settings = {
-    ...saved,
-    period: legacy ? { start: legacy.start, end: legacy.end }
-      : !saved.period || saved.period === 'current' ? year : saved.period,
-    lastSeason: typeof saved.lastSeason === 'number' && saved.lastSeason >= FIRST_SEASON ? saved.lastSeason : year,
-  };
-  const { start, end, through } = seasonFor(game, today, settings.period);
+  const current = useMemo<CardSettings>(() => {
+    // Preserve an older saved range as custom dates without offering it as a preset.
+    const legacy = typeof saved.period === 'number' && saved.period < FIRST_SEASON
+      ? seasonFor(game, today, saved.period) : null;
+    return {
+      ...saved,
+      period: legacy ? { start: legacy.start, end: legacy.end }
+        : !saved.period || saved.period === 'current' ? year : saved.period,
+      lastSeason: typeof saved.lastSeason === 'number' && saved.lastSeason >= FIRST_SEASON ? saved.lastSeason : year,
+    };
+  }, [saved, game, today, year]);
+  const [previous, setPrevious] = useRecoilState(profileCardView({ userId, game }));
+  const range = seasonFor(game, today, current.period);
   const label = games[game];
   const isTcg = game === 'pokemon-tcg';
-  const fromLogs = isTcg && settings.source === 'logs';
-  const combined = isTcg && settings.source === 'both';
-  const needsResults = shown(game, settings, 'record') || shown(game, settings, 'winRate');
-  const rounds = needsResults && !fromLogs;
-  const logs = needsResults && (fromLogs || combined);
-  const { data, error, mutate } = useSWR(
-    active && ready ? [logs ? 'season-logs' : 'season-summary', userId, game, start, through, rounds, revision] : null,
-    () => fetchSummary(game, start, through, rounds, logs),
+  const needsResults = shown(game, current, 'record') || shown(game, current, 'winRate');
+  const rounds = needsResults && !(isTcg && current.source === 'logs');
+  const logs = needsResults && isTcg && (current.source === 'logs' || current.source === 'both');
+  const { data: summary, error, mutate } = useSWR(
+    active && ready ? [logs ? 'season-logs' : 'season-summary', userId, game, range.start, range.through, rounds] : null,
+    () => fetchSummary(game, range.start, range.through, rounds, logs),
     { errorRetryCount: 1 },
   );
+  useEffect(() => {
+    if (active && ready && summary) setPrevious({ settings: current, summary });
+  }, [active, ready, current, summary, setPrevious]);
+
+  const pending = active && ready && !summary ? previous : null;
+  const data = summary ?? pending?.summary;
+  const settings = pending?.settings ?? current;
+  const { start, end } = pending ? seasonFor(game, today, settings.period) : range;
+  const fromLogs = isTcg && settings.source === 'logs';
+  const combined = isTcg && settings.source === 'both';
   const stats = summarize(data ?? emptySummary, settings, locale, game);
   const values = {
     ...stats,
@@ -115,7 +133,7 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
               </PopoverTrigger>
               <PopoverContent align="start" collisionPadding={12} aria-label={gt('Date range', { $id: 'profileCard.period' })}
                 className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
-                {choosingPeriod && <QuickPeriodForm game={game} today={today} settings={settings} onChange={async patch => {
+                {choosingPeriod && <QuickPeriodForm game={game} today={today} settings={current} onChange={async patch => {
                   await saveCard(patch);
                   setChoosingPeriod(false);
                 }} />}
@@ -130,7 +148,7 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
                 <span className="sr-only"><T id="profileCard.edit">Edit profile card</T></span>
               </Button>
             </DialogTrigger>
-            {open && <ProfileCardEditor game={game} today={today} userId={userId} settings={settings} onSave={async next => {
+            {open && <ProfileCardEditor game={game} today={today} userId={userId} settings={current} onSave={async next => {
               await saveCard(next);
               setOpen(false);
             }} />}
