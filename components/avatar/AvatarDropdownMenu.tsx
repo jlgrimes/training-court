@@ -45,11 +45,14 @@ export const AvatarDropdownMenu = (props: AvatarDropdownMenuProps) => {
     try {
       const filename = image.replace(/\\/g, '/').split('/').pop()!;
       const supabase = createClient();
-      const { error } = await supabase.from('user data').upsert({ id: props.userId, avatar: filename });
+      const { data, error } = await supabase.from('user data')
+        .upsert({ id: props.userId, avatar: filename })
+        .select('*')
+        .single();
       if (error) throw error;
+      if (!refreshUserData(data, 'avatar')) return;
       trackEvent('avatar_changed');
       setSelectedImage(getAvatarSrc(image));
-      await refreshUserData(props.userId);
       track('Avatar changed', { avatar: filename });
     } catch (error) {
       console.error('Failed to save avatar', error);

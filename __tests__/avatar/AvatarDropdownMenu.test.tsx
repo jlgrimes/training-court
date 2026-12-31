@@ -29,13 +29,15 @@ jest.mock('../../components/ui/dropdown-menu', () => ({
 const userId = '74f0efbb-35ca-482c-a2ad-6cfe402dbec9';
 const upsert = jest.fn();
 const refresh = jest.fn();
+const single = jest.fn();
 const toast = jest.fn();
 const props = { userId, images: ['/assets/trainers/nate.png'], initialAvatar: 'alder.png' };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  upsert.mockResolvedValue({ error: null });
-  refresh.mockResolvedValue(undefined);
+  upsert.mockReturnValue({ select: () => ({ single }) });
+  single.mockResolvedValue({ data: { id: userId, avatar: 'nate.png' }, error: null });
+  refresh.mockReturnValue(true);
   (createClient as jest.Mock).mockReturnValue({ from: jest.fn().mockReturnValue({ upsert }) });
   (useUserData as jest.Mock).mockReturnValue({ data: { id: userId, avatar: 'alder.png' } });
   (useRefreshUserData as jest.Mock).mockReturnValue(refresh);
@@ -53,10 +55,10 @@ it('displays stored filenames and does not write on mount or profile refresh', (
   expect(upsert).not.toHaveBeenCalled();
 });
 
-it('saves the filename under avatar and refreshes using the user UUID', async () => {
+it('saves the filename under avatar and refreshes from the returned row', async () => {
   render(<AvatarDropdownMenu {...props} />);
   fireEvent.click(screen.getByRole('button', { name: 'nate' }));
-  await waitFor(() => expect(refresh).toHaveBeenCalledWith(userId));
+  await waitFor(() => expect(refresh).toHaveBeenCalledWith({ id: userId, avatar: 'nate.png' }, 'avatar'));
   expect(upsert).toHaveBeenCalledTimes(1);
   expect(upsert).toHaveBeenCalledWith({ id: userId, avatar: 'nate.png' });
   expect(screen.getByRole('button', { name: 'Select an avatar' }).querySelector('img'))
@@ -66,7 +68,7 @@ it('saves the filename under avatar and refreshes using the user UUID', async ()
 
 it('retains the saved avatar and reports a rejected database write', async () => {
   const error = { code: '22P02', message: 'invalid input syntax for type uuid: "nate.png"' };
-  upsert.mockResolvedValue({ error });
+  single.mockResolvedValue({ error });
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
   try {
     render(<AvatarDropdownMenu {...props} />);
@@ -84,7 +86,7 @@ it('retains the saved avatar and reports a rejected database write', async () =>
 
 it('prevents overlapping saves while a write is pending', async () => {
   let finish!: (result: { error: null }) => void;
-  upsert.mockReturnValue(new Promise(resolve => { finish = resolve; }));
+  single.mockReturnValue(new Promise(resolve => { finish = resolve; }));
   render(<AvatarDropdownMenu {...props} />);
   fireEvent.click(screen.getByRole('button', { name: 'nate' }));
   expect(screen.getByRole('button', { name: 'Select an avatar' })).toBeDisabled();
