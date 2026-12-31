@@ -125,7 +125,7 @@ describe('tournaments', () => {
     mockResult = result;
     render(<TournamentEditDialog tournamentId="secret" tournamentName="Private cup" tournamentCategory={null} tournamentPlacement={null}
       tournamentDateRange={{ from: new Date(2026, 11, 1), to: new Date(2026, 11, 1) }} tournamentFormat={null} tournamentDeck={null}
-      tournamentDecklistId={null} user={null} updateClientTournament={jest.fn()} config={PTCG_TOURNAMENT_CONFIG} />);
+      tournamentDecklistId={null} user={{ id: 'owner' } as import('@supabase/supabase-js').User} updateClientTournament={jest.fn()} config={PTCG_TOURNAMENT_CONFIG} />);
     fireEvent.click(screen.getByRole('button'));
     await press('Save changes');
     expect(sent()).toEqual(Array(saves).fill(['tournament_edited', game]));
