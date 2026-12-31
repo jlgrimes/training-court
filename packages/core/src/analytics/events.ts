@@ -25,7 +25,8 @@ export const ANALYTICS_EVENTS = [
   'stats_viewed', 'deck_stats_viewed',
   // Decklists
   'decklist_created', 'decklist_edited', 'decklist_deleted',
-  'decklist_imported', 'decklist_copied',
+  'deck_folder_created', 'deck_folder_renamed', 'deck_folder_deleted', 'deck_folder_moved', 'decklist_moved',
+  'decklist_imported', 'decklist_copied', 'decklist_link_copied',
   // Pocket
   'pocket_game_added',
   // Home, profile and preferences

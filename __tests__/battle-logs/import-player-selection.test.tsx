@@ -119,3 +119,22 @@ it.each(['response', 'exception'])('handles a saved log with a failed username u
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByPlaceholderText('Paste PTCGL log here')).toHaveValue('');
 });
+
+it('says the clipboard is blocked, not that the log is bad, when the browser refuses access (feedback 935, 1072)', async () => {
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: jest.fn().mockRejectedValue(new Error('NotAllowedError')) } });
+  try {
+    render(<AddBattleLogInput userData={userData('yaaafii')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Log' }));
+    await waitFor(() => expect(mockToast).toHaveBeenCalledTimes(1));
+    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({
+      title: "Couldn't read your clipboard",
+      description: 'Paste your battle log into the box instead.',
+    }));
+    paste();
+    expect(screen.getByText('Review Battle Log')).toBeInTheDocument();
+  } finally {
+    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+    else delete (navigator as any).clipboard;
+  }
+});

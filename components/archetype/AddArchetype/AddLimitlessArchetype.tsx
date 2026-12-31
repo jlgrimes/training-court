@@ -28,9 +28,9 @@ interface PokemonLabelProps {
 
 const PokemonLabel = (props: PokemonLabelProps) => {
   return (
-   <div className='flex items-center gap-2'>
-      <SpriteFromUrl url={props.url} />
-      {megaFirst(imgSrcToPkmnName(props.url))}
+   <div className='flex min-w-0 items-center gap-2'>
+      <span className="flex shrink-0"><SpriteFromUrl url={props.url} /></span>
+      <span className="min-w-0 whitespace-normal text-left leading-tight">{megaFirst(imgSrcToPkmnName(props.url))}</span>
     </div>
   )
 }
@@ -68,10 +68,10 @@ export const AddLimitlessArchetype = (props: AddArchetypeProps) => {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="justify-between pr-2"
+          className="min-w-0 justify-between px-2"
           disabled={props.isDisabled}
         >
-          <span className="inline-block overflow-hidden whitespace-nowrap">
+          <span className="min-w-0 overflow-hidden whitespace-nowrap">
             {selected ? <PokemonLabel url={selected} /> : "Select pokemon..."}
           </span>
 

@@ -4,7 +4,7 @@ import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
-import { Download, Save, Search, Trash2, Upload, XCircle } from 'lucide-react';
+import { Download, Save, Search, Upload, XCircle } from 'lucide-react';
 
 import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { Button } from '@/components/ui/button';
@@ -25,12 +25,12 @@ import { useToast } from '@/components/ui/use-toast';
 import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
+import { buildImageUrl, deckGrid, DeckCardTile } from './DeckCardTile';
+import { sharedDeckLink } from './sharedDeck';
+import { DeckFolders } from './DeckFolders';
 import { MAX_SAVED_DECKLISTS } from './deckbuilder.constants';
 import { T, useGT } from 'gt-react';
 
-const STORAGE_KEY = 'ptcg-deckbuilder-v2';
-const SAVED_DECKS_BREADCRUMB_STORAGE_KEY = 'ptcg-deckbuilder-saved-v1';
-const SAVED_DECKS_BREADCRUMB_EVENT = 'ptcg-deckbuilder-saved-decks-updated';
 const MAX_DECK_SIZE = 60;
 const ALL_SETS_ID = 'all';
 const DECKLIST_CACHE_TTL_MS = 60 * 1000;
@@ -65,7 +65,7 @@ type CatalogCard = {
   metadata: CardMetadata;
 };
 
-type DeckEntry = {
+export type DeckEntry = {
   id: string;
   localId: string;
   name: string;
@@ -86,6 +86,7 @@ type StoredDeck = {
 };
 
 type SavedDeck = StoredDeck & {
+  folderId: string | null;
   id: string;
   savedAt: string;
   contentHash: string | null;
@@ -114,21 +115,6 @@ type SearchCardsResponse = {
   cards: CatalogCard[];
   returned: number;
   code: number;
-};
-
-const buildImageUrl = (imageUrlHiRes?: string, imageUrl?: string): string | undefined => {
-  if (imageUrlHiRes) {
-    return imageUrlHiRes;
-  }
-
-  if (imageUrl) {
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      return imageUrl;
-    }
-    return `${imageUrl}/low.png`;
-  }
-
-  return undefined;
 };
 
 const normalizeStoredDeck = (parsed: StoredDeck): StoredDeck => {
@@ -172,6 +158,7 @@ const normalizeDeckEntries = (entries: unknown): DeckEntry[] => {
 };
 
 const toSavedDeck = (row: DecklistRow): SavedDeck => ({
+  folderId: row.folder_id ?? null,
   id: row.id,
   name: row.name,
   selectedSetId: ALL_SETS_ID,
@@ -312,15 +299,6 @@ const buildDeckContentHash = async (entries: DeckEntry[]): Promise<string> => {
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
-};
-
-const writeBreadcrumbDeckPreviews = (decks: SavedDeck[]) => {
-  const previews = decks.map((deck) => ({
-    id: deck.id,
-    name: deck.name,
-  }));
-  localStorage.setItem(SAVED_DECKS_BREADCRUMB_STORAGE_KEY, JSON.stringify(previews));
-  window.dispatchEvent(new Event(SAVED_DECKS_BREADCRUMB_EVENT));
 };
 
 const getDecklistSection = (entry: DeckEntry): 'pokemon' | 'trainer' | 'energy' | 'other' => {
@@ -554,24 +532,14 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     { row, cachedAt: Date.now() },
     { revalidate: false }
   ), [mutate, props.userId]);
-  const deckClickTimersRef = useRef<Record<string, number>>({});
-  const lastDeckClickAtRef = useRef<Record<string, number>>({});
-  const dragCardIdRef = useRef<string | null>(null);
-  const [cards, setCards] = useState<Array<CatalogCard>>([]);
-  const [isLoadingCards, setIsLoadingCards] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const [deckName, setDeckName] = useState('Untitled Deck');
   const [selectedSavedDeckId, setSelectedSavedDeckId] = useState('');
-  const [query, setQuery] = useState('');
-  const [submittedQuery, setSubmittedQuery] = useState('');
   const [deck, setDeck] = useState<Record<string, DeckEntry>>({});
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [libraryLoaded, setLibraryLoaded] = useState(false);
   const [savedDecks, setSavedDecks] = useState<SavedDeck[]>([]);
   const [view, setView] = useState<DeckbuilderView>(props.initialDeckId ? 'editor' : 'library');
   const [isLoadingInitialDeck, setIsLoadingInitialDeck] = useState(Boolean(props.initialDeckId && props.initialDeckId !== 'new'));
-  const [previewCard, setPreviewCard] = useState<CatalogCard | null>(null);
-  const [previewSource, setPreviewSource] = useState<PreviewSource>('search');
   const [isImporting, setIsImporting] = useState(false);
   const [isManualImportOpen, setIsManualImportOpen] = useState(false);
   const [manualImportText, setManualImportText] = useState('');
@@ -587,32 +555,19 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
   } | null>(null);
 
   useEffect(() => {
+    // Retire the browser-only editor cache from earlier versions.
     try {
-      if (!props.initialDeckId) {
-        setView('library');
-        setIsLoadingInitialDeck(false);
-        setSelectedSavedDeckId('');
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = normalizeStoredDeck(JSON.parse(raw) as StoredDeck);
-          if (parsed.name) {
-            setDeckName(parsed.name);
-          }
-          setDeck(toDeckMap(parsed.entries));
-        }
-      }
-
-      if (props.initialDeckId === 'new') {
-        setIsLoadingInitialDeck(false);
-        setSelectedSavedDeckId('');
-        setDeckName('Untitled Deck');
-        setDeck({});
-        setView('editor');
-      }
+      localStorage.removeItem('ptcg-deckbuilder-v2');
+      localStorage.removeItem('ptcg-deckbuilder-saved-v1');
     } catch {
-      // Ignore corrupted local deck state and keep defaults.
-    } finally {
-      setIsHydrated(true);
+      // Storage can be disabled.
+    }
+    if (!props.initialDeckId || props.initialDeckId === 'new') {
+      setView(props.initialDeckId ? 'editor' : 'library');
+      setIsLoadingInitialDeck(false);
+      setSelectedSavedDeckId('');
+      setDeckName('Untitled Deck');
+      setDeck({});
     }
   }, [props.initialDeckId]);
 
@@ -661,6 +616,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       if (!isActive) {
         return;
       }
+      setLibraryLoaded(true);
 
       if (error) {
         setIsLoadingInitialDeck(false);
@@ -699,81 +655,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     };
   }, [cache, cacheDecklist, props.initialDeckId, props.userId, toast]);
 
-  useEffect(() => {
-    if (!submittedQuery.trim()) {
-      setCards([]);
-      setIsLoadingCards(false);
-      return;
-    }
-
-    let isActive = true;
-
-    const loadCards = async () => {
-      setIsLoadingCards(true);
-      setError(null);
-
-      try {
-        const cardsForSet = await readCardsBySet(ALL_SETS_ID, submittedQuery);
-        if (!isActive) {
-          return;
-        }
-        setCards(cardsForSet);
-      } catch {
-        if (isActive) {
-          setError('Failed to load cards for the selected set.');
-          setCards([]);
-        }
-      } finally {
-        if (isActive) {
-          setIsLoadingCards(false);
-        }
-      }
-    };
-
-    void loadCards();
-
-    return () => {
-      isActive = false;
-    };
-  }, [submittedQuery]);
-
-  useEffect(() => {
-    writeBreadcrumbDeckPreviews(savedDecks);
-  }, [savedDecks]);
-
-  useEffect(() => {
-    if (!isHydrated) {
-      return;
-    }
-
-    const payload: StoredDeck = {
-      name: deckName,
-      selectedSetId: ALL_SETS_ID,
-      entries: Object.values(deck),
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  }, [deck, deckName, isHydrated]);
-
-  const filteredCards = useMemo(() => cards, [cards]);
-
-  const submitCardSearch = useCallback(() => {
-    const nextQuery = query.trim();
-    if (!nextQuery) {
-      setSubmittedQuery('');
-      setCards([]);
-      return;
-    }
-
-    setSubmittedQuery(nextQuery);
-  }, [query]);
-
-  const handleCardSearchChange = useCallback((value: string) => {
-    setQuery(value);
-    setSubmittedQuery('');
-    setCards([]);
-    setIsLoadingCards(false);
-  }, []);
 
   const deckEntries = useMemo(() => {
     return Object.values(deck).sort((a, b) => {
@@ -783,10 +664,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return a.name.localeCompare(b.name);
     });
   }, [deck]);
-
-  const totalCards = useMemo(() => {
-    return deckEntries.reduce((sum, entry) => sum + entry.qty, 0);
-  }, [deckEntries]);
 
   const addCard = useCallback((card: CatalogCard) => {
     let blockedReason: string | null = null;
@@ -829,24 +706,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     }
   }, [toast]);
 
-  const toCatalogCard = useCallback((entry: DeckEntry): CatalogCard => {
-    return {
-      id: entry.id,
-      localId: entry.localId,
-      name: entry.name,
-      imageUrlHiRes: entry.imageUrlHiRes,
-      imageUrl: entry.imageUrl,
-      category: entry.category ?? 'Unknown',
-      metadata: entry.metadata ?? {
-        cardText: [],
-        weakness: [],
-        resistance: [],
-        retreatCost: [],
-        rulebox: [],
-      },
-    };
-  }, []);
-
   const decrementCard = useCallback((cardId: string) => {
     setDeck((prev) => {
       const existing = prev[cardId];
@@ -867,15 +726,6 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         },
       };
     });
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      Object.values(deckClickTimersRef.current).forEach((timerId) => {
-        window.clearTimeout(timerId);
-      });
-      deckClickTimersRef.current = {};
-    };
   }, []);
 
   const clearDeck = useCallback(() => {
@@ -936,11 +786,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     };
   }, [props.userId]);
 
-  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean }) => {
-    const normalizedName = deckName.trim() || 'Untitled Deck';
+  const saveDeck = useCallback(async (options?: { acceptLinkedWarning?: boolean; saveAsNew?: boolean; source?: SavedDeck; folder?: string; imported?: { entries: DeckEntry[]; folder: string } }) => {
+    const normalizedName = (options?.source?.name ?? deckName).trim() || 'Untitled Deck';
     const now = new Date().toISOString();
-    const entries = Object.values(deck);
-    const shouldSaveAsNew = Boolean(options?.saveAsNew);
+    const entries = options?.imported?.entries ?? options?.source?.entries ?? Object.values(deck);
+    const shouldSaveAsNew = Boolean(options?.saveAsNew || options?.source || options?.imported);
 
     if (entries.length === 0) {
       toast({ title: 'Add at least one card before saving.' });
@@ -971,7 +821,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       ? savedDecks.find((savedDeck) => savedDeck.id === selectedSavedDeckId)
       : undefined;
     const nextName = shouldSaveAsNew
-      ? getUniqueDeckName(`${normalizedName} Copy`, deckNames ?? [])
+      ? getUniqueDeckName(options?.imported ? gt('Imported Deck', { $id: 'deckbuilder.folders.imported' }) : `${normalizedName} Copy`, deckNames ?? [])
       : normalizedName;
     const duplicateName = (deckNames ?? []).find((savedDeck) => (
       savedDeck.id !== existingById?.id
@@ -1040,6 +890,10 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       updated_at: now,
     };
 
+    const destination = options?.imported?.folder ?? options?.folder ??
+      (selectedSavedDeckId
+        ? savedDecks.find(item => item.id === selectedSavedDeckId)?.folderId
+        : new URLSearchParams(window.location.search).get('folder'));
     const request = existingById
       ? supabase
           .from('decklists')
@@ -1050,7 +904,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
           .single<DecklistRow>()
       : supabase
           .from('decklists')
-          .insert(payload)
+          .insert({ ...payload, folder_id: destination || null })
           .select()
           .single<DecklistRow>();
 
@@ -1070,6 +924,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     trackEvent(existingById ? 'decklist_edited' : 'decklist_created');
     await cacheDecklist(data);
     const nextDeck = toSavedDeck(data);
+    if (options?.source || options?.imported) {
+      setSavedDecks(previous => [nextDeck, ...previous]);
+      if (!options.imported) toast({ title: `Saved "${nextName}"` });
+      return nextDeck.id;
+    }
     const nextSavedDecks = existingById
       ? [nextDeck, ...savedDecks.filter((savedDeck) => savedDeck.id !== existingById.id && savedDeck.id !== nextDeck.id)]
       : [nextDeck, ...savedDecks];
@@ -1080,7 +939,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     setDeckName(nextName);
     router.replace(`/ptcg/deckbuilder/${nextDeck.id}`);
     toast({ title: `Saved "${nextName}"` });
-  }, [cacheDecklist, deck, deckName, getLinkedUsageCounts, props.userId, router, savedDecks, selectedSavedDeckId, toast]);
+  }, [cacheDecklist, deck, deckName, getLinkedUsageCounts, gt, props.userId, router, savedDecks, selectedSavedDeckId, toast]);
 
   const openSavedDeck = useCallback((savedDeck: SavedDeck) => {
     setPendingLinkedSave(null);
@@ -1152,17 +1011,17 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     setPendingDeleteDeck(null);
   }, [getLinkedUsageCounts, mutate, props.userId, savedDecks, selectedSavedDeckId, toast]);
 
-  const startNewDeck = useCallback(() => {
+  const startNewDeck = useCallback((folder: string) => {
     setSelectedSavedDeckId('');
     setDeckName('Untitled Deck');
     setDeck({});
     setView('editor');
-    router.push('/ptcg/deckbuilder/new');
+    router.push('/ptcg/deckbuilder/new' + (folder ? `?folder=${encodeURIComponent(folder)}` : ''));
   }, [router]);
 
-  const isOverLimit = totalCards > MAX_DECK_SIZE;
 
-  const importDecklistText = useCallback(async (decklistText: string) => {
+  const importFolder = useRef<string | undefined>(undefined);
+  const importDecklistText = useCallback(async (decklistText: string, folder?: string) => {
     const trimmedDecklistText = decklistText.trim();
     if (!trimmedDecklistText) {
       toast({ title: 'Clipboard is empty.' });
@@ -1234,11 +1093,14 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         }
       }
 
+      if (folder !== undefined) {
+        const savedId = await saveDeck({ imported: { entries: Object.values(importDeckMap), folder } });
+        if (!savedId) return false;
+      } else {
+        setDeck(importDeckMap);
+        setSelectedSavedDeckId('');
+      }
       trackEvent('decklist_imported');
-      // Import is authoritative: replace current deck contents entirely.
-      setDeck({});
-      setDeck(importDeckMap);
-      setSelectedSavedDeckId('');
 
       if (importViolations.length > 0) {
         toast({ title: `Imported with deck rule limits (${importViolations.length} line(s) capped).` });
@@ -1259,9 +1121,10 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     } finally {
       setIsImporting(false);
     }
-  }, [toast]);
+  }, [toast, saveDeck]);
 
-  const importFromClipboard = useCallback(async () => {
+  const importFromClipboard = useCallback(async (folder?: string) => {
+    importFolder.current = folder;
     let clipboardText = '';
 
     try {
@@ -1272,20 +1135,19 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
       return;
     }
 
-    await importDecklistText(clipboardText);
+    await importDecklistText(clipboardText, folder);
   }, [importDecklistText]);
 
   const submitManualImport = useCallback(async () => {
-    const didImport = await importDecklistText(manualImportText);
+    const didImport = await importDecklistText(manualImportText, importFolder.current);
     if (didImport) {
       setIsManualImportOpen(false);
       setManualImportText('');
     }
   }, [importDecklistText, manualImportText]);
 
-  const exportToClipboard = useCallback(async () => {
+  const exportToClipboard = useCallback(async (deckEntries = Object.values(deck), shareDeckId?: string) => {
     try {
-      const deckEntries = Object.values(deck);
       let exportEntries = deckEntries;
       const unclassified = deckEntries.filter((entry) => getDecklistSection(entry) === 'other');
       if (unclassified.length > 0) {
@@ -1319,33 +1181,83 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         });
       }
       const decklistText = buildDecklistText(exportEntries);
+      if (shareDeckId) {
+        await navigator.clipboard.writeText(sharedDeckLink(decklistText, shareDeckId));
+        trackEvent('decklist_link_copied');
+        toast({ title: gt('Link copied. Anyone with it can view this deck snapshot.', { $id: 'deckbuilder.share.success' }) });
+        return;
+      }
       await navigator.clipboard.writeText(decklistText);
       trackEvent('decklist_copied');
       toast({ title: 'Decklist copied to clipboard.' });
     } catch {
-      toast({ title: 'Unable to copy decklist to clipboard.' });
+      toast({ title: shareDeckId ? gt('Could not copy the deck link.', { $id: 'deckbuilder.share.failed' }) : 'Unable to copy decklist to clipboard.' });
     }
-  }, [deck, toast]);
+  }, [deck, gt, toast]);
+
+  useEffect(() => {
+    if (view !== 'editor' || isLoadingInitialDeck || !selectedSavedDeckId) return;
+    const saved = savedDecks.find(item => item.id === selectedSavedDeckId);
+    if (!saved) return;
+
+    const shareSavedDeck = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail === '/ptcg/deckbuilder/' + selectedSavedDeckId) {
+        void exportToClipboard(saved.entries, saved.id);
+      }
+    };
+
+    window.addEventListener('ptcg:share-deck', shareSavedDeck);
+    return () => window.removeEventListener('ptcg:share-deck', shareSavedDeck);
+  }, [exportToClipboard, isLoadingInitialDeck, savedDecks, selectedSavedDeckId, view]);
+
+  const manualImportDialog = (
+      <Dialog open={isManualImportOpen} onOpenChange={setIsManualImportOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              <T id="deckbuilder.import.manual.title">Paste decklist</T>
+            </DialogTitle>
+            <DialogDescription>
+              <T id="deckbuilder.import.manual.description">
+                Clipboard access is blocked on this device. Paste your decklist here to import it.
+              </T>
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            value={manualImportText}
+            onChange={(event) => setManualImportText(event.target.value)}
+            className="min-h-64"
+            placeholder={gt('Paste decklist text', { $id: 'deckbuilder.import.manual.placeholder' })}
+            aria-label={gt('Decklist text', { $id: 'deckbuilder.import.manual.textareaLabel' })}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsManualImportOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => void submitManualImport()} disabled={isImporting}>
+              <T id="deckbuilder.import.manual.submit">Import decklist</T>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+  );
 
   if (view === 'library') {
+    if (!libraryLoaded) return <Skeleton className="h-48 w-full" />;
     return (
       <>
+        {manualImportDialog}
         <UICard>
           <CardContent className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              <button
-                type="button"
-                onClick={startNewDeck}
-                className="rounded-md bg-muted/20 p-3 text-left transition-colors hover:bg-muted/40"
-              >
-                <div className="mb-2 grid aspect-[8/5] place-items-center rounded bg-muted">
-                  <span className="text-4xl font-semibold text-muted-foreground">+</span>
-                </div>
-                <p className="truncate text-sm font-semibold">New Deck</p>
-                <p className="text-xs text-muted-foreground">Create from scratch</p>
-              </button>
-
-              {savedDecks.map((savedDeck) => (
+            <DeckFolders key={props.userId} user={props.userId} decks={savedDecks}
+              busy={isSavingDeck || isImporting}
+              onShare={item => void exportToClipboard(item.entries, item.id)}
+              onCopy={item => void exportToClipboard(item.entries)}
+              onDuplicate={(source, folder) => saveDeck({ source, folder })}
+              onDelete={item => void deleteSavedDeck(item)}
+              newDeck={startNewDeck}
+              onImport={folder => void importFromClipboard(folder)}
+              renderDeck={(savedDeck, actions) => (
                 <div key={savedDeck.id} className="rounded-md p-3">
                   <button
                     type="button"
@@ -1384,23 +1296,11 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                         Last Saved {new Date(savedDeck.savedAt).toLocaleString()}
                       </p>
                     </button>
-                    <button
-                      type="button"
-                      aria-label={`Delete ${savedDeck.name}`}
-                      className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                      onClick={() => {
-                        void deleteSavedDeck(savedDeck);
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    {actions}
                   </div>
                 </div>
-              ))}
-            </div>
-            {savedDecks.length === 0 && (
-              <p className="text-sm text-muted-foreground">No saved decks yet. Use New Deck to get started.</p>
-            )}
+              )}
+            />
           </CardContent>
         </UICard>
 
@@ -1452,7 +1352,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
               <Skeleton className="h-10 w-20" />
             </div>
             <Skeleton className="h-5 w-28" />
-            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-8">
+            <div className={deckGrid}>
               {Array.from({ length: 24 }).map((_, index) => (
                 <Skeleton key={index} className="aspect-[5/7] w-full rounded-md" />
               ))}
@@ -1464,6 +1364,222 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
   }
 
   return (
+    <>
+      <DeckEditorView
+        deckName={deckName}
+        deckEntries={deckEntries}
+        onExport={() => void exportToClipboard()}
+        edits={{
+          setDeckName, addCard, decrementCard, moveDeckCard, clearDeck,
+          save: () => void saveDeck(), isSavingDeck,
+          importDeck: () => void importFromClipboard(), isImporting,
+        }}
+      />
+
+      <Dialog open={Boolean(pendingLinkedSave)} onOpenChange={(open) => {
+        if (!open) {
+          setPendingLinkedSave(null);
+        }
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Save linked decklist?</DialogTitle>
+            <DialogDescription>
+              This list is already tied to {pendingLinkedSave?.tournamentCount ?? 0} tournament(s)
+              {pendingLinkedSave?.logCount ? ` and ${pendingLinkedSave.logCount} log(s)` : ''}. Saving card changes will update
+              this same decklist, so those existing stats will now point at the edited list.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPendingLinkedSave(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => void saveDeck({ saveAsNew: true })}
+              disabled={isSavingDeck}
+            >
+              {isSavingDeck ? 'Saving...' : 'Create as new deck'}
+            </Button>
+            <Button onClick={() => void saveDeck({ acceptLinkedWarning: true })} disabled={isSavingDeck}>
+              {isSavingDeck ? 'Saving...' : 'Save anyway'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {manualImportDialog}
+
+      <Dialog open={Boolean(pendingDeleteDeck)} onOpenChange={(open) => {
+        if (!open) {
+          setPendingDeleteDeck(null);
+        }
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete linked decklist?</DialogTitle>
+            <DialogDescription>
+              This decklist is tied to {pendingDeleteDeck?.tournamentCount ?? 0} tournament(s)
+              {pendingDeleteDeck?.logCount ? ` and ${pendingDeleteDeck.logCount} log(s)` : ''}. Deleting it will remove the saved
+              list and remove its decklist association from existing logs and tournaments.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPendingDeleteDeck(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (pendingDeleteDeck) {
+                  void deleteSavedDeck(pendingDeleteDeck.deck, { acceptLinkedWarning: true });
+                }
+              }}
+            >
+              Delete anyway
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+type DeckEditorProps = {
+  deckName: string;
+  deckEntries: DeckEntry[];
+  onExport: () => void;
+  edits?: {
+    setDeckName: (name: string) => void;
+    addCard: (card: CatalogCard) => void;
+    decrementCard: (id: string) => void;
+    moveDeckCard: (from: string, to: string) => void;
+    clearDeck: () => void;
+    save: () => void;
+    isSavingDeck: boolean;
+    importDeck: () => void;
+    isImporting: boolean;
+  };
+};
+
+export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckEditorProps) {
+  const { isSavingDeck, isImporting } = edits ?? {};
+  const deckClickTimersRef = useRef<Record<string, number>>({});
+  const lastDeckClickAtRef = useRef<Record<string, number>>({});
+  const dragCardIdRef = useRef<string | null>(null);
+  const [cards, setCards] = useState<Array<CatalogCard>>([]);
+  const [isLoadingCards, setIsLoadingCards] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [previewCard, setPreviewCard] = useState<CatalogCard | null>(null);
+  const [previewSource, setPreviewSource] = useState<PreviewSource>('search');
+  useEffect(() => {
+    if (!submittedQuery.trim()) {
+      setCards([]);
+      setIsLoadingCards(false);
+      return;
+    }
+
+    let isActive = true;
+
+    const loadCards = async () => {
+      setIsLoadingCards(true);
+      setError(null);
+
+      try {
+        const cardsForSet = await readCardsBySet(ALL_SETS_ID, submittedQuery);
+        if (!isActive) {
+          return;
+        }
+        setCards(cardsForSet);
+      } catch {
+        if (isActive) {
+          setError('Failed to load cards for the selected set.');
+          setCards([]);
+        }
+      } finally {
+        if (isActive) {
+          setIsLoadingCards(false);
+        }
+      }
+    };
+
+    void loadCards();
+
+    return () => {
+      isActive = false;
+    };
+  }, [submittedQuery]);
+
+  const filteredCards = useMemo(() => cards, [cards]);
+
+  const submitCardSearch = useCallback(() => {
+    const nextQuery = query.trim();
+    if (!nextQuery) {
+      setSubmittedQuery('');
+      setCards([]);
+      return;
+    }
+
+    setSubmittedQuery(nextQuery);
+  }, [query]);
+
+  const handleCardSearchChange = useCallback((value: string) => {
+    setQuery(value);
+    setSubmittedQuery('');
+    setCards([]);
+    setIsLoadingCards(false);
+  }, []);
+
+  const totalCards = useMemo(() => {
+    return deckEntries.reduce((sum, entry) => sum + entry.qty, 0);
+  }, [deckEntries]);
+
+  const toCatalogCard = useCallback((entry: DeckEntry): CatalogCard => {
+    return {
+      id: entry.id,
+      localId: entry.localId,
+      name: entry.name,
+      imageUrlHiRes: entry.imageUrlHiRes,
+      imageUrl: entry.imageUrl,
+      category: entry.category ?? 'Unknown',
+      metadata: entry.metadata ?? {
+        cardText: [],
+        weakness: [],
+        resistance: [],
+        retreatCost: [],
+        rulebox: [],
+      },
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      Object.values(deckClickTimersRef.current).forEach((timerId) => {
+        window.clearTimeout(timerId);
+      });
+      deckClickTimersRef.current = {};
+    };
+  }, []);
+
+  const isOverLimit = totalCards > MAX_DECK_SIZE;
+
+  function preview(card: CatalogCard, source: PreviewSource) {
+    setPreviewCard(card);
+    setPreviewSource(source);
+  }
+
+  useEffect(() => {
+    if (!previewCard) return;
+    function close(event: KeyboardEvent) {
+      if (event.key === 'Escape') setPreviewCard(null);
+    }
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [previewCard]);
+
+  return (
     <div className="grid gap-4 lg:grid-cols-8">
       <UICard className="lg:col-span-5">
         <CardContent className="space-y-4 pt-4">
@@ -1472,7 +1588,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
               <Input
                 className="col-span-4 sm:col-span-1"
                 value={deckName}
-                onChange={(event) => setDeckName(event.target.value)}
+                readOnly={!edits}
+                onChange={(event) => edits?.setDeckName(event.target.value)}
                 placeholder="Deck name"
               />
               <Tooltip>
@@ -1480,8 +1597,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                   <Button
                     aria-label="Save"
                     className="w-full gap-2 px-0 sm:w-auto sm:px-4"
-                    onClick={() => void saveDeck()}
-                    disabled={deckEntries.length === 0 || isSavingDeck}
+                    onClick={edits?.save}
+                    disabled={!edits || deckEntries.length === 0 || isSavingDeck}
                   >
                     <Save className="h-4 w-4" />
                     <span className="hidden sm:inline">{isSavingDeck ? 'Saving...' : 'Save'}</span>
@@ -1495,8 +1612,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                     aria-label="Import"
                     className="w-full gap-2 px-0 sm:w-auto sm:px-4"
                     variant="outline"
-                    onClick={importFromClipboard}
-                    disabled={isImporting}
+                    onClick={edits?.importDeck}
+                    disabled={!edits || isImporting}
                   >
                     <Upload className="h-4 w-4" />
                     <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
@@ -1510,7 +1627,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                     aria-label="Export"
                     className="w-full gap-2 px-0 sm:w-auto sm:px-4"
                     variant="outline"
-                    onClick={exportToClipboard}
+                    onClick={onExport}
                   >
                     <Download className="h-4 w-4" />
                     <span className="hidden sm:inline">Export</span>
@@ -1524,7 +1641,8 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                     aria-label="Clear"
                     className="w-full gap-2 px-0 sm:w-auto sm:px-4"
                     variant="outline"
-                    onClick={clearDeck}
+                    disabled={!edits}
+                    onClick={edits?.clearDeck}
                   >
                     <XCircle className="h-4 w-4" />
                     <span className="hidden sm:inline">Clear</span>
@@ -1547,14 +1665,16 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
             )}
 
             {deckEntries.length > 0 && (
-              <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-8">
-                {deckEntries.map((entry) => (
+              <div className={deckGrid}>
+                {deckEntries.map((entry, index) => (
                   <div
-                    key={entry.id}
+                    key={edits ? entry.id : `${entry.id}-${index}`}
                     role="button"
                     tabIndex={0}
-                    draggable
-                    onClick={(event) => {
+                    draggable={!!edits}
+                    aria-label={edits ? undefined : entry.qty + ' × ' + entry.name}
+                    onClick={() => {
+                      if (!edits) return preview(toCatalogCard(entry), 'deck');
                       const now = Date.now();
                       const lastClickAt = lastDeckClickAtRef.current[entry.id] ?? 0;
                       const isDoubleClick = now - lastClickAt <= 280;
@@ -1566,8 +1686,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                           delete deckClickTimersRef.current[entry.id];
                         }
                         lastDeckClickAtRef.current[entry.id] = 0;
-                        setPreviewCard(toCatalogCard(entry));
-                        setPreviewSource('deck');
+                        preview(toCatalogCard(entry), 'deck');
                         return;
                       }
 
@@ -1577,37 +1696,44 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                         window.clearTimeout(existingTimer);
                       }
                       deckClickTimersRef.current[entry.id] = window.setTimeout(() => {
-                        addCard(toCatalogCard(entry));
+                        edits.addCard(toCatalogCard(entry));
                         delete deckClickTimersRef.current[entry.id];
                         lastDeckClickAtRef.current[entry.id] = 0;
                       }, 210);
                     }}
                     onContextMenu={(event) => {
+                      if (!edits) return;
                       event.preventDefault();
                       const existingTimer = deckClickTimersRef.current[entry.id];
                       if (existingTimer) {
                         window.clearTimeout(existingTimer);
                         delete deckClickTimersRef.current[entry.id];
                       }
-                      decrementCard(entry.id);
+                      edits.decrementCard(entry.id);
                     }}
                     onKeyDown={(event) => {
+                      if (!edits) {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          preview(toCatalogCard(entry), 'deck');
+                        }
+                        return;
+                      }
                       if (event.key === 'Enter') {
                         event.preventDefault();
-                        addCard(toCatalogCard(entry));
+                        edits.addCard(toCatalogCard(entry));
                       }
                       if (event.key === ' ') {
                         event.preventDefault();
-                        setPreviewCard(toCatalogCard(entry));
-                        setPreviewSource('deck');
+                        preview(toCatalogCard(entry), 'deck');
                       }
                       if (event.key === 'Backspace' || event.key === 'Delete') {
                         event.preventDefault();
-                        decrementCard(entry.id);
+                        edits.decrementCard(entry.id);
                       }
                     }}
                     onDragStart={() => {
-                      dragCardIdRef.current = entry.id;
+                      if (edits) dragCardIdRef.current = entry.id;
                     }}
                     onDragOver={(event) => {
                       event.preventDefault();
@@ -1618,29 +1744,14 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                       if (!fromCardId) {
                         return;
                       }
-                      moveDeckCard(fromCardId, entry.id);
+                      edits?.moveDeckCard(fromCardId, entry.id);
                       dragCardIdRef.current = null;
                     }}
                     onDragEnd={() => {
                       dragCardIdRef.current = null;
                     }}
                   >
-                    <div className="relative overflow-hidden rounded-md bg-muted [container-type:inline-size]">
-                      {buildImageUrl(entry.imageUrlHiRes, entry.imageUrl) ? (
-                        <LocalizedCardImage
-                          card={entry}
-                          src={buildImageUrl(entry.imageUrlHiRes, entry.imageUrl)}
-                          alt={entry.name}
-                          className="w-full aspect-[5/7] object-contain bg-muted"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="w-full aspect-[5/7] bg-muted" />
-                      )}
-                      <div className="absolute bottom-[7%] left-1/2 flex aspect-square w-1/2 -translate-x-1/2 items-center justify-center rounded-full bg-black/85 text-[26cqw] font-extrabold tabular-nums leading-none text-white shadow">
-                        {entry.qty}
-                      </div>
-                    </div>
+                    <DeckCardTile entry={entry} />
                   </div>
                 ))}
               </div>
@@ -1694,21 +1805,20 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                   className="cursor-pointer rounded-md p-1 transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   role="button"
                   tabIndex={0}
-                  onClick={() => addCard(card)}
+                  onClick={() => edits ? edits.addCard(card) : preview(card, 'search')}
                   onContextMenu={(event) => {
                     event.preventDefault();
-                    setPreviewCard(card);
-                    setPreviewSource('search');
+                    preview(card, 'search');
                   }}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') {
                       event.preventDefault();
-                      addCard(card);
+                      if (edits) edits.addCard(card);
+                      else preview(card, 'search');
                     }
                     if (event.key === ' ') {
                       event.preventDefault();
-                      setPreviewCard(card);
-                      setPreviewSource('search');
+                      preview(card, 'search');
                     }
                   }}
                 >
@@ -1729,105 +1839,12 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
         </CardContent>
       </UICard>
 
-      <Dialog open={Boolean(pendingLinkedSave)} onOpenChange={(open) => {
-        if (!open) {
-          setPendingLinkedSave(null);
-        }
-      }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Save linked decklist?</DialogTitle>
-            <DialogDescription>
-              This list is already tied to {pendingLinkedSave?.tournamentCount ?? 0} tournament(s)
-              {pendingLinkedSave?.logCount ? ` and ${pendingLinkedSave.logCount} log(s)` : ''}. Saving card changes will update
-              this same decklist, so those existing stats will now point at the edited list.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPendingLinkedSave(null)}>
-              Cancel
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => void saveDeck({ saveAsNew: true })}
-              disabled={isSavingDeck}
-            >
-              {isSavingDeck ? 'Saving...' : 'Create as new deck'}
-            </Button>
-            <Button onClick={() => void saveDeck({ acceptLinkedWarning: true })} disabled={isSavingDeck}>
-              {isSavingDeck ? 'Saving...' : 'Save anyway'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isManualImportOpen} onOpenChange={setIsManualImportOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              <T id="deckbuilder.import.manual.title">Paste decklist</T>
-            </DialogTitle>
-            <DialogDescription>
-              <T id="deckbuilder.import.manual.description">
-                Clipboard access is blocked on this device. Paste your decklist here to import it.
-              </T>
-            </DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={manualImportText}
-            onChange={(event) => setManualImportText(event.target.value)}
-            className="min-h-64"
-            placeholder={gt('Paste decklist text', { $id: 'deckbuilder.import.manual.placeholder' })}
-            aria-label={gt('Decklist text', { $id: 'deckbuilder.import.manual.textareaLabel' })}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsManualImportOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={() => void submitManualImport()} disabled={isImporting}>
-              <T id="deckbuilder.import.manual.submit">Import decklist</T>
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={Boolean(pendingDeleteDeck)} onOpenChange={(open) => {
-        if (!open) {
-          setPendingDeleteDeck(null);
-        }
-      }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete linked decklist?</DialogTitle>
-            <DialogDescription>
-              This decklist is tied to {pendingDeleteDeck?.tournamentCount ?? 0} tournament(s)
-              {pendingDeleteDeck?.logCount ? ` and ${pendingDeleteDeck.logCount} log(s)` : ''}. Deleting it will remove the saved
-              list and remove its decklist association from existing logs and tournaments.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPendingDeleteDeck(null)}>
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                if (pendingDeleteDeck) {
-                  void deleteSavedDeck(pendingDeleteDeck.deck, { acceptLinkedWarning: true });
-                }
-              }}
-            >
-              Delete anyway
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       {previewCard && (
         <div
           className="fixed inset-0 z-50 bg-black/90 p-4"
           role="dialog"
           aria-modal="true"
+          aria-label={previewCard.name}
           onClick={() => setPreviewCard(null)}
         >
           <div className="relative mx-auto flex h-full max-w-5xl items-center justify-center">
@@ -1842,12 +1859,12 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
               Close
             </button>
 
-            {previewSource === 'search' && (
+            {edits && previewSource === 'search' && (
               <Button
                 className="absolute left-2 top-2"
                 onClick={(event) => {
                   event.stopPropagation();
-                  addCard(previewCard);
+                  edits.addCard(previewCard);
                 }}
               >
                 Add to Deck
@@ -1863,7 +1880,7 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
                 onClick={(event) => event.stopPropagation()}
               />
             ) : (
-              <div className="h-[80vh] w-full max-w-3xl rounded bg-muted" onClick={(event) => event.stopPropagation()} />
+              <div className="rounded bg-muted p-6" onClick={(event) => event.stopPropagation()}>{previewCard.name}</div>
             )}
           </div>
         </div>
@@ -1871,3 +1888,4 @@ export function DeckbuilderClient(props: DeckbuilderClientProps) {
     </div>
   );
 }
+

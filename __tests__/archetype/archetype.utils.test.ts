@@ -194,6 +194,36 @@ describe('decks named by two Pokémon (feedback 1066)', () => {
   });
 });
 
+describe('decks named by the wrong card, or not at all (feedback 1099)', () => {
+  const lines = (...cards: string[]) => cards.map((card) => `me played ${card} to the Bench.`);
+
+  it.each([
+    ['kangaskhan-mega,clefairy', ["Lillie's Clefairy ex", 'Mega Kangaskhan ex']],
+    ['excadrill-mega', ['Metagross', 'Drilbur']],
+    ['lucario-mega', ['Lunatone', 'Riolu']],
+    ['venusaur-mega', ['Teal Mask Ogerpon ex', 'Bulbasaur']],
+  ])('names %s after its attacker, not its helper', (expected, [helper, attacker]) => {
+    expect(determineArchetype(lines(helper, attacker), 'me', 'en')).toEqual(expected);
+    expect(determineArchetype(lines(helper), 'me', 'en')).not.toEqual(expected);
+  });
+
+  it.each([
+    ['Drilbur', 'excadrill-mega'], ['Riolu', 'lucario-mega'], ['Bulbasaur', 'venusaur-mega'], ['Murkrow', 'honchkrow'],
+    ["Cynthia's Gible", 'garchomp'], ['Abra', 'alakazam'], ['Staryu', 'starmie-mega'],
+  ])('finds the deck when only %s came out', (card, expected) => {
+    expect(determineArchetype(lines(card), 'me', 'en')).toEqual(expected);
+  });
+
+  it('leaves a deck alone when its real attacker is on the board', () => {
+    expect(determineArchetype(lines('Slowking', 'Mega Kangaskhan ex', "Lillie's Clefairy ex"), 'me', 'en')).toEqual('slowking');
+    expect(determineArchetype(lines('Ceruledge ex', 'Drilbur'), 'me', 'en')).toEqual('ceruledge');
+  });
+
+  it('matches whole card names only', () => {
+    expect(determineArchetype(lines('Crabrawler'), 'me', 'en')).toBeUndefined();
+  });
+});
+
 describe('normalizeArchetype', () => {
   it.each([
     ['greninja-mega,dudunsparce', 'greninja-mega,dudunsparce'],

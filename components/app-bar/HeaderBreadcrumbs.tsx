@@ -43,6 +43,7 @@ export default function HeaderBreadcrumbs() {
   const gt = useGT();
 
   const breadcrumbs = buildBreadcrumbs(pathname);
+  const isDeck = pathname.startsWith('/ptcg/deckbuilder/');
   if (!breadcrumbs.length) return null;
 
   return (
@@ -61,14 +62,22 @@ export default function HeaderBreadcrumbs() {
               </Link>
             </BreadcrumbLink>
             {idx === breadcrumbs.length - 1 && /\d/.test(pathname) && (
-              <ShareIcon
+              <button
+                type="button"
+                aria-label={gt('Copy share link', { $id: 'deckbuilder.share.link' })}
                 onClick={() => {
+                  if (isDeck) {
+                    window.dispatchEvent(new CustomEvent('ptcg:share-deck', { detail: pathname }));
+                    return;
+                  }
                   navigator.clipboard.writeText('https://trainingcourt.app' + pathname);
                   trackEvent('page_link_copied');
                   toast({ title: gt("Copied sharable link to clipboard!", { $id: "breadcrumbs.shareCopied" }) });
                 }}
-                className="mr-2 mb-1 h-4 w-4 cursor-pointer hover:stroke-slate-900"
-              />
+                className="mr-2 mb-1 hover:text-slate-900"
+              >
+                <ShareIcon className="h-4 w-4" />
+              </button>
             )}
           </BreadcrumbItem>
           {(idx < breadcrumbs.length - 1) && <BreadcrumbSeparator />}
