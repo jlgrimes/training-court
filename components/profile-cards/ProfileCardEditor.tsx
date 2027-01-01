@@ -14,15 +14,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import type { GameId } from '@/lib/game-preferences';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { CardSearch, type CardScan } from '@/components/ptcg/CardSearch';
-import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
-import { buildImageUrl } from '@/components/ptcg/deckbuilder/DeckCardTile';
+import { CardSearch } from '@/components/card-search/CardSearch';
+import { cardProviders, type CardScan } from '@/components/card-search/providers';
 import { Switch } from '@/components/ui/switch';
 import { refreshProfileTotals, saveTournament, type AwardEdits, type Awards } from './tournamentAwards';
 import { fetchSeason } from './fetch-season';
 import { useProfileCardLabels } from './labels';
 import { PeriodPicker, segmentStyle } from './PeriodPicker';
-import { metricsFor, seasonFor, shown, tieRuleFor, type CardSettings } from './season';
+import { artworkFor, metricsFor, seasonFor, shown, tieRuleFor, type CardSettings } from './season';
 
 function revealSection(event: React.AnimationEvent<HTMLDivElement>) {
   if (event.target === event.currentTarget && event.currentTarget.dataset.state === 'open') {
@@ -30,19 +29,20 @@ function revealSection(event: React.AnimationEvent<HTMLDivElement>) {
   }
 }
 
-function ArtworkPicker({ value, onChange }: { value?: string; onChange: (scan?: CardScan) => void }) {
+function ArtworkPicker({ game, value, onChange }: { game: GameId; value?: string; onChange: (scan?: CardScan) => void }) {
+  const { Image: CardImage, imageUrl } = cardProviders[game];
   const [preview, setPreview] = useState<CardScan>();
   const gt = useGT();
   return (
     <div className="space-y-2 pt-2">
-      <CardSearch mode="artwork" selected={value} onSelect={onChange} onPreview={setPreview} />
+      <CardSearch game={game} mode="artwork" selected={value} onSelect={onChange} onPreview={setPreview} />
       {value && <Button variant="link" size="sm" type="button" onClick={() => onChange()}>
         <T id="profileCard.reset">Reset artwork</T>
       </Button>}
       {preview && <Dialog open onOpenChange={open => { if (!open) setPreview(undefined); }}>
         <DialogContent aria-describedby={undefined} closeLabel={gt('Close', { $id: 'common.close' })}>
           <DialogTitle>{preview.name}</DialogTitle>
-          <LocalizedCardImage card={preview} src={buildImageUrl(preview.imageUrlHiRes, preview.imageUrl)}
+          <CardImage card={preview} src={imageUrl(preview)}
             alt={preview.name} className="mx-auto max-h-[65dvh] object-contain" />
           <Button type="button" onClick={() => { onChange(preview); setPreview(undefined); }}>
             <T id="cardSearch.useArtwork">Use artwork</T>
@@ -225,9 +225,9 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
               <span id="profile-card-artwork"><T id="profileCard.art">Profile card artwork</T></span>
             </AccordionTrigger>
             <AccordionContent className="px-1" onAnimationEnd={revealSection}>
-              <ArtworkPicker value={draft.artwork} onChange={scan => update({
-                artwork: scan && buildImageUrl(scan.imageUrlHiRes, scan.imageUrl),
-                artworkCard: scan && { id: scan.id, name: scan.name, metadata: scan.metadata },
+              <ArtworkPicker game={game} value={artworkFor(game, draft)} onChange={scan => update({
+                artwork: scan && cardProviders[game].imageUrl(scan),
+                artworkCard: scan && { game, id: scan.id, name: scan.name, metadata: scan.metadata },
               })} />
             </AccordionContent>
           </AccordionItem>

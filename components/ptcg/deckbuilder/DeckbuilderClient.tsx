@@ -26,7 +26,7 @@ import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
 import { DeckDrag, DragTile } from './DeckDrag';
-import { CardSearch } from '@/components/ptcg/CardSearch';
+import { CardSearch } from '@/components/card-search/CardSearch';
 import type { DeckbuilderCatalogCard as CatalogCard, DeckbuilderCardMetadata as CardMetadata } from '@/lib/server/ptcg-card-catalog';
 import { buildImageUrl, deckGrid, DeckCardTile } from './DeckCardTile';
 import { sharedDeckLink } from './sharedDeck';
@@ -1643,7 +1643,7 @@ export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckE
           <CardTitle className="text-base text-slate-100" />
         </CardHeader>
         <CardContent className="flex min-h-0 flex-1 flex-col space-y-4">
-          <CardSearch
+          <CardSearch game="pokemon-tcg"
             onSelect={card => edits ? edits.addCard(card) : preview(card, 'search')}
             onPreview={card => preview(card, 'search')}
           />

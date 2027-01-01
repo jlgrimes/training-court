@@ -12,16 +12,16 @@ import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
+import { cardProviders } from '@/components/card-search/providers';
 import { QuickPeriodForm } from './PeriodPicker';
 import { ProfileCardEditor } from './ProfileCardEditor';
 import { fetchSummary, emptySummary } from './fetch-season';
 import { useProfileCardLabels } from './labels';
-import { type CardSettings, type SeasonSummary, FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
+import { artworkFor, type CardSettings, type SeasonSummary, FIRST_SEASON, metricsFor, shown, seasonFor, seasonYear, summarize, tieRuleFor } from './season';
 
 const themes = {
-  'pokemon-tcg': { color: 'bg-blue-950', art: '/images/replay/mee-003.webp' },
-  'pokemon-pocket': { color: 'bg-emerald-950', art: '/images/replay/mee-001.webp' },
+  'pokemon-tcg': { color: 'bg-blue-950' },
+  'pokemon-pocket': { color: 'bg-emerald-950' },
 };
 
 import { useProfileCardSettings } from './useProfileCardSettings';
@@ -99,6 +99,8 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
   };
   if (fromLogs && !shown(game, settings, 'record')) labels.winRate += ' · ' + logLabel;
   const theme = themes[game];
+  const { Image: CardImage, defaultArt } = cardProviders[game];
+  const artwork = artworkFor(game, settings);
   function dateRange(dateStyle: 'medium' | 'short') {
     const dates = new Intl.DateTimeFormat(locale, { dateStyle });
     return dates.format(parseISO(start)) + ' – ' + dates.format(parseISO(end));
@@ -106,13 +108,13 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
 
   return (
     <Card className={`relative h-full overflow-hidden rounded-2xl border-0 text-white shadow-md ${theme.color}`}>
-      <LocalizedCardImage
-        card={settings.artworkCard}
-        key={settings.artwork}
-        src={settings.artwork || theme.art}
+      <CardImage
+        card={artwork ? settings.artworkCard : undefined}
+        key={artwork}
+        src={artwork || defaultArt}
         alt=""
         className="pointer-events-none absolute -right-[6%] -top-8 h-[calc(100%+2rem)] sm:top-0 sm:h-full w-[78%] sm:w-[67%] select-none object-cover [mask-image:linear-gradient(to_right,transparent,black_50%)]"
-        style={{ objectPosition: settings.artwork ? '50% 25%' : 'center' }}
+        style={{ objectPosition: artwork ? '50% 25%' : 'center' }}
         onLoad={e => { e.currentTarget.hidden = false; }}
         onError={e => { e.currentTarget.hidden = true; }}
       />

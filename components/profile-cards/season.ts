@@ -39,7 +39,7 @@ export type CardSettings = PeriodSettings & {
   useMatchPoints?: boolean;
   visible?: Partial<Record<Metric, boolean>>;
   artwork?: string;
-  artworkCard?: ArtworkCard & { id: string };
+  artworkCard?: ArtworkCard & { id: string; game?: GameId };
 };
 
 export function seasonYear(game: GameId, today: string) {
@@ -99,4 +99,9 @@ export function summarize(summary: SeasonSummary, settings: CardSettings, locale
     record: ties ? [wins, losses, ties].join('-') : [wins, losses].join('-'),
     tournaments,
   };
+}
+
+export function artworkFor(game: GameId, settings: CardSettings) {
+  // Before game-specific catalogs, every picker returned physical TCG scans.
+  return (settings.artworkCard?.game ?? 'pokemon-tcg') === game ? settings.artwork : undefined;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import useSWRInfinite from 'swr/infinite';
 import { Check, Search } from 'lucide-react';
 import { T, useGT } from 'gt-react';
@@ -9,17 +9,20 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { DeckbuilderCatalogCard } from '@/lib/server/ptcg-card-catalog';
-import type { ArtworkCard } from '@/lib/language-preferences';
-import { LocalizedCardImage } from './LocalizedCardImage';
-import { buildImageUrl } from './deckbuilder/DeckCardTile';
+import type { GameId } from '@/lib/game-preferences';
+import { CardLanguageContext } from '@/components/ptcg/card-language-context';
+import { cardProviders, type CardScan } from './providers';
 
-export type CardScan = ArtworkCard & { id: string; imageUrl?: string; imageUrlHiRes?: string };
 type Actions<C> = { onSelect: (card: C) => void; onPreview: (card: C) => void };
 type SearchProps =
-  | ({ mode?: 'deck' } & Actions<DeckbuilderCatalogCard>)
-  | ({ mode: 'artwork'; selected?: string } & Actions<CardScan>);
+  | ({ game: 'pokemon-tcg'; mode?: 'deck' } & Actions<DeckbuilderCatalogCard>)
+  | ({ game: GameId; mode: 'artwork'; selected?: string } & Actions<CardScan>);
 
 export function CardSearch(props: SearchProps) {
+  return <SearchForm key={props.game} {...props} />;
+}
+
+function SearchForm(props: SearchProps) {
   const gt = useGT();
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
@@ -59,10 +62,12 @@ async function fetchPage<C>(url: string): Promise<Page<C>> {
   return response.json();
 }
 
-function Results<C extends CardScan>({ mode, query, selected, onSelect, onPreview }: Actions<C> & {
-  mode?: SearchProps['mode']; query: string; selected?: string;
+function Results<C extends CardScan>({ game, mode, query, selected, onSelect, onPreview }: Actions<C> & {
+  game: GameId; mode?: SearchProps['mode']; query: string; selected?: string;
 }) {
   const artwork = mode === 'artwork';
+  const language = useContext(CardLanguageContext);
+  const { searchUrl, Image, imageUrl } = cardProviders[game];
   const limit = artwork ? 30 : 60;
   const more = useRef<HTMLButtonElement>(null);
   const { data, size, setSize, isValidating, error, mutate } = useSWRInfinite<Page<C>>(
@@ -71,8 +76,7 @@ function Results<C extends CardScan>({ mode, query, selected, onSelect, onPrevie
       if (previous && (!previous.cards.length || offset >= previous.totalMatched)) return null;
       const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
       if (query) params.set('query', query);
-      if (artwork) params.set('artwork', 'true');
-      return '/api/ptcg/cards/search?' + params;
+      return searchUrl(params, artwork, language);
     },
     fetchPage<C>,
     { revalidateFirstPage: false, revalidateOnFocus: false, dedupingInterval: 300_000 },
@@ -100,7 +104,7 @@ function Results<C extends CardScan>({ mode, query, selected, onSelect, onPrevie
         ? 'grid grid-cols-4 gap-2 p-1 pr-3'
         : 'grid gap-3 p-1 pr-3 sm:grid-cols-2 xl:grid-cols-3'}>
         {cards.map(card => {
-          const src = buildImageUrl(card.imageUrlHiRes, card.imageUrl);
+          const src = imageUrl(card);
           const chosen = artwork && !!src && selected === src;
           return (
             <Button key={card.id} type="button" variant="ghost"
@@ -112,7 +116,7 @@ function Results<C extends CardScan>({ mode, query, selected, onSelect, onPrevie
               onKeyDown={event => {
                 if (event.key === ' ') { event.preventDefault(); onPreview(card); }
               }}>
-              {src && <LocalizedCardImage card={card} src={artwork ? card.imageUrl || src : src}
+              {src && <Image card={card} src={artwork ? card.imageUrl || src : src}
                 alt={card.name} className="absolute inset-0 h-full w-full rounded object-contain bg-muted" loading="lazy" />}
               {chosen && <Check className="absolute right-1 top-1 rounded-full bg-primary p-1 text-primary-foreground" />}
             </Button>

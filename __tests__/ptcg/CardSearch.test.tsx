@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SWRConfig } from 'swr';
-import { CardSearch } from '../../components/ptcg/CardSearch';
+import { CardSearch } from '../../components/card-search/CardSearch';
 import { CardLanguageContext } from '../../components/ptcg/card-language-context';
 
 jest.mock('../../components/ui/scroll-area', () => ({ ScrollArea: 'div' }));
@@ -30,7 +30,7 @@ it('browses artwork in pages, localizes scans and resets the offset on search', 
   const preview = jest.fn();
   render(<SWRConfig value={{ provider: () => new Map() }}>
     <CardLanguageContext.Provider value="ja">
-      <CardSearch mode="artwork" onSelect={select} onPreview={preview} />
+      <CardSearch game="pokemon-tcg" mode="artwork" onSelect={select} onPreview={preview} />
     </CardLanguageContext.Provider>
   </SWRConfig>);
   const first = await screen.findByAltText('Card 0');
@@ -48,4 +48,28 @@ it('browses artwork in pages, localizes scans and resets the offset on search', 
   await waitFor(() => expect(screen.getAllByRole('img')).toHaveLength(1));
   expect(request.mock.calls.map(([url]) => new URL(url, 'https://example.org').searchParams.get('offset')))
     .toEqual(['0', '30', '0']);
+});
+
+it('uses separate pages and scan rendering when switching games', async () => {
+  const request = jest.fn(async (url: string) => {
+    const pocket = url.startsWith('/api/pocket/');
+    return { ok: true, json: async () => ({ totalMatched: 1, cards: [{
+      id: '001', name: pocket ? 'Pocket' : 'TCG', imageUrl: pocket ? 'pocket.webp' : 'physical.webp',
+      metadata: { setCode: 'A1', number: '001' },
+    }] }) };
+  });
+  global.fetch = request as unknown as typeof fetch;
+  const cache = new Map();
+  const picker = (game: 'pokemon-tcg' | 'pokemon-pocket') =>
+    <SWRConfig value={{ provider: () => cache }}>
+      <CardLanguageContext.Provider value="ja">
+        <CardSearch game={game} mode="artwork" onSelect={jest.fn()} onPreview={jest.fn()} />
+      </CardLanguageContext.Provider>
+    </SWRConfig>;
+  const { rerender } = render(picker('pokemon-tcg'));
+  await screen.findByAltText('TCG');
+  rerender(picker('pokemon-pocket'));
+  expect((await screen.findByAltText('Pocket')).getAttribute('src')).toBe('pocket.webp');
+  expect(screen.queryByAltText('TCG')).toBeNull();
+  expect(request.mock.calls[1][0]).toContain('/api/pocket/cards/search?limit=30&offset=0&lang=ja');
 });
