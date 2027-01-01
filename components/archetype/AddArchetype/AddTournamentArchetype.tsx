@@ -24,7 +24,7 @@ import { flushLegacyDeckCookies } from "./legacyDeckCookies";
 // Statler deck codes are only supported for PTCG tournaments (the pocket table has no statler_code column).
 const STATLER_TABLE = 'tournaments';
 
-export const EditableTournamentArchetype = ({ tournament, editDisabled, tableName = 'tournaments', hatType }: { tournament: Database['public']['Tables']['tournaments']['Row'], editDisabled?: boolean; tableName?: string; hatType?: string | null }) => {
+export const EditableTournamentArchetype = ({ tournament, editDisabled, tableName = 'tournaments', hatType, onSaved }: { tournament: Database['public']['Tables']['tournaments']['Row'], editDisabled?: boolean; tableName?: string; hatType?: string | null; onSaved?: () => void }) => {
   const [deck, setDeck] = useState('');
   const [serverDeck, setServerDeck] = useState(tournament.deck);
   // Validated Statler code for the draft in the dialog and the saved server value.
@@ -73,7 +73,8 @@ export const EditableTournamentArchetype = ({ tournament, editDisabled, tableNam
 
     setServerDeck(deck);
     if (supportsStatler) setServerStatlerCode(statlerCodeToSave);
-  }, [supportsStatler, serverStatlerCode, tableName, tournament.id]);
+    onSaved?.();
+  }, [supportsStatler, serverStatlerCode, tableName, tournament.id, onSaved]);
 
   // TODO(remove): one-time upload of decks left in the old local cookies. See legacyDeckCookies.ts.
   useEffect(() => {
