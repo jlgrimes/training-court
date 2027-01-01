@@ -1,6 +1,6 @@
 # Pokémon Pocket artwork
 
-The Pocket search route reads set dates and card names from [Pokémon TCG Pocket Database](https://github.com/flibustier/pokemon-tcg-pocket-database). It uses [Limitless TCG Pocket](https://pocket.limitlesstcg.com/cards) for English scan URLs. Images are not bundled. The license below applies to the database, not the card artwork.
+The Pocket search route reads set dates and card names from [Pokémon TCG Pocket Database](https://github.com/flibustier/pokemon-tcg-pocket-database). It links to English scans from [PocketDecks](https://github.com/PocketDecks/pokemon-tcg-pocket-cards) with [Limitless TCG Pocket](https://pocket.limitlesstcg.com/cards) as a fallback. Images are not bundled. The license below applies to the database, not the card artwork.
 
 Pocket search accepts English names and available localized names for the card language. Stored Pocket selections use a game tag and a set and number ID. Untagged backgrounds came from the original physical TCG picker.
 

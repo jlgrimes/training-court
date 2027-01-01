@@ -17,12 +17,13 @@ function cardId(card: Printing) {
 }
 
 function scan(card: Printing, name: string) {
-  const set = card.set.replace(/^PROMO-/, 'P-');
+  const set = card.set.replace(/^PROMO-/, 'P').toLowerCase();
   const number = String(card.number).padStart(3, '0');
   return {
     id: cardId(card),
     name,
-    imageUrl: `https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/pocket/${set}/${set}_${number}_EN.png`,
+    metadata: { setCode: card.set, number },
+    imageUrl: `https://raw.githubusercontent.com/PocketDecks/pokemon-tcg-pocket-cards/main/images/webp/cards/${set}/${number}.webp`,
   };
 }
 

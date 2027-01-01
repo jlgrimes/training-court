@@ -70,6 +70,9 @@ it('uses separate pages and scan rendering when switching games', async () => {
   await screen.findByAltText('TCG');
   rerender(picker('pokemon-pocket'));
   expect((await screen.findByAltText('Pocket')).getAttribute('src')).toBe('pocket.webp');
+  const scan = screen.getByAltText('Pocket');
+  fireEvent.error(scan);
+  expect(scan.getAttribute('src')).toContain('/pocket/A1/A1_001_EN.png');
   expect(screen.queryByAltText('TCG')).toBeNull();
   expect(request.mock.calls[1][0]).toContain('/api/pocket/cards/search?limit=30&offset=0&lang=ja');
 });

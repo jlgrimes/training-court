@@ -18,7 +18,7 @@ it('orders Pocket printings by release, handles promo scans and searches localiz
   } : url.endsWith('cards.ja.min.json') ? [{ ...cards[0], name: 'フシギダネ' }] : cards)) as unknown as typeof fetch;
   const first = await search('limit=1');
   expect(first.totalMatched).toBe(2);
-  expect(first.cards[0].imageUrl).toContain('/pocket/P-A/P-A_001_EN.png');
+  expect(first.cards[0].imageUrl).toContain('/cards/pa/001.webp');
   expect((await search('limit=1&offset=1')).cards[0].id).toBe('A1-1');
   for (const query of ['フシギダネ', 'bulbasaur', 'a1-1']) {
     const result = await search('lang=ja&query=' + query);
