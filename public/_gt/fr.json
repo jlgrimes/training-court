@@ -453,5 +453,8 @@
   "profileCard.empty": "Aucune carte trouvée",
   "profileCard.reset": "Réinitialiser l’illustration",
   "profileCard.noEvents": "Aucun tournoi pour cette période.",
-  "profileCard.saveError": "Impossible d’enregistrer les modifications. Réessayez."
+  "profileCard.saveError": "Impossible d’enregistrer les modifications. Réessayez.",
+  "cardSearch.action": "Rechercher des cartes",
+  "cardSearch.placeholder": "Rechercher par nom",
+  "cardSearch.useArtwork": "Utiliser cette illustration"
 }

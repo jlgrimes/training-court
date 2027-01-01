@@ -453,5 +453,8 @@
   "profileCard.empty": "Kartu tidak ditemukan",
   "profileCard.reset": "Atur ulang ilustrasi",
   "profileCard.noEvents": "Belum ada turnamen pada periode ini.",
-  "profileCard.saveError": "Perubahan tidak dapat disimpan. Coba lagi."
+  "profileCard.saveError": "Perubahan tidak dapat disimpan. Coba lagi.",
+  "cardSearch.action": "Cari kartu",
+  "cardSearch.placeholder": "Cari berdasarkan nama",
+  "cardSearch.useArtwork": "Gunakan ilustrasi"
 }

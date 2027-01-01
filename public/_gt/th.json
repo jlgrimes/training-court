@@ -453,5 +453,8 @@
   "profileCard.empty": "ไม่พบการ์ด",
   "profileCard.reset": "รีเซ็ตภาพการ์ด",
   "profileCard.noEvents": "ยังไม่มีทัวร์นาเมนต์ในช่วงนี้",
-  "profileCard.saveError": "บันทึกการเปลี่ยนแปลงไม่ได้ โปรดลองอีกครั้ง"
+  "profileCard.saveError": "บันทึกการเปลี่ยนแปลงไม่ได้ โปรดลองอีกครั้ง",
+  "cardSearch.action": "ค้นหาการ์ด",
+  "cardSearch.placeholder": "ค้นหาตามชื่อ",
+  "cardSearch.useArtwork": "ใช้ภาพนี้"
 }

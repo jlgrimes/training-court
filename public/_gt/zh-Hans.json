@@ -453,5 +453,8 @@
   "profileCard.empty": "未找到卡牌",
   "profileCard.reset": "重置插画",
   "profileCard.noEvents": "此期间暂无比赛。",
-  "profileCard.saveError": "无法保存更改。请重试。"
+  "profileCard.saveError": "无法保存更改。请重试。",
+  "cardSearch.action": "搜索卡牌",
+  "cardSearch.placeholder": "按名称搜索",
+  "cardSearch.useArtwork": "使用此插画"
 }

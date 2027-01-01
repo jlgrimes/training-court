@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { T, useGT, useLocale } from 'gt-react';
-import { Check, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import useSWR, { useSWRConfig } from 'swr';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,11 +10,13 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import type { GameId } from '@/lib/game-preferences';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
+import { CardSearch, type CardScan } from '@/components/ptcg/CardSearch';
+import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
+import { buildImageUrl } from '@/components/ptcg/deckbuilder/DeckCardTile';
 import { Switch } from '@/components/ui/switch';
 import { refreshProfileTotals, saveTournament, type AwardEdits, type Awards } from './tournamentAwards';
 import { fetchSeason } from './fetch-season';
@@ -22,80 +24,34 @@ import { useProfileCardLabels } from './labels';
 import { PeriodPicker, segmentStyle } from './PeriodPicker';
 import { metricsFor, seasonFor, shown, tieRuleFor, type CardSettings } from './season';
 
-type Scan = { id: string; name: string; imageUrl?: string; imageUrlHiRes?: string };
-
-async function findScans(url: string): Promise<Scan[]> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Card search failed');
-  const { cards } = await response.json();
-  return cards.filter((card: Scan) => card.imageUrlHiRes || card.imageUrl);
-}
-
 function revealSection(event: React.AnimationEvent<HTMLDivElement>) {
   if (event.target === event.currentTarget && event.currentTarget.dataset.state === 'open') {
     event.currentTarget.scrollIntoView({ block: 'nearest' });
   }
 }
 
-function ArtworkThumbnail({ src, alt }: { src: string; alt: string }) {
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+function ArtworkPicker({ value, onChange }: { value?: string; onChange: (scan?: CardScan) => void }) {
+  const [preview, setPreview] = useState<CardScan>();
+  const gt = useGT();
   return (
-    <>
-      {status === 'loading' && <Skeleton aria-hidden className="absolute inset-0 motion-reduce:animate-none" />}
-      <img src={src} alt={alt} loading="lazy"
-        className={`absolute inset-0 h-full w-full rounded object-contain transition-opacity duration-200 motion-reduce:transition-none ${status === 'loading' ? 'opacity-0' : 'opacity-100'}`}
-        onLoad={() => setStatus('ready')} onError={() => setStatus('failed')} />
-    </>
-  );
-}
-
-function ArtworkPicker({ value, onChange }: { value?: string; onChange: (url?: string) => void }) {
-  const form = useRef<HTMLFormElement>(null);
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState('');
-  const { data, isLoading, error, mutate } = useSWR(
-    search ? '/api/ptcg/cards/search?limit=32&query=' + encodeURIComponent(search) : null,
-    findScans, { revalidateOnFocus: false },
-  );
-  useEffect(() => {
-    if (search) form.current?.scrollIntoView({ block: 'nearest' });
-  }, [search]);
-  return (
-    <form ref={form} className="space-y-2 pt-2" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); }}>
-      <div className="flex gap-2">
-        <Input aria-labelledby="profile-card-artwork" className="min-w-0 flex-1" value={query} onChange={e => setQuery(e.target.value)} />
-        <Button variant="outline" className="self-end" disabled={!query.trim()}>
-          <T id="profileCard.search">Search</T>
-        </Button>
-      </div>
-      {error && <Button type="button" variant="link" onClick={() => mutate()}><T id="profileCard.retry">Retry loading results</T></Button>}
-      {data?.length === 0 && <p className="text-sm"><T id="profileCard.empty">No cards found</T></p>}
-      {(isLoading || !!data?.length) && (
-        <ScrollArea key={search} className="h-48 [&_[data-radix-scroll-area-viewport]>div]:!block">
-          <div aria-busy={isLoading} className="grid grid-cols-4 gap-2 p-1 pr-3">
-            {isLoading ? Array.from({ length: 8 }, (_, i) => (
-              <Skeleton key={i} aria-hidden className="aspect-[5/7] w-full motion-reduce:animate-none" />
-            )) : data?.map(scan => {
-              const url = scan.imageUrlHiRes || scan.imageUrl;
-              if (!url) return null;
-              return (
-                <Button key={scan.id} type="button" variant="ghost" className="relative h-auto p-0 aspect-[5/7] w-full overflow-hidden rounded-md border-2 border-transparent aria-pressed:border-primary"
-                  aria-pressed={value === url} onClick={() => onChange(url)}>
-                  <ArtworkThumbnail key={scan.imageUrl || url} src={scan.imageUrl || url} alt={scan.name + ' ' + scan.id} />
-                  {value === url && <Check className="absolute right-1 top-1 rounded-full bg-primary p-1 text-primary-foreground" />}
-                </Button>
-              );
-            })}
-          </div>
-        </ScrollArea>
-      )}
+    <div className="space-y-2 pt-2">
+      <CardSearch mode="artwork" selected={value} onSelect={onChange} onPreview={setPreview} />
       {value && <Button variant="link" size="sm" type="button" onClick={() => onChange()}>
         <T id="profileCard.reset">Reset artwork</T>
       </Button>}
-    </form>
+      {preview && <Dialog open onOpenChange={open => { if (!open) setPreview(undefined); }}>
+        <DialogContent aria-describedby={undefined} closeLabel={gt('Close', { $id: 'common.close' })}>
+          <DialogTitle>{preview.name}</DialogTitle>
+          <LocalizedCardImage card={preview} src={buildImageUrl(preview.imageUrlHiRes, preview.imageUrl)}
+            alt={preview.name} className="mx-auto max-h-[65dvh] object-contain" />
+          <Button type="button" onClick={() => { onChange(preview); setPreview(undefined); }}>
+            <T id="cardSearch.useArtwork">Use artwork</T>
+          </Button>
+        </DialogContent>
+      </Dialog>}
+    </div>
   );
 }
-
 
 export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
   game: GameId;
@@ -269,7 +225,10 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
               <span id="profile-card-artwork"><T id="profileCard.art">Profile card artwork</T></span>
             </AccordionTrigger>
             <AccordionContent className="px-1" onAnimationEnd={revealSection}>
-              <ArtworkPicker value={draft.artwork} onChange={artwork => update({ artwork })} />
+              <ArtworkPicker value={draft.artwork} onChange={scan => update({
+                artwork: scan && buildImageUrl(scan.imageUrlHiRes, scan.imageUrl),
+                artworkCard: scan && { id: scan.id, name: scan.name, metadata: scan.metadata },
+              })} />
             </AccordionContent>
           </AccordionItem>
         </Accordion>

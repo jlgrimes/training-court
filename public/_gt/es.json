@@ -453,5 +453,8 @@
   "profileCard.empty": "No se encontraron cartas",
   "profileCard.reset": "Restablecer ilustración",
   "profileCard.noEvents": "No hay torneos en este periodo.",
-  "profileCard.saveError": "No se pudieron guardar los cambios. Inténtalo de nuevo."
+  "profileCard.saveError": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
+  "cardSearch.action": "Buscar cartas",
+  "cardSearch.placeholder": "Buscar por nombre",
+  "cardSearch.useArtwork": "Usar ilustración"
 }

@@ -12,6 +12,7 @@ import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GAME_OPTIONS, type GameId } from '@/lib/game-preferences';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { QuickPeriodForm } from './PeriodPicker';
 import { ProfileCardEditor } from './ProfileCardEditor';
 import { fetchSummary, emptySummary } from './fetch-season';
@@ -105,12 +106,14 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
 
   return (
     <Card className={`relative h-full overflow-hidden rounded-2xl border-0 text-white shadow-md ${theme.color}`}>
-      <img
+      <LocalizedCardImage
+        card={settings.artworkCard}
         key={settings.artwork}
         src={settings.artwork || theme.art}
         alt=""
         className="pointer-events-none absolute -right-[6%] -top-8 h-[calc(100%+2rem)] sm:top-0 sm:h-full w-[78%] sm:w-[67%] select-none object-cover [mask-image:linear-gradient(to_right,transparent,black_50%)]"
         style={{ objectPosition: settings.artwork ? '50% 25%' : 'center' }}
+        onLoad={e => { e.currentTarget.hidden = false; }}
         onError={e => { e.currentTarget.hidden = true; }}
       />
       <div className={`absolute inset-0 bg-gradient-to-r ${isTcg ? 'from-blue-950 via-blue-950/80' : 'from-emerald-950 via-emerald-950/80'} to-transparent`} />

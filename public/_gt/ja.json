@@ -453,5 +453,8 @@
   "profileCard.empty": "カードが見つかりません",
   "profileCard.reset": "イラストをリセット",
   "profileCard.noEvents": "この期間の大会はまだありません。",
-  "profileCard.saveError": "変更を保存できませんでした。もう一度お試しください。"
+  "profileCard.saveError": "変更を保存できませんでした。もう一度お試しください。",
+  "cardSearch.action": "カードを検索",
+  "cardSearch.placeholder": "名前で検索",
+  "cardSearch.useArtwork": "このイラストを使う"
 }

@@ -453,5 +453,8 @@
   "profileCard.empty": "Keine Karten gefunden",
   "profileCard.reset": "Motiv zurücksetzen",
   "profileCard.noEvents": "Noch keine Turniere in diesem Zeitraum.",
-  "profileCard.saveError": "Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut."
+  "profileCard.saveError": "Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
+  "cardSearch.action": "Karten suchen",
+  "cardSearch.placeholder": "Nach Namen suchen",
+  "cardSearch.useArtwork": "Bild verwenden"
 }

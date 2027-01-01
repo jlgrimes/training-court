@@ -1,3 +1,4 @@
+import type { ArtworkCard } from '@/lib/language-preferences';
 import type { GameId } from '@/lib/game-preferences';
 import { convertGameResultsToRoundResult } from '../../packages/core/src/tournaments/record';
 
@@ -38,6 +39,7 @@ export type CardSettings = PeriodSettings & {
   useMatchPoints?: boolean;
   visible?: Partial<Record<Metric, boolean>>;
   artwork?: string;
+  artworkCard?: ArtworkCard & { id: string };
 };
 
 export function seasonYear(game: GameId, today: string) {

@@ -6,7 +6,7 @@ import { CardLanguageContext } from '@/components/ptcg/card-language-context';
 import { localizedImageUrl, type ArtworkCard } from '@/lib/language-preferences';
 
 type Props = ImgHTMLAttributes<HTMLImageElement> & {
-  card: ArtworkCard;
+  card: ArtworkCard | undefined;
 };
 
 export function LocalizedCardImage({ card, src, alt, onError, ...props }: Props) {
