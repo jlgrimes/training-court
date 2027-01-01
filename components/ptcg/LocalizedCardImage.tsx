@@ -19,7 +19,7 @@ export function LocalizedCardImage({ card, src, alt, onError, ...props }: Props)
       if (showLocalized) {
         // img.onerror cannot distinguish a route failure from a failed CDN download.
         console.debug('[card-art] Localized image failed, using English', {
-          set: card.metadata?.setCode, number: card.metadata?.number, language,
+          set: card?.metadata?.setCode, number: card?.metadata?.number, language,
         });
         setFailed(localized);
       } else onError?.(event);
