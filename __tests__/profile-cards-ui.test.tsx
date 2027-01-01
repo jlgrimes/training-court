@@ -59,10 +59,10 @@ test('only the active card loads results and successful saves count once', async
   fireEvent.click(screen.getByText('Save'));
   await waitFor(() => expect(fetchSummary).toHaveBeenCalledTimes(2));
   expect(screen.getByText('7-0')).toBeTruthy();
-  expect(screen.getByText(/Jan 1, 2024/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Date range.*Jan 1, 2024/ })).toBeTruthy();
   finish({ groups: [{ result: ['W'], n: 3 }], tournaments: 1, points: 10, cents: 0 });
   await screen.findByText('3-0');
-  expect(screen.getByText(/Jan 1, 2025/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Date range.*Jan 1, 2025/ })).toBeTruthy();
 });
 
 test('keeps both selected backgrounds through flips while loading only the active summary', async () => {
