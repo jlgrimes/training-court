@@ -85,6 +85,7 @@ export const supabaseSource: DataSource = {
   },
 
   async getLog(id) {
+    if (!id) return null;
     return check(await supabase.from('logs').select('*').eq('id', id).maybeSingle()) as LogRow | null;
   },
 
@@ -152,6 +153,7 @@ export const supabaseSource: DataSource = {
   },
 
   async getTournament(id, game) {
+    if (!id) return null;
     const t = tables[game];
     const [row, rounds] = await Promise.all([
       supabase.from(t.tournaments).select(t.columns).eq('id', id).maybeSingle().then(check),

@@ -11,6 +11,7 @@ import { BattleLog } from "../utils/battle-log.types";
 import { Sprite } from "../../archetype/sprites/Sprite";
 import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { useCallback, useMemo } from "react";
+import { useGT } from "gt-react";
 import { cn } from "@/lib/utils";
 import { capitalizeName, getTurnOrderOfPlayer } from "../utils/battle-log.utils";
 
@@ -23,8 +24,9 @@ export interface BattleLogPreviewProps {
 
 //@TODO
 export function BattleLogPreview (props: BattleLogPreviewProps) {
+  const gt = useGT();
   const gameResult = useMemo(() => {
-    if (!props.currentUserScreenName) return undefined;
+    if (!props.currentUserScreenName || !props.battleLog.winner) return undefined;
 
     if (props.battleLog.winner.toLowerCase() === props.currentUserScreenName.toLowerCase()) return 'W';
     return 'L';
@@ -38,10 +40,12 @@ export function BattleLogPreview (props: BattleLogPreviewProps) {
     switch (gameResult) {
       case 'W':
         return 'Win';
+      case 'L':
+        return 'Loss';
       default:
-        return 'Loss'
+        return gt('No result', { $id: 'battleLogs.preview.noResult' });
     }
-  }, [gameResult])
+  }, [gameResult, gt])
 
   const formatDeckName = useCallback((deck?: string) => {
     if (!deck) return 'unknown';
@@ -82,7 +86,7 @@ export function BattleLogPreview (props: BattleLogPreviewProps) {
           "clickable",
           gameResult === "W" && "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:hover:bg-emerald-700",
           gameResult === "L" && "bg-red-100 text-red-700 dark:bg-red-900 dark:hover:bg-red-700",
-          gameResult === undefined && "bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900 dark:text-amber-300",
+          gameResult === undefined && "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700",
         )}>
         <SmallCardHeader>
           <div className="grid grid-cols-8 items-center">

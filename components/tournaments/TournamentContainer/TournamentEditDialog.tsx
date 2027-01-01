@@ -1,5 +1,6 @@
 'use client';
 
+import { useSWRConfig } from 'swr';
 import { trackEvent } from '@/lib/analytics';
 import {
   Dialog,
@@ -73,6 +74,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
   const pointsInput = useRef<HTMLInputElement>(null);
   const moneyInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const { mutate: updateCache } = useSWRConfig();
   const { data: awards, error: awardError, mutate: retry } = useTournamentAwards(
     config.gameId, props.tournamentId, open && !!props.user);
   const [saving, setSaving] = useState(false);
@@ -113,7 +115,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
 
     setSaving(true);
     try {
-      await saveTournament(config.gameId, props.user.id, props.tournamentId, draft, original.current ?? {}, details);
+      await saveTournament(updateCache, config.gameId, props.user.id, props.tournamentId, draft, original.current ?? {}, details);
     } catch {
       void retry();
       toast({
@@ -124,7 +126,7 @@ export const TournamentEditDialog = (props: TournamentEditDialogProps) => {
     } finally {
       setSaving(false);
     }
-    void refreshProfileTotals(props.user.id, config.gameId);
+    void refreshProfileTotals(updateCache, props.user.id, config.gameId);
     props.updateClientTournament(tournamentName, tournamentDate, tournamentCategory, tournamentPlacement, tournamentFormat, decklistId);
     original.current = undefined;
     setDraft({});

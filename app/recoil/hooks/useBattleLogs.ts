@@ -1,6 +1,8 @@
 'use client';
 
 import { useRecoilState, useRecoilValue } from 'recoil';
+import { userAtom } from '../atoms/user';
+import { useOwnedLogWriter } from '@/hooks/logs/useOwnedLogWriter';
 import { useCallback } from 'react';
 import {
   battleLogsAtom,
@@ -21,7 +23,9 @@ import {
 } from '../selectors/battle-logs';
 
 export function useBattleLogs() {
-  const [battleLogs, setBattleLogs] = useRecoilState(battleLogsAtom);
+  const user = useRecoilValue(userAtom);
+  const battleLogs = useRecoilValue(battleLogsAtom);
+  const setBattleLogs = useOwnedLogWriter(user?.id);
   const [filter, setFilter] = useRecoilState(battleLogsFilterAtom);
   const [sort, setSort] = useRecoilState(battleLogsSortAtom);
   const [loading, setLoading] = useRecoilState(battleLogsLoadingAtom);
@@ -34,7 +38,7 @@ export function useBattleLogs() {
   const logsByDeck = useRecoilValue(battleLogsByDeckSelector);
 
   const addBattleLog = useCallback((log: BattleLogRecord) => {
-    setBattleLogs(prev => [log, ...prev]);
+    setBattleLogs(prev => prev.some(row => row.id === log.id) ? prev : [log, ...prev]);
   }, [setBattleLogs]);
 
   const updateBattleLog = useCallback((id: string, updates: Partial<BattleLogRecord>) => {

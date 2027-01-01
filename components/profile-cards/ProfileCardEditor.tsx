@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { T, useGT, useLocale } from 'gt-react';
 import { Check, Loader2 } from 'lucide-react';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -116,6 +116,7 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
   const [failed, setFailed] = useState(false);
   const { start, end } = seasonFor(game, today, draft.period);
   const valid = !!start && !!end && start <= end;
+  const { mutate: updateCache } = useSWRConfig();
   const { data: events, error, mutate } = useSWR(
     expanded && valid ? ['season-awards', userId, game, today, start, end] : null,
     () => fetchSeason(userId, game, today, draft.period),
@@ -137,7 +138,7 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
       const edits = Object.entries(entries);
       try {
         for (const [id, edit] of edits) {
-          await saveTournament(game, userId, id, edit, originals.current[id]);
+          await saveTournament(updateCache, game, userId, id, edit, originals.current[id]);
           delete originals.current[id];
           setEntries(prev => {
             const next = { ...prev };
@@ -146,7 +147,7 @@ export function ProfileCardEditor({ game, settings, today, userId, onSave }: {
           });
         }
       } finally {
-        if (edits.length) await refreshProfileTotals(userId, game);
+        if (edits.length) await refreshProfileTotals(updateCache, userId, game);
       }
       await onSave(changes);
     } catch {

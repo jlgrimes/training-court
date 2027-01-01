@@ -25,6 +25,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
+import { DeckDrag, DragTile } from './DeckDrag';
 import { buildImageUrl, deckGrid, DeckCardTile } from './DeckCardTile';
 import { sharedDeckLink } from './sharedDeck';
 import { DeckFolders } from './DeckFolders';
@@ -1466,7 +1467,7 @@ export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckE
   const { isSavingDeck, isImporting } = edits ?? {};
   const deckClickTimersRef = useRef<Record<string, number>>({});
   const lastDeckClickAtRef = useRef<Record<string, number>>({});
-  const dragCardIdRef = useRef<string | null>(null);
+  const [cardTarget, setCardTarget] = useState<string | null>(null);
   const [cards, setCards] = useState<Array<CatalogCard>>([]);
   const [isLoadingCards, setIsLoadingCards] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1665,13 +1666,23 @@ export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckE
             )}
 
             {deckEntries.length > 0 && (
+              <DeckDrag onTarget={setCardTarget} resolve={(from, element) => {
+                const to = element.dataset.item;
+                if (!edits || element.dataset.kind !== 'card' || !to || from === to) return null;
+                return { key: to, run: () => edits.moveDeckCard(from, to) };
+              }}>
               <div className={deckGrid}>
                 {deckEntries.map((entry, index) => (
-                  <div
+                  <DragTile
                     key={edits ? entry.id : `${entry.id}-${index}`}
+                    dragId={edits ? entry.id : entry.id + '-' + index}
+                    label={entry.name}
+                    disabled={!edits}
+                    data-kind="card"
+                    data-item={entry.id}
+                    className={cardTarget === entry.id ? 'rounded-md ring-2 ring-primary' : undefined}
                     role="button"
                     tabIndex={0}
-                    draggable={!!edits}
                     aria-label={edits ? undefined : entry.qty + ' × ' + entry.name}
                     onClick={() => {
                       if (!edits) return preview(toCatalogCard(entry), 'deck');
@@ -1732,29 +1743,12 @@ export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckE
                         edits.decrementCard(entry.id);
                       }
                     }}
-                    onDragStart={() => {
-                      if (edits) dragCardIdRef.current = entry.id;
-                    }}
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const fromCardId = dragCardIdRef.current;
-                      if (!fromCardId) {
-                        return;
-                      }
-                      edits?.moveDeckCard(fromCardId, entry.id);
-                      dragCardIdRef.current = null;
-                    }}
-                    onDragEnd={() => {
-                      dragCardIdRef.current = null;
-                    }}
                   >
                     <DeckCardTile entry={entry} />
-                  </div>
+                  </DragTile>
                 ))}
               </div>
+              </DeckDrag>
             )}
           </div>
 

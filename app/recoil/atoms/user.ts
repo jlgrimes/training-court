@@ -53,3 +53,13 @@ export const userDataLoadingAtom = atom<boolean>({
   key: 'userDataLoadingState',
   default: true,
 });
+
+export const recoveryAtom = atom<'session' | 'profile' | null>({
+  key: 'authRecovery',
+  default: null,
+});
+
+export const sessionRetryAtom = atom<number>({
+  key: 'sessionRetry',
+  default: 0,
+});

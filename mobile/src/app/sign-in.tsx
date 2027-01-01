@@ -106,6 +106,7 @@ export default function SignInScreen() {
               <Button title={t('auth.signIn', 'Sign in')} size="lg" loading={busy} disabled={!email || !password} onPress={submit} testID="sign-in-submit" />
             </GlassSurface>
 
+            <Button title={t('auth.forgotPasswordPrompt', 'Forgot Password?')} variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(`${env.webUrl}/forgot-password`)} testID="sign-in-forgot-password" />
             <Button title={t('mobile.auth.createAccount', 'New here? Create an account')} variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(env.webUrl)} />
             {__DEV__ ? <Button title="Explore demo data" variant="glass" onPress={startDemo} testID="sign-in-demo" /> : null}
           </View>

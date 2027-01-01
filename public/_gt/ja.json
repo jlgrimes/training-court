@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "セッションを復元できませんでした。",
+  "auth.profileError": "プロフィールを読み込めませんでした。",
+  "common.historyError": "対戦履歴を読み込めませんでした。",
   "preferences.languages.title": "言語",
   "preferences.languages.app": "アプリの言語",
   "preferences.languages.system": "システム設定",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "ラウンド{n}を削除しますか？",
   "tournaments.rounds.deleteDescription": "このラウンドの結果とデッキが削除されます。",
   "tournaments.rounds.deleteConfirm": "削除する",
+  "battleLogs.preview.noResult": "結果なし",
   "battleLogs.replay.evidence.reason.attachmentSource": "ログと対応ルールからは、つけたカードの移動元（手札・山札・トラッシュ）を特定できません。",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "ログでは、山札に戻したカードが手札と場のどちらにあったかを区別できません。",
   "battleLogs.replay.evidence.reason.ability": "ログでは、同じポケモンのどの個体が特性を使ったかを区別できません。",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "設定をデフォルトに戻しました",
   "preferences.toast.themeUpdated": "テーマ設定を更新しました",
   "sidebar.about": "概要",
+  "sidebar.account": "マイアカウント",
   "sidebar.admin": "管理",
   "sidebar.adminStuff": "管理ツール",
   "sidebar.logIn": "ログイン",

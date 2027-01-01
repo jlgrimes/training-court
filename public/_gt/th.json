@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "ไม่สามารถกู้คืนเซสชันของคุณได้",
+  "auth.profileError": "ไม่สามารถโหลดโปรไฟล์ของคุณได้",
+  "common.historyError": "ไม่สามารถโหลดประวัติการแข่งขันของคุณได้",
   "preferences.languages.title": "ภาษา",
   "preferences.languages.app": "ภาษาของแอป",
   "preferences.languages.system": "ตามระบบ",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "ลบรอบ {n} ใช่ไหม",
   "tournaments.rounds.deleteDescription": "ผลและเด็คของรอบนี้จะถูกลบ",
   "tournaments.rounds.deleteConfirm": "ใช่ ลบเลย",
+  "battleLogs.preview.noResult": "ไม่มีผล",
   "battleLogs.replay.evidence.reason.attachmentSource": "ไม่สามารถระบุแหล่งที่มาของการ์ดที่ติดอยู่ (บนมือ สำรับ หรือกองทิ้ง) จากบันทึกและกฎที่รองรับได้",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "บันทึกไม่ได้ระบุว่าการ์ดที่สับกลับมาจากบนมือหรือสนาม",
   "battleLogs.replay.evidence.reason.ability": "บันทึกไม่ได้ระบุว่าโปเกมอนตัวใดใช้ความสามารถ",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "รีเซ็ตการตั้งค่าแล้ว",
   "preferences.toast.themeUpdated": "อัปเดตการตั้งค่าธีมแล้ว",
   "sidebar.about": "เกี่ยวกับ",
+  "sidebar.account": "บัญชีของฉัน",
   "sidebar.admin": "ผู้ดูแลระบบ",
   "sidebar.adminStuff": "การจัดการระบบ",
   "sidebar.logIn": "เข้าสู่ระบบ",

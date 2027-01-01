@@ -1,6 +1,8 @@
-import useSWR, { mutate } from 'swr';
+import useSWR, { type useSWRConfig } from 'swr';
 import { createClient } from '../../utils/supabase/client';
 import type { GameId } from '@/lib/game-preferences';
+
+type CacheMutator = ReturnType<typeof useSWRConfig>['mutate'];
 
 export type Awards = { championship_points?: number | null; money_earned: number | null };
 export type AwardDraft = { points?: string; usd?: string };
@@ -34,7 +36,7 @@ export function useTournamentAwards(game: GameId, id: string, enabled: boolean) 
 
 // Both editors write only touched award columns. A concurrent change to a
 // different field (e.g. prize money while editing CP) must survive.
-export async function saveTournament(game: GameId, userId: string, id: string, draft: AwardDraft,
+export async function saveTournament(mutate: CacheMutator, game: GameId, userId: string, id: string, draft: AwardDraft,
   original: Partial<Awards>, details: Record<string, unknown> = {}) {
   const changes = awardChanges(game, draft);
   const query = createClient().from(table(game)).update({ ...details, ...changes }).eq('id', id).eq('user', userId);
@@ -49,7 +51,7 @@ export async function saveTournament(game: GameId, userId: string, id: string, d
     cached ? { ...cached, ...changes } : undefined, { revalidate: false });
 }
 
-export function refreshProfileTotals(userId: string, game: GameId) {
+export function refreshProfileTotals(mutate: CacheMutator, userId: string, game: GameId) {
   return mutate(key => Array.isArray(key) && key[1] === userId && key[2] === game &&
     ['season-summary', 'season-logs', 'season-awards'].includes(key[0]));
 }

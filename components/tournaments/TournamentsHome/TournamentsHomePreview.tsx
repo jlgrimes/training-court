@@ -32,7 +32,7 @@ export function TournamentsHomePreview() {
     void retryRounds();
   };
 
-  if (tournamentsError && !tournaments) {
+  if (tournamentsError) {
     return (
       <div className="flex flex-col gap-4">
         <Header

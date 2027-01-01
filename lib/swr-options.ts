@@ -1,6 +1,6 @@
 export const HISTORICAL_SWR_OPTIONS = {
   revalidateOnFocus: false,
-  revalidateOnReconnect: false,
+  revalidateOnReconnect: true,
   dedupingInterval: 60_000,
   keepPreviousData: true,
 } as const;

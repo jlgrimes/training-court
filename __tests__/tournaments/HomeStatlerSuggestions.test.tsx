@@ -64,6 +64,17 @@ describe('Home page Statler suggestions', () => {
     expect(screen.getByTestId('profile-cards').textContent).toBe('user-1:pokemon-pocket:pokemon-tcg');
   });
 
+  it.each([true, false])('loads both game histories only when both are enabled (%s)', both => {
+    mockUsePreferredGames.mockReturnValue({
+      preferredGames: both ? ['pokemon-tcg', 'pokemon-pocket'] : [],
+      loading: false,
+    });
+    render(<Home />);
+    for (const id of ['battle-logs', 'tournaments-preview', 'pocket-logs', 'pocket-tournaments']) {
+      expect(!!screen.queryByTestId(id)).toBe(both);
+    }
+  });
+
   it('renders nothing while auth is loading', () => {
     mockUseAuthGuard.mockReturnValue({ user: null, loading: true });
     mockUsePreferredGames.mockReturnValue({ preferredGames: ['pokemon-tcg'], loading: false });

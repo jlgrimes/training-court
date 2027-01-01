@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Não foi possível restaurar sua sessão.",
+  "auth.profileError": "Não foi possível carregar seu perfil.",
+  "common.historyError": "Não foi possível carregar seu histórico de partidas.",
   "preferences.languages.title": "Idiomas",
   "preferences.languages.app": "Idioma do aplicativo",
   "preferences.languages.system": "Sistema",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "Excluir rodada {n}?",
   "tournaments.rounds.deleteDescription": "O resultado e o deck desta rodada serão removidos.",
   "tournaments.rounds.deleteConfirm": "Sim, excluir",
+  "battleLogs.preview.noResult": "Sem resultado",
   "battleLogs.replay.evidence.reason.attachmentSource": "Não é possível determinar a origem da carta ligada (mão, baralho ou pilha de descarte) a partir do registro e das regras compatíveis.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "O registro não distingue se a carta embaralhada veio da mão ou do campo.",
   "battleLogs.replay.evidence.reason.ability": "O registro não distingue qual cópia do Pokémon usou a habilidade.",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "Preferências restauradas",
   "preferences.toast.themeUpdated": "Preferência de tema atualizada",
   "sidebar.about": "Sobre",
+  "sidebar.account": "Minha conta",
   "sidebar.admin": "Administração",
   "sidebar.adminStuff": "Administração",
   "sidebar.logIn": "Entrar",

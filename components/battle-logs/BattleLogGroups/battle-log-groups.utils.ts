@@ -94,8 +94,8 @@ export const groupBattleLogIntoDecksAndMatchups = (battleLogs: BattleLog[]): Rec
 }
 
 export const getWinRate = (logs: BattleLog[]) => {
-  const record = getRecordObj(logs.map((log) => ({ result: [log.players[0].result] })));
-  return (record.wins + (record.ties / 3)) / logs.length;
+  const record = getRecordObj(logs.map((log) => ({ result: [log.players[0].result ?? ''] })));
+  return (record.wins + (record.ties / 3)) / (record.wins + record.losses + record.ties);
 }
 
 export const getIfWentFirst = (log: BattleLog, playerName: string) => log.sections[1].player === playerName;

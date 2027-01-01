@@ -9,7 +9,8 @@ export interface BattleLogPlayer {
   name: string;
   deck: string | undefined;
   oppDeck: string | undefined;
-  result: RoundResult;
+  /** null when the log was saved without a result (most logs from before November 2024). */
+  result: RoundResult | null;
 }
 
 export interface BattleLogTurn {

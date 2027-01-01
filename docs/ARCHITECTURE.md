@@ -41,122 +41,11 @@ This document describes the architecture and key patterns used in Training Court
 └── database.types.ts      # Auto-generated DB types
 ```
 
-## Self-Contained Server Component Widgets
+## Home and game data
 
-The key architectural pattern in Training Court is **self-contained server component widgets**. Each preview component on the home page is a server component that:
+Start with the [web authentication, game data and translation guide](WEB_AUTH.md) for the request sequence, source links, failure modes and test plan.
 
-1. Fetches its own data server-side
-2. Renders a client component for interactivity
-3. Can be placed on any page without coordination
-
-### Widget Structure
-
-```
-ComponentPreview (Server Component)
-├── Fetches data using lib/server/home-data.ts utilities
-└── Renders ComponentPreviewClient (Client Component)
-    └── Handles interactivity (state, forms, Recoil)
-```
-
-### Example: Battle Logs Widget
-
-```typescript
-// BattleLogsHomePreview.tsx (Server Component)
-export async function BattleLogsHomePreview({ userId }: Props) {
-  // Fetch data server-side in parallel
-  const [userData, battleLogs] = await Promise.all([
-    fetchUserDataServer(userId),
-    fetchBattleLogsServer(userId, 0, 4),
-  ]);
-
-  return (
-    <BattleLogsHomePreviewClient
-      userId={userId}
-      userData={userData}
-      initialLogs={battleLogs}
-    />
-  );
-}
-```
-
-```typescript
-// BattleLogsHomePreviewClient.tsx (Client Component)
-'use client';
-
-export function BattleLogsHomePreviewClient({ userData, initialLogs }: Props) {
-  // Client-side interactivity, Recoil state, etc.
-  return (
-    <div>
-      <BattleLogsByDayPreview battleLogs={initialLogs} />
-      <AddBattleLogInput userData={userData} />
-    </div>
-  );
-}
-```
-
-### Benefits
-
-- **Instant Loading**: No skeletons or loading states - data arrives with the HTML
-- **Self-Contained**: Each widget can be placed on any page
-- **Parallel Fetching**: Each widget fetches its data independently
-- **Simple Pages**: Pages just compose widgets without data coordination
-
-### Available Widgets
-
-| Widget | Server Component | Client Component |
-|--------|------------------|------------------|
-| Battle Logs | `BattleLogsHomePreview` | `BattleLogsHomePreviewClient` |
-| Tournaments | `TournamentsHomePreview` | `TournamentsHomePreviewClient` |
-| Pocket Games | `PocketHomePreview` | `PocketHomePreviewClient` |
-| Pocket Tournaments | `PocketTournamentsHomePreview` | `PocketTournamentsHomePreviewClient` |
-
-## Server-Side Data Fetching
-
-All server-side fetch functions are in `lib/server/home-data.ts`:
-
-```typescript
-// Available server fetch functions
-fetchUserDataServer(userId)
-fetchBattleLogsServer(userId, page, daysPerPage)
-fetchTournamentsServer(userId)
-fetchTournamentRoundsServer(userId)
-fetchPocketGamesServer(userId)
-fetchPocketTournamentsServer(userId)
-fetchPocketTournamentRoundsServer(userId)
-```
-
-These use the **server Supabase client** which reads cookies from the request.
-
-## Client-Side Fetching (For Interactive Features)
-
-For subsequent data fetching (pagination, real-time updates), components use SWR hooks:
-
-```typescript
-// hooks/logs/usePaginatedLogsByDay.ts
-export function usePaginatedLogsByDay(userId: string, page: number) {
-  const { data, isLoading } = useSWR(
-    ['logs-by-day', userId, page],
-    () => fetchPaginatedLogsByDistinctDays(userId, page)
-  );
-  return { data, isLoading };
-}
-```
-
-### Hybrid Pattern
-
-Components can accept server-fetched initial data AND support client-side refreshing:
-
-```typescript
-interface Props {
-  initialGames?: PocketGame[];  // Server-fetched
-}
-
-export function PocketMatchesList({ initialGames }: Props) {
-  // Skip SWR if initial data provided
-  const { data: swrGames } = usePocketGames(initialGames ? undefined : userId);
-  const games = initialGames ?? swrGames;
-}
-```
+Home is a client component. It waits for session restoration and game preferences, then mounts the enabled games' previews. SWR loads the lists in the browser. Log and tournament detail routes can supply server data to client components. Check the route before choosing a fetching pattern.
 
 ## State Management
 
@@ -177,21 +66,12 @@ export const battleLogsAtom = atom<BattleLog[]>({
 Used for caching server data with automatic revalidation:
 
 - Cache key format: `['resource', userId, ...params]`
-- Automatic revalidation on window focus
+- Historical reads disable focus and reconnect revalidation in `lib/swr-options.ts`
 - Manual invalidation via `mutate()`
 
 ## Authentication Flow
 
-1. User signs in via `/login` (Supabase Auth)
-2. Middleware (`middleware.ts`) refreshes session on each request
-3. Server components use `fetchCurrentUser()` to check auth
-4. Protected pages redirect to `/` if not authenticated
-
-```typescript
-// Server Component
-const user = await fetchCurrentUser();
-if (!user) return redirect('/');
-```
+Middleware refreshes cookies on selected routes. The root client provider restores identity and loads the profile. Route guards decide what to render while server checks and database policies enforce access. See [the session lifecycle](WEB_AUTH.md#request-and-session-lifecycle).
 
 ## Database Schema (Key Tables)
 
@@ -205,37 +85,9 @@ if (!user) return redirect('/');
 
 ## Adding New Features
 
-### Adding a New Widget
+### Adding a Home widget
 
-1. Create server fetch function in `lib/server/home-data.ts`
-2. Create client component `ComponentClient.tsx` with `'use client'`
-3. Create server component `Component.tsx` that:
-   - Fetches data using server utilities
-   - Renders the client component with data as props
-4. Add widget to the page
-
-### Example: Adding a Stats Widget
-
-```typescript
-// 1. Add fetch function (lib/server/home-data.ts)
-export async function fetchStatsServer(userId: string) {
-  const supabase = createClient();
-  const { data } = await supabase.from('stats').select('*').eq('user', userId);
-  return data || [];
-}
-
-// 2. Create client component (components/stats/StatsPreviewClient.tsx)
-'use client';
-export function StatsPreviewClient({ stats }: { stats: Stat[] }) {
-  // Interactive UI
-}
-
-// 3. Create server component (components/stats/StatsPreview.tsx)
-export async function StatsPreview({ userId }: { userId: string }) {
-  const stats = await fetchStatsServer(userId);
-  return <StatsPreviewClient stats={stats} />;
-}
-
-// 4. Use in page
-<StatsPreview userId={user.id} />
-```
+1. Confirm which enabled game and profile fields the widget needs.
+2. Scope private reads and cache keys to the current user. Keep loading, failed and empty states distinct.
+3. Mount the preview in `app/home/page.tsx` and test with both games enabled, each game alone and neither.
+4. Update the [game data map](WEB_AUTH.md#from-identity-to-a-players-games) if the loading sequence changes.

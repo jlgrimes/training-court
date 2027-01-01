@@ -107,7 +107,9 @@ test('tournament and profile card edits use the same fields and distinguish zero
 test('CP updates are owner-scoped, compare the original value and leave prizes alone', async () => {
   const q = cardQuery();
   q.single.mockResolvedValue({ data: { id: 'cup' }, error: null });
-  await saveTournament('pokemon-tcg', 'owner', 'cup', { points: '30' }, { championship_points: 10, money_earned: 25 });
+  const updateCache = jest.fn();
+  await saveTournament(updateCache, 'pokemon-tcg', 'owner', 'cup', { points: '30' }, { championship_points: 10, money_earned: 25 });
+  expect(updateCache).toHaveBeenCalledWith(['tournament-awards', 'pokemon-tcg', 'cup'], expect.any(Function), { revalidate: false });
   expect(q.from).toHaveBeenCalledWith('tournaments');
   expect(q.update).toHaveBeenCalledWith({ championship_points: 30 });
   expect(q.eq.mock.calls).toEqual([['id','cup'], ['user','owner'], ['championship_points',10]]);
@@ -116,7 +118,7 @@ test('CP updates are owner-scoped, compare the original value and leave prizes a
 test('Pocket dollar edits guard against stale writes and never query CP', async () => {
   const q = cardQuery();
   q.single.mockResolvedValue({ data: null, error: { code: 'PGRST116' } });
-  await expect(saveTournament('pokemon-pocket', 'owner', 'cup', { usd: '51.25' }, { money_earned: null }))
+  await expect(saveTournament(jest.fn(), 'pokemon-pocket', 'owner', 'cup', { usd: '51.25' }, { money_earned: null }))
     .rejects.toMatchObject({ code: 'PGRST116' });
   expect(q.from).toHaveBeenCalledWith('pocket_tournaments');
   expect(q.update).toHaveBeenCalledWith({ money_earned: 51.25 });

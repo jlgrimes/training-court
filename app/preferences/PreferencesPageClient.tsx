@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { T } from 'gt-react';
 import { LanguagePreferences } from '@/components/preferences/LanguagePreferences';
 import { AvatarSelector } from '@/components/avatar/AvatarSelector';
 import { DeleteAccountSection } from '@/components/preferences/DeleteAccountSection';
 import { ScreenNameEditable } from '@/components/screen-name/ScreenNameEditable';
+import { Button } from '@/components/ui/button';
 import { Header } from '@/components/ui/header';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
@@ -45,6 +47,13 @@ export function PreferencesPageClient({ avatarImages }: { avatarImages: string[]
             <div className='flex justify-between items-center'>
               <Label><T id="preferences.account.screenName">PTCG Live screen name</T></Label>
               <ScreenNameEditable userId={user.id} />
+            </div>
+            <Separator className='my-4' />
+            <div className='flex justify-between items-center'>
+              <Label><T id="auth.password">Password</T></Label>
+              <Button asChild variant='outline' size='sm'>
+                <Link href='/forgot-password'><T id="auth.resetPassword">Reset Password</T></Link>
+              </Button>
             </div>
             <Separator className='my-4' />
             <DeleteAccountSection />

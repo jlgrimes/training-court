@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "세션을 복원할 수 없습니다.",
+  "auth.profileError": "프로필을 불러올 수 없습니다.",
+  "common.historyError": "대전 기록을 불러올 수 없습니다.",
   "preferences.languages.title": "언어",
   "preferences.languages.app": "앱 언어",
   "preferences.languages.system": "시스템 설정",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "{n}라운드를 삭제할까요?",
   "tournaments.rounds.deleteDescription": "이 라운드의 결과와 덱이 삭제됩니다.",
   "tournaments.rounds.deleteConfirm": "삭제",
+  "battleLogs.preview.noResult": "결과 없음",
   "battleLogs.replay.evidence.reason.attachmentSource": "로그와 지원되는 규칙만으로는 붙인 카드가 어디에서 왔는지(패, 덱 또는 트래쉬) 확인할 수 없습니다.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "섞은 카드가 패에서 왔는지 필드에서 왔는지 로그에 명시되어 있지 않습니다.",
   "battleLogs.replay.evidence.reason.ability": "어느 포켓몬 개체가 특성을 사용했는지 로그에 명시되어 있지 않습니다.",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "설정이 초기화되었습니다",
   "preferences.toast.themeUpdated": "테마 설정이 업데이트되었습니다",
   "sidebar.about": "소개",
+  "sidebar.account": "내 계정",
   "sidebar.admin": "관리자",
   "sidebar.adminStuff": "관리자 메뉴",
   "sidebar.logIn": "로그인",

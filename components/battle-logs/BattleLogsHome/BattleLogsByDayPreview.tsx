@@ -46,7 +46,7 @@ export const BattleLogsByDayPreview = (props: BattleLogsByDayProps) => {
                 <SpriteLayer decks={Array.from(new Set(logs.map((log) => log.players[0].deck ?? ''))).slice(0, 3)} />
                 <div className="text-right mr-2">
                   <h4 className="leading-5">
-                    {getRecord(logs.map((log) => ({ result: [log.players[0].result] })))}
+                    {getRecord(logs.map((log) => ({ result: [log.players[0].result ?? ''] })))}
                   </h4>
                   <CardDescription className="leading-5 font-normal">{logs.length} total</CardDescription>
                 </div>

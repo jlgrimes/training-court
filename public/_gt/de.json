@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Deine Sitzung konnte nicht wiederhergestellt werden.",
+  "auth.profileError": "Dein Profil konnte nicht geladen werden.",
+  "common.historyError": "Dein Spielverlauf konnte nicht geladen werden.",
   "preferences.languages.title": "Sprachen",
   "preferences.languages.app": "App-Sprache",
   "preferences.languages.system": "System",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "Runde {n} löschen?",
   "tournaments.rounds.deleteDescription": "Ergebnis und Deck dieser Runde werden entfernt.",
   "tournaments.rounds.deleteConfirm": "Ja, löschen",
+  "battleLogs.preview.noResult": "Kein Ergebnis",
   "battleLogs.replay.evidence.reason.attachmentSource": "Die Quelle der angelegten Karte (Hand, Deck oder Ablagestapel) lässt sich anhand des Protokolls und der unterstützten Regeln nicht bestimmen.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "Das Protokoll unterscheidet nicht, ob die eingemischte Karte aus der Hand oder aus dem Spiel kam.",
   "battleLogs.replay.evidence.reason.ability": "Das Protokoll unterscheidet nicht, welches Pokémon-Exemplar die Fähigkeit eingesetzt hat.",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "Einstellungen auf Standardwerte zuruckgesetzt",
   "preferences.toast.themeUpdated": "Theme-Einstellung aktualisiert",
   "sidebar.about": "Uber",
+  "sidebar.account": "Mein Konto",
   "sidebar.admin": "Admin",
   "sidebar.adminStuff": "Admin",
   "sidebar.logIn": "Anmelden",

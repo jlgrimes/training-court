@@ -23,7 +23,8 @@ import { usePreferredGames } from "@/hooks/useGameGuard";
 import { ReportBugDialog } from "../app-bar/ReportBugDialog";
 import Link from "next/link";
 import { MyProfileAvatar } from "../app-bar/MyProfileAvatar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { SidebarAccountName } from "./SidebarAccountName";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { LogOutButton } from "../app-bar/LogOutButton";
 import { isUserAnAdmin } from "../admin/admin.utils";
 import { DarkModeToggle } from "../theme/DarkModeToggle";
@@ -227,7 +228,7 @@ export function AppSidebar() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton>
-                  <MyProfileAvatar user={user} /> <span className="truncate">{user?.email}</span>
+                  <MyProfileAvatar user={user} /> <SidebarAccountName userId={user.id} />
                     <ChevronUp className="ml-auto" />
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
@@ -235,6 +236,11 @@ export function AppSidebar() {
                   side="top"
                   className="w-[--radix-popper-anchor-width]"
                 >
+                  {user.email && (
+                    <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                      {user.email}
+                    </DropdownMenuLabel>
+                  )}
                   <DropdownMenuItem asChild>
                     <Link href='/preferences' onClick={closeMobileSidebar}>
                       <TranslatedText id="sidebar.preferences">Preferences</TranslatedText>

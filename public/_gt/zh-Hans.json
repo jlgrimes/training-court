@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "无法恢复你的会话。",
+  "auth.profileError": "无法加载你的个人资料。",
+  "common.historyError": "无法加载你的对战记录。",
   "preferences.languages.title": "语言",
   "preferences.languages.app": "应用语言",
   "preferences.languages.system": "跟随系统",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "删除第 {n} 轮？",
   "tournaments.rounds.deleteDescription": "此轮的结果和卡组将被移除。",
   "tournaments.rounds.deleteConfirm": "确认删除",
+  "battleLogs.preview.noResult": "无结果",
   "battleLogs.replay.evidence.reason.attachmentSource": "无法根据日志和已支持的规则确定附加卡牌的来源（手牌、牌库或弃牌区）。",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "日志未说明被洗入牌库的卡牌来自手牌还是场上。",
   "battleLogs.replay.evidence.reason.ability": "日志未说明是哪一只宝可梦使用了特性。",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "偏好设置已重置",
   "preferences.toast.themeUpdated": "主题偏好已更新",
   "sidebar.about": "关于",
+  "sidebar.account": "我的账号",
   "sidebar.admin": "管理",
   "sidebar.adminStuff": "管理功能",
   "sidebar.logIn": "登录",

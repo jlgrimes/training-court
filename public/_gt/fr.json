@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Impossible de restaurer ta session.",
+  "auth.profileError": "Impossible de charger ton profil.",
+  "common.historyError": "Impossible de charger ton historique de matchs.",
   "preferences.languages.title": "Langues",
   "preferences.languages.app": "Langue de l’application",
   "preferences.languages.system": "Système",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "Supprimer la ronde {n} ?",
   "tournaments.rounds.deleteDescription": "Le résultat et le deck de cette ronde seront supprimés.",
   "tournaments.rounds.deleteConfirm": "Oui, supprimer",
+  "battleLogs.preview.noResult": "Aucun résultat",
   "battleLogs.replay.evidence.reason.attachmentSource": "L’origine de la carte attachée (main, deck ou défausse) ne peut pas être déterminée à partir du journal et des règles prises en charge.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "Le journal ne précise pas si la carte mélangée venait de la main ou du plateau.",
   "battleLogs.replay.evidence.reason.ability": "Le journal ne précise pas quel exemplaire du Pokémon a utilisé le talent.",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "Preferences retablies par defaut",
   "preferences.toast.themeUpdated": "Preference de theme mise a jour",
   "sidebar.about": "A propos",
+  "sidebar.account": "Mon compte",
   "sidebar.admin": "Admin",
   "sidebar.adminStuff": "admin",
   "sidebar.logIn": "Connexion",

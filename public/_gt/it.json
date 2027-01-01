@@ -1,4 +1,7 @@
 {
+  "auth.restoreError": "Impossibile ripristinare la sessione.",
+  "auth.profileError": "Impossibile caricare il tuo profilo.",
+  "common.historyError": "Impossibile caricare la cronologia delle partite.",
   "preferences.languages.title": "Lingue",
   "preferences.languages.app": "Lingua dell’app",
   "preferences.languages.system": "Sistema",
@@ -30,6 +33,7 @@
   "tournaments.rounds.deleteTitle": "Eliminare il turno {n}?",
   "tournaments.rounds.deleteDescription": "Il risultato e il mazzo di questo turno verranno rimossi.",
   "tournaments.rounds.deleteConfirm": "Sì, elimina",
+  "battleLogs.preview.noResult": "Nessun risultato",
   "battleLogs.replay.evidence.reason.attachmentSource": "Non è possibile determinare l'origine della carta assegnata (mano, mazzo o pila degli scarti) dal registro e dalle regole supportate.",
   "battleLogs.replay.evidence.reason.shuffleOrigin": "Il registro non specifica se la carta rimischiata provenisse dalla mano o dal campo.",
   "battleLogs.replay.evidence.reason.ability": "Il registro non specifica quale copia del Pokémon abbia usato l'abilità.",
@@ -320,6 +324,7 @@
   "preferences.toast.reset": "Preferenze ripristinate",
   "preferences.toast.themeUpdated": "Preferenza del tema aggiornata",
   "sidebar.about": "Informazioni",
+  "sidebar.account": "Il mio account",
   "sidebar.admin": "Amministrazione",
   "sidebar.adminStuff": "Amministrazione",
   "sidebar.logIn": "Accedi",
