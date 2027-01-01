@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EditableTournamentArchetype } from "@/components/archetype/AddArchetype/AddTournamentArchetype";
 import { displayTournamentDate, getRecord } from "../utils/tournaments.utils";
 import AddTournamentRound from "../AddTournamentRound/AddTournamentRound";
+import { TournamentPoints } from "@/components/profile-cards/TournamentPoints";
 import { TournamentEditDialog } from "./TournamentEditDialog";
 import { DateRange } from "react-day-picker";
 import { parseISO } from "date-fns";
@@ -46,7 +47,7 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
   const { rounds, setRounds } = props;
   const [tournamentName, setTournamentName] = useState(props.tournament.name);
   // @TODO: Date is still shifting for some people. When they save, the date adjusts to an unexpected date. This needs to be fixed
-  const [tournamentDate, setTournamentDate] = useState<DateRange>({ from: parseISO( props.tournament.date_from), to: parseISO(props.tournament.date_to + "T00:00:00Z") });
+  const [tournamentDate, setTournamentDate] = useState<DateRange>({ from: parseISO( props.tournament.date_from), to: parseISO(props.tournament.date_to) });
   const [tournamentCategory, setTournamentCategory] = useState<TournamentCategory | null>(props.tournament.category as TournamentCategory | null);
   const [tournamentPlacement, setTournamentPlacement] = useState<TournamentPlacement | null>(props.tournament.placement as TournamentPlacement | null);
   const [tournamentFormat, setTournamentFormat] = useState<string | null>(props.tournament.format);
@@ -121,10 +122,7 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
               <TournamentEditDialog
                 tournamentId={props.tournament.id}
                 tournamentName={tournamentName}
-                tournamentDateRange={{
-                  from: parseISO(props.tournament.date_from),
-                  to: parseISO(props.tournament.date_to),
-                }}
+                tournamentDateRange={tournamentDate}
                 tournamentCategory={tournamentCategory}
                 tournamentPlacement={tournamentPlacement}
                 tournamentFormat={tournamentFormat}
@@ -170,6 +168,9 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                   {tournamentCategory && <TournamentCategoryBadge category={tournamentCategory} />}
                   {tournamentPlacement && <TournamentPlacementBadge placement={tournamentPlacement} />}
                   {tournamentFormat && <TournamentFormatBadge format={tournamentFormat as any} />}
+                  {config.gameId === 'pokemon-tcg' && props.user && (
+                    <TournamentPoints key={props.tournament.id} tournamentId={props.tournament.id} />
+                  )}
                 </div>
               </div>
 

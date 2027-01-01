@@ -151,3 +151,33 @@ it.each([
   expect(response.status).toBe(200);
   expect((await response.json()).cards).toEqual([expect.objectContaining({ imageUrl })]);
 });
+
+it('pages recent artwork after excluding missing scans and keeps printing identifiers', async () => {
+  const catalog = Array.from({ length: 63 }, (_, i) => ({
+    id: String(i), name: 'Pikachu', localId: String(i),
+    imageUrl: i ? 'scan-' + i : undefined,
+    metadata: { setReleaseDate: i === 62 ? '2027-01-01' : '2026-01-01',
+      setCode: 'SVI', number: String(i), cardText: ['not needed for artwork'] },
+  }));
+  (getAllDeckbuilderCards as jest.Mock).mockResolvedValue(catalog);
+  const page = async (offset: number) => (await GET(new Request(
+    'http://localhost/api/ptcg/cards/search?artwork=true&limit=30&offset=' + offset
+  ))).json();
+  const first = await page(0);
+  const next = await page(30);
+  const last = await page(60);
+  expect(first.totalMatched).toBe(62);
+  expect(first.cards[0]).toEqual({ id: '62', name: 'Pikachu', imageUrl: 'scan-62',
+    metadata: { setCode: 'SVI', number: '62' } });
+  expect([first.returned, next.returned, last.returned]).toEqual([30, 30, 2]);
+  expect(new Set([...first.cards, ...next.cards, ...last.cards].map(c => c.id)).size).toBe(62);
+  expect((await page(90)).cards).toEqual([]);
+  expect(catalog[0].id).toBe('0');
+});
+
+it('applies the offset within a search and preserves full deckbuilder metadata', async () => {
+  const response = await GET(new Request('http://localhost/api/ptcg/cards/search?query=pikachu&limit=5&offset=10'));
+  const data = await response.json();
+  expect(data.totalMatched).toBe(11);
+  expect(data.cards).toEqual([expect.objectContaining({ id: 'old-1', metadata: { setReleaseDate: '2020-01-01' } })]);
+});

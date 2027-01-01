@@ -6,6 +6,7 @@ export const HISTORICAL_SWR_OPTIONS = {
 } as const;
 
 const BATTLE_LOG_CACHE_PREFIXES = new Set([
+  'season-logs',
   'live-logs',
   'logs-by-day',
   'paginated-logs',
@@ -23,5 +24,5 @@ export function isBattleLogCacheKeyForUser(key: unknown, userId: string | undefi
 
 export function isPrimaryBattleLogCacheKeyForUser(key: unknown, userId: string | undefined) {
   if (!userId || !Array.isArray(key) || key[1] !== userId) return false;
-  return key[0] === 'matchups' || (key[0] === 'paginated-logs' && key[2] === 0);
+  return key[0] === 'season-logs' || key[0] === 'matchups' || (key[0] === 'paginated-logs' && key[2] === 0);
 }

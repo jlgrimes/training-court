@@ -6,7 +6,7 @@ import { CardLanguageContext } from '@/components/ptcg/card-language-context';
 import { localizedImageUrl, type ArtworkCard } from '@/lib/language-preferences';
 
 type Props = ImgHTMLAttributes<HTMLImageElement> & {
-  card: ArtworkCard;
+  card: ArtworkCard | undefined;
 };
 
 export function LocalizedCardImage({ card, src, alt, onError, ...props }: Props) {
@@ -19,7 +19,7 @@ export function LocalizedCardImage({ card, src, alt, onError, ...props }: Props)
       if (showLocalized) {
         // img.onerror cannot distinguish a route failure from a failed CDN download.
         console.debug('[card-art] Localized image failed, using English', {
-          set: card.metadata?.setCode, number: card.metadata?.number, language,
+          set: card?.metadata?.setCode, number: card?.metadata?.number, language,
         });
         setFailed(localized);
       } else onError?.(event);

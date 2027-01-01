@@ -53,6 +53,18 @@ const compareBySort = (sort: CardSort) => {
   };
 };
 
+// The catalog replaces its array on refresh, so the old index can be collected.
+const recentCards = new WeakMap<DeckbuilderCatalogCard[], DeckbuilderCatalogCard[]>();
+
+function recentFirst(cards: DeckbuilderCatalogCard[]) {
+  let ordered = recentCards.get(cards);
+  if (!ordered) {
+    ordered = cards.slice().sort(compareBySort('recent'));
+    recentCards.set(cards, ordered);
+  }
+  return ordered;
+}
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -62,6 +74,9 @@ export async function GET(request: Request) {
     const identifierParts = identifier?.match(/^([^_]+)_([^_]+)(?:_(?:ph|mph))?$/);
     const normalizeNumber = (value: string) => value.toLowerCase().replace(/^0+(?=\d)/, '');
     const exactName = searchParams.get('exactName') === 'true';
+    const rawOffset = Number(searchParams.get('offset'));
+    const offset = Number.isSafeInteger(rawOffset) && rawOffset > 0 ? rawOffset : 0;
+    const artwork = searchParams.get('artwork') === 'true';
     const rawLimit = Number(searchParams.get('limit'));
     const limit = Number.isFinite(rawLimit)
       ? Math.max(1, Math.min(MAX_LIMIT, Math.floor(rawLimit)))
@@ -78,8 +93,8 @@ export async function GET(request: Request) {
     }) : [];
     if (supplementalMatches.length > 0) {
       return Response.json({
-        cards: supplementalMatches.slice(0, limit), totalInSet: supplementalMatches.length,
-        totalMatched: supplementalMatches.length, returned: Math.min(limit, supplementalMatches.length), sort, code: 200,
+        cards: supplementalMatches.slice(offset, offset + limit), totalInSet: supplementalMatches.length,
+        totalMatched: supplementalMatches.length, returned: Math.max(0, Math.min(limit, supplementalMatches.length - offset)), sort, code: 200,
       });
     }
 
@@ -88,8 +103,11 @@ export async function GET(request: Request) {
       ? await getAllDeckbuilderCards()
       : await getDeckbuilderCardsBySet(setId);
     const safeSetCards = Array.isArray(setCards) ? setCards : [];
+    const browse = !identifier && !query && sort === 'recent';
+    const ordered = browse ? recentFirst(safeSetCards) : safeSetCards;
+    const candidates = artwork ? ordered.filter(card => card.imageUrlHiRes || card.imageUrl) : ordered;
     const filteredCards = identifier
-      ? safeSetCards.filter((card) => {
+      ? candidates.filter((card) => {
           // A supplied name validates the exact printing; it is never a fallback.
           if (query && normalizeCardNameForLookup(card.name) !== query) return false;
           if (card.id.toLowerCase() === identifier) return true;
@@ -99,17 +117,21 @@ export async function GET(request: Request) {
             && normalizeNumber(card.metadata.number ?? card.localId) === normalizeNumber(number);
         })
       : query
-      ? safeSetCards.filter((card) => {
+      ? candidates.filter((card) => {
           const localId = card.localId.toLowerCase();
           const id = card.id.toLowerCase();
           const name = normalizeCardNameForLookup(card.name);
           if (exactName) return name === query;
           return name.includes(query) || id.includes(query) || localId.includes(query);
         })
-      : safeSetCards;
+      : candidates;
 
-    const sortedCards = filteredCards.slice().sort(compareBySort(sort));
-    const cards = sortedCards.slice(0, limit);
+    const sortedCards = browse ? filteredCards : filteredCards.slice().sort(compareBySort(sort));
+    const page = sortedCards.slice(offset, offset + limit);
+    const cards = artwork ? page.map(({ id, name, imageUrl, imageUrlHiRes, metadata }) => ({
+      id, name, imageUrl, imageUrlHiRes,
+      metadata: { setCode: metadata.setCode, number: metadata.number },
+    })) : page;
 
     return Response.json(
       {

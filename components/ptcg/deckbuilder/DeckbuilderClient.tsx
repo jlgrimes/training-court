@@ -4,7 +4,7 @@ import { trackEvent } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
-import { Download, Save, Search, Upload, XCircle } from 'lucide-react';
+import { Download, Save, Upload, XCircle } from 'lucide-react';
 
 import { LocalizedCardImage } from '@/components/ptcg/LocalizedCardImage';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,8 @@ import { Database, Json } from '@/database.types';
 import { createClient } from '@/utils/supabase/client';
 import { toPtcgLivePrinting } from '@/lib/ptcg/ptcg-live-printing';
 import { DeckDrag, DragTile } from './DeckDrag';
+import { CardSearch } from '@/components/card-search/CardSearch';
+import type { DeckbuilderCatalogCard as CatalogCard, DeckbuilderCardMetadata as CardMetadata } from '@/lib/server/ptcg-card-catalog';
 import { buildImageUrl, deckGrid, DeckCardTile } from './DeckCardTile';
 import { sharedDeckLink } from './sharedDeck';
 import { DeckFolders } from './DeckFolders';
@@ -35,36 +37,6 @@ import { T, useGT } from 'gt-react';
 const MAX_DECK_SIZE = 60;
 const ALL_SETS_ID = 'all';
 const DECKLIST_CACHE_TTL_MS = 60 * 1000;
-
-type CardMetadata = {
-  hp?: string;
-  supertype?: string;
-  setId?: string;
-  setCode?: string;
-  setName?: string;
-  setSeries?: string;
-  setReleaseDate?: string;
-  subtypes?: string[];
-  energyKind?: 'Basic' | 'Special';
-  number?: string;
-  cardText: string[];
-  weakness: string[];
-  resistance: string[];
-  retreatCost: string[];
-  legalityIcon?: string;
-  rarity?: string;
-  rulebox: string[];
-};
-
-type CatalogCard = {
-  id: string;
-  localId: string;
-  name: string;
-  imageUrlHiRes?: string;
-  imageUrl?: string;
-  category: string;
-  metadata: CardMetadata;
-};
 
 export type DeckEntry = {
   id: string;
@@ -109,12 +81,6 @@ type ImportResponse = {
   unresolved: string[];
   parsedLines: number;
   importedLines: number;
-  code: number;
-};
-
-type SearchCardsResponse = {
-  cards: CatalogCard[];
-  returned: number;
   code: number;
 };
 
@@ -167,26 +133,6 @@ const toSavedDeck = (row: DecklistRow): SavedDeck => ({
   savedAt: row.updated_at ?? row.created_at,
   contentHash: row.content_hash ?? null,
 });
-
-const readCardsBySet = async (
-  setId: string,
-  query: string
-): Promise<CatalogCard[]> => {
-  const normalizedQuery = query.trim();
-  const effectiveSetId = setId || ALL_SETS_ID;
-  const limit = normalizedQuery ? '2000' : effectiveSetId === ALL_SETS_ID ? '400' : '1200';
-  const params = new URLSearchParams({ setId: effectiveSetId, limit });
-  if (normalizedQuery) {
-    params.set('query', normalizedQuery);
-  }
-  const response = await fetch(`/api/ptcg/cards/search?${params.toString()}`);
-  if (!response.ok) {
-    throw new Error('Failed to load cards');
-  }
-
-  const payload = (await response.json()) as SearchCardsResponse;
-  return payload.cards ?? [];
-};
 
 const toDeckMap = (entries: Array<DeckEntry>): Record<string, DeckEntry> => {
   return entries.reduce<Record<string, DeckEntry>>((acc, entry) => {
@@ -1468,71 +1414,8 @@ export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckE
   const deckClickTimersRef = useRef<Record<string, number>>({});
   const lastDeckClickAtRef = useRef<Record<string, number>>({});
   const [cardTarget, setCardTarget] = useState<string | null>(null);
-  const [cards, setCards] = useState<Array<CatalogCard>>([]);
-  const [isLoadingCards, setIsLoadingCards] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [submittedQuery, setSubmittedQuery] = useState('');
   const [previewCard, setPreviewCard] = useState<CatalogCard | null>(null);
   const [previewSource, setPreviewSource] = useState<PreviewSource>('search');
-  useEffect(() => {
-    if (!submittedQuery.trim()) {
-      setCards([]);
-      setIsLoadingCards(false);
-      return;
-    }
-
-    let isActive = true;
-
-    const loadCards = async () => {
-      setIsLoadingCards(true);
-      setError(null);
-
-      try {
-        const cardsForSet = await readCardsBySet(ALL_SETS_ID, submittedQuery);
-        if (!isActive) {
-          return;
-        }
-        setCards(cardsForSet);
-      } catch {
-        if (isActive) {
-          setError('Failed to load cards for the selected set.');
-          setCards([]);
-        }
-      } finally {
-        if (isActive) {
-          setIsLoadingCards(false);
-        }
-      }
-    };
-
-    void loadCards();
-
-    return () => {
-      isActive = false;
-    };
-  }, [submittedQuery]);
-
-  const filteredCards = useMemo(() => cards, [cards]);
-
-  const submitCardSearch = useCallback(() => {
-    const nextQuery = query.trim();
-    if (!nextQuery) {
-      setSubmittedQuery('');
-      setCards([]);
-      return;
-    }
-
-    setSubmittedQuery(nextQuery);
-  }, [query]);
-
-  const handleCardSearchChange = useCallback((value: string) => {
-    setQuery(value);
-    setSubmittedQuery('');
-    setCards([]);
-    setIsLoadingCards(false);
-  }, []);
-
   const totalCards = useMemo(() => {
     return deckEntries.reduce((sum, entry) => sum + entry.qty, 0);
   }, [deckEntries]);
@@ -1760,76 +1643,10 @@ export function DeckEditorView({ deckName, deckEntries, onExport, edits }: DeckE
           <CardTitle className="text-base text-slate-100" />
         </CardHeader>
         <CardContent className="flex min-h-0 flex-1 flex-col space-y-4">
-          <div>
-            <div className="flex gap-2">
-              <Input
-                id="card-search"
-                value={query}
-                onChange={(event) => handleCardSearchChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    submitCardSearch();
-                  }
-                }}
-                placeholder="Search by name"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label="Search cards"
-                onClick={submitCardSearch}
-              >
-                <Search className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {error && <p className="text-sm text-red-400">{error}</p>}
-
-          <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
-            {isLoadingCards && <p className="text-sm text-muted-foreground">Loading cards...</p>}
-
-            {!isLoadingCards &&
-              submittedQuery.trim() &&
-              filteredCards.map((card) => (
-                <div
-                  key={card.id}
-                  className="cursor-pointer rounded-md p-1 transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => edits ? edits.addCard(card) : preview(card, 'search')}
-                  onContextMenu={(event) => {
-                    event.preventDefault();
-                    preview(card, 'search');
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      if (edits) edits.addCard(card);
-                      else preview(card, 'search');
-                    }
-                    if (event.key === ' ') {
-                      event.preventDefault();
-                      preview(card, 'search');
-                    }
-                  }}
-                >
-                  {buildImageUrl(card.imageUrlHiRes, card.imageUrl) ? (
-                    <LocalizedCardImage
-                      card={card}
-                      src={buildImageUrl(card.imageUrlHiRes, card.imageUrl)}
-                      alt={card.name}
-                      className="w-full aspect-[5/7] rounded object-contain bg-muted"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-full aspect-[5/7] rounded bg-muted" />
-                  )}
-                </div>
-              ))}
-          </div>
+          <CardSearch game="pokemon-tcg"
+            onSelect={card => edits ? edits.addCard(card) : preview(card, 'search')}
+            onPreview={card => preview(card, 'search')}
+          />
         </CardContent>
       </UICard>
 
