@@ -38,13 +38,15 @@ interface TournamentContainerClientProps {
    * round number that is already saved (feedback 936, 943, 1026).
    */
   setRounds: (update: (current: RoundRow[]) => RoundRow[]) => void;
+  /** Called after the deck, details or hat are saved, so the lists elsewhere pick up the change. */
+  onTournamentSaved: () => void;
   user: User | undefined | null;
   config: TournamentGameConfig;
 }
 
 export const TournamentContainerClient = (props: TournamentContainerClientProps) => {
   const config = props.config;
-  const { rounds, setRounds } = props;
+  const { rounds, setRounds, onTournamentSaved } = props;
   const [tournamentName, setTournamentName] = useState(props.tournament.name);
   // @TODO: Date is still shifting for some people. When they save, the date adjusts to an unexpected date. This needs to be fixed
   const [tournamentDate, setTournamentDate] = useState<DateRange>({ from: parseISO( props.tournament.date_from), to: parseISO(props.tournament.date_to) });
@@ -100,7 +102,8 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
     setTournamentPlacement(newPlacement);
     setTournamentFormat(newFormat);
     setTournamentDecklistId(newDecklistId);
-  }, []);
+    onTournamentSaved();
+  }, [onTournamentSaved]);
 
   const handleHatChange = useCallback(async (nextHat: string | null) => {
     const supabase = (await import("@/utils/supabase/client")).createClient();
@@ -111,7 +114,8 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
     if (error) throw error;
     trackEvent('tournament_hat_changed', { game: config.gameId });
     setHatType(nextHat);
-  }, [props.tournament.id, config.gameId]);
+    onTournamentSaved();
+  }, [props.tournament.id, config.gameId, onTournamentSaved]);
 
   return (
     <div className="w-full flex justify-center px-4 sm:px-8">
@@ -183,6 +187,7 @@ export const TournamentContainerClient = (props: TournamentContainerClientProps)
                   tableName={config.tournamentsTable}
                   hatType={hatType}
                   editDisabled={props.tournament.user !== props.user?.id}
+                  onSaved={onTournamentSaved}
                 />
               </div>
             </div>

@@ -13,6 +13,7 @@ import {
   PTCG_TOURNAMENT_CONFIG,
 } from '@/components/tournaments/utils/tournament-game-config';
 import { HISTORICAL_SWR_OPTIONS } from '@/lib/swr-options';
+import { useRefreshTournaments } from '@/hooks/tournaments/useRefreshTournaments';
 import {
   attachPocketTournamentDecks,
   attachTournamentPageDeck,
@@ -50,6 +51,7 @@ export function TournamentPageClient({
 }: TournamentPageClientProps) {
   const user = useRecoilValue(userAtom);
   const router = useRouter();
+  const refreshTournaments = useRefreshTournaments(user?.id);
   const tables = TABLES[game];
   const config = game === 'pocket' ? POCKET_TOURNAMENT_CONFIG : PTCG_TOURNAMENT_CONFIG;
 
@@ -96,7 +98,8 @@ export function TournamentPageClient({
   // list wins over that payload, so "Add round" never offers a number that is already saved.
   const setRounds = useCallback((update: (current: RoundRow[]) => RoundRow[]) => {
     void mutateRounds(current => update(current ?? initialRounds ?? []), { revalidate: false });
-  }, [mutateRounds, initialRounds]);
+    refreshTournaments();
+  }, [mutateRounds, initialRounds, refreshTournaments]);
 
   useEffect(() => {
     if (!tournamentLoading && tournament === null) {
@@ -112,6 +115,7 @@ export function TournamentPageClient({
       user={user}
       rounds={rounds ?? []}
       setRounds={setRounds}
+      onTournamentSaved={refreshTournaments}
       config={config}
     />
   );
