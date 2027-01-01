@@ -34,7 +34,7 @@ const profileCardView = atomFamily<
 >({ key: 'profileCardView', default: null });
 
 function ProfileCard({ userId, game, active }: { userId: string; game: GameId; active: boolean }) {
-  const { settings: saved, revision, error: cardError, retry, saveSettings } = useProfileCardSettings(active ? userId : '', game);
+  const { settings: saved, revision, error: cardError, retry, saveSettings } = useProfileCardSettings(userId, game);
   const ready = revision !== undefined;
   async function saveCard(patch: CardSettings) {
     if (Object.keys(patch).length) await saveSettings(patch);
@@ -74,7 +74,7 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
     if (active && ready && summary) setPrevious({ settings: current, summary });
   }, [active, ready, current, summary, setPrevious]);
 
-  const pending = active && ready && !summary ? previous : null;
+  const pending = ready && !summary ? previous : null;
   const data = summary ?? pending?.summary;
   const settings = pending?.settings ?? current;
   const { start, end } = pending ? seasonFor(game, today, settings.period) : range;
@@ -100,7 +100,10 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
   if (fromLogs && !shown(game, settings, 'record')) labels.winRate += ' · ' + logLabel;
   const theme = themes[game];
   const { Image: CardImage, defaultArt } = cardProviders[game];
-  const artwork = artworkFor(game, settings);
+  // The back card still needs its saved artwork, even while its stats are paused.
+  const artwork = artworkFor(game, current);
+  // Pocket's illustration occupies roughly 10–47% of the printed card height.
+  const crop = isTcg ? '-top-8 h-[calc(100%+2rem)] sm:top-0 sm:h-full' : '-top-[30%] h-[280%]';
   function dateRange(dateStyle: 'medium' | 'short') {
     const dates = new Intl.DateTimeFormat(locale, { dateStyle });
     return dates.format(parseISO(start)) + ' – ' + dates.format(parseISO(end));
@@ -108,16 +111,16 @@ function ProfileCard({ userId, game, active }: { userId: string; game: GameId; a
 
   return (
     <Card className={`relative h-full overflow-hidden rounded-2xl border-0 text-white shadow-md ${theme.color}`}>
-      <CardImage
-        card={artwork ? settings.artworkCard : undefined}
+      {ready && <CardImage
+        card={artwork ? current.artworkCard : undefined}
         key={artwork}
         src={artwork || defaultArt}
         alt=""
-        className="pointer-events-none absolute -right-[6%] -top-8 h-[calc(100%+2rem)] sm:top-0 sm:h-full w-[78%] sm:w-[67%] select-none object-cover [mask-image:linear-gradient(to_right,transparent,black_50%)]"
-        style={{ objectPosition: artwork ? '50% 25%' : 'center' }}
+        className={`pointer-events-none absolute -right-[6%] ${crop} w-[78%] sm:w-[67%] select-none object-cover [mask-image:linear-gradient(to_right,transparent,black_50%)]`}
+        style={{ objectPosition: !isTcg ? '50% 28.57%' : artwork ? '50% 25%' : 'center' }}
         onLoad={e => { e.currentTarget.hidden = false; }}
         onError={e => { e.currentTarget.hidden = true; }}
-      />
+      />}
       <div className={`absolute inset-0 bg-gradient-to-r ${isTcg ? 'from-blue-950 via-blue-950/80' : 'from-emerald-950 via-emerald-950/80'} to-transparent`} />
       <CardContent className="relative flex h-full min-h-56 sm:min-h-[252px] flex-col justify-between gap-4 bg-gradient-to-t from-black/90 via-black/10 to-black/35 p-4 tabular-nums sm:px-7 sm:pb-6">
         <div className="flex items-start justify-between gap-2">

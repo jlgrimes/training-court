@@ -35,7 +35,7 @@ test('only the active card loads results and successful saves count once', async
   expect(screen.getByRole('heading', { name: 'Pokémon TCG' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Pokémon Pocket' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Edit profile card' })).toBeTruthy();
-  expect(table.maybeSingle).toHaveBeenCalledTimes(1);
+  expect(table.maybeSingle).toHaveBeenCalledTimes(2);
   expect(fetchSummary).toHaveBeenCalledTimes(1);
   expect(fetchSummary).toHaveBeenCalledWith('pokemon-tcg', expect.any(String), expect.any(String), true, true);
   expect(fetchSeason).not.toHaveBeenCalled();
@@ -63,4 +63,32 @@ test('only the active card loads results and successful saves count once', async
   finish({ groups: [{ result: ['W'], n: 3 }], tournaments: 1, points: 10, cents: 0 });
   await screen.findByText('3-0');
   expect(screen.getByText(/Jan 1, 2025/)).toBeTruthy();
+});
+
+test('keeps both selected backgrounds through flips while loading only the active summary', async () => {
+  localStorage.removeItem('season-front:player');
+  const maybeSingle = jest.fn()
+    .mockResolvedValueOnce({ data: { settings: { artwork: 'slakoth.png' }, revision: 1 } })
+    .mockResolvedValueOnce({ data: { settings: {
+      artwork: 'shuckle.webp', artworkCard: { name: 'Shuckle', id: 'C2-6', game: 'pokemon-pocket' },
+    }, revision: 1 } });
+  (createClient as jest.Mock).mockReturnValue({
+    from: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(),
+    eq: jest.fn().mockReturnThis(), maybeSingle,
+  });
+  (fetchSummary as jest.Mock).mockClear().mockResolvedValue({ groups: [], tournaments: 0, points: 0, cents: 0 });
+  const { container } = render(<RecoilRoot><SWRConfig value={{ provider: () => new Map() }}>
+    <ProfileCards userId="player" games={['pokemon-tcg', 'pokemon-pocket']} />
+  </SWRConfig></RecoilRoot>);
+  const backgrounds = () => Array.from(container.querySelectorAll('img'), img => img.getAttribute('src'));
+  const expected = ['slakoth.png', 'shuckle.webp'];
+  await waitFor(() => expect(backgrounds()).toEqual(expected));
+  expect(fetchSummary).toHaveBeenCalledTimes(1);
+  for (const name of ['Pokémon Pocket', 'Pokémon TCG']) {
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(screen.getByRole('heading', { name })).toBeTruthy();
+    expect(backgrounds()).toEqual(expected);
+  }
+  expect(maybeSingle).toHaveBeenCalledTimes(2);
+  localStorage.removeItem('season-front:player');
 });
