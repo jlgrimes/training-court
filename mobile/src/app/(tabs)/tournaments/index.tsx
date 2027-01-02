@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useDeleteTournament, useFlag, usePrefetch, useTournaments } from '@/data/queries';
 import type { TournamentWithRecord } from '@/data/types';
@@ -25,12 +25,6 @@ export default function TournamentsScreen() {
   const { width } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const wrapped = useFlag('tc-wrapped', hasWrapped((q.data ?? []).filter((x) => x.roundCount > 0).map((x) => x.date_from))).on;
-  // Warm the newest tournaments' details (not on Android: rows still prefetch on press-in).
-  useEffect(() => {
-    if (Platform.OS === 'android') return;
-    for (const x of (q.data ?? []).slice(0, 10)) void prefetch.tournament(x.id, 'ptcg');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q.data]);
   const current = selectedId && q.data?.some((x) => x.id === selectedId) ? selectedId : (q.data?.[0]?.id ?? null);
   const edges: ('left' | 'right')[] | undefined = split ? ['left'] : undefined;
 
