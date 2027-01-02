@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TranslatedText } from "@/components/general-translation/TranslatedText";
 import { getAuthRedirectBaseUrl, getAuthRequestUrlFromHeaders } from "@/utils/auth";
 import {
-  EXPIRED_LINK_PATH,
+  expiredLinkPath,
   firstQueryValue,
   getConfirmNextPath,
   isEmailOtpType,
@@ -56,7 +56,7 @@ export function generateMetadata({
   };
 }
 
-const redirectToExpiredLink = (): never => {
+const redirectToExpiredLink = (type: string | null): never => {
   let requestUrl: URL;
   try {
     requestUrl = getAuthRequestUrlFromHeaders(headers(), "/auth/confirm");
@@ -64,7 +64,9 @@ const redirectToExpiredLink = (): never => {
     requestUrl = new URL("https://www.trainingcourt.app/auth/confirm");
   }
 
-  redirect(`${getAuthRedirectBaseUrl(requestUrl)}${EXPIRED_LINK_PATH}`);
+  redirect(
+    `${getAuthRedirectBaseUrl(requestUrl)}${expiredLinkPath(isEmailOtpType(type) ? type : null)}`,
+  );
 };
 
 function ConfirmCopy({ type }: { type: EmailOtpType }) {
@@ -155,17 +157,17 @@ export default function ConfirmPage({
 }) {
   const linkError = firstQueryValue(searchParams.error);
   const linkErrorCode = firstQueryValue(searchParams.error_code);
+  const type = firstQueryValue(searchParams.type);
 
   if (linkError || linkErrorCode) {
     console.error("Supabase auth error returned to email confirmation:", {
       error: linkError,
       code: linkErrorCode,
     });
-    redirectToExpiredLink();
+    redirectToExpiredLink(type);
   }
 
   const tokenHash = readTokenHash(firstQueryValue(searchParams.token_hash));
-  const type = firstQueryValue(searchParams.type);
 
   if (tokenHash && isEmailOtpType(type)) {
     const next = getConfirmNextPath(firstQueryValue(searchParams.next), type);
@@ -197,5 +199,5 @@ export default function ConfirmPage({
     );
   }
 
-  redirectToExpiredLink();
+  redirectToExpiredLink(type);
 }

@@ -13,6 +13,7 @@ jest.mock('../../hooks/useGameGuard', () => ({
 }));
 jest.mock('../../components/preferences/LanguagePreferences', () => ({ LanguagePreferences: () => null }));
 jest.mock('../../components/preferences/GamePreferences', () => ({ GamePreferences: () => null }));
+jest.mock('../../components/preferences/ChangeEmailSection', () => ({ ChangeEmailSection: () => null }));
 jest.mock('../../components/preferences/DeleteAccountSection', () => ({ DeleteAccountSection: () => null }));
 jest.mock('../../components/avatar/AvatarSelector', () => ({ AvatarSelector: () => null }));
 jest.mock('../../components/screen-name/ScreenNameEditable', () => ({ ScreenNameEditable: () => null }));

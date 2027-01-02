@@ -5,6 +5,7 @@ import { T } from 'gt-react';
 import { LanguagePreferences } from '@/components/preferences/LanguagePreferences';
 import { AvatarSelector } from '@/components/avatar/AvatarSelector';
 import { DeleteAccountSection } from '@/components/preferences/DeleteAccountSection';
+import { ChangeEmailSection } from '@/components/preferences/ChangeEmailSection';
 import { ScreenNameEditable } from '@/components/screen-name/ScreenNameEditable';
 import { Button } from '@/components/ui/button';
 import { Header } from '@/components/ui/header';
@@ -39,6 +40,8 @@ export function PreferencesPageClient({ avatarImages }: { avatarImages: string[]
         </TabsList>
         <TabsContent value='account' className='w-full'>
           <div className='flex-col'>
+            <ChangeEmailSection user={user} />
+            <Separator className='my-4' />
             <div className='flex justify-between items-center'>
               <Label><T id="preferences.account.avatar">Avatar</T></Label>
               <AvatarSelector userId={user.id} avatarImages={avatarImages} />

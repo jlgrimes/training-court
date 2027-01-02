@@ -5,7 +5,9 @@ import {
   logAuthError,
 } from "@/utils/auth";
 import {
+  EMAIL_CHANGE_CONFIRM_OTHER_PATH,
   EXPIRED_LINK_PATH,
+  expiredLinkPath,
   getConfirmNextPath,
   isEmailOtpType,
   readTokenHash,
@@ -60,6 +62,8 @@ export async function POST(request: Request) {
     return expiredLinkRedirect();
   }
 
+  const failedLinkRedirect = () => redirectTo(baseUrl, expiredLinkPath(type));
+
   const next = getConfirmNextPath(formData.get("next"), type);
   // Create the redirect first and let verifyOtp write the session cookies
   // onto it. Recovery emits PASSWORD_RECOVERY; @supabase/ssr persists that
@@ -69,12 +73,17 @@ export async function POST(request: Request) {
 
   try {
     const supabase = createClient(success);
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type,
     });
 
     if (!error) {
+      // With "Secure email change" on, the first of the two links (old or
+      // new address) is accepted without a session; the other is still due.
+      if (type === "email_change" && data && !data.session) {
+        success.headers.set("Location", `${baseUrl}${EMAIL_CHANGE_CONFIRM_OTHER_PATH}`);
+      }
       return success;
     }
 
@@ -103,5 +112,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return expiredLinkRedirect();
+  return failedLinkRedirect();
 }

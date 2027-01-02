@@ -104,12 +104,12 @@ describe("GET /auth/confirm", () => {
   });
 
   it.each([
-    ["signup", "Confirm your email", "Click below to finish creating your account."],
-    ["email", "Confirm your email", "Click below to finish creating your account."],
-    ["magiclink", "Sign in to Training Court", "Click below to finish signing in."],
-    ["invite", "Accept your invite", "Click below to join Training Court."],
-    ["email_change", "Confirm your new email", "Click below to finish updating your email."],
-  ] as const)("renders %s confirmation copy without calling verifyOtp", (type, title, description) => {
+    ["signup", "Confirm your email", "Click below to finish creating your account.", "/home"],
+    ["email", "Confirm your email", "Click below to finish creating your account.", "/home"],
+    ["magiclink", "Sign in to Training Court", "Click below to finish signing in.", "/home"],
+    ["invite", "Accept your invite", "Click below to join Training Court.", "/home"],
+    ["email_change", "Confirm your new email", "Click below to finish updating your email.", "/preferences?email_change=done"],
+  ] as const)("renders %s confirmation copy without calling verifyOtp", (type, title, description, next) => {
     render(
       <ConfirmPage
         searchParams={{
@@ -121,7 +121,7 @@ describe("GET /auth/confirm", () => {
 
     expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     expect(screen.getByText(description)).toBeInTheDocument();
-    expect(document.querySelector('input[name="next"]')).toHaveValue("/home");
+    expect(document.querySelector('input[name="next"]')).toHaveValue(next);
     expect(mockVerifyOtp).not.toHaveBeenCalled();
   });
 
@@ -175,6 +175,24 @@ describe("GET /auth/confirm", () => {
     expect(mockVerifyOtp).not.toHaveBeenCalled();
     expect(JSON.stringify(consoleError.mock.calls)).not.toContain("hash123");
     expect(JSON.stringify(consoleError.mock.calls)).toContain("otp_expired");
+  });
+
+  it("sends a failed email change link to Preferences, not the password reset page", () => {
+    const error = captureRedirect(() => {
+      ConfirmPage({
+        searchParams: {
+          token_hash: "hash123",
+          type: "email_change",
+          error: "access_denied",
+          error_code: "otp_expired",
+        },
+      });
+    });
+
+    expect(error.location).toBe(
+      "https://www.trainingcourt.app/preferences?email_change=link-expired",
+    );
+    expect(mockVerifyOtp).not.toHaveBeenCalled();
   });
 
   it("keeps confirmation links out of search indexes", () => {
