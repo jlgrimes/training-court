@@ -43,8 +43,27 @@ export const readTokenHash = (value: unknown): string | null => {
   return tokenHash;
 };
 
-export const confirmFallbackPath = (type: EmailOtpType) =>
-  type === "recovery" ? "/reset-password" : "/home";
+// Keep in sync with utils/email-change.ts (EMAIL_CHANGE_*_PATH).
+export const EMAIL_CHANGE_DONE_PATH = "/preferences?email_change=done";
+export const EMAIL_CHANGE_CONFIRM_OTHER_PATH =
+  "/preferences?email_change=confirm-other";
+export const EMAIL_CHANGE_EXPIRED_PATH =
+  "/preferences?email_change=link-expired";
+
+export const confirmFallbackPath = (type: EmailOtpType) => {
+  switch (type) {
+    case "recovery":
+      return "/reset-password";
+    case "email_change":
+      return EMAIL_CHANGE_DONE_PATH;
+    default:
+      return "/home";
+  }
+};
+
+/** Where a failed or already-used link sends the player. */
+export const expiredLinkPath = (type: EmailOtpType | null) =>
+  type === "email_change" ? EMAIL_CHANGE_EXPIRED_PATH : EXPIRED_LINK_PATH;
 
 export const getConfirmNextPath = (next: unknown, type: EmailOtpType) =>
   getSafeRedirectPath(

@@ -321,7 +321,7 @@ describe("auth email link routes", () => {
     it("defaults signup, email, and magic link confirmations to /home", async () => {
       mockVerifyOtp.mockResolvedValue({ error: null });
 
-      for (const type of ["signup", "email", "magiclink", "invite", "email_change"]) {
+      for (const type of ["signup", "email", "magiclink", "invite"]) {
         mockVerifyOtp.mockClear();
         const response = await confirmPOST(
           postConfirm({ token_hash: "hash123", type }),
@@ -333,6 +333,60 @@ describe("auth email link routes", () => {
         });
         expect(response.headers.get("location")).toBe(CANONICAL + "/home");
       }
+    });
+
+    it("sends a completed email change to Preferences", async () => {
+      mockVerifyOtp.mockResolvedValue({
+        data: { user: { id: "user-1" }, session: { access_token: "token" } },
+        error: null,
+      });
+
+      const response = await confirmPOST(
+        postConfirm({ token_hash: "hash123", type: "email_change" }),
+      );
+
+      expect(mockVerifyOtp).toHaveBeenCalledWith({
+        token_hash: "hash123",
+        type: "email_change",
+      });
+      expect(response.headers.get("location")).toBe(
+        CANONICAL + "/preferences?email_change=done",
+      );
+    });
+
+    it("asks for the other link when only one of two email change links is confirmed", async () => {
+      // Secure email change: Supabase accepts the first link without a session.
+      mockVerifyOtp.mockResolvedValue({
+        data: {
+          user: { msg: "Confirmation link accepted. Please proceed to confirm link sent to the other email", code: 200 },
+          session: null,
+        },
+        error: null,
+      });
+
+      const response = await confirmPOST(
+        postConfirm({ token_hash: "hash123", type: "email_change" }),
+      );
+
+      expect(response.headers.get("location")).toBe(
+        CANONICAL + "/preferences?email_change=confirm-other",
+      );
+    });
+
+    it("sends an expired email change link to Preferences, not the password reset page", async () => {
+      mockVerifyOtp.mockResolvedValue({
+        data: { user: null, session: null },
+        error: { message: "Email link is invalid or has expired", status: 403, code: "otp_expired" },
+      });
+
+      const response = await confirmPOST(
+        postConfirm({ token_hash: "hash123", type: "email_change" }),
+      );
+
+      expect(response.headers.get("location")).toBe(
+        CANONICAL + "/preferences?email_change=link-expired",
+      );
+      expect(mockGetUser).not.toHaveBeenCalled();
     });
 
     it("does not follow an external, protocol-relative, or encoded next path", async () => {
