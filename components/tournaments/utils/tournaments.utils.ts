@@ -1,5 +1,4 @@
 import { BattleLog } from "@/components/battle-logs/utils/battle-log.types";
-import { Database } from "@/database.types";
 import { format, parseISO } from "date-fns";
 import { DateRange } from "react-day-picker";
 
@@ -31,10 +30,6 @@ export const displayTournamentDateRange = (range: DateRange) => {
   }
   
   return `${format(fromDate, "LLLL d")}-${format(toDate, "LLLL d, yyyy")}`;
-}
-
-export const getTournamentRoundsFromUserRounds = (allRounds: Database['public']['Tables']['tournament rounds']['Row'][], tournament: Database['public']['Tables']['tournaments']['Row']) => {
-  return allRounds.filter((round) => round.tournament === tournament.id);
 }
 
 /**

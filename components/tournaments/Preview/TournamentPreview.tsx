@@ -9,7 +9,7 @@ import { Sprite } from "@/components/archetype/sprites/Sprite";
 
 interface TournamentPreviewProps {
   tournament: Database['public']['Tables']['tournaments']['Row'];
-  rounds: Database['public']['Tables']['tournament rounds']['Row'][];
+  rounds: Pick<Database['public']['Tables']['tournament rounds']['Row'], 'result'>[];
   shouldHideCategoryBadge?: boolean;
   basePath?: string;
   hatType?: string | null;
