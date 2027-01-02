@@ -21,10 +21,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
-
+      # The checker uses only built-in Node modules (fs and path).
       - name: Check translation files
         run: npm run translations:check
