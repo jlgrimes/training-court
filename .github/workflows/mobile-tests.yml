@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
 
+# Replace stale checks on a PR while keeping every main push independent.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Mobile integration tests
