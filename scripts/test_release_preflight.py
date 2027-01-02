@@ -1,3 +1,4 @@
+import hashlib
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -50,3 +51,19 @@ class Release(unittest.TestCase):
             (path / '5.png').unlink()
             with self.assertRaises(ValueError):
                 check.artwork(path, (10, 20))
+
+    def test_artwork_last_partial_strip(self):
+        image = Image.new('RGBA', (5, 257), (20, 10, 50, 255))
+        image.putpixel((0, 256), (1, 2, 3, 255))
+        expected = hashlib.sha256(image.convert('RGB').tobytes()).digest()
+        self.assertEqual(check.screenshot_digest(image, 'final.png'), expected)
+        image.putpixel((0, 256), (1, 2, 3, 254))
+        with self.assertRaisesRegex(ValueError, 'transparent pixels'):
+            check.screenshot_digest(image, 'final.png')
+
+    def test_palette_transparency(self):
+        image = Image.new('P', (5, 130))
+        image.info['transparency'] = 1
+        image.putpixel((4, 129), 1)
+        with self.assertRaisesRegex(ValueError, 'transparent pixels'):
+            check.screenshot_digest(image, 'palette.png')
